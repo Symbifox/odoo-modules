@@ -11,14 +11,14 @@
         -->
 
         <record id="rule_card_company" model="ir.rule">
-            <field name="name">Adhésion : société</field>
+            <field name="name">Membership card: company</field>
             <field name="model_id" ref="model_bf_labour_card"/>
             <field name="domain_force">[('company_id', 'in', company_ids)]</field>
             <field name="global" eval="True"/>
         </record>
 
         <record id="rule_card_own" model="ir.rule">
-            <field name="name">Adhésion : je ne vois que la mienne</field>
+            <field name="name">Membership card: own records only</field>
             <field name="model_id" ref="model_bf_labour_card"/>
             <field name="domain_force">[('employee_id.user_id', '=', user.id)]</field>
             <field name="groups" eval="[(4, ref('base.group_user'))]"/>
@@ -29,42 +29,42 @@
         </record>
 
         <record id="rule_card_hr" model="ir.rule">
-            <field name="name">Adhésion : l'administration voit tout</field>
+            <field name="name">Membership card: administrators see all</field>
             <field name="model_id" ref="model_bf_labour_card"/>
             <field name="domain_force">[(1, '=', 1)]</field>
             <field name="groups" eval="[(4, ref('hr.group_hr_user'))]"/>
         </record>
 
         <record id="rule_assembly_company" model="ir.rule">
-            <field name="name">Assemblée : société</field>
+            <field name="name">Meeting: company</field>
             <field name="model_id" ref="model_bf_labour_assembly"/>
             <field name="domain_force">[('company_id', 'in', company_ids)]</field>
             <field name="global" eval="True"/>
         </record>
 
         <record id="rule_vote_company" model="ir.rule">
-            <field name="name">Vote : société</field>
+            <field name="name">Vote: company</field>
             <field name="model_id" ref="model_bf_labour_assembly_vote"/>
             <field name="domain_force">[('company_id', 'in', company_ids)]</field>
             <field name="global" eval="True"/>
         </record>
 
         <record id="rule_delegate_company" model="ir.rule">
-            <field name="name">Délégué : société</field>
+            <field name="name">Steward: company</field>
             <field name="model_id" ref="model_bf_labour_delegate"/>
             <field name="domain_force">[('company_id', 'in', company_ids)]</field>
             <field name="global" eval="True"/>
         </record>
 
         <record id="rule_release_company" model="ir.rule">
-            <field name="name">Libération : société</field>
+            <field name="name">Release time: company</field>
             <field name="model_id" ref="model_bf_labour_delegate_release"/>
             <field name="domain_force">[('company_id', 'in', company_ids)]</field>
             <field name="global" eval="True"/>
         </record>
 
         <record id="rule_receipt_company" model="ir.rule">
-            <field name="name">Cotisations perçues : société</field>
+            <field name="name">Dues receipts: company</field>
             <field name="model_id" ref="model_bf_labour_dues_receipt"/>
             <field name="domain_force">[('company_id', 'in', company_ids)]</field>
             <field name="global" eval="True"/>

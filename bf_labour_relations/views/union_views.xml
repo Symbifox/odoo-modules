@@ -5,7 +5,7 @@
         <field name="name">bf.labour.union.list</field>
         <field name="model">bf.labour.union</field>
         <field name="arch" type="xml">
-            <list string="Syndicats">
+            <list string="Unions">
                 <field name="name"/>
                 <field name="central"/>
                 <field name="local_number"/>
@@ -18,21 +18,21 @@
         <field name="name">bf.labour.union.form</field>
         <field name="model">bf.labour.union</field>
         <field name="arch" type="xml">
-            <form string="Syndicat">
+            <form string="Union">
                 <sheet>
                     <div class="oe_button_box" name="button_box">
                         <button name="action_open_units" type="object"
                                 class="oe_stat_button" icon="fa-sitemap">
-                            <field name="unit_count" widget="statinfo" string="Unités"/>
+                            <field name="unit_count" widget="statinfo" string="Units"/>
                         </button>
                     </div>
                     <div class="oe_title">
                         <label for="name"/>
-                        <h1><field name="name" placeholder="Nom du syndicat"/></h1>
+                        <h1><field name="name" placeholder="Union name"/></h1>
                     </div>
                     <group>
                         <group>
-                            <field name="central" placeholder="Centrale d'affiliation, s'il y en a une"/>
+                            <field name="central" placeholder="Affiliated central labour body, if any"/>
                             <field name="local_number"/>
                             <field name="active" invisible="1"/>
                         </group>
@@ -40,7 +40,7 @@
                             <field name="partner_id"/>
                         </group>
                     </group>
-                    <group string="Personnes-ressources">
+                    <group string="Contact persons">
                         <field name="contact_ids" nolabel="1" widget="many2many_tags"/>
                     </group>
                     <group string="Note">
@@ -53,13 +53,12 @@
     </record>
 
     <record id="action_union" model="ir.actions.act_window">
-        <field name="name">Syndicats</field>
+        <field name="name">Unions</field>
         <field name="res_model">bf.labour.union</field>
         <field name="view_mode">list,form</field>
         <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">Aucun syndicat enregistré</p>
-            <p>Un syndicat porte ses unités de négociation. Une même section locale
-               peut en couvrir plusieurs, dans autant de sociétés.</p>
+            <p class="o_view_nocontent_smiling_face">No union recorded</p>
+            <p>A union holds its bargaining units. A single local can cover several, in as many companies.</p>
         </field>
     </record>
 

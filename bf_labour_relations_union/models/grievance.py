@@ -13,32 +13,34 @@ class Grievance(models.Model):
     _inherit = "bf.labour.grievance"
 
     union_representative_id = fields.Many2one(
-        "res.partner", string="Personne-ressource syndicale",
-        help="Qui porte le dossier : délégué, conseiller, procureur.",
+        "res.partner", string="Union contact person",
+        help="Who carries the case: steward, adviser, counsel.",
     )
-    union_file_number = fields.Char(string="Numéro de dossier syndical")
+    union_file_number = fields.Char(string="Union file number")
     mandate_state = fields.Selection(
         [
-            ("none", "Pas encore examiné"),
-            ("supported", "Soutenu"),
-            ("declined", "Non soutenu"),
+            ("none", "Not yet reviewed"),
+            ("supported", "Supported"),
+            ("declined", "Not supported"),
         ],
-        string="Mandat syndical", default="none", required=True, tracking=True,
-        help="Le syndicat décide s'il porte le grief. Un grief non soutenu "
-             "reste au dossier : c'est un refus, pas une disparition.",
+        string="Union mandate", default="none", required=True, tracking=True,
+        help="The union decides whether it carries the grievance. A "
+             "grievance not supported stays on file: it is a refusal, not "
+             "a disappearance.",
     )
     mandate_reason = fields.Text(
-        string="Motif de la décision de mandat",
-        help="Obligatoire quand le syndicat ne soutient pas le grief. Le devoir "
-             "de représentation se juge sur ce texte.",
+        string="Reason for the mandate decision",
+        help="Required when the union does not support the grievance. The "
+             "duty of representation is judged on this text.",
     )
     arbitration_mandate_date = fields.Date(
-        string="Mandat d'arbitrage donné le", tracking=True,
+        string="Arbitration mandate given on", tracking=True,
     )
-    arbitrator_id = fields.Many2one("res.partner", string="Arbitre")
+    arbitrator_id = fields.Many2one("res.partner", string="Arbitrator")
     estimated_cost = fields.Float(
-        string="Coût estimé de l'arbitrage",
-        help="Ce que la décision de porter à l'arbitrage coûte au syndicat.",
+        string="Estimated arbitration cost",
+        help="What the decision to take the case to arbitration costs the "
+             "union.",
     )
 
     @api.constrains("mandate_state", "mandate_reason")
@@ -46,10 +48,10 @@ class Grievance(models.Model):
         for grievance in self:
             if grievance.mandate_state == "declined" and not (grievance.mandate_reason or "").strip():
                 raise ValidationError(_(
-                    "Le syndicat ne soutient pas ce grief : écrivez le motif. "
-                    "Le devoir de représentation se juge sur ce texte, et "
-                    "l'absence de motif est ce qui se retourne contre le "
-                    "syndicat."
+                    "The union does not support this grievance: write the "
+                    "reason. The duty of representation is judged on this "
+                    "text, and the absence of a reason is what turns "
+                    "against the union."
                 ))
 
     def action_support(self):

@@ -8,13 +8,13 @@
         <field name="arch" type="xml">
             <xpath expr="//button[@name='action_declare']" position="before">
                 <button name="action_apply_rule" type="object"
-                        string="Appliquer la règle sur l'assiette"
+                        string="Apply the rule to the basis"
                         invisible="state != 'draft'"/>
             </xpath>
             <xpath expr="//field[@name='line_ids']/list/field[@name='amount']" position="before">
-                <field name="base_amount" widget="monetary" sum="Assiette"/>
+                <field name="base_amount" widget="monetary" sum="Basis"/>
                 <field name="computed_amount" widget="monetary" readonly="1"
-                       sum="Selon la règle"/>
+                       sum="Per rule"/>
             </xpath>
             <xpath expr="//field[@name='line_ids']/list/field[@name='amount']" position="after">
                 <field name="has_gap" column_invisible="1"/>

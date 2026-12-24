@@ -13,49 +13,49 @@ class Unit(models.Model):
     """
 
     _name = "bf.labour.unit"
-    _description = "Unité de négociation"
+    _description = "Bargaining unit"
     _inherit = ["mail.thread"]
     _order = "company_id, name"
 
     name = fields.Char(
-        string="Nom", required=True, tracking=True,
-        help="Comment on la nomme au quotidien, par exemple « Employés de "
-             "service, Résidence du Parc ».",
+        string="Name", required=True, tracking=True,
+        help="What it is called day to day, for example “Service "
+             "employees, Résidence du Parc”.",
     )
-    active = fields.Boolean(string="Actif", default=True)
+    active = fields.Boolean(string="Active", default=True)
     company_id = fields.Many2one(
-        "res.company", string="Société", required=True, index=True,
+        "res.company", string="Company", required=True, index=True,
         default=lambda self: self.env.company, tracking=True,
     )
     union_id = fields.Many2one(
-        "bf.labour.union", string="Syndicat", required=True,
+        "bf.labour.union", string="Union", required=True,
         ondelete="restrict", index=True, tracking=True,
     )
-    certificate_number = fields.Char(string="Numéro d'accréditation", tracking=True)
-    certificate_date = fields.Date(string="Date d'accréditation", tracking=True)
+    certificate_number = fields.Char(string="Certification number", tracking=True)
+    certificate_date = fields.Date(string="Certification date", tracking=True)
     scope_description = fields.Text(
-        string="Groupe visé",
-        help="Le libellé du certificat : qui est couvert, et qui ne l'est pas. "
-             "C'est ce texte qui tranche les cas limites, pas la liste des "
-             "personnes rattachées ici.",
+        string="Group covered",
+        help="The wording of the certificate: who is covered, and who is "
+             "not. This text settles borderline cases, not the list of "
+             "people attached here.",
     )
     state = fields.Selection(
         [
-            ("requested", "Requête déposée"),
-            ("certified", "Accréditée"),
-            ("revoked", "Révoquée"),
+            ("requested", "Application filed"),
+            ("certified", "Certified"),
+            ("revoked", "Revoked"),
         ],
-        string="État", default="requested", required=True, tracking=True,
+        string="Status", default="requested", required=True, tracking=True,
     )
 
     agreement_ids = fields.One2many(
-        "bf.labour.agreement", "unit_id", string="Conventions",
+        "bf.labour.agreement", "unit_id", string="Agreements",
     )
     membership_ids = fields.One2many(
-        "bf.labour.membership", "unit_id", string="Personnes rattachées",
+        "bf.labour.membership", "unit_id", string="People in the unit",
     )
     grievance_ids = fields.One2many(
-        "bf.labour.grievance", "unit_id", string="Griefs",
+        "bf.labour.grievance", "unit_id", string="Grievances",
     )
 
     # ⚠️ NON stocké, volontairement. « En vigueur » se juge contre la date du
@@ -63,25 +63,25 @@ class Unit(models.Model):
     # lendemain, sans que rien ne le signale. Les champs calculés qui dépendent
     # d'aujourd'hui sont la mine classique de ce genre de modèle.
     current_agreement_id = fields.Many2one(
-        "bf.labour.agreement", string="Convention en vigueur",
+        "bf.labour.agreement", string="Agreement in force",
         compute="_compute_current_agreement", store=False,
     )
     covered_count = fields.Integer(
-        string="Salariés couverts", compute="_compute_people_counts",
+        string="Covered employees", compute="_compute_people_counts",
     )
     member_count = fields.Integer(
-        string="Membres", compute="_compute_people_counts",
+        string="Members", compute="_compute_people_counts",
     )
     open_grievance_count = fields.Integer(
-        string="Griefs ouverts", compute="_compute_open_grievance_count",
+        string="Open grievances", compute="_compute_open_grievance_count",
     )
 
     _sql_constraints = [
         (
             "certificate_unique",
             "unique(company_id, certificate_number)",
-            "Un numéro d'accréditation ne peut désigner qu'une seule unité dans "
-            "une société.",
+            "A certification number can designate only one unit within a "
+            "company.",
         ),
     ]
 
@@ -118,16 +118,16 @@ class Unit(models.Model):
         for unit in self:
             if unit.state == "certified" and not unit.certificate_date:
                 raise ValidationError(_(
-                    "Une unité accréditée porte la date de son accréditation : "
-                    "c'est elle qui fait courir les délais de la première "
-                    "convention."
+                    "A certified unit carries its certification date: it "
+                    "is the date from which the time limits for the first "
+                    "agreement run."
                 ))
 
     def action_open_grievances(self):
         self.ensure_one()
         return {
             "type": "ir.actions.act_window",
-            "name": "Griefs",
+            "name": _("Grievances"),
             "res_model": "bf.labour.grievance",
             "view_mode": "list,form",
             "domain": [("unit_id", "=", self.id)],
@@ -138,7 +138,7 @@ class Unit(models.Model):
         self.ensure_one()
         return {
             "type": "ir.actions.act_window",
-            "name": "Personnes rattachées",
+            "name": _("People in the unit"),
             "res_model": "bf.labour.membership",
             "view_mode": "list,form",
             "domain": [("unit_id", "=", self.id)],

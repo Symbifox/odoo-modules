@@ -25,23 +25,24 @@ class EmployerScope(models.AbstractModel):
     """
 
     _name = "bf.labour.employer.scope"
-    _description = "Portée employeur : unité ou société"
+    _description = "Employer scope: unit or company"
 
     unit_id = fields.Many2one(
-        "bf.labour.unit", string="Unité de négociation",
+        "bf.labour.unit", string="Bargaining unit",
         ondelete="cascade", index=True,
-        help="Laissée vide, l'objet vise toute la société, syndiquée ou non.",
+        help="If left empty, the record applies to the whole company, "
+             "unionized or not.",
     )
     company_id = fields.Many2one(
-        "res.company", string="Société", required=True, index=True,
+        "res.company", string="Company", required=True, index=True,
         compute="_compute_company_id", store=True, readonly=False,
         precompute=True,
         # Un champ calculé ne se recopie pas par défaut. Sans ceci, la
         # reconduction d'une obligation sans unité tomberait dans la société
         # ACTIVE de la personne qui la marque faite, pas dans la sienne.
         copy=True,
-        help="Suit l'unité quand il y en a une. Sans unité, c'est elle qui dit "
-             "à quelle société l'objet appartient.",
+        help="Follows the unit when there is one. Without a unit, it "
+             "determines which company the record belongs to.",
     )
 
     @api.depends("unit_id.company_id")
@@ -57,9 +58,10 @@ class EmployerScope(models.AbstractModel):
         for record in self:
             if record.unit_id and record.unit_id.company_id != record.company_id:
                 raise ValidationError(_(
-                    "L'unité « %(unite)s » appartient à %(sienne)s, pas à "
-                    "%(autre)s. Un objet rattaché à une unité vit dans la "
-                    "société de l'unité ; sans unité, il vise la société choisie.",
+                    "The unit “%(unite)s” belongs to %(sienne)s, not to "
+                    "%(autre)s. A record attached to a unit lives in the "
+                    "unit's company; without a unit, it applies to the "
+                    "chosen company.",
                     unite=record.unit_id.display_name,
                     sienne=record.unit_id.company_id.display_name,
                     autre=record.company_id.display_name,

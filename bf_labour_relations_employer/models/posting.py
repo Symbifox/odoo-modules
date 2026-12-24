@@ -5,9 +5,9 @@ from odoo.exceptions import UserError, ValidationError
 # Les distinguer évite le raccourci « le plus ancien gagne » qui est faux pour
 # un rappel comme pour une supplantation.
 POSTING_KINDS = [
-    ("posting", "Affichage de poste"),
-    ("bump", "Supplantation"),
-    ("recall", "Rappel"),
+    ("posting", "Job posting"),
+    ("bump", "Bumping"),
+    ("recall", "Recall"),
 ]
 
 
@@ -26,59 +26,59 @@ class Posting(models.Model):
     """
 
     _name = "bf.labour.posting"
-    _description = "Affichage de poste"
+    _description = "Job posting"
     _inherit = ["bf.labour.employer.scope", "mail.thread"]
     _order = "date_posted desc, id desc"
 
-    name = fields.Char(string="Poste", required=True, tracking=True)
+    name = fields.Char(string="Job position", required=True, tracking=True)
     unit_id = fields.Many2one(
         tracking=True,
-        help="Laissée vide, l'affichage est interne à la société : aucune liste "
-             "d'ancienneté ne s'applique, et le rang des candidatures se saisit "
-             "à la main s'il y en a un.",
+        help="If left empty, the posting is internal to the company: no "
+             "seniority list applies, and the rank of the bids is entered "
+             "by hand, if there is one.",
     )
     company_id = fields.Many2one(tracking=True)
-    job_id = fields.Many2one("hr.job", string="Poste Odoo", ondelete="set null")
+    job_id = fields.Many2one("hr.job", string="Odoo job position", ondelete="set null")
     kind = fields.Selection(
-        POSTING_KINDS, string="Nature", required=True, default="posting",
+        POSTING_KINDS, string="Type", required=True, default="posting",
         tracking=True,
     )
     seniority_list_id = fields.Many2one(
-        "bf.labour.seniority.list", string="Liste d'ancienneté de référence",
+        "bf.labour.seniority.list", string="Reference seniority list",
         domain="[('unit_id', '=', unit_id), ('state', '=', 'posted')]",
         ondelete="set null",
-        help="La liste affichée qui fait foi pour classer les candidatures.",
+        help="The posted list that is authoritative for ranking the bids.",
     )
     date_posted = fields.Date(
-        string="Affiché le", required=True, default=fields.Date.context_today,
+        string="Date posted", required=True, default=fields.Date.context_today,
         tracking=True,
     )
-    date_close = fields.Date(string="Fermeture des mises en candidature", tracking=True)
+    date_close = fields.Date(string="Bid closing date", tracking=True)
     description = fields.Text(string="Description")
     state = fields.Selection(
         [
-            ("draft", "Brouillon"),
-            ("open", "Ouvert"),
-            ("awarded", "Octroyé"),
-            ("cancelled", "Annulé"),
+            ("draft", "Draft"),
+            ("open", "Open"),
+            ("awarded", "Awarded"),
+            ("cancelled", "Cancelled"),
         ],
-        string="État", default="draft", required=True, tracking=True,
+        string="Status", default="draft", required=True, tracking=True,
     )
-    bid_ids = fields.One2many("bf.labour.posting.bid", "posting_id", string="Candidatures")
+    bid_ids = fields.One2many("bf.labour.posting.bid", "posting_id", string="Bids")
     bid_count = fields.Integer(
-        string="Nombre de candidatures", compute="_compute_bid_count",
+        string="Number of bids", compute="_compute_bid_count",
     )
     awarded_bid_id = fields.Many2one(
-        "bf.labour.posting.bid", string="Candidature retenue", readonly=True, copy=False,
+        "bf.labour.posting.bid", string="Selected bid", readonly=True, copy=False,
     )
     award_reason = fields.Text(
-        string="Motif de l'octroi",
-        help="Obligatoire quand le poste n'est pas octroyé à la candidature la "
-             "plus ancienne. C'est ce texte qui se relit en grief.",
+        string="Reason for the award",
+        help="Required when the position is not awarded to the most "
+             "senior bid. This is the text that is reread in a grievance.",
     )
 
     # ⚠️ NON stocké : contre aujourd'hui.
-    is_closed = fields.Boolean(string="Fermé", compute="_compute_is_closed")
+    is_closed = fields.Boolean(string="Closed", compute="_compute_is_closed")
 
     @api.depends("bid_ids")
     def _compute_bid_count(self):
@@ -100,8 +100,8 @@ class Posting(models.Model):
         for posting in self:
             if posting.seniority_list_id and posting.seniority_list_id.unit_id != posting.unit_id:
                 raise ValidationError(_(
-                    "La liste d'ancienneté de référence n'est pas celle de "
-                    "l'unité de cet affichage."
+                    "The reference seniority list is not the one of this "
+                    "posting's unit."
                 ))
 
     @api.onchange("unit_id")
@@ -114,7 +114,7 @@ class Posting(models.Model):
         for posting in self:
             if posting.date_close and posting.date_close < posting.date_posted:
                 raise ValidationError(_(
-                    "La fermeture des mises en candidature précède l'affichage."
+                    "The bid closing date precedes the posting."
                 ))
 
     def action_open(self):
@@ -132,28 +132,29 @@ class Posting(models.Model):
         for posting in self:
             if not posting.awarded_bid_id:
                 raise UserError(_(
-                    "Choisissez la candidature retenue avant d'octroyer."
+                    "Choose the selected bid before awarding."
                 ))
             if posting.awarded_bid_id.posting_id != posting:
                 raise UserError(_(
-                    "La candidature retenue n'appartient pas à cet affichage."
+                    "The selected bid does not belong to this posting."
                 ))
             senior = posting._most_senior_bid()
             skipped = senior and posting.awarded_bid_id != senior
             if skipped and not (posting.award_reason or "").strip():
                 if posting.unit_id:
                     raise UserError(_(
-                        "Le poste est octroyé à %(retenue)s alors que "
-                        "%(plus_ancienne)s est plus ancienne. Écrivez le motif : "
-                        "c'est ce texte qui se relit en grief.",
+                        "The position is awarded to %(retenue)s although "
+                        "%(plus_ancienne)s has more seniority. Write the "
+                        "reason: this is the text that is reread in a "
+                        "grievance.",
                         retenue=posting.awarded_bid_id.employee_id.display_name,
                         plus_ancienne=senior.employee_id.display_name,
                     ))
                 raise UserError(_(
-                    "Le poste est octroyé à %(retenue)s alors que %(devant)s est "
-                    "classée devant selon le rang ou la date saisis. Écrivez le "
-                    "motif : c'est ce texte qu'on relira si la décision est "
-                    "contestée.",
+                    "The position is awarded to %(retenue)s although "
+                    "%(devant)s is ranked ahead according to the rank or "
+                    "date entered. Write the reason: this is the text "
+                    "that will be reread if the decision is challenged.",
                     retenue=posting.awarded_bid_id.employee_id.display_name,
                     devant=senior.employee_id.display_name,
                 ))
@@ -197,52 +198,52 @@ class PostingBid(models.Model):
     """Une mise en candidature, avec son rang au moment de l'affichage."""
 
     _name = "bf.labour.posting.bid"
-    _description = "Mise en candidature"
+    _description = "Job bid"
     _order = "posting_id, seniority_rank, seniority_date, id"
 
     posting_id = fields.Many2one(
-        "bf.labour.posting", string="Affichage", required=True,
+        "bf.labour.posting", string="Posting", required=True,
         ondelete="cascade", index=True,
     )
     company_id = fields.Many2one(
-        "res.company", string="Société", related="posting_id.company_id",
+        "res.company", string="Company", related="posting_id.company_id",
         store=True, readonly=True, index=True,
     )
     employee_id = fields.Many2one(
-        "hr.employee", string="Personne", required=True, ondelete="restrict",
+        "hr.employee", string="Person", required=True, ondelete="restrict",
     )
     date_bid = fields.Date(
-        string="Déposée le", required=True, default=fields.Date.context_today,
+        string="Submitted on", required=True, default=fields.Date.context_today,
     )
     # 🔴 Recopiés à la création, jamais relus. Une candidature de mars se juge
     # avec les rangs de mars.
     seniority_rank = fields.Integer(
-        string="Rang au moment de l'affichage",
-        help="Repris de la liste affichée de référence quand l'affichage vise "
-             "une unité. Zéro si la personne n'y figurait pas. Sans unité, il "
-             "se saisit à la main, ou reste à zéro.",
+        string="Rank at time of posting",
+        help="Taken from the reference posted list when the posting "
+             "concerns a unit. Zero if the person was not on it. Without "
+             "a unit, it is entered by hand, or stays at zero.",
     )
     seniority_date = fields.Date(
-        string="Date d'ancienneté retenue",
-        help="Reprise de la liste ou de l'appartenance quand l'affichage vise "
-             "une unité. Sans unité, celle que l'employeur retient, saisie à la "
-             "main.",
+        string="Seniority date used",
+        help="Taken from the list or the unit membership when the posting "
+             "concerns a unit. Without a unit, the one the employer uses, "
+             "entered by hand.",
     )
     state = fields.Selection(
         [
-            ("submitted", "Déposée"),
-            ("withdrawn", "Retirée"),
-            ("ineligible", "Non admissible"),
+            ("submitted", "Submitted"),
+            ("withdrawn", "Withdrawn"),
+            ("ineligible", "Not eligible"),
         ],
-        string="État", default="submitted", required=True,
+        string="Status", default="submitted", required=True,
     )
-    ineligibility_reason = fields.Text(string="Motif de non-admissibilité")
+    ineligibility_reason = fields.Text(string="Reason for ineligibility")
 
     _sql_constraints = [
         (
             "one_bid_per_person",
             "unique(posting_id, employee_id)",
-            "Cette personne a déjà déposé une candidature sur cet affichage.",
+            "This person has already submitted a bid on this posting.",
         ),
     ]
 
@@ -277,5 +278,5 @@ class PostingBid(models.Model):
         for bid in self:
             if bid.state == "ineligible" and not (bid.ineligibility_reason or "").strip():
                 raise ValidationError(_(
-                    "Écarter une candidature demande un motif écrit."
+                    "Setting aside a bid requires a written reason."
                 ))

@@ -3,7 +3,7 @@
     <data noupdate="1">
 
         <record id="cron_obligation_reminders" model="ir.cron">
-            <field name="name">Relations de travail : rappels d'obligations</field>
+            <field name="name">Labour Relations: obligation reminders</field>
             <field name="model_id" ref="model_bf_labour_obligation"/>
             <field name="state">code</field>
             <field name="code">model._cron_post_reminders()</field>

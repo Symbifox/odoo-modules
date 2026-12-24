@@ -5,7 +5,7 @@
         <field name="name">bf.labour.delegate.list</field>
         <field name="model">bf.labour.delegate</field>
         <field name="arch" type="xml">
-            <list string="Délégués" decoration-warning="is_over == True"
+            <list string="Stewards" decoration-warning="is_over == True"
                   decoration-muted="is_current == False">
                 <field name="employee_id"/>
                 <field name="role"/>
@@ -26,10 +26,10 @@
         <field name="name">bf.labour.delegate.form</field>
         <field name="model">bf.labour.delegate</field>
         <field name="arch" type="xml">
-            <form string="Délégué">
+            <form string="Steward">
                 <sheet>
                     <div class="alert alert-warning" role="alert" invisible="not is_over">
-                        La banque de libérations est dépassée.
+                        The release time bank has been exceeded.
                     </div>
                     <group>
                         <group>
@@ -66,13 +66,12 @@
     </record>
 
     <record id="action_delegate" model="ir.actions.act_window">
-        <field name="name">Délégués et libérations</field>
+        <field name="name">Stewards and release time</field>
         <field name="res_model">bf.labour.delegate</field>
         <field name="view_mode">list,form</field>
         <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">Aucun délégué</p>
-            <p>Ce qui se conteste n'est pas le principe des libérations, c'est le
-               solde : combien il en restait le jour du refus.</p>
+            <p class="o_view_nocontent_smiling_face">No steward</p>
+            <p>What gets challenged is not the principle of release time, it is the balance: how much was left on the day of the refusal.</p>
         </field>
     </record>
 

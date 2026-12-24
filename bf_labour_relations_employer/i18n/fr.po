@@ -1,0 +1,1517 @@
+# Translation of Labour Relations: employer side - French (Canada).
+# The module's source strings are written in English: this catalogue carries
+# the French that users of fr_CA read.
+msgid ""
+msgstr ""
+"Project-Id-Version: bf_labour_relations_employer 18.0.1.2.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-24 21:08+0000\n"
+"PO-Revision-Date: 2026-12-24 21:08+0000\n"
+"Last-Translator: \n"
+"Language-Team: French (Canada)\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_seniority_list_line__contested
+msgid ""
+"A contested rank stays on record as is: the challenge is settled through a "
+"grievance."
+msgstr ""
+"Un rang contesté reste au dossier tel quel : la contestation se règle par un"
+" grief."
+
+#. module: bf_labour_relations_employer
+#. odoo-python
+#: code:addons/bf_labour_relations_employer/models/dues_remittance.py:0
+msgid ""
+"A declared remittance cannot be recalculated. The declared amount is what "
+"the employer states it deducted."
+msgstr ""
+"Une remise déclarée ne se recalcule pas. Le montant déclaré est ce que "
+"l'employeur affirme avoir retenu."
+
+#. module: bf_labour_relations_employer
+#. odoo-python
+#: code:addons/bf_labour_relations_employer/models/seniority_list.py:0
+msgid ""
+"A posted list cannot be rebuilt. Post a new, dated one: that is what makes "
+"the correction visible."
+msgstr ""
+"Une liste affichée ne se recompose pas. Affichez-en une nouvelle, datée : "
+"c'est ce qui rend la correction visible."
+
+#. module: bf_labour_relations_employer
+#: model_terms:ir.actions.act_window,help:bf_labour_relations_employer.action_seniority_list
+msgid ""
+"A posted list is a snapshot, not a view. Ranks are challenged against the "
+"list posted on a given date, not against today's state."
+msgstr ""
+"Une liste affichée est une photo, pas une vue. Les rangs se contestent\n"
+"               contre la liste affichée à une date, pas contre l'état d'aujourd'hui."
+
+#. module: bf_labour_relations_employer
+#. odoo-python
+#: code:addons/bf_labour_relations_employer/models/obligation.py:0
+msgid "A reminder cannot be set after the deadline."
+msgstr "Un rappel ne se pose pas après l'échéance."
+
+#. module: bf_labour_relations_employer
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_obligation_form
+msgid "Act respecting labour standards, s. 81.19"
+msgstr "Loi sur les normes du travail, art. 81.19"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee__message_needaction
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee_meeting__message_needaction
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_obligation__message_needaction
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_posting__message_needaction
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_seniority_list__message_needaction
+msgid "Action Needed"
+msgstr "Nécessite une action"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee__active
+msgid "Active"
+msgstr "Actif"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_obligation__activity_ids
+msgid "Activities"
+msgstr "Activités"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_obligation__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "Indicateur d’exception d’activité"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_obligation__activity_state
+msgid "Activity State"
+msgstr "Statut de l'activité"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_obligation__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "Icône de type d'activité"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee_meeting__agenda
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_committee_meeting_form
+msgid "Agenda"
+msgstr "Ordre du jour"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_obligation__agreement_id
+msgid "Agreement"
+msgstr "Convention"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_dues_remittance_line__computed_amount
+msgid "Amount per rule"
+msgstr "Montant selon la règle"
+
+#. module: bf_labour_relations_employer
+#. odoo-python
+#: code:addons/bf_labour_relations_employer/models/seniority_list.py:0
+msgid "An empty list cannot be posted. Build the ranks first."
+msgstr "Une liste vide ne s'affiche pas. Composez les rangs d'abord."
+
+#. module: bf_labour_relations_employer
+#: model_terms:ir.actions.act_window,help:bf_labour_relations_employer.action_obligation
+msgid ""
+"An obligation no one is reminded of is a missed obligation. A scheduled "
+"action assigns the reminder activity before the deadline, to the responsible"
+" person."
+msgstr ""
+"Une obligation dont personne n'est averti est une obligation manquée.\n"
+"               Un traitement planifié pose l'activité de rappel avant l'échéance,\n"
+"               sur la personne responsable."
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields.selection,name:bf_labour_relations_employer.selection__bf_labour_obligation__recurrence__annual
+msgid "Annual"
+msgstr "Annuelle"
+
+#. module: bf_labour_relations_employer
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_remittance_form_employer
+msgid "Apply the rule to the basis"
+msgstr "Appliquer la règle sur l'assiette"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_obligation__article_id
+msgid "Article"
+msgstr "Article"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_seniority_list__reference_date
+msgid "As of"
+msgstr "En date du"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee__message_attachment_count
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee_meeting__message_attachment_count
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_obligation__message_attachment_count
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_posting__message_attachment_count
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_seniority_list__message_attachment_count
+msgid "Attachment Count"
+msgstr "Nombre de pièces jointes"
+
+#. module: bf_labour_relations_employer
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_posting_form
+msgid "Award"
+msgstr "Octroyer"
+
+#. module: bf_labour_relations_employer
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_posting_form
+msgid "Award decision"
+msgstr "Octroi"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields.selection,name:bf_labour_relations_employer.selection__bf_labour_posting__state__awarded
+msgid "Awarded"
+msgstr "Octroyé"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee__unit_id
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_employer_scope__unit_id
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_obligation__unit_id
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_posting__unit_id
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_seniority_list__unit_id
+msgid "Bargaining unit"
+msgstr "Unité de négociation"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_dues_remittance_line__base_amount
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_remittance_form_employer
+msgid "Basis"
+msgstr "Assiette"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_dues_remittance__gap_amount
+msgid ""
+"Between what is entered and what the rule would give. A difference is not an"
+" error: it is either justified or corrected."
+msgstr ""
+"Entre ce qui est saisi et ce que la règle donnerait. Un écart n'est pas une "
+"erreur : il se justifie, ou il se corrige."
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_posting__date_close
+msgid "Bid closing date"
+msgstr "Fermeture des mises en candidature"
+
+#. module: bf_labour_relations_employer
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_posting_form
+msgid "Bidding has been closed since the date shown."
+msgstr "Les mises en candidature sont fermées depuis la date indiquée."
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_posting__bid_ids
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_posting_form
+msgid "Bids"
+msgstr "Candidatures"
+
+#. module: bf_labour_relations_employer
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_seniority_list_form
+msgid "Build the ranks"
+msgstr "Composer les rangs"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields.selection,name:bf_labour_relations_employer.selection__bf_labour_posting__kind__bump
+msgid "Bumping"
+msgstr "Supplantation"
+
+#. module: bf_labour_relations_employer
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_posting_search
+msgid "Bumps"
+msgstr "Supplantations"
+
+#. module: bf_labour_relations_employer
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_posting_form
+msgid "Cancel"
+msgstr "Annuler"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields.selection,name:bf_labour_relations_employer.selection__bf_labour_committee_meeting__state__cancelled
+#: model:ir.model.fields.selection,name:bf_labour_relations_employer.selection__bf_labour_posting__state__cancelled
+msgid "Cancelled"
+msgstr "Annulé"
+
+#. module: bf_labour_relations_employer
+#. odoo-python
+#: code:addons/bf_labour_relations_employer/models/posting.py:0
+msgid "Choose the selected bid before awarding."
+msgstr "Choisissez la candidature retenue avant d'octroyer."
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_posting__is_closed
+msgid "Closed"
+msgstr "Fermé"
+
+#. module: bf_labour_relations_employer
+#. odoo-python
+#: code:addons/bf_labour_relations_employer/models/committee.py:0
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee_meeting__committee_id
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_committee_form
+msgid "Committee"
+msgstr "Comité"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model,name:bf_labour_relations_employer.model_bf_labour_committee_meeting
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_committee_meeting_form
+msgid "Committee meeting"
+msgstr "Rencontre du comité"
+
+#. module: bf_labour_relations_employer
+#: model:ir.actions.act_window,name:bf_labour_relations_employer.action_committee_meeting
+#: model:ir.ui.menu,name:bf_labour_relations_employer.menu_committee_meeting
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_committee_meeting_list
+msgid "Committee meetings"
+msgstr "Rencontres du comité"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee_meeting__committee_unit_id
+msgid "Committee unit"
+msgstr "Unité du comité"
+
+#. module: bf_labour_relations_employer
+#: model:ir.actions.act_window,name:bf_labour_relations_employer.action_committee
+#: model:ir.ui.menu,name:bf_labour_relations_employer.menu_committee
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_committee_list
+msgid "Committees"
+msgstr "Comités"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee__company_id
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee_meeting__company_id
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_employer_scope__company_id
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_obligation__company_id
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_posting__company_id
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_posting_bid__company_id
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_seniority_list__company_id
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_seniority_list_line__company_id
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_obligation_search
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_posting_search
+msgid "Company"
+msgstr "Société"
+
+#. module: bf_labour_relations_employer
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_committee_form
+msgid "Company committee"
+msgstr "Comité de la société"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_seniority_list_line__contested
+msgid "Contested"
+msgstr "Contesté"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee__create_uid
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee_meeting__create_uid
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_obligation__create_uid
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_posting__create_uid
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_posting_bid__create_uid
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_seniority_list__create_uid
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_seniority_list_line__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee__create_date
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee_meeting__create_date
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_obligation__create_date
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_posting__create_date
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_posting_bid__create_date
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_seniority_list__create_date
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_seniority_list_line__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee_meeting__date
+msgid "Date"
+msgstr "Date"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_posting__date_posted
+msgid "Date posted"
+msgstr "Affiché le"
+
+#. module: bf_labour_relations_employer
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_obligation_list
+msgid "Days left"
+msgstr "Jours restants"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_obligation__days_to_due
+msgid "Days to deadline"
+msgstr "Jours avant l'échéance"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_obligation__date_due
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_obligation_search
+msgid "Deadline"
+msgstr "Échéance"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_posting__description
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_posting_form
+msgid "Description"
+msgstr "Description"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_dues_remittance__gap_amount
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_dues_remittance_line__has_gap
+msgid "Difference"
+msgstr "Écart"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee__display_name
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee_meeting__display_name
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_obligation__display_name
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_posting__display_name
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_posting_bid__display_name
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_seniority_list__display_name
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_seniority_list_line__display_name
+msgid "Display Name"
+msgstr "Nom d'affichage"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields.selection,name:bf_labour_relations_employer.selection__bf_labour_obligation__state__done
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_obligation_list
+msgid "Done"
+msgstr "Faite"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_obligation__date_done
+msgid "Done on"
+msgstr "Faite le"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields.selection,name:bf_labour_relations_employer.selection__bf_labour_posting__state__draft
+#: model:ir.model.fields.selection,name:bf_labour_relations_employer.selection__bf_labour_seniority_list__state__draft
+msgid "Draft"
+msgstr "Brouillon"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model,name:bf_labour_relations_employer.model_bf_labour_dues_remittance
+msgid "Dues remittance"
+msgstr "Remise de cotisations"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model,name:bf_labour_relations_employer.model_bf_labour_dues_remittance_line
+msgid "Dues remittance line"
+msgstr "Ligne de remise de cotisations"
+
+#. module: bf_labour_relations_employer
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_committee_form
+msgid "Employee representatives"
+msgstr "Représentation des salariés"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model,name:bf_labour_relations_employer.model_bf_labour_obligation
+msgid "Employer obligation"
+msgstr "Obligation de l'employeur"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee__employer_member_ids
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_committee_form
+msgid "Employer representatives"
+msgstr "Représentation patronale"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model,name:bf_labour_relations_employer.model_bf_labour_employer_scope
+msgid "Employer scope: unit or company"
+msgstr "Portée employeur : unité ou société"
+
+#. module: bf_labour_relations_employer
+#: model:ir.ui.menu,name:bf_labour_relations_employer.menu_employer
+msgid "Employer side"
+msgstr "Côté employeur"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_seniority_list__date_contest_end
+msgid "End of challenge period"
+msgstr "Fin du délai de contestation"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee__message_follower_ids
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee_meeting__message_follower_ids
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_obligation__message_follower_ids
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_posting__message_follower_ids
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_seniority_list__message_follower_ids
+msgid "Followers"
+msgstr "Abonnés"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee__message_partner_ids
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee_meeting__message_partner_ids
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_obligation__message_partner_ids
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_posting__message_partner_ids
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_seniority_list__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "Abonnés (Partenaires)"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_committee__company_id
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_committee_meeting__company_id
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_employer_scope__company_id
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_obligation__company_id
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_posting__company_id
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_posting_bid__company_id
+msgid ""
+"Follows the unit when there is one. Without a unit, it determines which "
+"company the record belongs to."
+msgstr ""
+"Suit l'unité quand il y en a une. Sans unité, c'est elle qui dit à quelle "
+"société l'objet appartient."
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_obligation__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "Icône Font Awesome par ex. fa-tasks"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee__cadence
+msgid "Frequency"
+msgstr "Cadence"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee_meeting__grievance_ids
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_committee_meeting_form
+msgid "Grievances discussed"
+msgstr "Griefs discutés"
+
+#. module: bf_labour_relations_employer
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_obligation_search
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_posting_search
+msgid "Group By"
+msgstr "Regrouper par"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee__has_message
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee_meeting__has_message
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_obligation__has_message
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_posting__has_message
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_seniority_list__has_message
+msgid "Has Message"
+msgstr "A un message"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields.selection,name:bf_labour_relations_employer.selection__bf_labour_committee_meeting__state__held
+msgid "Held"
+msgstr "Tenue"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee__id
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee_meeting__id
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_obligation__id
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_posting__id
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_posting_bid__id
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_seniority_list__id
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_seniority_list_line__id
+msgid "ID"
+msgstr "ID"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_obligation__activity_exception_icon
+msgid "Icon"
+msgstr "Icône"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_obligation__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "Icône pour indiquer une activité d'exception."
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_committee__message_needaction
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_committee_meeting__message_needaction
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_obligation__message_needaction
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_posting__message_needaction
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_seniority_list__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "Si coché, de nouveaux messages demandent votre attention."
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_committee__message_has_error
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_committee__message_has_sms_error
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_committee_meeting__message_has_error
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_committee_meeting__message_has_sms_error
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_obligation__message_has_error
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_obligation__message_has_sms_error
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_posting__message_has_error
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_posting__message_has_sms_error
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_seniority_list__message_has_error
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_seniority_list__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "Si coché, certains messages ont une erreur de livraison."
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_committee__unit_id
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_committee_meeting__committee_unit_id
+msgid ""
+"If left empty, it is a company committee, for example the health and safety "
+"committee of a non-unionized firm."
+msgstr ""
+"Laissée vide, c'est un comité de la société, par exemple le comité de santé "
+"et de sécurité d'une firme non syndiquée."
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_obligation__unit_id
+msgid ""
+"If left empty, the obligation applies to the whole company: posting of "
+"labour standards, harassment policy, pay equity."
+msgstr ""
+"Laissée vide, l'obligation vise toute la société : affichage des normes du "
+"travail, politique de harcèlement, équité salariale."
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_posting__unit_id
+msgid ""
+"If left empty, the posting is internal to the company: no seniority list "
+"applies, and the rank of the bids is entered by hand, if there is one."
+msgstr ""
+"Laissée vide, l'affichage est interne à la société : aucune liste "
+"d'ancienneté ne s'applique, et le rang des candidatures se saisit à la main "
+"s'il y en a un."
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_employer_scope__unit_id
+msgid ""
+"If left empty, the record applies to the whole company, unionized or not."
+msgstr "Laissée vide, l'objet vise toute la société, syndiquée ou non."
+
+#. module: bf_labour_relations_employer
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_posting_search
+msgid "Internal (no unit)"
+msgstr "Internes (sans unité)"
+
+#. module: bf_labour_relations_employer
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_posting_form
+msgid "Internal company posting"
+msgstr "Affichage interne à la société"
+
+#. module: bf_labour_relations_employer
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_posting_form
+msgid ""
+"Internal posting, no unit: no seniority list ranks the bids. Enter a rank or"
+" a date if your policy uses one; passing over the top-ranked bid will then "
+"require a written reason."
+msgstr ""
+"Affichage interne, sans unité : aucune liste d'ancienneté ne\n"
+"                        classe les candidatures. Saisissez un rang ou une date si\n"
+"                        votre politique en retient un ; écarter la candidature\n"
+"                        classée en tête demandera alors un motif écrit."
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee__message_is_follower
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee_meeting__message_is_follower
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_obligation__message_is_follower
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_posting__message_is_follower
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_seniority_list__message_is_follower
+msgid "Is Follower"
+msgstr "Est un abonné"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model,name:bf_labour_relations_employer.model_bf_labour_posting_bid
+msgid "Job bid"
+msgstr "Mise en candidature"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_posting__name
+msgid "Job position"
+msgstr "Poste"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model,name:bf_labour_relations_employer.model_bf_labour_posting
+#: model:ir.model.fields.selection,name:bf_labour_relations_employer.selection__bf_labour_posting__kind__posting
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_posting_form
+msgid "Job posting"
+msgstr "Affichage de poste"
+
+#. module: bf_labour_relations_employer
+#: model:ir.actions.server,name:bf_labour_relations_employer.cron_obligation_reminders_ir_actions_server
+msgid "Labour Relations: obligation reminders"
+msgstr "Relations de travail : rappels d'obligations"
+
+#. module: bf_labour_relations_employer
+#. odoo-python
+#: code:addons/bf_labour_relations_employer/models/committee.py:0
+#: model:ir.model,name:bf_labour_relations_employer.model_bf_labour_committee
+msgid "Labour relations committee"
+msgstr "Comité de relations de travail"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee__write_uid
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee_meeting__write_uid
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_obligation__write_uid
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_posting__write_uid
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_posting_bid__write_uid
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_seniority_list__write_uid
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_seniority_list_line__write_uid
+msgid "Last Updated by"
+msgstr "Dernière mise à jour par"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee__write_date
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee_meeting__write_date
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_obligation__write_date
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_posting__write_date
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_posting_bid__write_date
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_seniority_list__write_date
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_seniority_list_line__write_date
+msgid "Last Updated on"
+msgstr "Dernière mise à jour le"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee__last_meeting_date
+msgid "Last meeting"
+msgstr "Dernière rencontre"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_obligation__legal_basis
+msgid "Legal basis"
+msgstr "Fondement"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_dues_remittance__gap_line_count
+msgid "Lines with a difference"
+msgstr "Lignes en écart"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_seniority_list_line__list_id
+msgid "List"
+msgstr "Liste"
+
+#. module: bf_labour_relations_employer
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_obligation_form
+msgid "Mark as done"
+msgstr "Marquer faite"
+
+#. module: bf_labour_relations_employer
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_committee_meeting_form
+msgid "Mark as held"
+msgstr "Marquer tenue"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee__meeting_ids
+msgid "Meetings"
+msgstr "Rencontres"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee__message_has_error
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee_meeting__message_has_error
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_obligation__message_has_error
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_posting__message_has_error
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_seniority_list__message_has_error
+msgid "Message Delivery error"
+msgstr "Erreur d'envoi du message"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee__message_ids
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee_meeting__message_ids
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_obligation__message_ids
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_posting__message_ids
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_seniority_list__message_ids
+msgid "Messages"
+msgstr "Messages"
+
+#. module: bf_labour_relations_employer
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_obligation_search
+msgid "Mine"
+msgstr "Les miennes"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee_meeting__minutes
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_committee_meeting_form
+msgid "Minutes"
+msgstr "Compte rendu"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields.selection,name:bf_labour_relations_employer.selection__bf_labour_committee__cadence__monthly
+#: model:ir.model.fields.selection,name:bf_labour_relations_employer.selection__bf_labour_obligation__recurrence__monthly
+msgid "Monthly"
+msgstr "Mensuelle"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_obligation__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "Échéance de mon activité"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee__name
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_seniority_list__name
+msgid "Name"
+msgstr "Nom"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_obligation__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "Échéance de la prochaine activité"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_obligation__activity_summary
+msgid "Next Activity Summary"
+msgstr "Résumé de l'activité suivante"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_obligation__activity_type_id
+msgid "Next Activity Type"
+msgstr "Type d'activités à venir"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee__next_expected_date
+msgid "Next expected"
+msgstr "Prochaine attendue"
+
+#. module: bf_labour_relations_employer
+#: model_terms:ir.actions.act_window,help:bf_labour_relations_employer.action_obligation
+msgid "No obligation recorded"
+msgstr "Aucune obligation enregistrée"
+
+#. module: bf_labour_relations_employer
+#: model_terms:ir.actions.act_window,help:bf_labour_relations_employer.action_seniority_list
+msgid "No posted list"
+msgstr "Aucune liste affichée"
+
+#. module: bf_labour_relations_employer
+#: model_terms:ir.actions.act_window,help:bf_labour_relations_employer.action_posting
+msgid "No posting"
+msgstr "Aucun affichage"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields.selection,name:bf_labour_relations_employer.selection__bf_labour_committee__cadence__none
+msgid "No set frequency"
+msgstr "Sans cadence fixée"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields.selection,name:bf_labour_relations_employer.selection__bf_labour_obligation__state__waived
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_obligation_form
+msgid "Not applicable"
+msgstr "Sans objet"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields.selection,name:bf_labour_relations_employer.selection__bf_labour_posting_bid__state__ineligible
+msgid "Not eligible"
+msgstr "Non admissible"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_obligation__note
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_seniority_list__note
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_obligation_form
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_seniority_list_form
+msgid "Note"
+msgstr "Note"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee__message_needaction_counter
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee_meeting__message_needaction_counter
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_obligation__message_needaction_counter
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_posting__message_needaction_counter
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_seniority_list__message_needaction_counter
+msgid "Number of Actions"
+msgstr "Nombre d'actions"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_posting__bid_count
+msgid "Number of bids"
+msgstr "Nombre de candidatures"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee__message_has_error_counter
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee_meeting__message_has_error_counter
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_obligation__message_has_error_counter
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_posting__message_has_error_counter
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_seniority_list__message_has_error_counter
+msgid "Number of errors"
+msgstr "Nombre d'erreurs"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_committee__message_needaction_counter
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_committee_meeting__message_needaction_counter
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_obligation__message_needaction_counter
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_posting__message_needaction_counter
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_seniority_list__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "Nombre de messages nécessitant une action"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_committee__message_has_error_counter
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_committee_meeting__message_has_error_counter
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_obligation__message_has_error_counter
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_posting__message_has_error_counter
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_seniority_list__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "Nombre de messages avec des erreurs d'envoi"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_obligation__name
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_obligation_form
+msgid "Obligation"
+msgstr "Obligation"
+
+#. module: bf_labour_relations_employer
+#: model:ir.actions.act_window,name:bf_labour_relations_employer.action_obligation
+#: model:ir.ui.menu,name:bf_labour_relations_employer.menu_obligation
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_obligation_list
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_obligation_search
+msgid "Obligations"
+msgstr "Obligations"
+
+#. module: bf_labour_relations_employer
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_obligation_search
+msgid "Obligations with a unit"
+msgstr "Rattachées à une unité"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_posting__job_id
+msgid "Odoo job position"
+msgstr "Poste Odoo"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_seniority_list__date_contest_end
+msgid ""
+"Once this time limit has passed, the agreement usually makes the ranks "
+"final. The module does not compute it: it is written in the agreement, and "
+"it varies."
+msgstr ""
+"Passé ce délai, la convention rend habituellement les rangs définitifs. Le "
+"module ne le calcule pas : il est écrit dans la convention, et il varie."
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields.selection,name:bf_labour_relations_employer.selection__bf_labour_obligation__recurrence__none
+msgid "One-time"
+msgstr "Ponctuelle"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields.selection,name:bf_labour_relations_employer.selection__bf_labour_posting__state__open
+msgid "Open"
+msgstr "Ouvert"
+
+#. module: bf_labour_relations_employer
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_posting_form
+msgid "Open bidding"
+msgstr "Ouvrir"
+
+#. module: bf_labour_relations_employer
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_posting_search
+msgid "Open postings"
+msgstr "Ouverts"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee__is_overdue
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_obligation__is_late
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_obligation_search
+msgid "Overdue"
+msgstr "En retard"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_committee__union_member_ids
+msgid ""
+"Partners, not employees: an outside union adviser often sits on the "
+"committee. Without a unit, the employees' representatives, whom they choose "
+"themselves."
+msgstr ""
+"Des partenaires, pas des employés : un conseiller syndical externe siège "
+"souvent au comité. Sans unité, la représentation des salariés, qu'ils "
+"désignent eux-mêmes."
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_seniority_list__headcount
+msgid "People"
+msgstr "Personnes"
+
+#. module: bf_labour_relations_employer
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_remittance_form_employer
+msgid "Per rule"
+msgstr "Selon la règle"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_posting_bid__employee_id
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_seniority_list_line__employee_id
+msgid "Person"
+msgstr "Personne"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields.selection,name:bf_labour_relations_employer.selection__bf_labour_committee_meeting__state__planned
+msgid "Planned"
+msgstr "Prévue"
+
+#. module: bf_labour_relations_employer
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_seniority_list_form
+msgid "Post"
+msgstr "Afficher"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields.selection,name:bf_labour_relations_employer.selection__bf_labour_seniority_list__state__posted
+msgid "Posted"
+msgstr "Affichée"
+
+#. module: bf_labour_relations_employer
+#: model:ir.ui.menu,name:bf_labour_relations_employer.menu_seniority_list
+msgid "Posted lists"
+msgstr "Listes affichées"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_seniority_list__date_posted
+msgid "Posted on"
+msgstr "Affichée le"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model,name:bf_labour_relations_employer.model_bf_labour_seniority_list
+msgid "Posted seniority list"
+msgstr "Liste d'ancienneté affichée"
+
+#. module: bf_labour_relations_employer
+#: model:ir.actions.act_window,name:bf_labour_relations_employer.action_seniority_list
+msgid "Posted seniority lists"
+msgstr "Listes d'ancienneté affichées"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_posting_bid__posting_id
+msgid "Posting"
+msgstr "Affichage"
+
+#. module: bf_labour_relations_employer
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_posting_list
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_posting_search
+msgid "Postings"
+msgstr "Affichages"
+
+#. module: bf_labour_relations_employer
+#: model:ir.actions.act_window,name:bf_labour_relations_employer.action_posting
+#: model:ir.ui.menu,name:bf_labour_relations_employer.menu_posting
+msgid "Postings and movements"
+msgstr "Affichages et mouvements"
+
+#. module: bf_labour_relations_employer
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_posting_search
+msgid "Postings with a unit"
+msgstr "Rattachés à une unité"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_obligation__reminder_posted
+msgid ""
+"Prevents the scheduled action from posting the same activity again on every "
+"run."
+msgstr ""
+"Empêche le traitement planifié de reposer la même activité à chaque passage."
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields.selection,name:bf_labour_relations_employer.selection__bf_labour_committee__cadence__quarterly
+#: model:ir.model.fields.selection,name:bf_labour_relations_employer.selection__bf_labour_obligation__recurrence__quarterly
+msgid "Quarterly"
+msgstr "Trimestrielle"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_seniority_list_line__rank
+msgid "Rank"
+msgstr "Rang"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_posting_bid__seniority_rank
+msgid "Rank at time of posting"
+msgstr "Rang au moment de l'affichage"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_seniority_list__line_ids
+msgid "Ranks"
+msgstr "Rangs"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_posting_bid__ineligibility_reason
+msgid "Reason for ineligibility"
+msgstr "Motif de non-admissibilité"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_posting__award_reason
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_posting_form
+msgid "Reason for the award"
+msgstr "Motif de l'octroi"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields.selection,name:bf_labour_relations_employer.selection__bf_labour_posting__kind__recall
+msgid "Recall"
+msgstr "Rappel"
+
+#. module: bf_labour_relations_employer
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_posting_search
+msgid "Recalls"
+msgstr "Rappels"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_obligation__recurrence
+msgid "Recurrence"
+msgstr "Récurrence"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_posting__seniority_list_id
+msgid "Reference seniority list"
+msgstr "Liste d'ancienneté de référence"
+
+#. module: bf_labour_relations_employer
+#: model_terms:ir.actions.act_window,help:bf_labour_relations_employer.action_posting
+msgid ""
+"Regular posting, bumping, recall: three different doors to the same "
+"position, which do not follow the same rules. The rank that decides is the "
+"one on the day of the posting."
+msgstr ""
+"Affichage ordinaire, supplantation, rappel : trois portes différentes\n"
+"               vers le même poste, qui n'obéissent pas aux mêmes règles. Le rang qui\n"
+"               décide est celui du jour de l'affichage."
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_obligation__reminder_days
+msgid "Reminder (days before)"
+msgstr "Rappel (jours avant)"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_obligation__reminder_posted
+msgid "Reminder posted"
+msgstr "Rappel posé"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_posting__award_reason
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_posting_form
+msgid ""
+"Required when the position is not awarded to the most senior bid. This is "
+"the text that is reread in a grievance."
+msgstr ""
+"Obligatoire quand le poste n'est pas octroyé à la candidature la plus "
+"ancienne. C'est ce texte qui se relit en grief."
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_obligation__responsible_id
+msgid "Responsible"
+msgstr "Responsable"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_obligation__activity_user_id
+msgid "Responsible User"
+msgstr "Utilisateur responsable"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee__message_has_sms_error
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee_meeting__message_has_sms_error
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_obligation__message_has_sms_error
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_posting__message_has_sms_error
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_seniority_list__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "Erreur d'envoi SMS"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_posting__awarded_bid_id
+msgid "Selected bid"
+msgstr "Candidature retenue"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields.selection,name:bf_labour_relations_employer.selection__bf_labour_committee__cadence__semiannual
+#: model:ir.model.fields.selection,name:bf_labour_relations_employer.selection__bf_labour_obligation__recurrence__semiannual
+msgid "Semi-annual"
+msgstr "Semestrielle"
+
+#. module: bf_labour_relations_employer
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_obligation_form
+msgid "Send the seniority list to the union"
+msgstr "Transmettre la liste d'ancienneté au syndicat"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_seniority_list_line__seniority_date
+msgid "Seniority date"
+msgstr "Date d'ancienneté"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_posting_bid__seniority_date
+msgid "Seniority date used"
+msgstr "Date d'ancienneté retenue"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_seniority_list_line__seniority_hours
+msgid "Seniority hours"
+msgstr "Heures d'ancienneté"
+
+#. module: bf_labour_relations_employer
+#. odoo-python
+#: code:addons/bf_labour_relations_employer/models/seniority_list.py:0
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_seniority_list_form
+msgid "Seniority list"
+msgstr "Liste d'ancienneté"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model,name:bf_labour_relations_employer.model_bf_labour_seniority_list_line
+msgid "Seniority list rank"
+msgstr "Rang de liste d'ancienneté"
+
+#. module: bf_labour_relations_employer
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_seniority_list_list
+msgid "Seniority lists"
+msgstr "Listes d'ancienneté"
+
+#. module: bf_labour_relations_employer
+#. odoo-python
+#: code:addons/bf_labour_relations_employer/models/posting.py:0
+msgid "Setting aside a bid requires a written reason."
+msgstr "Écarter une candidature demande un motif écrit."
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee_meeting__state
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_obligation__state
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_posting__state
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_posting_bid__state
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_seniority_list__state
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_seniority_list_line__state
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_obligation_search
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_posting_search
+msgid "Status"
+msgstr "État"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_obligation__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+"Statut basé sur les activités\n"
+"En retard : la date d'échéance est déjà dépassée\n"
+"Aujourd'hui : la date d'activité est aujourd'hui\n"
+"Planifiée : activités futures"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee_meeting__name
+msgid "Subject"
+msgstr "Objet"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields.selection,name:bf_labour_relations_employer.selection__bf_labour_posting_bid__state__submitted
+msgid "Submitted"
+msgstr "Déposée"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_posting_bid__date_bid
+msgid "Submitted on"
+msgstr "Déposée le"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields.selection,name:bf_labour_relations_employer.selection__bf_labour_seniority_list__state__superseded
+msgid "Superseded"
+msgstr "Remplacée"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_seniority_list__superseded_by_id
+msgid "Superseded by"
+msgstr "Remplacée par"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_posting_bid__seniority_date
+msgid ""
+"Taken from the list or the unit membership when the posting concerns a unit."
+" Without a unit, the one the employer uses, entered by hand."
+msgstr ""
+"Reprise de la liste ou de l'appartenance quand l'affichage vise une unité. "
+"Sans unité, celle que l'employeur retient, saisie à la main."
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_posting_bid__seniority_rank
+msgid ""
+"Taken from the reference posted list when the posting concerns a unit. Zero "
+"if the person was not on it. Without a unit, it is entered by hand, or stays"
+" at zero."
+msgstr ""
+"Repris de la liste affichée de référence quand l'affichage vise une unité. "
+"Zéro si la personne n'y figurait pas. Sans unité, il se saisit à la main, ou"
+" reste à zéro."
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_obligation__legal_basis
+msgid ""
+"The act, regulation or policy that imposes it when it is not an agreement, "
+"for example “Act respecting labour standards, s. 81.19”."
+msgstr ""
+"La loi, le règlement ou la politique qui l'impose quand ce n'est pas une "
+"convention, par exemple « Loi sur les normes du travail, art. 81.19 »."
+
+#. module: bf_labour_relations_employer
+#. odoo-python
+#: code:addons/bf_labour_relations_employer/models/obligation.py:0
+msgid ""
+"The agreement cited is not the one of this obligation's unit. Without a "
+"unit, cite the legal basis instead (act, regulation, policy)."
+msgstr ""
+"La convention citée n'est pas celle de l'unité de cette obligation. Sans "
+"unité, citez plutôt le fondement (loi, règlement, politique)."
+
+#. module: bf_labour_relations_employer
+#. odoo-python
+#: code:addons/bf_labour_relations_employer/models/posting.py:0
+msgid "The bid closing date precedes the posting."
+msgstr "La fermeture des mises en candidature précède l'affichage."
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_seniority_list__reference_date
+msgid ""
+"The date on which seniority is fixed. It is not necessarily the day of "
+"posting."
+msgstr ""
+"La date à laquelle l'ancienneté est arrêtée. Ce n'est pas forcément le jour "
+"de l'affichage."
+
+#. module: bf_labour_relations_employer
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_obligation_form
+msgid "The deadline has passed."
+msgstr "L'échéance est passée."
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_seniority_list_line__membership_id
+msgid ""
+"The original link, to trace back to the record. The date shown here is the "
+"one on the day of posting, not today's."
+msgstr ""
+"Le lien d'origine, pour remonter au dossier. La date ci-contre est celle du "
+"jour de l'affichage, pas celle d'aujourd'hui."
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_dues_remittance_line__base_amount
+msgid ""
+"The pay or hours for the period, taken from the payroll system. It is the "
+"only data the module cannot produce."
+msgstr ""
+"Le salaire ou les heures de la période, repris du système de paie. C'est la "
+"seule donnée que le module ne peut pas produire."
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_obligation__responsible_id
+msgid "The person the reminder activity is assigned to."
+msgstr "La personne sur qui l'activité de rappel est posée."
+
+#. module: bf_labour_relations_employer
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_committee_form
+msgid ""
+"The planned frequency is no longer being met: the last meeting held was more"
+" than one period ago."
+msgstr ""
+"La cadence prévue n'est plus tenue : la dernière rencontre\n"
+"                        tenue remonte à plus d'une période."
+
+#. module: bf_labour_relations_employer
+#. odoo-python
+#: code:addons/bf_labour_relations_employer/models/posting.py:0
+msgid ""
+"The position is awarded to %(retenue)s although %(devant)s is ranked ahead "
+"according to the rank or date entered. Write the reason: this is the text "
+"that will be reread if the decision is challenged."
+msgstr ""
+"Le poste est octroyé à %(retenue)s alors que %(devant)s est classée devant "
+"selon le rang ou la date saisis. Écrivez le motif : c'est ce texte qu'on "
+"relira si la décision est contestée."
+
+#. module: bf_labour_relations_employer
+#. odoo-python
+#: code:addons/bf_labour_relations_employer/models/posting.py:0
+msgid ""
+"The position is awarded to %(retenue)s although %(plus_ancienne)s has more "
+"seniority. Write the reason: this is the text that is reread in a grievance."
+msgstr ""
+"Le poste est octroyé à %(retenue)s alors que %(plus_ancienne)s est plus "
+"ancienne. Écrivez le motif : c'est ce texte qui se relit en grief."
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_posting__seniority_list_id
+msgid "The posted list that is authoritative for ranking the bids."
+msgstr "La liste affichée qui fait foi pour classer les candidatures."
+
+#. module: bf_labour_relations_employer
+#. odoo-python
+#: code:addons/bf_labour_relations_employer/models/posting.py:0
+msgid "The reference seniority list is not the one of this posting's unit."
+msgstr ""
+"La liste d'ancienneté de référence n'est pas celle de l'unité de cet "
+"affichage."
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_committee_meeting__grievance_ids
+msgid "The same grievance as in the base module, not a copy."
+msgstr "Le même grief que celui du socle, pas une copie."
+
+#. module: bf_labour_relations_employer
+#. odoo-python
+#: code:addons/bf_labour_relations_employer/models/posting.py:0
+msgid "The selected bid does not belong to this posting."
+msgstr "La candidature retenue n'appartient pas à cet affichage."
+
+#. module: bf_labour_relations_employer
+#. odoo-python
+#: code:addons/bf_labour_relations_employer/models/scope.py:0
+msgid ""
+"The unit “%(unite)s” belongs to %(sienne)s, not to %(autre)s. A record "
+"attached to a unit lives in the unit's company; without a unit, it applies "
+"to the chosen company."
+msgstr ""
+"L'unité « %(unite)s » appartient à %(sienne)s, pas à %(autre)s. Un objet "
+"rattaché à une unité vit dans la société de l'unité ; sans unité, il vise la"
+" société choisie."
+
+#. module: bf_labour_relations_employer
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_obligation_form
+msgid "The whole company"
+msgstr "Toute la société"
+
+#. module: bf_labour_relations_employer
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_seniority_list_form
+msgid ""
+"This list is posted: it is a snapshot, it can no longer be rebuilt. An error"
+" is corrected by posting a corrected, dated list, which leaves a trace of "
+"the correction."
+msgstr ""
+"Cette liste est affichée : c'est une photo, elle ne se recompose\n"
+"                        plus. Une erreur se corrige en affichant une liste corrigée et\n"
+"                        datée, ce qui laisse la trace de la correction."
+
+#. module: bf_labour_relations_employer
+#. odoo-python
+#: code:addons/bf_labour_relations_employer/models/seniority_list.py:0
+msgid ""
+"This list is posted: its ranks can no longer be changed. An error is "
+"corrected by posting a corrected, dated list, which leaves a trace of the "
+"correction."
+msgstr ""
+"Cette liste est affichée : ses rangs ne se modifient plus. Une erreur se "
+"corrige en affichant une liste corrigée et datée, ce qui laisse la trace de "
+"la correction."
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.constraint,message:bf_labour_relations_employer.constraint_bf_labour_posting_bid_one_bid_per_person
+msgid "This person has already submitted a bid on this posting."
+msgstr "Cette personne a déjà déposé une candidature sur cet affichage."
+
+#. module: bf_labour_relations_employer
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_posting_form
+msgid "Title of the posted position"
+msgstr "Titre du poste affiché"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields.selection,name:bf_labour_relations_employer.selection__bf_labour_obligation__state__pending
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_obligation_search
+msgid "To do"
+msgstr "À faire"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_dues_remittance__base_total
+msgid "Total basis"
+msgstr "Assiette totale"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_dues_remittance__computed_total
+msgid "Total per rule"
+msgstr "Total selon la règle"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_posting__kind
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_posting_search
+msgid "Type"
+msgstr "Nature"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_obligation__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "Type d'activité d'exception enregistrée."
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee__union_member_ids
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_committee_form
+msgid "Union representatives"
+msgstr "Représentation syndicale"
+
+#. module: bf_labour_relations_employer
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_obligation_search
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_posting_search
+msgid "Unit"
+msgstr "Unité"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_seniority_list_line__membership_id
+msgid "Unit membership"
+msgstr "Appartenance"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee__website_message_ids
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_committee_meeting__website_message_ids
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_obligation__website_message_ids
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_posting__website_message_ids
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_seniority_list__website_message_ids
+msgid "Website Messages"
+msgstr "Messages du site web"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_committee__website_message_ids
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_committee_meeting__website_message_ids
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_obligation__website_message_ids
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_posting__website_message_ids
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_seniority_list__website_message_ids
+msgid "Website communication history"
+msgstr "Historique de communication du site web"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,field_description:bf_labour_relations_employer.field_bf_labour_obligation__description
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_obligation_form
+msgid "What must be done"
+msgstr "Ce qu'il faut faire"
+
+#. module: bf_labour_relations_employer
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_obligation_form
+msgid "What requires it"
+msgstr "Ce qui l'impose"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_dues_remittance_line__computed_amount
+msgid "What the agreement's rule would collect on this basis."
+msgstr "Ce que la règle de la convention prélèverait sur cette assiette."
+
+#. module: bf_labour_relations_employer
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_obligation_form
+msgid "When, and who"
+msgstr "Quand, et qui"
+
+#. module: bf_labour_relations_employer
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_employer.view_obligation_search
+msgid "Whole company (no unit)"
+msgstr "Toute la société (sans unité)"
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields.selection,name:bf_labour_relations_employer.selection__bf_labour_posting_bid__state__withdrawn
+msgid "Withdrawn"
+msgstr "Retirée"
+
+#. module: bf_labour_relations_employer
+#: model_terms:ir.actions.act_window,help:bf_labour_relations_employer.action_obligation
+msgid ""
+"Without a unit, the obligation applies to the whole company, unionized or "
+"not: posting of labour standards, harassment policy, pay equity."
+msgstr ""
+"Sans unité, l'obligation vise toute la société, syndiquée ou non :\n"
+"               affichage des normes du travail, politique de harcèlement, équité\n"
+"               salariale."
+
+#. module: bf_labour_relations_employer
+#: model:ir.model.fields,help:bf_labour_relations_employer.field_bf_labour_obligation__reminder_days
+msgid "Zero means no reminder, not a reminder on the same day."
+msgstr "Zéro veut dire aucun rappel, pas un rappel le jour même."
+
+#. module: bf_labour_relations_employer
+#: model:ir.module.module,shortdesc:base.module_bf_labour_relations_employer
+msgid "Labour Relations: employer side"
+msgstr "Relations de travail : côté employeur"
+
+#. module: bf_labour_relations_employer
+#: model:ir.module.module,summary:base.module_bf_labour_relations_employer
+msgid ""
+"Obligations and reminders, posted seniority list, job postings and "
+"movements, remittance preparation, committee"
+msgstr ""
+"Obligations et rappels, liste d'ancienneté affichée, affichages de poste et "
+"mouvements, préparation de la remise, comité"

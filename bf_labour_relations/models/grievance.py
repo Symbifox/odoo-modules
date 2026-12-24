@@ -22,96 +22,95 @@ class Grievance(models.Model):
     """
 
     _name = "bf.labour.grievance"
-    _description = "Grief"
+    _description = "Grievance"
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _order = "date_filed desc, id desc"
 
     name = fields.Char(
-        string="Numéro", required=True, copy=False, readonly=True,
-        default=lambda self: _("Nouveau"), index=True,
+        string="Number", required=True, copy=False, readonly=True,
+        default=lambda self: _("New"), index=True,
     )
     unit_id = fields.Many2one(
-        "bf.labour.unit", string="Unité de négociation", required=True,
+        "bf.labour.unit", string="Bargaining unit", required=True,
         ondelete="restrict", index=True, tracking=True,
     )
     company_id = fields.Many2one(
-        "res.company", string="Société", related="unit_id.company_id",
+        "res.company", string="Company", related="unit_id.company_id",
         store=True, readonly=True, index=True,
     )
     union_id = fields.Many2one(
-        "bf.labour.union", string="Syndicat", related="unit_id.union_id",
+        "bf.labour.union", string="Union", related="unit_id.union_id",
         store=True, readonly=True,
     )
     agreement_id = fields.Many2one(
-        "bf.labour.agreement", string="Convention invoquée",
+        "bf.labour.agreement", string="Agreement invoked",
         ondelete="restrict", tracking=True,
-        help="Celle qui était en vigueur à la date des faits, pas celle "
-             "d'aujourd'hui.",
+        help="The one in force on the date of the events, not today's.",
     )
     article_id = fields.Many2one(
-        "bf.labour.agreement.article", string="Article invoqué",
+        "bf.labour.agreement.article", string="Article invoked",
         ondelete="restrict", domain="[('agreement_id', '=', agreement_id)]",
     )
 
     kind = fields.Selection(
         [
-            ("individual", "Individuel"),
-            ("group", "De groupe"),
-            ("union", "Syndical"),
-            ("employer", "Patronal"),
+            ("individual", "Individual"),
+            ("group", "Group"),
+            ("union", "Union grievance"),
+            ("employer", "Employer grievance"),
         ],
-        string="Nature", required=True, default="individual", tracking=True,
-        help="Un grief patronal est déposé par l'employeur contre le syndicat. "
-             "Le modèle le prévoit parce qu'il existe.",
+        string="Type", required=True, default="individual", tracking=True,
+        help="An employer grievance is filed by the employer against the "
+             "union. The model provides for it because it exists.",
     )
     claimant_side = fields.Selection(
-        [("union", "Partie syndicale"), ("employer", "Partie patronale")],
-        string="Partie plaignante", compute="_compute_claimant_side", store=True,
+        [("union", "Union side"), ("employer", "Employer side")],
+        string="Grieving party", compute="_compute_claimant_side", store=True,
     )
     employee_ids = fields.Many2many(
         "hr.employee", "bf_labour_grievance_employee_rel", "grievance_id", "employee_id",
-        string="Personnes visées",
-        help="Vide pour un grief syndical ou patronal, qui ne vise personne en "
-             "particulier.",
+        string="People concerned",
+        help="Empty for a union or employer grievance, which concerns no "
+             "one in particular.",
     )
-    subject = fields.Char(string="Objet", required=True, tracking=True)
-    description = fields.Html(string="Exposé", sanitize=True)
-    remedy_sought = fields.Text(string="Correctif demandé")
+    subject = fields.Char(string="Subject", required=True, tracking=True)
+    description = fields.Html(string="Statement", sanitize=True)
+    remedy_sought = fields.Text(string="Remedy sought")
 
     date_event = fields.Date(
-        string="Date des faits", tracking=True,
-        help="Celle qui fait courir le délai de dépôt.",
+        string="Date of the events", tracking=True,
+        help="The date from which the filing time limit runs.",
     )
     date_filed = fields.Date(
-        string="Date de dépôt", default=fields.Date.context_today, tracking=True,
+        string="Filing date", default=fields.Date.context_today, tracking=True,
     )
     state = fields.Selection(
         [
-            ("draft", "Brouillon"),
-            ("filed", "Déposé"),
-            ("in_progress", "En traitement"),
-            ("arbitration", "En arbitrage"),
-            ("settled", "Réglé"),
-            ("withdrawn", "Retiré"),
-            ("rejected", "Rejeté"),
+            ("draft", "Draft"),
+            ("filed", "Filed"),
+            ("in_progress", "In progress"),
+            ("arbitration", "In arbitration"),
+            ("settled", "Settled"),
+            ("withdrawn", "Withdrawn"),
+            ("rejected", "Rejected"),
         ],
-        string="État", default="draft", required=True, tracking=True,
+        string="Status", default="draft", required=True, tracking=True,
     )
-    outcome = fields.Text(string="Règlement")
-    date_closed = fields.Date(string="Date de clôture", readonly=True, copy=False)
+    outcome = fields.Text(string="Outcome")
+    date_closed = fields.Date(string="Closing date", readonly=True, copy=False)
 
     step_ids = fields.One2many(
-        "bf.labour.grievance.step", "grievance_id", string="Étapes",
+        "bf.labour.grievance.step", "grievance_id", string="Steps",
     )
 
     next_deadline = fields.Date(
-        string="Prochaine échéance", compute="_compute_next_deadline", store=True,
-        help="La première échéance encore ouverte parmi les étapes.",
+        string="Next deadline", compute="_compute_next_deadline", store=True,
+        help="The earliest deadline still open among the steps.",
     )
     # ⚠️ NON stocké : « en retard » se juge contre aujourd'hui.
-    is_late = fields.Boolean(string="En retard", compute="_compute_is_late")
+    is_late = fields.Boolean(string="Overdue", compute="_compute_is_late")
     days_to_deadline = fields.Integer(
-        string="Jours avant l'échéance", compute="_compute_is_late",
+        string="Days to deadline", compute="_compute_is_late",
     )
 
     @api.model
@@ -121,10 +120,10 @@ class Grievance(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
-            if vals.get("name", _("Nouveau")) == _("Nouveau"):
+            if vals.get("name", _("New")) == _("New"):
                 vals["name"] = self.env["ir.sequence"].next_by_code(
                     "bf.labour.grievance"
-                ) or _("Nouveau")
+                ) or _("New")
         return super().create(vals_list)
 
     @api.depends("kind")
@@ -160,8 +159,8 @@ class Grievance(models.Model):
             if grievance.date_event and grievance.date_filed:
                 if grievance.date_filed < grievance.date_event:
                     raise ValidationError(_(
-                        "Un grief ne se dépose pas avant les faits qu'il "
-                        "conteste."
+                        "A grievance cannot be filed before the events it "
+                        "contests."
                     ))
 
     @api.constrains("agreement_id", "unit_id")
@@ -169,7 +168,7 @@ class Grievance(models.Model):
         for grievance in self:
             if grievance.agreement_id and grievance.agreement_id.unit_id != grievance.unit_id:
                 raise ValidationError(_(
-                    "La convention invoquée appartient à une autre unité."
+                    "The agreement invoked belongs to another unit."
                 ))
 
     @api.onchange("unit_id")
@@ -226,50 +225,50 @@ class GrievanceStep(models.Model):
     """
 
     _name = "bf.labour.grievance.step"
-    _description = "Étape de grief"
+    _description = "Grievance step"
     _order = "grievance_id, sequence, id"
 
-    sequence = fields.Integer(string="Séquence", default=10)
+    sequence = fields.Integer(string="Sequence", default=10)
     grievance_id = fields.Many2one(
-        "bf.labour.grievance", string="Grief", required=True,
+        "bf.labour.grievance", string="Grievance", required=True,
         ondelete="cascade", index=True,
     )
     company_id = fields.Many2one(
-        "res.company", string="Société", related="grievance_id.company_id",
+        "res.company", string="Company", related="grievance_id.company_id",
         store=True, readonly=True, index=True,
     )
     name = fields.Char(
-        string="Étape", required=True,
-        help="Telle que la convention la nomme, par exemple « Première étape, "
-             "supérieur immédiat ».",
+        string="Step", required=True,
+        help="As the agreement names it, for example “First step, "
+             "immediate supervisor”.",
     )
-    responsible_id = fields.Many2one("res.users", string="Responsable")
+    responsible_id = fields.Many2one("res.users", string="Responsible")
     date_start = fields.Date(
-        string="Début", required=True, default=fields.Date.context_today,
+        string="Start", required=True, default=fields.Date.context_today,
     )
     delay_days = fields.Integer(
-        string="Délai (jours)", default=0,
-        help="Le délai que la convention accorde à cette étape. Zéro veut dire "
-             "qu'elle n'en impose aucun, pas que l'échéance est aujourd'hui.",
+        string="Time limit (days)", default=0,
+        help="The time limit the agreement grants for this step. Zero "
+             "means it imposes none, not that the deadline is today.",
     )
     deadline = fields.Date(
-        string="Échéance", compute="_compute_deadline", store=True, readonly=False,
-        help="Calculée depuis le début et le délai, modifiable si la partie "
-             "adverse a accordé une prolongation.",
+        string="Deadline", compute="_compute_deadline", store=True, readonly=False,
+        help="Computed from the start date and the time limit; can be "
+             "changed if the other party has granted an extension.",
     )
-    date_done = fields.Date(string="Réglée le")
+    date_done = fields.Date(string="Done on")
     state = fields.Selection(
         [
-            ("pending", "En cours"),
-            ("done", "Faite"),
-            ("cancelled", "Sans objet"),
+            ("pending", "Ongoing"),
+            ("done", "Done"),
+            ("cancelled", "Not applicable"),
         ],
-        string="État", default="pending", required=True,
+        string="Status", default="pending", required=True,
     )
-    answer = fields.Text(string="Réponse reçue")
+    answer = fields.Text(string="Answer received")
 
     # ⚠️ NON stocké : contre aujourd'hui.
-    is_late = fields.Boolean(string="En retard", compute="_compute_is_late")
+    is_late = fields.Boolean(string="Overdue", compute="_compute_is_late")
 
     @api.depends("date_start", "delay_days")
     def _compute_deadline(self):

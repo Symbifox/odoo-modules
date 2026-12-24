@@ -16,49 +16,49 @@ class SeniorityList(models.Model):
     """
 
     _name = "bf.labour.seniority.list"
-    _description = "Liste d'ancienneté affichée"
+    _description = "Posted seniority list"
     _inherit = ["mail.thread"]
     _order = "date_posted desc, id desc"
 
     name = fields.Char(
-        string="Nom", compute="_compute_name", store=True, readonly=False,
+        string="Name", compute="_compute_name", store=True, readonly=False,
     )
     unit_id = fields.Many2one(
-        "bf.labour.unit", string="Unité de négociation", required=True,
+        "bf.labour.unit", string="Bargaining unit", required=True,
         ondelete="cascade", index=True, tracking=True,
     )
     company_id = fields.Many2one(
-        "res.company", string="Société", related="unit_id.company_id",
+        "res.company", string="Company", related="unit_id.company_id",
         store=True, readonly=True, index=True,
     )
     reference_date = fields.Date(
-        string="En date du", required=True, default=fields.Date.context_today,
-        help="La date à laquelle l'ancienneté est arrêtée. Ce n'est pas "
-             "forcément le jour de l'affichage.",
+        string="As of", required=True, default=fields.Date.context_today,
+        help="The date on which seniority is fixed. It is not necessarily "
+             "the day of posting.",
     )
-    date_posted = fields.Date(string="Affichée le", readonly=True, copy=False, tracking=True)
+    date_posted = fields.Date(string="Posted on", readonly=True, copy=False, tracking=True)
     date_contest_end = fields.Date(
-        string="Fin du délai de contestation", tracking=True,
-        help="Passé ce délai, la convention rend habituellement les rangs "
-             "définitifs. Le module ne le calcule pas : il est écrit dans la "
-             "convention, et il varie.",
+        string="End of challenge period", tracking=True,
+        help="Once this time limit has passed, the agreement usually "
+             "makes the ranks final. The module does not compute it: it "
+             "is written in the agreement, and it varies.",
     )
     state = fields.Selection(
         [
-            ("draft", "Brouillon"),
-            ("posted", "Affichée"),
-            ("superseded", "Remplacée"),
+            ("draft", "Draft"),
+            ("posted", "Posted"),
+            ("superseded", "Superseded"),
         ],
-        string="État", default="draft", required=True, tracking=True,
+        string="Status", default="draft", required=True, tracking=True,
     )
     superseded_by_id = fields.Many2one(
-        "bf.labour.seniority.list", string="Remplacée par", readonly=True, copy=False,
+        "bf.labour.seniority.list", string="Superseded by", readonly=True, copy=False,
     )
     line_ids = fields.One2many(
-        "bf.labour.seniority.list.line", "list_id", string="Rangs",
+        "bf.labour.seniority.list.line", "list_id", string="Ranks",
     )
     headcount = fields.Integer(
-        string="Personnes", compute="_compute_headcount", store=True,
+        string="People", compute="_compute_headcount", store=True,
     )
     note = fields.Text(string="Note")
 
@@ -67,7 +67,7 @@ class SeniorityList(models.Model):
         for record in self:
             if record.name:
                 continue
-            bits = [_("Liste d'ancienneté")]
+            bits = [_("Seniority list")]
             if record.unit_id:
                 bits.append(record.unit_id.name)
             if record.reference_date:
@@ -89,8 +89,8 @@ class SeniorityList(models.Model):
         for record in self:
             if record.state != "draft":
                 raise UserError(_(
-                    "Une liste affichée ne se recompose pas. Affichez-en une "
-                    "nouvelle, datée : c'est ce qui rend la correction visible."
+                    "A posted list cannot be rebuilt. Post a new, dated "
+                    "one: that is what makes the correction visible."
                 ))
             record.line_ids.unlink()
             memberships = record.unit_id.membership_ids.filtered(
@@ -116,7 +116,7 @@ class SeniorityList(models.Model):
         for record in self:
             if not record.line_ids:
                 raise UserError(_(
-                    "Une liste vide ne s'affiche pas. Composez les rangs d'abord."
+                    "An empty list cannot be posted. Build the ranks first."
                 ))
             previous = self.search([
                 ("unit_id", "=", record.unit_id.id),
@@ -138,33 +138,34 @@ class SeniorityListLine(models.Model):
     """Un rang de la liste affichée. Figé dès l'affichage."""
 
     _name = "bf.labour.seniority.list.line"
-    _description = "Rang de liste d'ancienneté"
+    _description = "Seniority list rank"
     _order = "list_id, rank, id"
 
     list_id = fields.Many2one(
-        "bf.labour.seniority.list", string="Liste", required=True,
+        "bf.labour.seniority.list", string="List", required=True,
         ondelete="cascade", index=True,
     )
     company_id = fields.Many2one(
-        "res.company", string="Société", related="list_id.company_id",
+        "res.company", string="Company", related="list_id.company_id",
         store=True, readonly=True, index=True,
     )
     state = fields.Selection(related="list_id.state", readonly=True)
-    rank = fields.Integer(string="Rang", required=True)
+    rank = fields.Integer(string="Rank", required=True)
     employee_id = fields.Many2one(
-        "hr.employee", string="Personne", required=True, ondelete="restrict",
+        "hr.employee", string="Person", required=True, ondelete="restrict",
     )
     membership_id = fields.Many2one(
-        "bf.labour.membership", string="Appartenance", ondelete="set null",
-        help="Le lien d'origine, pour remonter au dossier. La date ci-contre "
-             "est celle du jour de l'affichage, pas celle d'aujourd'hui.",
+        "bf.labour.membership", string="Unit membership", ondelete="set null",
+        help="The original link, to trace back to the record. The date "
+             "shown here is the one on the day of posting, not today's.",
     )
     # 🔴 Recopiées, pas liées. C'est tout l'intérêt de la photo.
-    seniority_date = fields.Date(string="Date d'ancienneté", required=True)
-    seniority_hours = fields.Float(string="Heures d'ancienneté")
+    seniority_date = fields.Date(string="Seniority date", required=True)
+    seniority_hours = fields.Float(string="Seniority hours")
     contested = fields.Boolean(
-        string="Contesté", help="Un rang contesté reste au dossier tel quel : "
-                                "la contestation se règle par un grief.",
+        string="Contested", help="A contested rank stays on record as is: "
+                                "the challenge is settled through a "
+                                "grievance.",
     )
 
     def write(self, vals):
@@ -178,8 +179,9 @@ class SeniorityListLine(models.Model):
             frozen = self.filtered(lambda line: line.list_id.state != "draft")
             if frozen:
                 raise UserError(_(
-                    "Cette liste est affichée : ses rangs ne se modifient plus. "
-                    "Une erreur se corrige en affichant une liste corrigée et "
-                    "datée, ce qui laisse la trace de la correction."
+                    "This list is posted: its ranks can no longer be "
+                    "changed. An error is corrected by posting a "
+                    "corrected, dated list, which leaves a trace of the "
+                    "correction."
                 ))
         return super().write(vals)

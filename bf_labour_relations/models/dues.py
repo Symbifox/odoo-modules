@@ -20,69 +20,71 @@ class DuesRule(models.Model):
     """
 
     _name = "bf.labour.dues.rule"
-    _description = "Règle de cotisation syndicale"
+    _description = "Union dues rule"
     _order = "agreement_id, date_start desc, id desc"
 
-    name = fields.Char(string="Nom", required=True, default="Cotisation régulière")
+    name = fields.Char(
+        string="Name", required=True, default=lambda self: _("Regular dues"),
+    )
     agreement_id = fields.Many2one(
-        "bf.labour.agreement", string="Convention", required=True,
+        "bf.labour.agreement", string="Agreement", required=True,
         ondelete="cascade", index=True,
     )
     company_id = fields.Many2one(
-        "res.company", string="Société", related="agreement_id.company_id",
+        "res.company", string="Company", related="agreement_id.company_id",
         store=True, readonly=True, index=True,
     )
     currency_id = fields.Many2one(
         "res.currency", related="company_id.currency_id", readonly=True,
     )
     date_start = fields.Date(
-        string="En vigueur depuis", required=True, default=fields.Date.context_today,
-        help="Un taux change en cours de convention : la règle est datée, elle "
-             "n'est pas écrasée.",
+        string="In force since", required=True, default=fields.Date.context_today,
+        help="A rate changes during an agreement: the rule is dated, not "
+             "overwritten.",
     )
-    date_end = fields.Date(string="Jusqu'au")
+    date_end = fields.Date(string="Until")
 
     rate_percent = fields.Float(
-        string="Pourcentage", digits=(5, 4),
-        help="Appliqué à l'assiette choisie. Zéro si la convention ne prévoit "
-             "qu'un montant fixe.",
+        string="Percentage", digits=(5, 4),
+        help="Applied to the chosen basis. Zero if the agreement only "
+             "provides for a fixed amount.",
     )
     amount_fixed = fields.Monetary(
-        string="Montant fixe", currency_field="currency_id",
-        help="Par période. Se cumule au pourcentage : les deux formes "
-             "coexistent dans beaucoup de conventions.",
+        string="Fixed amount", currency_field="currency_id",
+        help="Per period. Added to the percentage: both forms coexist in "
+             "many agreements.",
     )
     basis = fields.Selection(
         [
-            ("gross", "Salaire brut"),
-            ("regular", "Salaire régulier, hors surtemps"),
-            ("hours", "Heures travaillées"),
+            ("gross", "Gross pay"),
+            ("regular", "Regular pay, excluding overtime"),
+            ("hours", "Hours worked"),
         ],
-        string="Assiette", required=True, default="gross",
-        help="Ce sur quoi le pourcentage s'applique. « Hors surtemps » n'est "
-             "pas un détail : c'est souvent le point de litige.",
+        string="Basis", required=True, default="gross",
+        help="What the percentage applies to. “Excluding overtime” is not "
+             "a detail: it is often the point in dispute.",
     )
     period = fields.Selection(
-        [("pay", "Par paie"), ("month", "Par mois")],
-        string="Période", required=True, default="pay",
+        [("pay", "Per pay"), ("month", "Per month")],
+        string="Period", required=True, default="pay",
     )
     floor_amount = fields.Monetary(
-        string="Plancher", currency_field="currency_id",
-        help="Montant minimal par période. Zéro veut dire aucun plancher.",
+        string="Floor", currency_field="currency_id",
+        help="Minimum amount per period. Zero means no floor.",
     )
     cap_amount = fields.Monetary(
-        string="Plafond", currency_field="currency_id",
-        help="Montant maximal par période. Zéro veut dire aucun plafond, ce qui "
-             "n'est pas la même chose qu'un plafond à zéro.",
+        string="Cap", currency_field="currency_id",
+        help="Maximum amount per period. Zero means no cap, which is not "
+             "the same as a cap of zero.",
     )
     initiation_fee = fields.Monetary(
-        string="Droit d'entrée", currency_field="currency_id",
-        help="Perçu une fois à l'adhésion. Il ne suit pas la règle courante.",
+        string="Initiation fee", currency_field="currency_id",
+        help="Collected once on joining. It does not follow the current rule.",
     )
     special_assessment = fields.Monetary(
-        string="Cotisation spéciale", currency_field="currency_id",
-        help="Fonds de grève ou prélèvement voté en assemblée. Il s'ajoute à la "
-             "cotisation régulière pour la durée décidée.",
+        string="Special assessment", currency_field="currency_id",
+        help="Strike fund or levy voted at a meeting. It is added to the "
+             "regular dues for the period decided.",
     )
     note = fields.Text(string="Note")
 
@@ -91,8 +93,9 @@ class DuesRule(models.Model):
         for rule in self:
             if not rule.rate_percent and not rule.amount_fixed:
                 raise ValidationError(_(
-                    "Une règle de cotisation sans pourcentage ni montant fixe ne "
-                    "prélève rien. Écrivez au moins l'une des deux formes."
+                    "A dues rule with neither a percentage nor a fixed "
+                    "amount collects nothing. Enter at least one of the "
+                    "two forms."
                 ))
 
     @api.constrains("floor_amount", "cap_amount")
@@ -100,7 +103,7 @@ class DuesRule(models.Model):
         for rule in self:
             if rule.cap_amount and rule.floor_amount > rule.cap_amount:
                 raise ValidationError(_(
-                    "Le plancher de la cotisation dépasse son plafond."
+                    "The dues floor exceeds its cap."
                 ))
 
     @api.constrains("date_start", "date_end")
@@ -108,8 +111,7 @@ class DuesRule(models.Model):
         for rule in self:
             if rule.date_end and rule.date_end < rule.date_start:
                 raise ValidationError(_(
-                    "La fin d'une règle de cotisation ne peut pas précéder son "
-                    "début."
+                    "The end of a dues rule cannot precede its start."
                 ))
 
     def amount_for(self, base_amount):
@@ -138,49 +140,49 @@ class DuesRemittance(models.Model):
     """
 
     _name = "bf.labour.dues.remittance"
-    _description = "Remise de cotisations"
+    _description = "Dues remittance"
     _inherit = ["mail.thread"]
     _order = "period_end desc, id desc"
 
     name = fields.Char(
-        string="Référence", compute="_compute_name", store=True, readonly=False,
+        string="Reference", compute="_compute_name", store=True, readonly=False,
     )
     unit_id = fields.Many2one(
-        "bf.labour.unit", string="Unité de négociation", required=True,
+        "bf.labour.unit", string="Bargaining unit", required=True,
         ondelete="restrict", index=True, tracking=True,
     )
     company_id = fields.Many2one(
-        "res.company", string="Société", related="unit_id.company_id",
+        "res.company", string="Company", related="unit_id.company_id",
         store=True, readonly=True, index=True,
     )
     union_id = fields.Many2one(
-        "bf.labour.union", string="Syndicat", related="unit_id.union_id",
+        "bf.labour.union", string="Union", related="unit_id.union_id",
         store=True, readonly=True,
     )
     currency_id = fields.Many2one(
         "res.currency", related="company_id.currency_id", readonly=True,
     )
-    period_start = fields.Date(string="Début de la période", required=True)
-    period_end = fields.Date(string="Fin de la période", required=True)
+    period_start = fields.Date(string="Period start", required=True)
+    period_end = fields.Date(string="Period end", required=True)
     line_ids = fields.One2many(
-        "bf.labour.dues.remittance.line", "remittance_id", string="Lignes",
+        "bf.labour.dues.remittance.line", "remittance_id", string="Lines",
     )
     amount_total = fields.Monetary(
         string="Total", currency_field="currency_id",
         compute="_compute_amount_total", store=True,
     )
     headcount = fields.Integer(
-        string="Personnes", compute="_compute_amount_total", store=True,
+        string="People", compute="_compute_amount_total", store=True,
     )
     state = fields.Selection(
         [
-            ("draft", "Brouillon"),
-            ("declared", "Déclarée"),
-            ("remitted", "Remise"),
+            ("draft", "Draft"),
+            ("declared", "Declared"),
+            ("remitted", "Remitted"),
         ],
-        string="État", default="draft", required=True, tracking=True,
+        string="Status", default="draft", required=True, tracking=True,
     )
-    date_remitted = fields.Date(string="Remise le", readonly=True, copy=False)
+    date_remitted = fields.Date(string="Remitted on", readonly=True, copy=False)
     note = fields.Text(string="Note")
 
     @api.depends("unit_id.name", "period_start", "period_end")
@@ -188,7 +190,7 @@ class DuesRemittance(models.Model):
         for remittance in self:
             if remittance.name:
                 continue
-            bits = [remittance.unit_id.name or _("Remise")]
+            bits = [remittance.unit_id.name or _("Remittance")]
             if remittance.period_end:
                 bits.append(remittance.period_end.strftime("%Y-%m"))
             remittance.name = " ".join(bits)
@@ -204,7 +206,7 @@ class DuesRemittance(models.Model):
         for remittance in self:
             if remittance.period_end < remittance.period_start:
                 raise ValidationError(_(
-                    "La fin de la période précède son début."
+                    "The period end precedes its start."
                 ))
 
     def action_declare(self):
@@ -249,26 +251,26 @@ class DuesRemittance(models.Model):
 
 class DuesRemittanceLine(models.Model):
     _name = "bf.labour.dues.remittance.line"
-    _description = "Ligne de remise de cotisations"
+    _description = "Dues remittance line"
     _order = "remittance_id, id"
 
     remittance_id = fields.Many2one(
-        "bf.labour.dues.remittance", string="Remise", required=True,
+        "bf.labour.dues.remittance", string="Remittance", required=True,
         ondelete="cascade", index=True,
     )
     company_id = fields.Many2one(
-        "res.company", string="Société", related="remittance_id.company_id",
+        "res.company", string="Company", related="remittance_id.company_id",
         store=True, readonly=True, index=True,
     )
     currency_id = fields.Many2one(
         "res.currency", related="remittance_id.currency_id", readonly=True,
     )
     membership_id = fields.Many2one(
-        "bf.labour.membership", string="Appartenance", required=True,
+        "bf.labour.membership", string="Unit membership", required=True,
         ondelete="restrict", index=True,
     )
     employee_id = fields.Many2one(
-        "hr.employee", string="Personne", related="membership_id.employee_id",
+        "hr.employee", string="Person", related="membership_id.employee_id",
         store=True, readonly=True,
     )
-    amount = fields.Monetary(string="Montant", currency_field="currency_id")
+    amount = fields.Monetary(string="Amount", currency_field="currency_id")

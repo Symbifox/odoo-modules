@@ -1,4 +1,4 @@
-from odoo import api, fields, models
+from odoo import _, api, fields, models
 
 
 class Union(models.Model):
@@ -11,32 +11,33 @@ class Union(models.Model):
     """
 
     _name = "bf.labour.union"
-    _description = "Syndicat"
+    _description = "Union"
     _inherit = ["mail.thread"]
     _order = "name"
 
-    name = fields.Char(string="Nom", required=True, tracking=True)
-    active = fields.Boolean(string="Actif", default=True)
+    name = fields.Char(string="Name", required=True, tracking=True)
+    active = fields.Boolean(string="Active", default=True)
     partner_id = fields.Many2one(
-        "res.partner", string="Partenaire", tracking=True,
-        help="La fiche à qui on écrit et à qui la remise est versée.",
+        "res.partner", string="Partner", tracking=True,
+        help="The record that correspondence is addressed to and the "
+             "remittance is paid to.",
     )
     central = fields.Char(
-        string="Centrale",
-        help="L'organisation à laquelle la section est affiliée, si elle l'est.",
+        string="Central labour body",
+        help="The organization the local is affiliated with, if any.",
     )
-    local_number = fields.Char(string="Section locale")
+    local_number = fields.Char(string="Local")
     contact_ids = fields.Many2many(
         "res.partner", "bf_labour_union_contact_rel", "union_id", "partner_id",
-        string="Personnes-ressources",
-        help="Les personnes qu'on appelle : conseiller syndical, présidence, "
-             "délégués de la section.",
+        string="Contact persons",
+        help="The people you call: union adviser, president, the local's "
+             "stewards.",
     )
     note = fields.Text(string="Note")
 
-    unit_ids = fields.One2many("bf.labour.unit", "union_id", string="Unités")
+    unit_ids = fields.One2many("bf.labour.unit", "union_id", string="Units")
     unit_count = fields.Integer(
-        string="Nombre d'unités", compute="_compute_unit_count",
+        string="Number of units", compute="_compute_unit_count",
     )
 
     @api.depends("unit_ids")
@@ -53,7 +54,7 @@ class Union(models.Model):
         self.ensure_one()
         return {
             "type": "ir.actions.act_window",
-            "name": "Unités de négociation",
+            "name": _("Bargaining units"),
             "res_model": "bf.labour.unit",
             "view_mode": "list,form",
             "domain": [("union_id", "=", self.id)],

@@ -7,16 +7,16 @@ from odoo.exceptions import ValidationError
 # La liste reste courte exprès. Un sujet de plus se justifie par un usage, pas
 # par l'envie d'être exhaustif.
 ARTICLE_SUBJECTS = [
-    ("wage", "Salaire et primes"),
-    ("schedule", "Horaire et heures"),
-    ("leave", "Congés et vacances"),
-    ("seniority", "Ancienneté"),
-    ("posting", "Affichage et mouvements"),
+    ("wage", "Wages and premiums"),
+    ("schedule", "Schedule and hours"),
+    ("leave", "Leave and vacation"),
+    ("seniority", "Seniority"),
+    ("posting", "Postings and movements"),
     ("discipline", "Discipline"),
-    ("grievance", "Grief et arbitrage"),
-    ("dues", "Cotisations syndicales"),
-    ("benefit", "Assurances et retraite"),
-    ("other", "Autre"),
+    ("grievance", "Grievance and arbitration"),
+    ("dues", "Union dues"),
+    ("benefit", "Insurance and pension"),
+    ("other", "Other"),
 ]
 
 
@@ -29,57 +29,58 @@ class Agreement(models.Model):
     """
 
     _name = "bf.labour.agreement"
-    _description = "Convention collective"
+    _description = "Collective agreement"
     _inherit = ["mail.thread"]
     _order = "date_start desc, id desc"
 
     name = fields.Char(
-        string="Nom", compute="_compute_name", store=True, readonly=False,
-        help="Laissé vide, il se compose de l'unité et des années couvertes.",
+        string="Name", compute="_compute_name", store=True, readonly=False,
+        help="If left empty, it is built from the unit and the years covered.",
     )
     unit_id = fields.Many2one(
-        "bf.labour.unit", string="Unité de négociation", required=True,
+        "bf.labour.unit", string="Bargaining unit", required=True,
         ondelete="cascade", index=True, tracking=True,
     )
     company_id = fields.Many2one(
-        "res.company", string="Société", related="unit_id.company_id",
+        "res.company", string="Company", related="unit_id.company_id",
         store=True, readonly=True, index=True,
     )
     union_id = fields.Many2one(
-        "bf.labour.union", string="Syndicat", related="unit_id.union_id",
+        "bf.labour.union", string="Union", related="unit_id.union_id",
         store=True, readonly=True,
     )
-    date_start = fields.Date(string="Entrée en vigueur", required=True, tracking=True)
-    date_end = fields.Date(string="Échéance", required=True, tracking=True)
-    signature_date = fields.Date(string="Date de signature")
+    date_start = fields.Date(string="Effective date", required=True, tracking=True)
+    date_end = fields.Date(string="Expiry date", required=True, tracking=True)
+    signature_date = fields.Date(string="Signing date")
     state = fields.Selection(
         [
-            ("draft", "Projet"),
-            ("in_force", "En vigueur"),
-            ("superseded", "Remplacée"),
+            ("draft", "Proposed"),
+            ("in_force", "In force"),
+            ("superseded", "Superseded"),
         ],
-        string="État", default="draft", required=True, tracking=True,
-        help="Une convention échue reste « en vigueur » tant qu'elle n'est pas "
-             "remplacée : ses conditions continuent de s'appliquer, et c'est "
-             "l'échéance, pas l'état, qui dit qu'il faut négocier.",
+        string="Status", default="draft", required=True, tracking=True,
+        help="An expired agreement remains “in force” until it is "
+             "superseded: its terms continue to apply, and it is the "
+             "expiry date, not the status, that says it is time to "
+             "bargain.",
     )
     superseded_by_id = fields.Many2one(
-        "bf.labour.agreement", string="Remplacée par", readonly=True, copy=False,
+        "bf.labour.agreement", string="Superseded by", readonly=True, copy=False,
     )
     article_ids = fields.One2many(
         "bf.labour.agreement.article", "agreement_id", string="Articles",
     )
     dues_rule_ids = fields.One2many(
-        "bf.labour.dues.rule", "agreement_id", string="Règles de cotisation",
+        "bf.labour.dues.rule", "agreement_id", string="Dues rules",
     )
     note = fields.Text(string="Note")
 
     # ⚠️ NON stockés : ils se jugent contre aujourd'hui. Un champ stocké serait
     # vrai le jour du calcul et faux le lendemain, en silence.
-    is_expired = fields.Boolean(string="Échue", compute="_compute_expiry")
+    is_expired = fields.Boolean(string="Expired", compute="_compute_expiry")
     days_to_expiry = fields.Integer(
-        string="Jours avant l'échéance", compute="_compute_expiry",
-        help="Négatif une fois l'échéance passée.",
+        string="Days to expiry", compute="_compute_expiry",
+        help="Negative once the expiry date has passed.",
     )
 
     @api.depends("unit_id.name", "date_start", "date_end")
@@ -89,7 +90,7 @@ class Agreement(models.Model):
                 # Un nom posé à la main tient. Le calcul ne sert qu'à éviter
                 # une liste de lignes sans titre.
                 continue
-            parts = [agreement.unit_id.name or _("Convention")]
+            parts = [agreement.unit_id.name or _("Agreement")]
             if agreement.date_start and agreement.date_end:
                 parts.append("%s-%s" % (agreement.date_start.year, agreement.date_end.year))
             agreement.name = " ".join(parts)
@@ -112,8 +113,8 @@ class Agreement(models.Model):
             if agreement.date_end and agreement.date_start:
                 if agreement.date_end < agreement.date_start:
                     raise ValidationError(_(
-                        "L'échéance d'une convention ne peut pas précéder son "
-                        "entrée en vigueur."
+                        "An agreement's expiry date cannot precede its "
+                        "effective date."
                     ))
 
     def action_put_in_force(self):
@@ -138,24 +139,25 @@ class AgreementArticle(models.Model):
     """Un article de la convention, avec son sujet normalisé."""
 
     _name = "bf.labour.agreement.article"
-    _description = "Article de convention"
+    _description = "Agreement article"
     _order = "agreement_id, sequence, id"
 
-    sequence = fields.Integer(string="Séquence", default=10)
+    sequence = fields.Integer(string="Sequence", default=10)
     agreement_id = fields.Many2one(
-        "bf.labour.agreement", string="Convention", required=True,
+        "bf.labour.agreement", string="Agreement", required=True,
         ondelete="cascade", index=True,
     )
     company_id = fields.Many2one(
-        "res.company", string="Société", related="agreement_id.company_id",
+        "res.company", string="Company", related="agreement_id.company_id",
         store=True, readonly=True, index=True,
     )
-    number = fields.Char(string="Article", help="Le numéro tel qu'il est écrit, par exemple « 12.04 ».")
-    name = fields.Char(string="Titre", required=True)
+    number = fields.Char(string="Article", help="The number as written, "
+                                                "for example “12.04”.")
+    name = fields.Char(string="Title", required=True)
     subject = fields.Selection(
-        ARTICLE_SUBJECTS, string="Sujet", required=True, default="other", index=True,
+        ARTICLE_SUBJECTS, string="Topic", required=True, default="other", index=True,
     )
-    content = fields.Html(string="Texte", sanitize=True)
+    content = fields.Html(string="Text", sanitize=True)
 
     @api.depends("number", "name")
     def _compute_display_name(self):

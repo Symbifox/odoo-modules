@@ -1,0 +1,1106 @@
+# Translation of Labour Relations: union side - French (Canada).
+# The module's source strings are written in English: this catalogue carries
+# the French that users of fr_CA read.
+msgid ""
+msgstr ""
+"Project-Id-Version: bf_labour_relations_union 18.0.1.1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-24 21:09+0000\n"
+"PO-Revision-Date: 2026-12-24 21:09+0000\n"
+"Last-Translator: \n"
+"Language-Team: French (Canada)\n"
+"Language: fr_CA\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: bf_labour_relations_union
+#. odoo-python
+#: code:addons/bf_labour_relations_union/models/card.py:0
+msgid ""
+"%(nom)s already has a membership card in force. Withdraw it before signing a"
+" new one."
+msgstr ""
+"%(nom)s a déjà une adhésion en vigueur. Retirez-la avant d'en signer une "
+"nouvelle."
+
+#. module: bf_labour_relations_union
+#. odoo-python
+#: code:addons/bf_labour_relations_union/models/assembly.py:0
+msgid ""
+"%(total)s votes counted for %(present)s people present who are entitled to "
+"vote. Correct the attendance or the count."
+msgstr ""
+"%(total)s votes comptés pour %(present)s personnes présentes en droit de "
+"voter. Corrigez la présence ou le décompte."
+
+#. module: bf_labour_relations_union
+#. odoo-python
+#: code:addons/bf_labour_relations_union/models/card.py:0
+msgid "A membership withdrawal cannot precede the signature."
+msgstr "Un retrait d'adhésion ne précède pas la signature."
+
+#. module: bf_labour_relations_union
+#: model_terms:ir.actions.act_window,help:bf_labour_relations_union.action_card
+msgid ""
+"A person joins, withdraws, rejoins. The history stays, because it is what "
+"answers “since when has this person been a member”."
+msgstr ""
+"Une personne adhère, se retire, réadhère. L'historique reste, parce\n"
+"               que c'est lui qui répond à « depuis quand est-elle membre »."
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,help:bf_labour_relations_union.field_bf_labour_assembly_vote__majority_required
+msgid ""
+"A ratification is often decided by a simple majority, a strike mandate by a "
+"qualified majority. The threshold comes from the agreement or the bylaws; "
+"the module does not hard-code it."
+msgstr ""
+"Une ratification se prend souvent à la majorité simple, un mandat de grève à"
+" une majorité renforcée. Le seuil est dans la convention ou les statuts, pas"
+" dans le code."
+
+#. module: bf_labour_relations_union
+#. odoo-python
+#: code:addons/bf_labour_relations_union/models/delegate.py:0
+msgid "A term of office cannot end before it begins."
+msgstr "La fin d'un mandat ne précède pas son début."
+
+#. module: bf_labour_relations_union
+#. odoo-python
+#: code:addons/bf_labour_relations_union/models/assembly.py:0
+msgid "A vote count cannot be negative."
+msgstr "Un décompte de votes n'est pas négatif."
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_assembly_vote__votes_abstain
+msgid "Abstentions"
+msgstr "Abstentions"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_assembly__message_needaction
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_card__message_needaction
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_delegate__message_needaction
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_dues_receipt__message_needaction
+msgid "Action Needed"
+msgstr "Nécessite une action"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_assembly_vote__passed
+msgid "Adopted"
+msgstr "Adopté"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_assembly_vote__votes_against
+msgid "Against"
+msgstr "Contre"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_dues_receipt__amount_declared
+msgid "Amount declared as remitted"
+msgstr "Montant déclaré remis"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_dues_receipt__amount_received
+msgid "Amount received"
+msgstr "Montant reçu"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_grievance__arbitration_mandate_date
+msgid "Arbitration mandate given on"
+msgstr "Mandat d'arbitrage donné le"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_grievance__arbitrator_id
+msgid "Arbitrator"
+msgstr "Arbitre"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,help:bf_labour_relations_union.field_bf_labour_assembly__quorum_required
+msgid ""
+"As a number of members present. Zero means no quorum is required, not that "
+"it is automatically met."
+msgstr ""
+"En nombre de membres présents. Zéro veut dire qu'aucun quorum n'est exigé, "
+"pas qu'il est atteint d'office."
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_assembly__message_attachment_count
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_card__message_attachment_count
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_delegate__message_attachment_count
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_dues_receipt__message_attachment_count
+msgid "Attachment Count"
+msgstr "Nombre de pièces jointes"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_assembly__attendee_ids
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_union.view_assembly_form
+msgid "Attendance"
+msgstr "Présences"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_assembly__attendee_count
+msgid "Attendance count"
+msgstr "Nombre de présences"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_assembly__eligible_attendee_count
+msgid "Attendees entitled to vote"
+msgstr "Présences en droit de voter"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_delegate__is_over
+msgid "Bank exceeded"
+msgstr "Banque dépassée"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_assembly__unit_id
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_dues_receipt__unit_id
+msgid "Bargaining unit"
+msgstr "Unité de négociation"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields.selection,name:bf_labour_relations_union.selection__bf_labour_assembly__state__cancelled
+msgid "Cancelled"
+msgstr "Annulée"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_card__number
+msgid "Card number"
+msgstr "Numéro de carte"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields.selection,name:bf_labour_relations_union.selection__bf_labour_delegate__role__chief_delegate
+msgid "Chief steward"
+msgstr "Délégué en chef"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_assembly__company_id
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_assembly_vote__company_id
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_card__company_id
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_delegate__company_id
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_delegate_release__company_id
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_dues_receipt__company_id
+msgid "Company"
+msgstr "Société"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields.selection,name:bf_labour_relations_union.selection__bf_labour_assembly__state__planned
+msgid "Convened"
+msgstr "Convoquée"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_dues_receipt__covered_count
+msgid "Covered in the unit"
+msgstr "Couverts dans l'unité"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_assembly__create_uid
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_assembly_vote__create_uid
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_card__create_uid
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_delegate__create_uid
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_delegate_release__create_uid
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_dues_receipt__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_assembly__create_date
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_assembly_vote__create_date
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_card__create_date
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_delegate__create_date
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_delegate_release__create_date
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_dues_receipt__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_dues_receipt__currency_id
+msgid "Currency"
+msgstr "Devise"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_assembly__date
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_delegate_release__date
+msgid "Date"
+msgstr "Date"
+
+#. module: bf_labour_relations_union
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_union.view_receipt_list
+msgid "Declared"
+msgstr "Déclaré"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_dues_receipt__gap_amount
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_union.view_receipt_list
+msgid "Difference"
+msgstr "Écart"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_assembly__display_name
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_assembly_vote__display_name
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_card__display_name
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_delegate__display_name
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_delegate_release__display_name
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_dues_receipt__display_name
+msgid "Display Name"
+msgstr "Nom d'affichage"
+
+#. module: bf_labour_relations_union
+#: model:ir.actions.act_window,name:bf_labour_relations_union.action_receipt
+#: model:ir.model,name:bf_labour_relations_union.model_bf_labour_dues_receipt
+#: model:ir.ui.menu,name:bf_labour_relations_union.menu_receipt
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_union.view_receipt_form
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_union.view_receipt_list
+msgid "Dues receipts"
+msgstr "Cotisations perçues"
+
+#. module: bf_labour_relations_union
+#. odoo-python
+#: code:addons/bf_labour_relations_union/models/dues_receipt.py:0
+msgid "Dues received"
+msgstr "Cotisations reçues"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_dues_receipt__remittance_id
+msgid "Employer remittance"
+msgstr "Remise de l'employeur"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_grievance__estimated_cost
+msgid "Estimated arbitration cost"
+msgstr "Coût estimé de l'arbitrage"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields.selection,name:bf_labour_relations_union.selection__bf_labour_delegate__role__executive
+msgid "Executive"
+msgstr "Exécutif"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_assembly__message_follower_ids
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_card__message_follower_ids
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_delegate__message_follower_ids
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_dues_receipt__message_follower_ids
+msgid "Followers"
+msgstr "Abonnés"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_assembly__message_partner_ids
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_card__message_partner_ids
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_delegate__message_partner_ids
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_dues_receipt__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "Abonnés (Partenaires)"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_assembly_vote__votes_for
+msgid "For"
+msgstr "Pour"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_delegate__date_start
+msgid "From"
+msgstr "Depuis"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields.selection,name:bf_labour_relations_union.selection__bf_labour_assembly__kind__general
+msgid "General"
+msgstr "Générale"
+
+#. module: bf_labour_relations_union
+#: model:ir.model,name:bf_labour_relations_union.model_bf_labour_grievance
+msgid "Grievance"
+msgstr "Grief"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_assembly__has_message
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_card__has_message
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_delegate__has_message
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_dues_receipt__has_message
+msgid "Has Message"
+msgstr "A un message"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_dues_receipt__headcount_gap
+msgid "Headcount difference"
+msgstr "Écart de personnes"
+
+#. module: bf_labour_relations_union
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_union.view_assembly_form
+msgid "Headcounts"
+msgstr "Effectifs"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields.selection,name:bf_labour_relations_union.selection__bf_labour_delegate__role__health_safety
+msgid "Health and safety"
+msgstr "Santé et sécurité"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields.selection,name:bf_labour_relations_union.selection__bf_labour_assembly__state__held
+msgid "Held"
+msgstr "Tenue"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_delegate_release__hours
+msgid "Hours"
+msgstr "Heures"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_delegate__hours_granted
+msgid "Hours granted"
+msgstr "Heures accordées"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_delegate__hours_left
+msgid "Hours left"
+msgstr "Heures restantes"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_delegate__hours_taken
+msgid "Hours taken"
+msgstr "Heures prises"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_assembly__id
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_assembly_vote__id
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_card__id
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_delegate__id
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_delegate_release__id
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_dues_receipt__id
+msgid "ID"
+msgstr "ID"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,help:bf_labour_relations_union.field_bf_labour_assembly__message_needaction
+#: model:ir.model.fields,help:bf_labour_relations_union.field_bf_labour_card__message_needaction
+#: model:ir.model.fields,help:bf_labour_relations_union.field_bf_labour_delegate__message_needaction
+#: model:ir.model.fields,help:bf_labour_relations_union.field_bf_labour_dues_receipt__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "Si coché, de nouveaux messages demandent votre attention."
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,help:bf_labour_relations_union.field_bf_labour_assembly__message_has_error
+#: model:ir.model.fields,help:bf_labour_relations_union.field_bf_labour_assembly__message_has_sms_error
+#: model:ir.model.fields,help:bf_labour_relations_union.field_bf_labour_card__message_has_error
+#: model:ir.model.fields,help:bf_labour_relations_union.field_bf_labour_card__message_has_sms_error
+#: model:ir.model.fields,help:bf_labour_relations_union.field_bf_labour_delegate__message_has_error
+#: model:ir.model.fields,help:bf_labour_relations_union.field_bf_labour_delegate__message_has_sms_error
+#: model:ir.model.fields,help:bf_labour_relations_union.field_bf_labour_dues_receipt__message_has_error
+#: model:ir.model.fields,help:bf_labour_relations_union.field_bf_labour_dues_receipt__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "Si coché, certains messages ont une erreur de livraison."
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields.selection,name:bf_labour_relations_union.selection__bf_labour_card__state__active
+msgid "In force"
+msgstr "En vigueur"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_delegate__is_current
+msgid "In office"
+msgstr "En fonction"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_assembly__message_is_follower
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_card__message_is_follower
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_delegate__message_is_follower
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_dues_receipt__message_is_follower
+msgid "Is Follower"
+msgstr "Est un abonné"
+
+#. module: bf_labour_relations_union
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_union.view_card_form
+msgid ""
+"Joining the union does not change coverage. A covered person who has never "
+"signed still pays dues; what they lack is the right to vote."
+msgstr ""
+"Adhérer ne change pas la couverture. Une personne couverte qui\n"
+"                        n'a jamais signé cotise quand même ; ce qui lui manque, c'est\n"
+"                        le droit de vote."
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_assembly__write_uid
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_assembly_vote__write_uid
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_card__write_uid
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_delegate__write_uid
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_delegate_release__write_uid
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_dues_receipt__write_uid
+msgid "Last Updated by"
+msgstr "Dernière mise à jour par"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_assembly__write_date
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_assembly_vote__write_date
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_card__write_date
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_delegate__write_date
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_delegate_release__write_date
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_dues_receipt__write_date
+msgid "Last Updated on"
+msgstr "Dernière mise à jour le"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_assembly__location
+msgid "Location"
+msgstr "Lieu"
+
+#. module: bf_labour_relations_union
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_union.view_grievance_form_union
+msgid "Mandate"
+msgstr "Mandat"
+
+#. module: bf_labour_relations_union
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_union.view_assembly_form
+msgid "Mark as held"
+msgstr "Marquer tenue"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_assembly_vote__assembly_id
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_union.view_assembly_form
+msgid "Meeting"
+msgstr "Assemblée"
+
+#. module: bf_labour_relations_union
+#: model:ir.model,name:bf_labour_relations_union.model_bf_labour_assembly_vote
+msgid "Meeting vote"
+msgstr "Vote en assemblée"
+
+#. module: bf_labour_relations_union
+#: model:ir.actions.act_window,name:bf_labour_relations_union.action_assembly
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_union.view_assembly_list
+msgid "Meetings"
+msgstr "Assemblées"
+
+#. module: bf_labour_relations_union
+#: model:ir.ui.menu,name:bf_labour_relations_union.menu_assembly
+msgid "Meetings and votes"
+msgstr "Assemblées et votes"
+
+#. module: bf_labour_relations_union
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_union.view_assembly_list
+msgid "Members"
+msgstr "Membres"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_assembly__eligible_count
+msgid "Members entitled to vote"
+msgstr "Membres en droit de voter"
+
+#. module: bf_labour_relations_union
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_union.view_card_form
+msgid "Membership card"
+msgstr "Adhésion"
+
+#. module: bf_labour_relations_union
+#: model:ir.actions.act_window,name:bf_labour_relations_union.action_card
+#: model:ir.ui.menu,name:bf_labour_relations_union.menu_card
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_union.view_card_list
+msgid "Membership cards"
+msgstr "Adhésions"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_assembly__message_has_error
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_card__message_has_error
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_delegate__message_has_error
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_dues_receipt__message_has_error
+msgid "Message Delivery error"
+msgstr "Erreur d'envoi du message"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_assembly__message_ids
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_card__message_ids
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_delegate__message_ids
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_dues_receipt__message_ids
+msgid "Messages"
+msgstr "Messages"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_assembly__minutes
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_union.view_assembly_form
+msgid "Minutes"
+msgstr "Procès-verbal"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_assembly_vote__method
+msgid "Mode"
+msgstr "Mode"
+
+#. module: bf_labour_relations_union
+#: model_terms:ir.actions.act_window,help:bf_labour_relations_union.action_receipt
+msgid "No dues statement"
+msgstr "Aucun relevé de cotisations"
+
+#. module: bf_labour_relations_union
+#: model_terms:ir.actions.act_window,help:bf_labour_relations_union.action_assembly
+msgid "No meeting"
+msgstr "Aucune assemblée"
+
+#. module: bf_labour_relations_union
+#: model_terms:ir.actions.act_window,help:bf_labour_relations_union.action_card
+msgid "No membership card"
+msgstr "Aucune adhésion"
+
+#. module: bf_labour_relations_union
+#: model_terms:ir.actions.act_window,help:bf_labour_relations_union.action_delegate
+msgid "No steward"
+msgstr "Aucun délégué"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields.selection,name:bf_labour_relations_union.selection__bf_labour_grievance__mandate_state__declined
+msgid "Not supported"
+msgstr "Non soutenu"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields.selection,name:bf_labour_relations_union.selection__bf_labour_grievance__mandate_state__none
+msgid "Not yet reviewed"
+msgstr "Pas encore examiné"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_dues_receipt__note
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_union.view_receipt_form
+msgid "Note"
+msgstr "Note"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_assembly__message_needaction_counter
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_card__message_needaction_counter
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_delegate__message_needaction_counter
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_dues_receipt__message_needaction_counter
+msgid "Number of Actions"
+msgstr "Nombre d'actions"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_assembly__message_has_error_counter
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_card__message_has_error_counter
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_delegate__message_has_error_counter
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_dues_receipt__message_has_error_counter
+msgid "Number of errors"
+msgstr "Nombre d'erreurs"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,help:bf_labour_relations_union.field_bf_labour_assembly__message_needaction_counter
+#: model:ir.model.fields,help:bf_labour_relations_union.field_bf_labour_card__message_needaction_counter
+#: model:ir.model.fields,help:bf_labour_relations_union.field_bf_labour_delegate__message_needaction_counter
+#: model:ir.model.fields,help:bf_labour_relations_union.field_bf_labour_dues_receipt__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "Nombre de messages nécessitant une action"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,help:bf_labour_relations_union.field_bf_labour_assembly__message_has_error_counter
+#: model:ir.model.fields,help:bf_labour_relations_union.field_bf_labour_card__message_has_error_counter
+#: model:ir.model.fields,help:bf_labour_relations_union.field_bf_labour_delegate__message_has_error_counter
+#: model:ir.model.fields,help:bf_labour_relations_union.field_bf_labour_dues_receipt__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "Nombre de messages avec des erreurs d'envoi"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_dues_receipt__headcount_declared
+msgid "People declared"
+msgstr "Personnes déclarées"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_dues_receipt__headcount_received
+msgid "People on the statement"
+msgstr "Personnes au relevé"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_dues_receipt__period_end
+msgid "Period end"
+msgstr "Fin de la période"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_dues_receipt__period_start
+msgid "Period start"
+msgstr "Début de la période"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_card__employee_id
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_delegate__employee_id
+msgid "Person"
+msgstr "Personne"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_assembly_vote__question
+msgid "Question"
+msgstr "Question"
+
+#. module: bf_labour_relations_union
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_union.view_assembly_form
+msgid ""
+"Quorum is not met. It is measured on the MEMBERS present, not on the covered"
+" headcount: a person who pays dues without having joined does not vote."
+msgstr ""
+"Le quorum n'est pas atteint. Il se mesure sur les MEMBRES\n"
+"                        présents, pas sur l'effectif couvert : une personne qui cotise\n"
+"                        sans avoir adhéré ne vote pas."
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_assembly__quorum_met
+msgid "Quorum met"
+msgstr "Quorum atteint"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields.selection,name:bf_labour_relations_union.selection__bf_labour_assembly__kind__ratification
+msgid "Ratification"
+msgstr "De ratification"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_delegate_release__reason
+msgid "Reason"
+msgstr "Motif"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_grievance__mandate_reason
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_union.view_grievance_form_union
+msgid "Reason for the mandate decision"
+msgstr "Motif de la décision de mandat"
+
+#. module: bf_labour_relations_union
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_union.view_receipt_list
+msgid "Received"
+msgstr "Reçu"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_dues_receipt__date_received
+msgid "Received on"
+msgstr "Reçu le"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_dues_receipt__is_reconciled
+msgid "Reconciled"
+msgstr "Rapproché"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_dues_receipt__name
+msgid "Reference"
+msgstr "Référence"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_delegate_release__refusal_reason
+msgid "Refusal reason"
+msgstr "Motif du refus"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields.selection,name:bf_labour_relations_union.selection__bf_labour_delegate_release__state__refused
+msgid "Refused"
+msgstr "Refusée"
+
+#. module: bf_labour_relations_union
+#. odoo-python
+#: code:addons/bf_labour_relations_union/models/delegate.py:0
+msgid ""
+"Refusing release time requires a written reason: this is the text that is "
+"reread in a grievance."
+msgstr ""
+"Refuser une libération demande un motif écrit : c'est ce texte qui se relit "
+"en grief."
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_delegate_release__grievance_id
+msgid "Related grievance"
+msgstr "Grief concerné"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_delegate__release_ids
+msgid "Release time"
+msgstr "Libérations"
+
+#. module: bf_labour_relations_union
+#. odoo-python
+#: code:addons/bf_labour_relations_union/models/delegate.py:0
+msgid "Release time is counted in positive hours."
+msgstr "Une libération se compte en heures positives."
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields.selection,name:bf_labour_relations_union.selection__bf_labour_delegate_release__state__requested
+msgid "Requested"
+msgstr "Demandée"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_assembly_vote__majority_required
+msgid "Required majority (%)"
+msgstr "Majorité exigée (%)"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_assembly__quorum_required
+msgid "Required quorum"
+msgstr "Quorum exigé"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,help:bf_labour_relations_union.field_bf_labour_grievance__mandate_reason
+msgid ""
+"Required when the union does not support the grievance. The duty of "
+"representation is judged on this text."
+msgstr ""
+"Obligatoire quand le syndicat ne soutient pas le grief. Le devoir de "
+"représentation se juge sur ce texte."
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_delegate__role
+msgid "Role"
+msgstr "Fonction"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_assembly__message_has_sms_error
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_card__message_has_sms_error
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_delegate__message_has_sms_error
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_dues_receipt__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "Erreur d'envoi SMS"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields.selection,name:bf_labour_relations_union.selection__bf_labour_assembly_vote__method__secret
+msgid "Secret ballot"
+msgstr "Scrutin secret"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_assembly_vote__sequence
+msgid "Sequence"
+msgstr "Séquence"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_assembly_vote__share_for
+msgid "Share in favour (%)"
+msgstr "Part du pour (%)"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields.selection,name:bf_labour_relations_union.selection__bf_labour_assembly_vote__method__show
+msgid "Show of hands"
+msgstr "À main levée"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_card__date_signed
+msgid "Signed on"
+msgstr "Signée le"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields.selection,name:bf_labour_relations_union.selection__bf_labour_assembly__kind__special
+msgid "Special"
+msgstr "Spéciale"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_assembly__state
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_card__state
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_delegate_release__state
+msgid "Status"
+msgstr "État"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_delegate_release__delegate_id
+#: model:ir.model.fields.selection,name:bf_labour_relations_union.selection__bf_labour_delegate__role__delegate
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_union.view_delegate_form
+msgid "Steward"
+msgstr "Délégué"
+
+#. module: bf_labour_relations_union
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_union.view_delegate_list
+msgid "Stewards"
+msgstr "Délégués"
+
+#. module: bf_labour_relations_union
+#: model:ir.actions.act_window,name:bf_labour_relations_union.action_delegate
+#: model:ir.ui.menu,name:bf_labour_relations_union.menu_delegate
+msgid "Stewards and release time"
+msgstr "Délégués et libérations"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields.selection,name:bf_labour_relations_union.selection__bf_labour_assembly__kind__strike
+msgid "Strike or pressure tactics vote"
+msgstr "Sur le moyen de pression"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_assembly__name
+msgid "Subject"
+msgstr "Objet"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields.selection,name:bf_labour_relations_union.selection__bf_labour_grievance__mandate_state__supported
+msgid "Supported"
+msgstr "Soutenu"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields.selection,name:bf_labour_relations_union.selection__bf_labour_delegate_release__state__taken
+msgid "Taken"
+msgstr "Prise"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,help:bf_labour_relations_union.field_bf_labour_delegate_release__grievance_id
+msgid "The base module's grievance, not a copy."
+msgstr "Le grief du socle, pas une copie."
+
+#. module: bf_labour_relations_union
+#: model_terms:ir.actions.act_window,help:bf_labour_relations_union.action_receipt
+msgid ""
+"The difference between what was received and what was declared is the only "
+"figure that matters. Recording what was received without reconciling it "
+"would only add one more accounting register."
+msgstr ""
+"L'écart entre le reçu et le déclaré est le seul chiffre qui compte.\n"
+"               Enregistrer le reçu sans le rapprocher donnerait un registre comptable\n"
+"               de plus."
+
+#. module: bf_labour_relations_union
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_union.view_grievance_form_union
+msgid "The duty of representation is judged on this text."
+msgstr "Le devoir de représentation se juge sur ce texte."
+
+#. module: bf_labour_relations_union
+#. odoo-python
+#: code:addons/bf_labour_relations_union/models/assembly.py:0
+msgid ""
+"The meeting is not marked as held: a vote cannot be recorded before it has "
+"taken place."
+msgstr ""
+"L'assemblée n'est pas marquée tenue : un vote ne se consigne pas avant "
+"qu'elle ait eu lieu."
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,help:bf_labour_relations_union.field_bf_labour_dues_receipt__headcount_received
+msgid ""
+"The number of people the employer listed on the statement, to compare with "
+"the number covered."
+msgstr ""
+"Le nombre de personnes que l'employeur a portées au relevé, qu'on compare au"
+" nombre de couverts."
+
+#. module: bf_labour_relations_union
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_union.view_delegate_form
+msgid "The release time bank has been exceeded."
+msgstr "La banque de libérations est dépassée."
+
+#. module: bf_labour_relations_union
+#: model_terms:ir.actions.act_window,help:bf_labour_relations_union.action_assembly
+msgid ""
+"The right to vote follows union membership, never coverage. It is the exact "
+"mirror of dues, which follow coverage and never membership."
+msgstr ""
+"Le droit de vote suit l'adhésion, jamais la couverture. C'est le\n"
+"               miroir exact de la cotisation, qui suit la couverture et jamais\n"
+"               l'adhésion."
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,help:bf_labour_relations_union.field_bf_labour_grievance__mandate_state
+msgid ""
+"The union decides whether it carries the grievance. A grievance not "
+"supported stays on file: it is a refusal, not a disappearance."
+msgstr ""
+"Le syndicat décide s'il porte le grief. Un grief non soutenu reste au "
+"dossier : c'est un refus, pas une disparition."
+
+#. module: bf_labour_relations_union
+#. odoo-python
+#: code:addons/bf_labour_relations_union/models/grievance.py:0
+msgid ""
+"The union does not support this grievance: write the reason. The duty of "
+"representation is judged on this text, and the absence of a reason is what "
+"turns against the union."
+msgstr ""
+"Le syndicat ne soutient pas ce grief : écrivez le motif. Le devoir de "
+"représentation se juge sur ce texte, et l'absence de motif est ce qui se "
+"retourne contre le syndicat."
+
+#. module: bf_labour_relations_union
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_union.view_receipt_form
+msgid ""
+"There is a difference between what was received and what was declared. It is"
+" not an accusation: a period offset, a person attached late or a rate "
+"changed mid-period also produce one."
+msgstr ""
+"Il y a un écart entre le reçu et le déclaré. Ce n'est pas une\n"
+"                        accusation : un décalage de période, une personne rattachée en\n"
+"                        retard ou un taux changé en cours de période en produisent\n"
+"                        aussi."
+
+#. module: bf_labour_relations_union
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_union.view_grievance_form_union
+msgid ""
+"These are fields on the same grievance, not a second file. Both sides read "
+"the same record."
+msgstr ""
+"Ce sont des champs sur le même grief, pas un second dossier.\n"
+"                        Les deux côtés lisent le même enregistrement."
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_assembly__kind
+msgid "Type"
+msgstr "Nature"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_assembly__union_id
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_card__union_id
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_dues_receipt__union_id
+msgid "Union"
+msgstr "Syndicat"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_grievance__union_representative_id
+msgid "Union contact person"
+msgstr "Personne-ressource syndicale"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_grievance__union_file_number
+msgid "Union file number"
+msgstr "Numéro de dossier syndical"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_grievance__mandate_state
+msgid "Union mandate"
+msgstr "Mandat syndical"
+
+#. module: bf_labour_relations_union
+#: model:ir.model,name:bf_labour_relations_union.model_bf_labour_assembly
+msgid "Union meeting"
+msgstr "Assemblée syndicale"
+
+#. module: bf_labour_relations_union
+#: model:ir.model,name:bf_labour_relations_union.model_bf_labour_card
+msgid "Union membership card"
+msgstr "Adhésion syndicale"
+
+#. module: bf_labour_relations_union
+#: model:ir.model,name:bf_labour_relations_union.model_bf_labour_delegate_release
+msgid "Union release time"
+msgstr "Libération syndicale"
+
+#. module: bf_labour_relations_union
+#: model:ir.ui.menu,name:bf_labour_relations_union.menu_union_side
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_union.view_grievance_form_union
+msgid "Union side"
+msgstr "Côté syndical"
+
+#. module: bf_labour_relations_union
+#: model:ir.model,name:bf_labour_relations_union.model_bf_labour_delegate
+msgid "Union steward"
+msgstr "Délégué syndical"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_card__unit_id
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_delegate__unit_id
+msgid "Unit"
+msgstr "Unité"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_card__membership_id
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_delegate__membership_id
+msgid "Unit membership"
+msgstr "Appartenance"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_delegate__date_end
+msgid "Until"
+msgstr "Jusqu'au"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_assembly__vote_ids
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_union.view_assembly_form
+msgid "Votes"
+msgstr "Votes"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_assembly_vote__total_cast
+msgid "Votes cast"
+msgstr "Votes exprimés"
+
+#. module: bf_labour_relations_union
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_union.view_assembly_list
+msgid "Voting attendees"
+msgstr "Présents votants"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_assembly__website_message_ids
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_card__website_message_ids
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_delegate__website_message_ids
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_dues_receipt__website_message_ids
+msgid "Website Messages"
+msgstr "Messages du site web"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,help:bf_labour_relations_union.field_bf_labour_assembly__website_message_ids
+#: model:ir.model.fields,help:bf_labour_relations_union.field_bf_labour_card__website_message_ids
+#: model:ir.model.fields,help:bf_labour_relations_union.field_bf_labour_delegate__website_message_ids
+#: model:ir.model.fields,help:bf_labour_relations_union.field_bf_labour_dues_receipt__website_message_ids
+msgid "Website communication history"
+msgstr "Historique de communication du site web"
+
+#. module: bf_labour_relations_union
+#: model_terms:ir.actions.act_window,help:bf_labour_relations_union.action_delegate
+msgid ""
+"What gets challenged is not the principle of release time, it is the "
+"balance: how much was left on the day of the refusal."
+msgstr ""
+"Ce qui se conteste n'est pas le principe des libérations, c'est le\n"
+"               solde : combien il en restait le jour du refus."
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,help:bf_labour_relations_union.field_bf_labour_delegate__hours_granted
+msgid "What the agreement grants for the term of office."
+msgstr "Ce que la convention accorde pour la période du mandat."
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,help:bf_labour_relations_union.field_bf_labour_dues_receipt__covered_count
+msgid ""
+"What the base module knows of the unit at the end of the period. A statement"
+" that counts fewer people than the unit covers deserves a question."
+msgstr ""
+"Ce que le socle connaît de l'unité à la fin de la période. Un relevé qui "
+"compte moins de monde que l'unité n'en couvre mérite une question."
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,help:bf_labour_relations_union.field_bf_labour_grievance__estimated_cost
+msgid "What the decision to take the case to arbitration costs the union."
+msgstr "Ce que la décision de porter à l'arbitrage coûte au syndicat."
+
+#. module: bf_labour_relations_union
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_union.view_receipt_form
+msgid "What the employer declares"
+msgstr "Ce que l'employeur déclare"
+
+#. module: bf_labour_relations_union
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_union.view_receipt_form
+msgid "What the union received"
+msgstr "Ce que le syndicat a reçu"
+
+#. module: bf_labour_relations_union
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_union.view_grievance_form_union
+msgid "Who carries the case"
+msgstr "Qui porte le dossier"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,help:bf_labour_relations_union.field_bf_labour_grievance__union_representative_id
+msgid "Who carries the case: steward, adviser, counsel."
+msgstr "Qui porte le dossier : délégué, conseiller, procureur."
+
+#. module: bf_labour_relations_union
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_union.view_card_form
+msgid "Withdraw"
+msgstr "Retirer"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_card__withdrawal_reason
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations_union.view_card_form
+msgid "Withdrawal reason"
+msgstr "Motif du retrait"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields.selection,name:bf_labour_relations_union.selection__bf_labour_card__state__withdrawn
+msgid "Withdrawn"
+msgstr "Retirée"
+
+#. module: bf_labour_relations_union
+#: model:ir.model.fields,field_description:bf_labour_relations_union.field_bf_labour_card__date_withdrawn
+msgid "Withdrawn on"
+msgstr "Retirée le"
+
+#. module: bf_labour_relations_union
+#: model:ir.module.module,shortdesc:base.module_bf_labour_relations_union
+msgid "Labour Relations: union side"
+msgstr "Relations de travail : côté syndical"
+
+#. module: bf_labour_relations_union
+#: model:ir.module.module,summary:base.module_bf_labour_relations_union
+msgid ""
+"Membership cards, dues received and reconciliation, meetings and votes, "
+"stewards and release time, the grievance as seen by the grieving party"
+msgstr ""
+"Adhésions, cotisations perçues et rapprochement, assemblées et votes, "
+"délégués et libérations, le grief vu du plaignant"

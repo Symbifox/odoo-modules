@@ -1,169 +1,179 @@
-# Relations de travail : côté employeur (`bf_labour_relations_employer`)
+# Labour relations: employer side (`bf_labour_relations_employer`)
 
-Le socle décrit ce que la relation **est**. Ce greffon porte ce que l'employeur
-**doit faire**, et quand.
+The base module describes what the relationship **is**. This add-on carries
+what the employer **must do**, and when.
 
-## Les cinq objets
+## The five objects
 
-| Modèle | Ce qu'il porte |
+| Model | What it holds |
 |---|---|
-| `bf.labour.obligation` | Ce que la convention ou la loi impose, avec échéance, récurrence et rappel |
-| `bf.labour.seniority.list` (+ `.line`) | La liste d'ancienneté **affichée**, figée |
-| `bf.labour.posting` (+ `.bid`) | Affichages, supplantations, rappels, et les candidatures classées |
-| `bf.labour.committee` (+ `.meeting`) | Le comité de relations de travail et sa cadence |
-| extension de `bf.labour.dues.remittance` | L'assiette saisie et la règle appliquée dessus |
+| `bf.labour.obligation` | What the agreement or the law imposes, with deadline, recurrence and reminder |
+| `bf.labour.seniority.list` (+ `.line`) | The **posted** seniority list, frozen |
+| `bf.labour.posting` (+ `.bid`) | Postings, bumping, recalls, and the ranked bids |
+| `bf.labour.committee` (+ `.meeting`) | The labour relations committee and its frequency |
+| extension of `bf.labour.dues.remittance` | The basis entered and the rule applied to it |
 
-## 🔴 Sans syndicat aussi : la société porte la portée
+## 🔴 Without a union too: the company carries the scope
 
-Une société sans syndicat a quand même des obligations légales (affichage des
-normes du travail, politique de prévention du harcèlement, équité salariale),
-un comité de santé et de sécurité et des affichages internes. Exiger une unité
-la forçait à inventer un syndicat pour s'en servir.
+A company without a union still has legal obligations (posting of labour
+standards, harassment prevention policy, pay equity), a health and safety
+committee and internal postings. Requiring a unit forced it to invent a union
+to use the module.
 
-L'unité de négociation est donc **facultative** sur les obligations, les
-comités et les affichages (`bf.labour.employer.scope`). Sans unité, c'est la
-**société** qui porte la portée : `company_id` est obligatoire, vaut la société
-active à la création, et c'est sur elle que portent les règles
-d'enregistrement multi-société. Avec une unité, la société **suit l'unité**, et
-une garde refuse qu'elles divergent.
+The bargaining unit is therefore **optional** on obligations, committees and
+postings (`bf.labour.employer.scope`). Without a unit, the **company** carries
+the scope: `company_id` is required, takes the active company at creation, and
+the multi-company record rules apply to it. With a unit, the company **follows
+the unit**, and a guard refuses to let them diverge.
 
-| | Avec une unité | Sans unité |
+| | With a unit | Without a unit |
 |---|---|---|
-| Obligation | Convention et article citables | Le **fondement** se cite (`legal_basis` : loi, règlement, politique) ; aucune convention |
-| Comité | Représentation syndicale, griefs discutés | Représentation des salariés ; les griefs ne s'y rattachent pas |
-| Affichage | Classé par la liste affichée de l'unité | Interne : rien n'est proposé, le classement se **saisit** |
-| Liste d'ancienneté, remise | Par unité | **N'existent pas** : l'ancienneté et la cotisation sont des notions de convention |
+| Obligation | Agreement and article can be cited | The **legal basis** is cited (`legal_basis`: law, regulation, policy); no agreement |
+| Committee | Union representatives, grievances discussed | Employee representatives; grievances are not attached to it |
+| Posting | Ranked by the unit's posted list | Internal: nothing is proposed, the ranking is **entered** |
+| Seniority list, remittance | Per unit | **Do not exist**: seniority and dues are agreement concepts |
 
-### Le classement d'un affichage sans unité
+### Ranking a posting without a unit
 
-Sans unité, aucune liste affichée ne fait foi et aucune appartenance ne porte
-une date d'ancienneté. Le module ne la tire pas non plus du contrat : la date
-d'embauche vit dans `hr_contract`, dont la famille ne dépend pas, exprès
-(l'ancienneté d'une convention n'est pas celle du contrat).
+Without a unit, no posted list is authoritative and no unit membership carries a
+seniority date. The module does not take it from the contract either: the hire
+date lives in `hr_contract`, which the module family does not depend on, on
+purpose (the seniority of an agreement is not the seniority of the contract).
 
-Le classement est donc **celui que l'employeur saisit** sur la candidature,
-rang ou date, selon sa politique :
+The ranking is therefore **the one the employer enters** on the bid, rank or
+date, according to its policy:
 
-* s'il en saisit un, la candidature classée en tête est calculée comme pour une
-  unité (le rang d'abord, la date ensuite), et l'écarter **demande un motif
-  écrit**, comme pour un octroi hors rang ;
-* s'il n'en saisit aucun, il n'y a pas de tête de liste, et l'octroi ne demande
-  que la candidature retenue.
+* if it enters one, the top-ranked bid is computed as for a unit (rank first,
+  date second), and setting it aside **requires a written reason**, as for an
+  award out of rank;
+* if it enters none, there is no top of the list, and the award only requires
+  the selected bid.
 
-⚠️ Une candidature sans date ne se compare pas aux autres par date : elle ne
-passe pas devant, et elle ne fait plus tomber le calcul (des dates mêlées de
-vides levaient une `TypeError`).
+⚠️ A bid without a date is not compared to the others by date: it does not go
+ahead, and it no longer breaks the computation (dates mixed with blanks raised
+a `TypeError`).
 
-⚠️ La société n'a pas de `default=` : un défaut sur un champ calculé éditable
-passe avant le calcul, et un objet créé avec l'unité d'une autre société que la
-société active prendrait la mauvaise société. Elle est aussi **recopiée**
-(`copy=True`) : sans ça, la reconduction d'une obligation sans unité tomberait
-dans la société active de la personne qui la marque faite.
+⚠️ The company has no `default=`: a default on an editable computed field takes
+precedence over the computation, and a record created with the unit of a
+company other than the active company would get the wrong company. It is also
+**copied** (`copy=True`): without it, the renewal of an obligation without a
+unit would fall into the active company of the person who marks it done.
 
-## 🔴 La liste affichée est une PHOTO, pas une vue
+## 🔴 The posted list is a SNAPSHOT, not a view
 
-C'est la décision qui porte tout le module. L'appartenance vit et change ; la
-liste affichée le 1er mars, elle, est celle **contre laquelle les rangs se
-contestent**. Chaque ligne porte donc sa propre `seniority_date`, recopiée au
-moment de la composition, jamais lue en direct depuis l'appartenance.
+This is the decision the whole module rests on. The unit membership lives and
+changes; the list posted on March 1 is the one **against which ranks are
+contested**. Each line therefore carries its own `seniority_date`, copied when
+the ranks are built, never read live from the unit membership.
 
-Une liste qui se recalculerait donnerait raison rétroactivement à l'employeur
-dans chaque grief de rang : la correction d'ancienneté faite après coup
-effacerait l'erreur qu'on conteste.
+A list that recomputed itself would retroactively prove the employer right in
+every rank grievance: a seniority correction made after the fact would erase
+the error being contested.
 
-Une liste affichée ne se recompose plus et ses lignes ne se récrivent plus. Une
-erreur se corrige en **affichant une liste corrigée et datée**, ce qui laisse la
-trace de la correction. Seul le drapeau « contesté » reste ouvert : contester
-n'est pas récrire.
+A posted list is no longer rebuilt and its lines are no longer rewritten. An
+error is corrected by **posting a corrected, dated list**, which leaves a trace
+of the correction. Only the “Contested” flag stays open: contesting is not
+rewriting.
 
-## 🔴 L'octroi hors rang n'est pas interdit, il est obligé de s'écrire
+## 🔴 Awarding out of rank is not forbidden, it must be put in writing
 
-Un employeur a le droit d'écarter la personne la plus ancienne. Il n'a pas le
-droit de le faire sans raison. `action_award()` bloque donc l'octroi à une
-candidature moins ancienne **tant que `award_reason` est vide**, et c'est ce
-texte qu'on relira en grief.
+An employer has the right to set aside the most senior person. It does not
+have the right to do so without a reason. `action_award()` therefore blocks
+an award to a less senior bid **as long as `award_reason` is empty**, and that
+text is what will be reread in a grievance.
 
-Les candidatures retirées ou jugées non admissibles ne comptent pas dans le
-calcul : une personne qui s'est retirée n'a pas été sautée. Et écarter une
-candidature demande elle aussi un motif écrit.
+Withdrawn bids and bids judged not eligible do not count in the computation: a
+person who withdrew was not skipped. And setting aside a bid also requires a
+written reason.
 
-Comme pour la liste, **le rang d'une candidature est recopié** : une candidature
-de mars se juge avec les rangs de mars.
+As with the list, **a bid's rank is copied**: a bid from March is judged with
+March's ranks.
 
-## ⚠️ Le rappel, et pourquoi il porte un drapeau
+## ⚠️ The reminder, and why it carries a flag
 
-Une obligation dont personne n'est averti est une obligation manquée. Un cron
-quotidien pose une `mail.activity` sur la personne responsable, `reminder_days`
-avant l'échéance.
+An obligation nobody is warned about is a missed obligation. A daily cron
+posts a `mail.activity` on the responsible person, `reminder_days` before the
+deadline.
 
-Le filtre porte sur `reminder_posted`, **pas sur l'existence d'une activité** :
-une activité que quelqu'un a annulée à la main ne doit pas revenir à chaque
-passage, sinon le rappel devient du bruit qu'on cesse de lire.
+The filter is on `reminder_posted`, **not on whether an activity exists**: an
+activity that someone cancelled by hand must not come back at every run,
+otherwise the reminder becomes noise that people stop reading.
 
-Un `reminder_days` à zéro veut dire « aucun rappel », pas « rappel le jour même ».
+A `reminder_days` of zero means “no reminder”, not “reminder on the same day”.
 
-Une obligation récurrente **crée** la suivante au lieu de se déplacer : déplacer
-effacerait l'historique de conformité au premier passage, et c'est précisément
-cet historique qu'un syndicat ressort.
+A recurring obligation **creates** the next one instead of moving: moving would
+erase the compliance history on the first run, and that history is precisely
+what a union brings out.
 
-## La remise : l'assiette est saisie, la règle est appliquée
+## The remittance: the basis is entered, the rule is applied
 
-Le module ne devine pas l'assiette, il l'attend. Ce qu'il garantit, c'est que la
-règle de la convention est appliquée **uniformément**, ce qui est exactement ce
-qu'une vérification syndicale contrôle.
+The module does not guess the basis, it waits for it. What it guarantees is
+that the agreement's rule is applied **uniformly**, which is exactly what a
+union audit checks.
 
-🔴 `_applicable_rule()` prend la règle **en vigueur à la fin de la période**, pas
-la dernière saisie. Un taux qui change en cours de convention laisse deux règles
-datées ; prendre la plus récente donnerait le mauvais montant sur toute période
-antérieure au changement, et ce genre d'erreur ne se voit qu'à la vérification.
+🔴 `_applicable_rule()` takes the rule **in force at the end of the period**,
+not the last one entered. A rate that changes during the agreement leaves two
+dated rules; taking the most recent would give the wrong amount on every
+period before the change, and this kind of error only shows up in an audit.
 
-L'écart entre le saisi et le calculé est **montré, jamais corrigé en silence** :
-l'effacer supprimerait ce qu'une vérification cherche. `action_apply_rule()` est
-un geste explicite, et il est refusé sur une remise déjà déclarée.
+The difference between the entered and the computed amount is **shown, never
+silently corrected**: erasing it would remove what an audit looks for.
+`action_apply_rule()` is an explicit action, and it is refused on a remittance
+already declared.
 
-## ⚠️ Ce qui est public, et ce qui ne l'est pas
+## ⚠️ What is public, and what is not
 
-La liste **affichée** est lisible par tout le personnel de la société : c'est un
-affichage, et sans ça il n'y a pas de contestation possible. Une liste encore en
-brouillon ne l'est pas, sinon on afficherait avant d'avoir affiché.
+The **posted** list can be read by all staff of the company: it is a posting,
+and without that no challenge is possible. A list still in draft cannot,
+otherwise it would be posted before being posted.
 
-Les **candidatures**, elles, ne sont pas publiques. Savoir qui a postulé sur quoi
-se retourne contre les gens, et la convention n'en fait pas un affichage. Chacune
-voit la sienne, l'administration voit toutes.
+**Bids**, on the other hand, are not public. Knowing who bid on what can be
+turned against people, and the agreement does not make it a posting. Each
+person sees their own, administrators see all of them.
 
-## Essais
+## Tests
 
-55 essais. Éprouvés par mutation : faire lire la liste affichée en direct depuis
-l'appartenance, supprimer l'exigence du motif d'octroi, et prendre la dernière
-règle de cotisation au lieu de celle de la période font tomber trois essais
-nommément.
+59 tests. Proven by mutation: making the posted list read live from the unit
+membership, removing the requirement for an award reason, and taking the
+latest dues rule instead of the one for the period make three named tests
+fail.
 
-Les 15 essais sans unité (`test_without_unit.py`) se jouent dans le rôle d'une
-direction RH d'une firme non syndiquée, avec ses seules sociétés permises. Cinq
-mutations les font tomber nommément : retirer `copy=True` de la société, lui
-remettre un `default=`, retirer la garde unité/société, revenir à l'ancien tri
-par date, et ouvrir la règle de société des obligations.
+The 15 tests without a unit (`test_without_unit.py`) run in the role of an HR
+manager at a non-unionized firm, with only its allowed companies. Five
+mutations make them fail by name: removing `copy=True` from the company,
+giving it back a `default=`, removing the unit/company guard, reverting to the
+old sort by date, and opening the company rule on obligations.
 
-## Historique
+## History
+
+### 18.0.1.2.0
+
+- **English source.** Labels, messages and menus are written in English; French (Canada) ships in
+  `i18n/fr_CA.po`, so each user reads the module in their own language. The reminder job's name follows.
 
 ### 18.0.1.1.0
 
-- **L'unité devient facultative sur les obligations, les comités et les
-  affichages.** Un employeur non syndiqué y consigne ses obligations légales,
-  son comité de santé et de sécurité et ses affichages internes sans inventer
-  d'unité. La société porte alors la portée, règles multi-société comprises.
-- Avec une unité, la société suit l'unité ; une garde refuse qu'elles
-  divergent, et une convention ou une liste de référence ne se cite qu'avec
-  son unité.
-- Nouveau champ **Fondement** sur l'obligation (loi, règlement, politique).
-- Affichage sans unité : classement saisi à la main, garde du motif écrit dès
-  qu'un classement existe. Une candidature sans date ne fait plus tomber le
-  calcul de la tête de liste.
-- Vues : filtres « sans unité » et regroupement par société, représentation
-  des salariés sur un comité sans unité, griefs bornés à la société.
-- Migration : la société des enregistrements existants est reprise de leur
-  unité avant que la colonne ne devienne obligatoire ; chacun garde son unité.
+- **The unit becomes optional on obligations, committees and
+  postings.** A non-unionized employer records its legal obligations, its
+  health and safety committee and its internal postings there without
+  inventing a unit. The company then carries the scope, multi-company rules
+  included.
+- With a unit, the company follows the unit; a guard refuses to let them
+  diverge, and an agreement or a reference list can only be cited with
+  its unit.
+- New **Legal basis** field on the obligation (law, regulation, policy).
+- Posting without a unit: ranking entered by hand, written reason guard as
+  soon as a ranking exists. A bid without a date no longer breaks the
+  top-of-list computation.
+- Views: “no unit” filters and grouping by company, employee representatives
+  on a committee without a unit, grievances limited to the company.
+- Migration: the company of existing records is taken from their unit before
+  the column becomes required; each record keeps its unit.
 
 ### 18.0.1.0.0
 
-- Première version publiée.
+- First published version.
+
+## Languages
+
+The interface is written in English; French (Canada) ships in `i18n/fr_CA.po`. Each user reads the module in their own language.

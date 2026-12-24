@@ -8,11 +8,11 @@ from odoo.exceptions import ValidationError
 # qui est honnête, alors qu'un moteur mal réglé produit des échéances fausses
 # que personne ne vérifie.
 RECURRENCES = [
-    ("none", "Ponctuelle"),
-    ("monthly", "Mensuelle"),
-    ("quarterly", "Trimestrielle"),
-    ("semiannual", "Semestrielle"),
-    ("annual", "Annuelle"),
+    ("none", "One-time"),
+    ("monthly", "Monthly"),
+    ("quarterly", "Quarterly"),
+    ("semiannual", "Semi-annual"),
+    ("annual", "Annual"),
 ]
 
 DELTAS = {
@@ -38,19 +38,19 @@ class Obligation(models.Model):
     """
 
     _name = "bf.labour.obligation"
-    _description = "Obligation de l'employeur"
+    _description = "Employer obligation"
     _inherit = ["bf.labour.employer.scope", "mail.thread", "mail.activity.mixin"]
     _order = "date_due, id"
 
     name = fields.Char(string="Obligation", required=True, tracking=True)
     unit_id = fields.Many2one(
         tracking=True,
-        help="Laissée vide, l'obligation vise toute la société : affichage des "
-             "normes du travail, politique de harcèlement, équité salariale.",
+        help="If left empty, the obligation applies to the whole company: "
+             "posting of labour standards, harassment policy, pay equity.",
     )
     company_id = fields.Many2one(tracking=True)
     agreement_id = fields.Many2one(
-        "bf.labour.agreement", string="Convention",
+        "bf.labour.agreement", string="Agreement",
         domain="[('unit_id', '=', unit_id)]", ondelete="set null",
     )
     article_id = fields.Many2one(
@@ -58,46 +58,46 @@ class Obligation(models.Model):
         domain="[('agreement_id', '=', agreement_id)]", ondelete="set null",
     )
     legal_basis = fields.Char(
-        string="Fondement",
-        help="La loi, le règlement ou la politique qui l'impose quand ce n'est "
-             "pas une convention, par exemple « Loi sur les normes du travail, "
-             "art. 81.19 ».",
+        string="Legal basis",
+        help="The act, regulation or policy that imposes it when it is "
+             "not an agreement, for example “Act respecting labour "
+             "standards, s. 81.19”.",
     )
-    description = fields.Text(string="Ce qu'il faut faire")
+    description = fields.Text(string="What must be done")
     responsible_id = fields.Many2one(
-        "res.users", string="Responsable", tracking=True,
+        "res.users", string="Responsible", tracking=True,
         default=lambda self: self.env.user,
-        help="La personne sur qui l'activité de rappel est posée.",
+        help="The person the reminder activity is assigned to.",
     )
 
-    date_due = fields.Date(string="Échéance", required=True, tracking=True)
+    date_due = fields.Date(string="Deadline", required=True, tracking=True)
     recurrence = fields.Selection(
-        RECURRENCES, string="Récurrence", default="none", required=True,
+        RECURRENCES, string="Recurrence", default="none", required=True,
     )
     reminder_days = fields.Integer(
-        string="Rappel (jours avant)", default=14,
-        help="Zéro veut dire aucun rappel, pas un rappel le jour même.",
+        string="Reminder (days before)", default=14,
+        help="Zero means no reminder, not a reminder on the same day.",
     )
     state = fields.Selection(
         [
-            ("pending", "À faire"),
-            ("done", "Faite"),
-            ("waived", "Sans objet"),
+            ("pending", "To do"),
+            ("done", "Done"),
+            ("waived", "Not applicable"),
         ],
-        string="État", default="pending", required=True, tracking=True,
+        string="Status", default="pending", required=True, tracking=True,
     )
-    date_done = fields.Date(string="Faite le", readonly=True, copy=False)
+    date_done = fields.Date(string="Done on", readonly=True, copy=False)
     note = fields.Text(string="Note")
     reminder_posted = fields.Boolean(
-        string="Rappel posé", default=False, copy=False, readonly=True,
-        help="Empêche le traitement planifié de reposer la même activité à "
-             "chaque passage.",
+        string="Reminder posted", default=False, copy=False, readonly=True,
+        help="Prevents the scheduled action from posting the same "
+             "activity again on every run.",
     )
 
     # ⚠️ NON stockés : ils se jugent contre aujourd'hui.
-    is_late = fields.Boolean(string="En retard", compute="_compute_lateness")
+    is_late = fields.Boolean(string="Overdue", compute="_compute_lateness")
     days_to_due = fields.Integer(
-        string="Jours avant l'échéance", compute="_compute_lateness",
+        string="Days to deadline", compute="_compute_lateness",
     )
 
     @api.depends("date_due", "state")
@@ -120,9 +120,9 @@ class Obligation(models.Model):
         for obligation in self:
             if obligation.agreement_id and obligation.agreement_id.unit_id != obligation.unit_id:
                 raise ValidationError(_(
-                    "La convention citée n'est pas celle de l'unité de cette "
-                    "obligation. Sans unité, citez plutôt le fondement (loi, "
-                    "règlement, politique)."
+                    "The agreement cited is not the one of this "
+                    "obligation's unit. Without a unit, cite the legal "
+                    "basis instead (act, regulation, policy)."
                 ))
 
     @api.onchange("unit_id")
@@ -136,7 +136,7 @@ class Obligation(models.Model):
         for obligation in self:
             if obligation.reminder_days < 0:
                 raise ValidationError(_(
-                    "Un rappel ne se pose pas après l'échéance."
+                    "A reminder cannot be set after the deadline."
                 ))
 
     def action_done(self):

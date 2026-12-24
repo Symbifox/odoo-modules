@@ -1,4 +1,4 @@
-from odoo import api, fields, models
+from odoo import _, api, fields, models
 
 
 class HrEmployee(models.Model):
@@ -13,30 +13,29 @@ class HrEmployee(models.Model):
     _inherit = "hr.employee"
 
     labour_membership_ids = fields.One2many(
-        "bf.labour.membership", "employee_id", string="Appartenances syndicales",
+        "bf.labour.membership", "employee_id", string="Unit memberships",
     )
     # ⚠️ Aucun de ces trois n'est stocké : ils se jugent contre aujourd'hui, et
     # un champ stocké serait vrai le jour du calcul puis faux sans le dire.
     labour_unit_id = fields.Many2one(
-        "bf.labour.unit", string="Unité de négociation",
+        "bf.labour.unit", string="Bargaining unit",
         compute="_compute_labour_state",
     )
     labour_covered = fields.Boolean(
-        string="Couverte par une accréditation", compute="_compute_labour_state",
-        help="Détermine la retenue de la cotisation, indépendamment de "
-             "l'adhésion au syndicat.",
+        string="Covered by a certification", compute="_compute_labour_state",
+        help="Determines the dues deduction, regardless of union membership.",
     )
     labour_is_member = fields.Boolean(
-        string="Membre du syndicat", compute="_compute_labour_state",
+        string="Union member", compute="_compute_labour_state",
     )
     labour_seniority_date = fields.Date(
-        string="Ancienneté (convention)", compute="_compute_labour_state",
-        help="Celle que la convention reconnaît. Elle n'est pas la date du "
-             "premier contrat, et les deux divergent dès qu'il y a eu une "
-             "interruption ou une reconnaissance négociée.",
+        string="Seniority (agreement)", compute="_compute_labour_state",
+        help="The one the agreement recognizes. It is not the first "
+             "contract date, and the two diverge as soon as there has "
+             "been an interruption or a negotiated recognition.",
     )
     labour_membership_count = fields.Integer(
-        string="Appartenances", compute="_compute_labour_state",
+        string="Unit membership count", compute="_compute_labour_state",
     )
 
     @api.depends("labour_membership_ids.date_end", "labour_membership_ids.covered",
@@ -58,7 +57,7 @@ class HrEmployee(models.Model):
         self.ensure_one()
         return {
             "type": "ir.actions.act_window",
-            "name": "Appartenances syndicales",
+            "name": _("Unit memberships"),
             "res_model": "bf.labour.membership",
             "view_mode": "list,form",
             "domain": [("employee_id", "=", self.id)],

@@ -5,7 +5,7 @@
         <field name="name">bf.labour.card.list</field>
         <field name="model">bf.labour.card</field>
         <field name="arch" type="xml">
-            <list string="Adhésions" decoration-muted="state == 'withdrawn'">
+            <list string="Membership cards" decoration-muted="state == 'withdrawn'">
                 <field name="date_signed"/>
                 <field name="employee_id"/>
                 <field name="unit_id"/>
@@ -21,17 +21,15 @@
         <field name="name">bf.labour.card.form</field>
         <field name="model">bf.labour.card</field>
         <field name="arch" type="xml">
-            <form string="Adhésion">
+            <form string="Membership card">
                 <header>
-                    <button name="action_withdraw" type="object" string="Retirer"
+                    <button name="action_withdraw" type="object" string="Withdraw"
                             invisible="state == 'withdrawn'"/>
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
                     <div class="alert alert-info" role="alert">
-                        Adhérer ne change pas la couverture. Une personne couverte qui
-                        n'a jamais signé cotise quand même ; ce qui lui manque, c'est
-                        le droit de vote.
+                        Joining the union does not change coverage. A covered person who has never signed still pays dues; what they lack is the right to vote.
                     </div>
                     <group>
                         <group>
@@ -46,7 +44,7 @@
                             <field name="date_withdrawn"/>
                         </group>
                     </group>
-                    <group string="Motif du retrait" invisible="not date_withdrawn">
+                    <group string="Withdrawal reason" invisible="not date_withdrawn">
                         <field name="withdrawal_reason" nolabel="1"/>
                     </group>
                 </sheet>
@@ -56,13 +54,12 @@
     </record>
 
     <record id="action_card" model="ir.actions.act_window">
-        <field name="name">Adhésions</field>
+        <field name="name">Membership cards</field>
         <field name="res_model">bf.labour.card</field>
         <field name="view_mode">list,form</field>
         <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">Aucune adhésion</p>
-            <p>Une personne adhère, se retire, réadhère. L'historique reste, parce
-               que c'est lui qui répond à « depuis quand est-elle membre ».</p>
+            <p class="o_view_nocontent_smiling_face">No membership card</p>
+            <p>A person joins, withdraws, rejoins. The history stays, because it is what answers “since when has this person been a member”.</p>
         </field>
     </record>
 

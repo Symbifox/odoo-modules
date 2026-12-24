@@ -1,142 +1,145 @@
-# Relations de travail (`bf_labour_relations`)
+# Labour relations (`bf_labour_relations`)
 
-Odoo sait qui travaille ici. Il ne sait pas quelle convention couvre cette
-personne, depuis quand elle a de l'ancienneté dans son unité, ni quel délai
-court sur le grief déposé la semaine dernière.
+Odoo knows who works here. It does not know which agreement covers this
+person, since when they have had seniority in their unit, or which time limit
+is running on the grievance filed last week.
 
-Rien dans Odoo Community ne touche aux relations de travail : `hr` connaît la
-personne et le poste, jamais l'unité qui la couvre. Ce module ajoute cette
-moitié-là, et rien d'autre.
+Nothing in Odoo Community deals with labour relations: `hr` knows the
+person and the job position, never the unit that covers them. This module adds
+that half, and nothing else.
 
-## Le socle, et deux greffons à venir
+## The base module and its two add-ons
 
-Ce module est le **socle**. Il décrit ce que la relation *est*, et les deux
-côtés le lisent de la même façon. Deux greffons viendront s'y poser :
+This module is the **base**. It describes what the relationship *is*, and both
+sides read it the same way. Two add-ons build on it:
 
-* **côté employeur** : obligations et rappels, liste d'ancienneté publiée,
-  affichages de poste et mouvements, préparation de la remise, comité de
-  relations de travail ;
-* **côté syndical** : adhésions, cotisations perçues, assemblées et votes,
-  délégués et libérations.
+* **employer side**: obligations and reminders, posted seniority list,
+  job postings and movements, remittance preparation, labour relations
+  committee;
+* **union side**: membership cards, dues received, meetings and votes,
+  stewards and release time.
 
-Les greffons ajoutent des champs et des vues **aux modèles d'ici**. Il n'y a
-jamais deux modèles de grief : le jour où les deux côtés cessent de parler du
-même dossier, l'outil ne sert plus à rien.
+The add-ons add fields and views **to the models here**. There are never
+two grievance models: the day the two sides stop talking about the
+same case, the tool is useless.
 
-## Les modèles
+## The models
 
-| Modèle | Ce qu'il porte |
+| Model | What it holds |
 |---|---|
-| `bf.labour.union` | Le syndicat, adossé à un partenaire : centrale, section locale, personnes-ressources |
-| `bf.labour.unit` | L'unité de négociation : société, accréditation, groupe visé, état |
-| `bf.labour.agreement` | La convention : vigueur, échéance, convention remplacée |
-| `bf.labour.agreement.article` | L'article, et son **sujet normalisé** |
-| `bf.labour.membership` | Le lien à l'unité, **la date d'ancienneté**, et deux états séparés |
-| `bf.labour.grievance` | Le grief : unité, article invoqué, nature, état, issue |
-| `bf.labour.grievance.step` | L'étape et **son délai** |
-| `bf.labour.dues.rule` | La règle de cotisation, dans ses deux formes |
-| `bf.labour.dues.remittance` | La remise déclarée par période, et ses lignes |
+| `bf.labour.union` | The union, backed by a partner: central labour body, local, contact persons |
+| `bf.labour.unit` | The bargaining unit: company, certification, group covered, status |
+| `bf.labour.agreement` | The agreement: effective date, expiry, superseded agreement |
+| `bf.labour.agreement.article` | The article, and its **normalized topic** |
+| `bf.labour.membership` | The link to the unit, **the seniority date**, and two separate statuses |
+| `bf.labour.grievance` | The grievance: unit, article invoked, type, status, outcome |
+| `bf.labour.grievance.step` | The step and **its time limit** |
+| `bf.labour.dues.rule` | The dues rule, in both its forms |
+| `bf.labour.dues.remittance` | The remittance declared per period, and its lines |
 
-## Six décisions, et pourquoi
+## Six decisions, and why
 
-### 1. La convention se porte par société
+### 1. The agreement is held per company
 
-`company_id` vit sur l'unité, la convention en hérite. Un groupe dont chaque
-établissement est une société distincte a autant de conventions que
-d'établissements, chacune avec sa propre échéance. Porter l'unité sur
-l'employeur « global » ferait disparaître exactement ce qui fait mal dans ces
-dossiers.
+`company_id` lives on the unit, and the agreement inherits it. A group where
+each establishment is a separate company has as many agreements as
+establishments, each with its own expiry. Carrying the unit on the “global”
+employer would erase exactly what hurts in these cases.
 
-### 2. L'absence de syndicat est un état, pas un trou
+### 2. No union is a status, not a gap
 
-Une société sans unité passe tous les écrans sans rien casser, et aucun champ
-obligatoire de `hr.employee` ne dépend d'une unité. Dans un parc mixte, les
-établissements non syndiqués sont souvent la moitié du parc : les traiter en
-exception rendrait le module inutilisable là où il sert le plus.
+A company without a unit goes through every screen without breaking anything,
+and no required field on `hr.employee` depends on a unit. In a mixed
+group, non-unionized establishments are often half of it: treating
+them as exceptions would make the module unusable where it is most needed.
 
-### 3. L'ancienneté vit sur l'appartenance, jamais dérivée de `hr_contract`
+### 3. Seniority lives on the unit membership, never derived from `hr_contract`
 
-`hr_contract` porte `first_contract_date`, que `bf_employee_experience` lit déjà
-pour ouvrir des avantages. **Ce n'est pas la même ancienneté** : l'une donne
-droit à une assurance, l'autre décide d'une mise à pied. Les deux divergent dès
-qu'il y a eu une interruption, un transfert ou une reconnaissance négociée, et
-c'est la convention qui dit laquelle compte.
+`hr_contract` holds `first_contract_date`, which `bf_employee_experience`
+already reads to open benefits. **It is not the same seniority**: one gives
+entitlement to insurance, the other decides a layoff. The two diverge as soon
+as there has been an interruption, a transfer or a negotiated recognition, and
+the agreement says which one counts.
 
-La date d'ancienneté se saisit, et **toute date qui diffère de l'entrée dans
-l'unité exige un motif écrit**. Une personne qui conteste son rang doit pouvoir
-s'entendre expliquer pourquoi.
+The seniority date is entered, and **any date that differs from the unit entry
+date requires a written reason**. A person who disputes their rank must be able
+to hear why.
 
-### 4. Deux états, pas un : couverte et membre
+### 4. Two statuses, not one: covered and member
 
-🔴 **La cotisation suit l'unité, pas l'adhésion.** L'article 47 du Code du
-travail impose la retenue à **tout salarié de l'unité de négociation**, membre
-du syndicat ou non. `covered` décide de la cotisation, `is_member` décide du
-droit de vote. Un seul booléen pour les deux serait faux dès la première paie,
-et le corriger après coup coûterait une migration de données.
+🔴 **Dues follow the unit, not union membership.** Section 47 of the Labour
+Code requires the deduction from **every employee in the bargaining unit**,
+whether a union member or not. `covered` decides dues, `is_member` decides the
+right to vote. A single boolean for both would be wrong from the first payroll,
+and fixing it afterwards would cost a data migration.
 
-Le bouton qui pose les lignes d'une remise prend donc les personnes
-**couvertes**, jamais les membres.
+The button that adds the lines of a remittance therefore takes the **covered**
+people, never the members.
 
-### 5. Le délai procédural est le coeur du module
+### 5. The procedural time limit is the heart of the module
 
-Un grief ne se perd pas sur le fond, il se perd sur le calendrier : délai de
-dépôt, délai de réponse patronale, délai de renvoi à l'arbitrage. Chaque étape
-porte son délai conventionnel et son **échéance calculée et stockée**, donc
-cherchable, donc surveillable.
+A grievance is not lost on the merits, it is lost on the calendar: filing time
+limit, employer response time limit, time limit for referral to arbitration.
+Each step carries its time limit from the agreement and its **computed and
+stored deadline**, so it can be searched, so it can be monitored.
 
-⚠️ Un délai à zéro veut dire « la convention n'en impose aucun », pas
-« l'échéance est aujourd'hui ». Confondre les deux ferait sonner l'alarme sur
-toutes les étapes qu'une convention laisse ouvertes.
+⚠️ A time limit of zero means “the agreement imposes none”, not
+“the deadline is today”. Confusing the two would set off the alarm on
+every step an agreement leaves open.
 
-### 6. Le grief est une donnée sensible
+### 6. A grievance is sensitive data
 
-Discipline, santé, parfois harcèlement. **La portée passe par des règles
-d'enregistrement, jamais par les seuls droits de modèle** : un droit de lecture
-ouvre le modèle entier. Une personne ordinaire ne voit que les griefs qui la
-visent, et la borne s'applique aussi aux **étapes**, parce que le calendrier
-d'un dossier disciplinaire en dit déjà long.
+Discipline, health, sometimes harassment. **Scope goes through record rules,
+never through model access rights alone**: a read right opens the whole model.
+An ordinary user sees only the grievances that concern them, and the limit also
+applies to **steps**, because the calendar of a disciplinary case already says
+a lot.
 
-## Ce qui est calculé, et ce qui est stocké
+## What is computed, and what is stored
 
-⚠️ Tout ce qui se juge **contre la date du jour** est calculé sans être stocké :
+⚠️ Everything judged **against today's date** is computed without being stored:
 `current_agreement_id`, `is_expired`, `is_current`, `seniority_years`,
-`is_late`, `days_to_deadline`, et les champs `labour_*` de `hr.employee`. Un
-champ stocké qui dépend d'aujourd'hui est vrai le jour où il est calculé et faux
-le lendemain, sans que rien ne le signale.
+`is_late`, `days_to_deadline`, and the `labour_*` fields of `hr.employee`. A
+stored field that depends on today is true the day it is computed and false
+the next day, with nothing to flag it.
 
-Ce qui est stocké ne dépend que de ses composants : l'échéance d'une étape
-(début + délai), la prochaine échéance d'un grief (le minimum de ses étapes
-ouvertes), les totaux d'une remise.
+What is stored depends only on its components: a step's deadline
+(start + time limit), a grievance's next deadline (the minimum of its open
+steps), a remittance's totals.
 
-## Ce que le module ne fait pas
+## What the module does not do
 
-* **Il ne calcule pas la paie.** Aucune paie n'est installée dans le parc, et le
-  module n'en suppose aucune. La clause de salaire se lit, la cotisation se
-  déclare et se remet. `bf.labour.dues.rule.amount_for()` existe pour que la
-  règle soit vérifiable et testable, et pour qu'une paie future ait une seule
-  définition à appeler.
-* **Il ne gère pas la négociation** : rondes, mandats, offres patronales.
-* **Il n'a rien à voir avec le syndicat de copropriété**, servi par la suite
-  `bf_property`, ni avec le registre corporatif, servi par
+* **It does not compute payroll.** The module assumes no payroll
+  module. The wage clause is read, dues are declared and
+  remitted. `bf.labour.dues.rule.amount_for()` exists so that the rule can be
+  checked and tested, and so that a future payroll has a single definition to
+  call.
+* **It does not handle bargaining**: rounds, mandates, employer offers.
+* **It has nothing to do with a condominium's syndicate of co-owners**, served
+  by the `bf_property` suite, nor with the corporate register, served by
   `bf_corporate_governance`.
 
-## Essais
+## Tests
 
-53 essais, dont la portée jouée **dans le rôle visé** et non en administrateur,
-avec invalidation du cache avant chaque lecture (le cache de transaction masque
-un refus si l'enregistrement a déjà été lu en administrateur).
+60 tests, including scope played **in the targeted role** and not as
+administrator, with the cache invalidated before each read (the transaction
+cache hides a refusal if the record has already been read as administrator).
 
 ```bash
 odoo -d <base> -u bf_labour_relations --test-enable \
      --test-tags /bf_labour_relations --stop-after-init --http-port=8099
 ```
 
-Les essais ont été éprouvés par mutation : faire suivre la remise par
-l'adhésion plutôt que par la couverture, retirer l'exigence du motif
-d'ancienneté, et ouvrir la règle d'enregistrement du grief font tomber trois
-essais nommément. Un vert qui resterait vert sur du code cassé ne contrôle rien.
+The tests were proven by mutation: making the remittance follow membership
+rather than coverage, removing the requirement for a seniority reason, and
+opening the grievance record rule make three named tests fail. A green that
+would stay green on broken code checks nothing.
 
-## Dépendances
+## Dependencies
 
-`hr`, `mail`. Rien d'autre, et surtout pas `hr_contract` : le module ne lit
-jamais l'ancienneté du contrat.
+`hr`, `mail`. Nothing else, and above all not `hr_contract`: the module never
+reads seniority from the contract.
+
+## Languages
+
+The interface is written in English; French (Canada) ships in `i18n/fr_CA.po`. Each user reads the module in their own language.

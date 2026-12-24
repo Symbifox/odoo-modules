@@ -12,14 +12,14 @@
         -->
 
         <record id="rule_obligation_company" model="ir.rule">
-            <field name="name">Obligation : société</field>
+            <field name="name">Obligation: company</field>
             <field name="model_id" ref="model_bf_labour_obligation"/>
             <field name="domain_force">[('company_id', 'in', company_ids)]</field>
             <field name="global" eval="True"/>
         </record>
 
         <record id="rule_seniority_list_company" model="ir.rule">
-            <field name="name">Liste affichée : société</field>
+            <field name="name">Posted list: company</field>
             <field name="model_id" ref="model_bf_labour_seniority_list"/>
             <field name="domain_force">[('company_id', 'in', company_ids)]</field>
             <field name="global" eval="True"/>
@@ -30,7 +30,7 @@
           lire à tout le monde reviendrait à afficher avant d'avoir affiché.
         -->
         <record id="rule_seniority_list_posted_only" model="ir.rule">
-            <field name="name">Liste affichée : le personnel ne voit que l'affiché</field>
+            <field name="name">Posted list: staff see posted only</field>
             <field name="model_id" ref="model_bf_labour_seniority_list"/>
             <field name="domain_force">[('state', 'in', ['posted', 'superseded'])]</field>
             <field name="groups" eval="[(4, ref('base.group_user'))]"/>
@@ -41,21 +41,21 @@
         </record>
 
         <record id="rule_seniority_list_hr" model="ir.rule">
-            <field name="name">Liste affichée : l'administration voit les brouillons</field>
+            <field name="name">Posted list: administrators see drafts</field>
             <field name="model_id" ref="model_bf_labour_seniority_list"/>
             <field name="domain_force">[(1, '=', 1)]</field>
             <field name="groups" eval="[(4, ref('hr.group_hr_user'))]"/>
         </record>
 
         <record id="rule_seniority_line_company" model="ir.rule">
-            <field name="name">Rang affiché : société</field>
+            <field name="name">Posted rank: company</field>
             <field name="model_id" ref="model_bf_labour_seniority_list_line"/>
             <field name="domain_force">[('company_id', 'in', company_ids)]</field>
             <field name="global" eval="True"/>
         </record>
 
         <record id="rule_seniority_line_posted_only" model="ir.rule">
-            <field name="name">Rang affiché : le personnel ne voit que l'affiché</field>
+            <field name="name">Posted rank: staff see posted only</field>
             <field name="model_id" ref="model_bf_labour_seniority_list_line"/>
             <field name="domain_force">[('list_id.state', 'in', ['posted', 'superseded'])]</field>
             <field name="groups" eval="[(4, ref('base.group_user'))]"/>
@@ -66,21 +66,21 @@
         </record>
 
         <record id="rule_seniority_line_hr" model="ir.rule">
-            <field name="name">Rang affiché : l'administration voit tout</field>
+            <field name="name">Posted rank: administrators see all</field>
             <field name="model_id" ref="model_bf_labour_seniority_list_line"/>
             <field name="domain_force">[(1, '=', 1)]</field>
             <field name="groups" eval="[(4, ref('hr.group_hr_user'))]"/>
         </record>
 
         <record id="rule_posting_company" model="ir.rule">
-            <field name="name">Affichage de poste : société</field>
+            <field name="name">Job posting: company</field>
             <field name="model_id" ref="model_bf_labour_posting"/>
             <field name="domain_force">[('company_id', 'in', company_ids)]</field>
             <field name="global" eval="True"/>
         </record>
 
         <record id="rule_posting_open_only" model="ir.rule">
-            <field name="name">Affichage de poste : le personnel ne voit pas les brouillons</field>
+            <field name="name">Job posting: staff do not see drafts</field>
             <field name="model_id" ref="model_bf_labour_posting"/>
             <field name="domain_force">[('state', '!=', 'draft')]</field>
             <field name="groups" eval="[(4, ref('base.group_user'))]"/>
@@ -91,14 +91,14 @@
         </record>
 
         <record id="rule_posting_hr" model="ir.rule">
-            <field name="name">Affichage de poste : l'administration voit tout</field>
+            <field name="name">Job posting: administrators see all</field>
             <field name="model_id" ref="model_bf_labour_posting"/>
             <field name="domain_force">[(1, '=', 1)]</field>
             <field name="groups" eval="[(4, ref('hr.group_hr_user'))]"/>
         </record>
 
         <record id="rule_bid_company" model="ir.rule">
-            <field name="name">Candidature : société</field>
+            <field name="name">Job bid: company</field>
             <field name="model_id" ref="model_bf_labour_posting_bid"/>
             <field name="domain_force">[('company_id', 'in', company_ids)]</field>
             <field name="global" eval="True"/>
@@ -110,7 +110,7 @@
           affichage. Je vois la mienne, l'administration voit toutes.
         -->
         <record id="rule_bid_own" model="ir.rule">
-            <field name="name">Candidature : je ne vois que la mienne</field>
+            <field name="name">Job bid: own records only</field>
             <field name="model_id" ref="model_bf_labour_posting_bid"/>
             <field name="domain_force">[('employee_id.user_id', '=', user.id)]</field>
             <field name="groups" eval="[(4, ref('base.group_user'))]"/>
@@ -121,21 +121,21 @@
         </record>
 
         <record id="rule_bid_hr" model="ir.rule">
-            <field name="name">Candidature : l'administration voit tout</field>
+            <field name="name">Job bid: administrators see all</field>
             <field name="model_id" ref="model_bf_labour_posting_bid"/>
             <field name="domain_force">[(1, '=', 1)]</field>
             <field name="groups" eval="[(4, ref('hr.group_hr_user'))]"/>
         </record>
 
         <record id="rule_committee_company" model="ir.rule">
-            <field name="name">Comité : société</field>
+            <field name="name">Committee: company</field>
             <field name="model_id" ref="model_bf_labour_committee"/>
             <field name="domain_force">[('company_id', 'in', company_ids)]</field>
             <field name="global" eval="True"/>
         </record>
 
         <record id="rule_committee_meeting_company" model="ir.rule">
-            <field name="name">Rencontre du comité : société</field>
+            <field name="name">Committee meeting: company</field>
             <field name="model_id" ref="model_bf_labour_committee_meeting"/>
             <field name="domain_force">[('company_id', 'in', company_ids)]</field>
             <field name="global" eval="True"/>

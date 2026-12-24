@@ -5,7 +5,7 @@
         <field name="name">bf.labour.unit.list</field>
         <field name="model">bf.labour.unit</field>
         <field name="arch" type="xml">
-            <list string="Unités de négociation" decoration-muted="state == 'revoked'">
+            <list string="Bargaining units" decoration-muted="state == 'revoked'">
                 <field name="name"/>
                 <field name="company_id" groups="base.group_multi_company"/>
                 <field name="union_id"/>
@@ -13,7 +13,7 @@
                 <field name="certificate_date"/>
                 <field name="covered_count"/>
                 <field name="member_count"/>
-                <field name="open_grievance_count" string="Griefs ouverts"/>
+                <field name="open_grievance_count" string="Open grievances"/>
                 <field name="state"/>
             </list>
         </field>
@@ -23,7 +23,7 @@
         <field name="name">bf.labour.unit.form</field>
         <field name="model">bf.labour.unit</field>
         <field name="arch" type="xml">
-            <form string="Unité de négociation">
+            <form string="Bargaining unit">
                 <header>
                     <field name="state" widget="statusbar"
                            statusbar_visible="requested,certified"/>
@@ -32,17 +32,17 @@
                     <div class="oe_button_box" name="button_box">
                         <button name="action_open_memberships" type="object"
                                 class="oe_stat_button" icon="fa-users">
-                            <field name="covered_count" widget="statinfo" string="Couverts"/>
+                            <field name="covered_count" widget="statinfo" string="Covered staff"/>
                         </button>
                         <button name="action_open_grievances" type="object"
                                 class="oe_stat_button" icon="fa-gavel">
                             <field name="open_grievance_count" widget="statinfo"
-                                   string="Griefs ouverts"/>
+                                   string="Open grievances"/>
                         </button>
                     </div>
                     <div class="oe_title">
                         <label for="name"/>
-                        <h1><field name="name" placeholder="Employés de service, établissement X"/></h1>
+                        <h1><field name="name" placeholder="Service employees, establishment X"/></h1>
                     </div>
                     <group>
                         <group>
@@ -56,12 +56,12 @@
                             <field name="current_agreement_id" readonly="1"/>
                         </group>
                     </group>
-                    <group string="Groupe visé par l'accréditation">
+                    <group string="Group covered by the certification">
                         <field name="scope_description" nolabel="1"
-                               placeholder="Le libellé du certificat : qui est couvert, et qui ne l'est pas."/>
+                               placeholder="The wording of the certificate: who is covered, and who is not."/>
                     </group>
                     <notebook>
-                        <page string="Conventions" name="agreements">
+                        <page string="Agreements" name="agreements">
                             <field name="agreement_ids" readonly="1">
                                 <list>
                                     <field name="name"/>
@@ -71,7 +71,7 @@
                                 </list>
                             </field>
                         </page>
-                        <page string="Personnes rattachées" name="memberships">
+                        <page string="People in the unit" name="memberships">
                             <field name="membership_ids" readonly="1">
                                 <list>
                                     <field name="employee_id"/>
@@ -93,30 +93,28 @@
         <field name="name">bf.labour.unit.search</field>
         <field name="model">bf.labour.unit</field>
         <field name="arch" type="xml">
-            <search string="Unités">
+            <search string="Units">
                 <field name="name"/>
                 <field name="union_id"/>
                 <field name="certificate_number"/>
-                <filter name="certified" string="Accréditées"
+                <filter name="certified" string="Certified units"
                         domain="[('state', '=', 'certified')]"/>
-                <group expand="0" string="Regrouper par">
-                    <filter name="group_union" string="Syndicat" context="{'group_by': 'union_id'}"/>
-                    <filter name="group_company" string="Société" context="{'group_by': 'company_id'}"/>
-                    <filter name="group_state" string="État" context="{'group_by': 'state'}"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_union" string="Union" context="{'group_by': 'union_id'}"/>
+                    <filter name="group_company" string="Company" context="{'group_by': 'company_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
                 </group>
             </search>
         </field>
     </record>
 
     <record id="action_unit" model="ir.actions.act_window">
-        <field name="name">Unités de négociation</field>
+        <field name="name">Bargaining units</field>
         <field name="res_model">bf.labour.unit</field>
         <field name="view_mode">list,form</field>
         <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">Aucune unité de négociation</p>
-            <p>Une unité est portée par une société. Un groupe dont chaque
-               établissement est une société distincte a autant d'unités que
-               d'établissements, chacune avec sa convention et sa propre échéance.</p>
+            <p class="o_view_nocontent_smiling_face">No bargaining unit</p>
+            <p>A unit belongs to a company. A group in which each establishment is a separate company has as many units as establishments, each with its own agreement and its own expiry date.</p>
         </field>
     </record>
 

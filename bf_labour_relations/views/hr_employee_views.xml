@@ -7,7 +7,7 @@
         <field name="inherit_id" ref="hr.view_employee_form"/>
         <field name="arch" type="xml">
             <xpath expr="//notebook" position="inside">
-                <page string="Relations de travail" name="labour_relations"
+                <page string="Labour Relations" name="labour_relations"
                       groups="hr.group_hr_user"
                       invisible="labour_membership_count == 0">
                     <group>

@@ -5,14 +5,14 @@
         <field name="name">bf.labour.assembly.list</field>
         <field name="model">bf.labour.assembly</field>
         <field name="arch" type="xml">
-            <list string="Assemblées" decoration-muted="state == 'cancelled'">
+            <list string="Meetings" decoration-muted="state == 'cancelled'">
                 <field name="date"/>
                 <field name="name"/>
                 <field name="kind"/>
                 <field name="unit_id"/>
                 <field name="company_id" groups="base.group_multi_company"/>
-                <field name="eligible_attendee_count" string="Présents votants"/>
-                <field name="eligible_count" string="Membres"/>
+                <field name="eligible_attendee_count" string="Voting attendees"/>
+                <field name="eligible_count" string="Members"/>
                 <field name="quorum_met"/>
                 <field name="state"/>
             </list>
@@ -23,18 +23,16 @@
         <field name="name">bf.labour.assembly.form</field>
         <field name="model">bf.labour.assembly</field>
         <field name="arch" type="xml">
-            <form string="Assemblée">
+            <form string="Meeting">
                 <header>
-                    <button name="action_hold" type="object" string="Marquer tenue"
+                    <button name="action_hold" type="object" string="Mark as held"
                             class="btn-primary" invisible="state != 'planned'"/>
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
                     <div class="alert alert-warning" role="alert"
                          invisible="quorum_met or not quorum_required">
-                        Le quorum n'est pas atteint. Il se mesure sur les MEMBRES
-                        présents, pas sur l'effectif couvert : une personne qui cotise
-                        sans avoir adhéré ne vote pas.
+                        Quorum is not met. It is measured on the MEMBERS present, not on the covered headcount: a person who pays dues without having joined does not vote.
                     </div>
                     <div class="oe_title">
                         <label for="name"/>
@@ -55,14 +53,14 @@
                         </group>
                     </group>
                     <group>
-                        <group string="Effectifs">
+                        <group string="Headcounts">
                             <field name="eligible_count" readonly="1"/>
                             <field name="attendee_count" readonly="1"/>
                             <field name="eligible_attendee_count" readonly="1"/>
                         </group>
                     </group>
                     <notebook>
-                        <page string="Présences" name="attendees">
+                        <page string="Attendance" name="attendees">
                             <field name="attendee_ids" widget="many2many">
                                 <list>
                                     <field name="employee_id"/>
@@ -88,7 +86,7 @@
                                 </list>
                             </field>
                         </page>
-                        <page string="Procès-verbal" name="minutes">
+                        <page string="Minutes" name="minutes">
                             <field name="minutes"/>
                         </page>
                     </notebook>
@@ -99,14 +97,12 @@
     </record>
 
     <record id="action_assembly" model="ir.actions.act_window">
-        <field name="name">Assemblées</field>
+        <field name="name">Meetings</field>
         <field name="res_model">bf.labour.assembly</field>
         <field name="view_mode">list,form</field>
         <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">Aucune assemblée</p>
-            <p>Le droit de vote suit l'adhésion, jamais la couverture. C'est le
-               miroir exact de la cotisation, qui suit la couverture et jamais
-               l'adhésion.</p>
+            <p class="o_view_nocontent_smiling_face">No meeting</p>
+            <p>The right to vote follows union membership, never coverage. It is the exact mirror of dues, which follow coverage and never membership.</p>
         </field>
     </record>
 

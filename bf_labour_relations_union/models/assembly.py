@@ -17,65 +17,65 @@ class Assembly(models.Model):
     """
 
     _name = "bf.labour.assembly"
-    _description = "Assemblée syndicale"
+    _description = "Union meeting"
     _inherit = ["mail.thread"]
     _order = "date desc, id desc"
 
-    name = fields.Char(string="Objet", required=True, tracking=True)
+    name = fields.Char(string="Subject", required=True, tracking=True)
     unit_id = fields.Many2one(
-        "bf.labour.unit", string="Unité de négociation", required=True,
+        "bf.labour.unit", string="Bargaining unit", required=True,
         ondelete="cascade", index=True, tracking=True,
     )
     company_id = fields.Many2one(
-        "res.company", string="Société", related="unit_id.company_id",
+        "res.company", string="Company", related="unit_id.company_id",
         store=True, readonly=True, index=True,
     )
     union_id = fields.Many2one(
-        "bf.labour.union", string="Syndicat", related="unit_id.union_id",
+        "bf.labour.union", string="Union", related="unit_id.union_id",
         store=True, readonly=True,
     )
     date = fields.Date(string="Date", required=True, default=fields.Date.context_today)
     kind = fields.Selection(
         [
-            ("general", "Générale"),
-            ("special", "Spéciale"),
-            ("strike", "Sur le moyen de pression"),
-            ("ratification", "De ratification"),
+            ("general", "General"),
+            ("special", "Special"),
+            ("strike", "Strike or pressure tactics vote"),
+            ("ratification", "Ratification"),
         ],
-        string="Nature", default="general", required=True,
+        string="Type", default="general", required=True,
     )
-    location = fields.Char(string="Lieu")
+    location = fields.Char(string="Location")
     state = fields.Selection(
         [
-            ("planned", "Convoquée"),
-            ("held", "Tenue"),
-            ("cancelled", "Annulée"),
+            ("planned", "Convened"),
+            ("held", "Held"),
+            ("cancelled", "Cancelled"),
         ],
-        string="État", default="planned", required=True, tracking=True,
+        string="Status", default="planned", required=True, tracking=True,
     )
     quorum_required = fields.Integer(
-        string="Quorum exigé",
-        help="En nombre de membres présents. Zéro veut dire qu'aucun quorum "
-             "n'est exigé, pas qu'il est atteint d'office.",
+        string="Required quorum",
+        help="As a number of members present. Zero means no quorum is "
+             "required, not that it is automatically met.",
     )
     attendee_ids = fields.Many2many(
         "bf.labour.membership", "bf_labour_assembly_attendee_rel",
-        "assembly_id", "membership_id", string="Présences",
+        "assembly_id", "membership_id", string="Attendance",
         domain="[('unit_id', '=', unit_id)]",
     )
     vote_ids = fields.One2many("bf.labour.assembly.vote", "assembly_id", string="Votes")
-    minutes = fields.Html(string="Procès-verbal", sanitize=True)
+    minutes = fields.Html(string="Minutes", sanitize=True)
 
     eligible_count = fields.Integer(
-        string="Membres en droit de voter", compute="_compute_counts",
+        string="Members entitled to vote", compute="_compute_counts",
     )
     attendee_count = fields.Integer(
-        string="Nombre de présences", compute="_compute_counts",
+        string="Attendance count", compute="_compute_counts",
     )
     eligible_attendee_count = fields.Integer(
-        string="Présences en droit de voter", compute="_compute_counts",
+        string="Attendees entitled to vote", compute="_compute_counts",
     )
-    quorum_met = fields.Boolean(string="Quorum atteint", compute="_compute_counts")
+    quorum_met = fields.Boolean(string="Quorum met", compute="_compute_counts")
 
     @api.depends("unit_id", "attendee_ids.is_member", "attendee_ids.date_end",
                  "quorum_required", "date")
@@ -122,36 +122,37 @@ class AssemblyVote(models.Model):
     """
 
     _name = "bf.labour.assembly.vote"
-    _description = "Vote en assemblée"
+    _description = "Meeting vote"
     _order = "assembly_id, sequence, id"
 
-    sequence = fields.Integer(string="Séquence", default=10)
+    sequence = fields.Integer(string="Sequence", default=10)
     assembly_id = fields.Many2one(
-        "bf.labour.assembly", string="Assemblée", required=True,
+        "bf.labour.assembly", string="Meeting", required=True,
         ondelete="cascade", index=True,
     )
     company_id = fields.Many2one(
-        "res.company", string="Société", related="assembly_id.company_id",
+        "res.company", string="Company", related="assembly_id.company_id",
         store=True, readonly=True, index=True,
     )
     question = fields.Char(string="Question", required=True)
     method = fields.Selection(
-        [("secret", "Scrutin secret"), ("show", "À main levée")],
+        [("secret", "Secret ballot"), ("show", "Show of hands")],
         string="Mode", default="secret", required=True,
     )
     majority_required = fields.Float(
-        string="Majorité exigée (%)", default=50.0,
-        help="Une ratification se prend souvent à la majorité simple, un mandat "
-             "de grève à une majorité renforcée. Le seuil est dans la "
-             "convention ou les statuts, pas dans le code.",
+        string="Required majority (%)", default=50.0,
+        help="A ratification is often decided by a simple majority, a "
+             "strike mandate by a qualified majority. The threshold comes "
+             "from the agreement or the bylaws; the module does not "
+             "hard-code it.",
     )
-    votes_for = fields.Integer(string="Pour")
-    votes_against = fields.Integer(string="Contre")
+    votes_for = fields.Integer(string="For")
+    votes_against = fields.Integer(string="Against")
     votes_abstain = fields.Integer(string="Abstentions")
 
-    total_cast = fields.Integer(string="Votes exprimés", compute="_compute_result")
-    share_for = fields.Float(string="Part du pour (%)", compute="_compute_result")
-    passed = fields.Boolean(string="Adopté", compute="_compute_result")
+    total_cast = fields.Integer(string="Votes cast", compute="_compute_result")
+    share_for = fields.Float(string="Share in favour (%)", compute="_compute_result")
+    passed = fields.Boolean(string="Adopted", compute="_compute_result")
 
     @api.depends("votes_for", "votes_against", "votes_abstain", "majority_required")
     def _compute_result(self):
@@ -174,12 +175,13 @@ class AssemblyVote(models.Model):
         for vote in self:
             total = (vote.votes_for or 0) + (vote.votes_against or 0) + (vote.votes_abstain or 0)
             if any(v < 0 for v in (vote.votes_for, vote.votes_against, vote.votes_abstain)):
-                raise ValidationError(_("Un décompte de votes n'est pas négatif."))
+                raise ValidationError(_("A vote count cannot be negative."))
             present = vote.assembly_id.eligible_attendee_count
             if present and total > present:
                 raise ValidationError(_(
-                    "%(total)s votes comptés pour %(present)s personnes présentes "
-                    "en droit de voter. Corrigez la présence ou le décompte.",
+                    "%(total)s votes counted for %(present)s people "
+                    "present who are entitled to vote. Correct the "
+                    "attendance or the count.",
                     total=total, present=present,
                 ))
 
@@ -187,7 +189,7 @@ class AssemblyVote(models.Model):
         for vote in self:
             if vote.assembly_id.state != "held":
                 raise UserError(_(
-                    "L'assemblée n'est pas marquée tenue : un vote ne se "
-                    "consigne pas avant qu'elle ait eu lieu."
+                    "The meeting is not marked as held: a vote cannot be "
+                    "recorded before it has taken place."
                 ))
         return True

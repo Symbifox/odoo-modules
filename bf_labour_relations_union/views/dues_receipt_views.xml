@@ -5,15 +5,15 @@
         <field name="name">bf.labour.dues.receipt.list</field>
         <field name="model">bf.labour.dues.receipt</field>
         <field name="arch" type="xml">
-            <list string="Cotisations perçues" decoration-warning="is_reconciled == False">
+            <list string="Dues receipts" decoration-warning="is_reconciled == False">
                 <field name="name"/>
                 <field name="unit_id"/>
                 <field name="company_id" groups="base.group_multi_company"/>
                 <field name="period_start"/>
                 <field name="period_end"/>
-                <field name="amount_received" widget="monetary" sum="Reçu"/>
-                <field name="amount_declared" widget="monetary" sum="Déclaré"/>
-                <field name="gap_amount" widget="monetary" sum="Écart"/>
+                <field name="amount_received" widget="monetary" sum="Received"/>
+                <field name="amount_declared" widget="monetary" sum="Declared"/>
+                <field name="gap_amount" widget="monetary" sum="Difference"/>
                 <field name="currency_id" column_invisible="1"/>
                 <field name="is_reconciled"/>
             </list>
@@ -24,21 +24,18 @@
         <field name="name">bf.labour.dues.receipt.form</field>
         <field name="model">bf.labour.dues.receipt</field>
         <field name="arch" type="xml">
-            <form string="Cotisations perçues">
+            <form string="Dues receipts">
                 <sheet>
                     <div class="alert alert-info" role="alert"
                          invisible="is_reconciled or not remittance_id">
-                        Il y a un écart entre le reçu et le déclaré. Ce n'est pas une
-                        accusation : un décalage de période, une personne rattachée en
-                        retard ou un taux changé en cours de période en produisent
-                        aussi.
+                        There is a difference between what was received and what was declared. It is not an accusation: a period offset, a person attached late or a rate changed mid-period also produce one.
                     </div>
                     <div class="oe_title">
                         <label for="name"/>
                         <h1><field name="name"/></h1>
                     </div>
                     <group>
-                        <group string="Ce que le syndicat a reçu">
+                        <group string="What the union received">
                             <field name="unit_id"/>
                             <field name="union_id" readonly="1"/>
                             <field name="company_id" groups="base.group_multi_company"/>
@@ -49,7 +46,7 @@
                             <field name="headcount_received"/>
                             <field name="currency_id" invisible="1"/>
                         </group>
-                        <group string="Ce que l'employeur déclare">
+                        <group string="What the employer declares">
                             <field name="remittance_id"/>
                             <field name="amount_declared" widget="monetary" readonly="1"/>
                             <field name="headcount_declared" readonly="1"/>
@@ -69,14 +66,12 @@
     </record>
 
     <record id="action_receipt" model="ir.actions.act_window">
-        <field name="name">Cotisations perçues</field>
+        <field name="name">Dues receipts</field>
         <field name="res_model">bf.labour.dues.receipt</field>
         <field name="view_mode">list,form</field>
         <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">Aucun relevé de cotisations</p>
-            <p>L'écart entre le reçu et le déclaré est le seul chiffre qui compte.
-               Enregistrer le reçu sans le rapprocher donnerait un registre comptable
-               de plus.</p>
+            <p class="o_view_nocontent_smiling_face">No dues statement</p>
+            <p>The difference between what was received and what was declared is the only figure that matters. Recording what was received without reconciling it would only add one more accounting register.</p>
         </field>
     </record>
 

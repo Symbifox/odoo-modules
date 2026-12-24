@@ -5,14 +5,14 @@
         <field name="name">bf.labour.agreement.list</field>
         <field name="model">bf.labour.agreement</field>
         <field name="arch" type="xml">
-            <list string="Conventions" decoration-warning="is_expired == True"
+            <list string="Agreements" decoration-warning="is_expired == True"
                   decoration-muted="state == 'superseded'">
                 <field name="name"/>
                 <field name="unit_id"/>
                 <field name="company_id" groups="base.group_multi_company"/>
                 <field name="date_start"/>
                 <field name="date_end"/>
-                <field name="days_to_expiry" string="Jours avant échéance"/>
+                <field name="days_to_expiry" string="Days to expiry"/>
                 <field name="is_expired" column_invisible="1"/>
                 <field name="state"/>
             </list>
@@ -23,10 +23,10 @@
         <field name="name">bf.labour.agreement.form</field>
         <field name="model">bf.labour.agreement</field>
         <field name="arch" type="xml">
-            <form string="Convention collective">
+            <form string="Collective agreement">
                 <header>
                     <button name="action_put_in_force" type="object"
-                            string="Mettre en vigueur" class="btn-primary"
+                            string="Put in force" class="btn-primary"
                             invisible="state != 'draft'"/>
                     <field name="state" widget="statusbar"
                            statusbar_visible="draft,in_force"/>
@@ -34,13 +34,11 @@
                 <sheet>
                     <div class="alert alert-info" role="alert"
                          invisible="not is_expired or state == 'superseded'">
-                        Cette convention est échue. Ses conditions continuent de
-                        s'appliquer tant qu'elle n'est pas remplacée : l'échéance dit
-                        qu'il faut négocier, pas que le texte a cessé de valoir.
+                        This agreement has expired. Its terms continue to apply until it is superseded: the expiry date says it is time to bargain, not that the text has ceased to be valid.
                     </div>
                     <div class="oe_title">
                         <label for="name"/>
-                        <h1><field name="name" placeholder="Se compose tout seul si on le laisse vide"/></h1>
+                        <h1><field name="name" placeholder="Built automatically if left empty"/></h1>
                     </div>
                     <group>
                         <group>
@@ -75,11 +73,11 @@
                                             <field name="subject"/>
                                         </group>
                                     </group>
-                                    <field name="content" placeholder="Le texte de l'article."/>
+                                    <field name="content" placeholder="The text of the article."/>
                                 </form>
                             </field>
                         </page>
-                        <page string="Cotisations" name="dues">
+                        <page string="Dues" name="dues">
                             <field name="dues_rule_ids">
                                 <list>
                                     <field name="name"/>
@@ -107,37 +105,35 @@
         <field name="name">bf.labour.agreement.search</field>
         <field name="model">bf.labour.agreement</field>
         <field name="arch" type="xml">
-            <search string="Conventions">
+            <search string="Agreements">
                 <field name="name"/>
                 <field name="unit_id"/>
                 <field name="union_id"/>
-                <filter name="in_force" string="En vigueur"
+                <filter name="in_force" string="In force"
                         domain="[('state', '=', 'in_force')]"/>
-                <filter name="expiring" string="Échéance dans l'année"
+                <filter name="expiring" string="Expiring within a year"
                         domain="[('date_end', '&lt;=', (context_today() + relativedelta(years=1)).strftime('%Y-%m-%d'))]"/>
-                <group expand="0" string="Regrouper par">
-                    <filter name="group_unit" string="Unité" context="{'group_by': 'unit_id'}"/>
-                    <filter name="group_company" string="Société" context="{'group_by': 'company_id'}"/>
-                    <filter name="group_end" string="Échéance" context="{'group_by': 'date_end'}"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_unit" string="Unit" context="{'group_by': 'unit_id'}"/>
+                    <filter name="group_company" string="Company" context="{'group_by': 'company_id'}"/>
+                    <filter name="group_end" string="Expiry date" context="{'group_by': 'date_end'}"/>
                 </group>
             </search>
         </field>
     </record>
 
     <record id="action_agreement" model="ir.actions.act_window">
-        <field name="name">Conventions collectives</field>
+        <field name="name">Collective agreements</field>
         <field name="res_model">bf.labour.agreement</field>
         <field name="view_mode">list,form</field>
         <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">Aucune convention</p>
-            <p>Une convention ne se récrit pas, elle est remplacée. L'ancienne reste
-               lisible, parce qu'un grief d'il y a deux ans s'apprécie contre le
-               texte de l'époque.</p>
+            <p class="o_view_nocontent_smiling_face">No agreement</p>
+            <p>An agreement is not rewritten, it is superseded. The old one stays readable, because a grievance from two years ago is assessed against the text of the time.</p>
         </field>
     </record>
 
     <record id="action_article" model="ir.actions.act_window">
-        <field name="name">Articles de convention</field>
+        <field name="name">Agreement articles</field>
         <field name="res_model">bf.labour.agreement.article</field>
         <field name="view_mode">list,form</field>
     </record>
@@ -164,9 +160,9 @@
                 <field name="number"/>
                 <field name="content"/>
                 <field name="agreement_id"/>
-                <group expand="0" string="Regrouper par">
-                    <filter name="group_subject" string="Sujet" context="{'group_by': 'subject'}"/>
-                    <filter name="group_agreement" string="Convention" context="{'group_by': 'agreement_id'}"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_subject" string="Topic" context="{'group_by': 'subject'}"/>
+                    <filter name="group_agreement" string="Agreement" context="{'group_by': 'agreement_id'}"/>
                 </group>
             </search>
         </field>

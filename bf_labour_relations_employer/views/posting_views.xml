@@ -5,7 +5,7 @@
         <field name="name">bf.labour.posting.list</field>
         <field name="model">bf.labour.posting</field>
         <field name="arch" type="xml">
-            <list string="Affichages" decoration-muted="state == 'cancelled'">
+            <list string="Postings" decoration-muted="state == 'cancelled'">
                 <field name="date_posted"/>
                 <field name="name"/>
                 <field name="kind"/>
@@ -22,35 +22,32 @@
         <field name="name">bf.labour.posting.form</field>
         <field name="model">bf.labour.posting</field>
         <field name="arch" type="xml">
-            <form string="Affichage de poste">
+            <form string="Job posting">
                 <header>
-                    <button name="action_open" type="object" string="Ouvrir"
+                    <button name="action_open" type="object" string="Open bidding"
                             class="btn-primary" invisible="state != 'draft'"/>
-                    <button name="action_award" type="object" string="Octroyer"
+                    <button name="action_award" type="object" string="Award"
                             class="btn-primary" invisible="state != 'open'"/>
-                    <button name="action_cancel" type="object" string="Annuler"
+                    <button name="action_cancel" type="object" string="Cancel"
                             invisible="state in ('awarded', 'cancelled')"/>
                     <field name="state" widget="statusbar"
                            statusbar_visible="draft,open,awarded"/>
                 </header>
                 <sheet>
                     <div class="alert alert-info" role="alert" invisible="not is_closed or state != 'open'">
-                        Les mises en candidature sont fermées depuis la date indiquée.
+                        Bidding has been closed since the date shown.
                     </div>
                     <div class="alert alert-light" role="status" invisible="unit_id or state != 'draft'">
-                        Affichage interne, sans unité : aucune liste d'ancienneté ne
-                        classe les candidatures. Saisissez un rang ou une date si
-                        votre politique en retient un ; écarter la candidature
-                        classée en tête demandera alors un motif écrit.
+                        Internal posting, no unit: no seniority list ranks the bids. Enter a rank or a date if your policy uses one; passing over the top-ranked bid will then require a written reason.
                     </div>
                     <div class="oe_title">
                         <label for="name"/>
-                        <h1><field name="name" placeholder="Titre du poste affiché"/></h1>
+                        <h1><field name="name" placeholder="Title of the posted position"/></h1>
                     </div>
                     <group>
                         <group>
                             <field name="kind"/>
-                            <field name="unit_id" placeholder="Affichage interne à la société"
+                            <field name="unit_id" placeholder="Internal company posting"
                                    options="{'no_create': True}"/>
                             <field name="job_id"/>
                             <field name="company_id" groups="base.group_multi_company"
@@ -68,7 +65,7 @@
                         <field name="description" nolabel="1"/>
                     </group>
                     <notebook>
-                        <page string="Candidatures" name="bids">
+                        <page string="Bids" name="bids">
                             <field name="bid_ids" context="{'default_posting_id': id}">
                                 <list editable="bottom"
                                       decoration-muted="state != 'submitted'">
@@ -82,14 +79,14 @@
                                 </list>
                             </field>
                         </page>
-                        <page string="Octroi" name="award">
+                        <page string="Award decision" name="award">
                             <group>
                                 <field name="awarded_bid_id" readonly="state == 'awarded'"
                                        domain="[('posting_id', '=', id)]"/>
                             </group>
-                            <group string="Motif de l'octroi">
+                            <group string="Reason for the award">
                                 <field name="award_reason" nolabel="1"
-                                       placeholder="Obligatoire quand le poste n'est pas octroyé à la candidature la plus ancienne. C'est ce texte qui se relit en grief."/>
+                                       placeholder="Required when the position is not awarded to the most senior bid. This is the text that is reread in a grievance."/>
                             </group>
                         </page>
                     </notebook>
@@ -103,43 +100,41 @@
         <field name="name">bf.labour.posting.search</field>
         <field name="model">bf.labour.posting</field>
         <field name="arch" type="xml">
-            <search string="Affichages">
+            <search string="Postings">
                 <field name="name"/>
                 <field name="unit_id"/>
-                <filter name="open" string="Ouverts" domain="[('state', '=', 'open')]"/>
+                <filter name="open" string="Open postings" domain="[('state', '=', 'open')]"/>
                 <separator/>
-                <filter name="company_wide" string="Internes (sans unité)"
+                <filter name="company_wide" string="Internal (no unit)"
                         domain="[('unit_id', '=', False)]"/>
-                <filter name="with_unit" string="Rattachés à une unité"
+                <filter name="with_unit" string="Postings with a unit"
                         domain="[('unit_id', '!=', False)]"/>
                 <separator/>
-                <filter name="postings" string="Affichages"
+                <filter name="postings" string="Postings"
                         domain="[('kind', '=', 'posting')]"/>
-                <filter name="bumps" string="Supplantations"
+                <filter name="bumps" string="Bumps"
                         domain="[('kind', '=', 'bump')]"/>
-                <filter name="recalls" string="Rappels"
+                <filter name="recalls" string="Recalls"
                         domain="[('kind', '=', 'recall')]"/>
-                <group expand="0" string="Regrouper par">
-                    <filter name="group_company" string="Société"
+                <group expand="0" string="Group By">
+                    <filter name="group_company" string="Company"
                             context="{'group_by': 'company_id'}"
                             groups="base.group_multi_company"/>
-                    <filter name="group_unit" string="Unité" context="{'group_by': 'unit_id'}"/>
-                    <filter name="group_kind" string="Nature" context="{'group_by': 'kind'}"/>
-                    <filter name="group_state" string="État" context="{'group_by': 'state'}"/>
+                    <filter name="group_unit" string="Unit" context="{'group_by': 'unit_id'}"/>
+                    <filter name="group_kind" string="Type" context="{'group_by': 'kind'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
                 </group>
             </search>
         </field>
     </record>
 
     <record id="action_posting" model="ir.actions.act_window">
-        <field name="name">Affichages et mouvements</field>
+        <field name="name">Postings and movements</field>
         <field name="res_model">bf.labour.posting</field>
         <field name="view_mode">list,form</field>
         <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">Aucun affichage</p>
-            <p>Affichage ordinaire, supplantation, rappel : trois portes différentes
-               vers le même poste, qui n'obéissent pas aux mêmes règles. Le rang qui
-               décide est celui du jour de l'affichage.</p>
+            <p class="o_view_nocontent_smiling_face">No posting</p>
+            <p>Regular posting, bumping, recall: three different doors to the same position, which do not follow the same rules. The rank that decides is the one on the day of the posting.</p>
         </field>
     </record>
 

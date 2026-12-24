@@ -20,63 +20,63 @@
         <!-- ================= Société : partout où il y a un company_id ======= -->
 
         <record id="rule_unit_company" model="ir.rule">
-            <field name="name">Unité : société</field>
+            <field name="name">Unit: company</field>
             <field name="model_id" ref="model_bf_labour_unit"/>
             <field name="domain_force">[('company_id', 'in', company_ids)]</field>
             <field name="global" eval="True"/>
         </record>
 
         <record id="rule_agreement_company" model="ir.rule">
-            <field name="name">Convention : société</field>
+            <field name="name">Agreement: company</field>
             <field name="model_id" ref="model_bf_labour_agreement"/>
             <field name="domain_force">[('company_id', 'in', company_ids)]</field>
             <field name="global" eval="True"/>
         </record>
 
         <record id="rule_article_company" model="ir.rule">
-            <field name="name">Article : société</field>
+            <field name="name">Article: company</field>
             <field name="model_id" ref="model_bf_labour_agreement_article"/>
             <field name="domain_force">[('company_id', 'in', company_ids)]</field>
             <field name="global" eval="True"/>
         </record>
 
         <record id="rule_membership_company" model="ir.rule">
-            <field name="name">Appartenance : société</field>
+            <field name="name">Unit membership: company</field>
             <field name="model_id" ref="model_bf_labour_membership"/>
             <field name="domain_force">[('company_id', 'in', company_ids)]</field>
             <field name="global" eval="True"/>
         </record>
 
         <record id="rule_grievance_company" model="ir.rule">
-            <field name="name">Grief : société</field>
+            <field name="name">Grievance: company</field>
             <field name="model_id" ref="model_bf_labour_grievance"/>
             <field name="domain_force">[('company_id', 'in', company_ids)]</field>
             <field name="global" eval="True"/>
         </record>
 
         <record id="rule_grievance_step_company" model="ir.rule">
-            <field name="name">Étape de grief : société</field>
+            <field name="name">Grievance step: company</field>
             <field name="model_id" ref="model_bf_labour_grievance_step"/>
             <field name="domain_force">[('company_id', 'in', company_ids)]</field>
             <field name="global" eval="True"/>
         </record>
 
         <record id="rule_dues_rule_company" model="ir.rule">
-            <field name="name">Règle de cotisation : société</field>
+            <field name="name">Dues rule: company</field>
             <field name="model_id" ref="model_bf_labour_dues_rule"/>
             <field name="domain_force">[('company_id', 'in', company_ids)]</field>
             <field name="global" eval="True"/>
         </record>
 
         <record id="rule_remittance_company" model="ir.rule">
-            <field name="name">Remise : société</field>
+            <field name="name">Remittance: company</field>
             <field name="model_id" ref="model_bf_labour_dues_remittance"/>
             <field name="domain_force">[('company_id', 'in', company_ids)]</field>
             <field name="global" eval="True"/>
         </record>
 
         <record id="rule_remittance_line_company" model="ir.rule">
-            <field name="name">Ligne de remise : société</field>
+            <field name="name">Remittance line: company</field>
             <field name="model_id" ref="model_bf_labour_dues_remittance_line"/>
             <field name="domain_force">[('company_id', 'in', company_ids)]</field>
             <field name="global" eval="True"/>
@@ -90,7 +90,7 @@
           le greffon employeur qui le publiera, avec ce qu'il faut publier.
         -->
         <record id="rule_membership_own" model="ir.rule">
-            <field name="name">Appartenance : je ne vois que la mienne</field>
+            <field name="name">Unit membership: own records only</field>
             <field name="model_id" ref="model_bf_labour_membership"/>
             <field name="domain_force">[('employee_id.user_id', '=', user.id)]</field>
             <field name="groups" eval="[(4, ref('base.group_user'))]"/>
@@ -101,7 +101,7 @@
         </record>
 
         <record id="rule_membership_hr" model="ir.rule">
-            <field name="name">Appartenance : l'administration voit tout</field>
+            <field name="name">Unit membership: administrators see all</field>
             <field name="model_id" ref="model_bf_labour_membership"/>
             <field name="domain_force">[(1, '=', 1)]</field>
             <field name="groups" eval="[(4, ref('hr.group_hr_user'))]"/>
@@ -117,7 +117,7 @@
           lecture.
         -->
         <record id="rule_grievance_own" model="ir.rule">
-            <field name="name">Grief : celui qui me vise</field>
+            <field name="name">Grievance: the ones concerning me</field>
             <field name="model_id" ref="model_bf_labour_grievance"/>
             <field name="domain_force">[('employee_ids.user_id', '=', user.id)]</field>
             <field name="groups" eval="[(4, ref('base.group_user'))]"/>
@@ -128,14 +128,14 @@
         </record>
 
         <record id="rule_grievance_hr" model="ir.rule">
-            <field name="name">Grief : l'administration voit tout</field>
+            <field name="name">Grievance: administrators see all</field>
             <field name="model_id" ref="model_bf_labour_grievance"/>
             <field name="domain_force">[(1, '=', 1)]</field>
             <field name="groups" eval="[(4, ref('hr.group_hr_user'))]"/>
         </record>
 
         <record id="rule_grievance_step_own" model="ir.rule">
-            <field name="name">Étape de grief : celle qui me vise</field>
+            <field name="name">Grievance step: the ones concerning me</field>
             <field name="model_id" ref="model_bf_labour_grievance_step"/>
             <field name="domain_force">[('grievance_id.employee_ids.user_id', '=', user.id)]</field>
             <field name="groups" eval="[(4, ref('base.group_user'))]"/>
@@ -146,7 +146,7 @@
         </record>
 
         <record id="rule_grievance_step_hr" model="ir.rule">
-            <field name="name">Étape de grief : l'administration voit tout</field>
+            <field name="name">Grievance step: administrators see all</field>
             <field name="model_id" ref="model_bf_labour_grievance_step"/>
             <field name="domain_force">[(1, '=', 1)]</field>
             <field name="groups" eval="[(4, ref('hr.group_hr_user'))]"/>

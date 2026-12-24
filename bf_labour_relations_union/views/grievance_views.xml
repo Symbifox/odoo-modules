@@ -7,27 +7,26 @@
         <field name="inherit_id" ref="bf_labour_relations.view_grievance_form"/>
         <field name="arch" type="xml">
             <xpath expr="//page[@name='outcome']" position="before">
-                <page string="Côté syndical" name="union_side">
+                <page string="Union side" name="union_side">
                     <div class="alert alert-info" role="alert">
-                        Ce sont des champs sur le même grief, pas un second dossier.
-                        Les deux côtés lisent le même enregistrement.
+                        These are fields on the same grievance, not a second file. Both sides read the same record.
                     </div>
                     <group>
-                        <group string="Qui porte le dossier">
+                        <group string="Who carries the case">
                             <field name="union_representative_id"/>
                             <field name="union_file_number"/>
                         </group>
-                        <group string="Mandat">
+                        <group string="Mandate">
                             <field name="mandate_state"/>
                             <field name="arbitration_mandate_date"/>
                             <field name="arbitrator_id"/>
                             <field name="estimated_cost"/>
                         </group>
                     </group>
-                    <group string="Motif de la décision de mandat"
+                    <group string="Reason for the mandate decision"
                            invisible="mandate_state != 'declined'">
                         <field name="mandate_reason" nolabel="1"
-                               placeholder="Le devoir de représentation se juge sur ce texte."/>
+                               placeholder="The duty of representation is judged on this text."/>
                     </group>
                 </page>
             </xpath>

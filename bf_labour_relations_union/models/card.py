@@ -16,40 +16,40 @@ class Card(models.Model):
     """
 
     _name = "bf.labour.card"
-    _description = "Adhésion syndicale"
+    _description = "Union membership card"
     _inherit = ["mail.thread"]
     _order = "membership_id, date_signed desc, id desc"
 
     membership_id = fields.Many2one(
-        "bf.labour.membership", string="Appartenance", required=True,
+        "bf.labour.membership", string="Unit membership", required=True,
         ondelete="cascade", index=True,
     )
     employee_id = fields.Many2one(
-        "hr.employee", string="Personne", related="membership_id.employee_id",
+        "hr.employee", string="Person", related="membership_id.employee_id",
         store=True, readonly=True,
     )
     unit_id = fields.Many2one(
-        "bf.labour.unit", string="Unité", related="membership_id.unit_id",
+        "bf.labour.unit", string="Unit", related="membership_id.unit_id",
         store=True, readonly=True,
     )
     company_id = fields.Many2one(
-        "res.company", string="Société", related="membership_id.company_id",
+        "res.company", string="Company", related="membership_id.company_id",
         store=True, readonly=True, index=True,
     )
     union_id = fields.Many2one(
-        "bf.labour.union", string="Syndicat", related="membership_id.union_id",
+        "bf.labour.union", string="Union", related="membership_id.union_id",
         store=True, readonly=True,
     )
-    number = fields.Char(string="Numéro de carte")
+    number = fields.Char(string="Card number")
     date_signed = fields.Date(
-        string="Signée le", required=True, default=fields.Date.context_today,
+        string="Signed on", required=True, default=fields.Date.context_today,
         tracking=True,
     )
-    date_withdrawn = fields.Date(string="Retirée le", tracking=True)
-    withdrawal_reason = fields.Text(string="Motif du retrait")
+    date_withdrawn = fields.Date(string="Withdrawn on", tracking=True)
+    withdrawal_reason = fields.Text(string="Withdrawal reason")
     state = fields.Selection(
-        [("active", "En vigueur"), ("withdrawn", "Retirée")],
-        string="État", compute="_compute_state", store=True,
+        [("active", "In force"), ("withdrawn", "Withdrawn")],
+        string="Status", compute="_compute_state", store=True,
     )
 
     @api.depends("date_withdrawn")
@@ -62,7 +62,7 @@ class Card(models.Model):
         for card in self:
             if card.date_withdrawn and card.date_withdrawn < card.date_signed:
                 raise ValidationError(_(
-                    "Un retrait d'adhésion ne précède pas la signature."
+                    "A membership withdrawal cannot precede the signature."
                 ))
 
     @api.constrains("membership_id", "date_withdrawn")
@@ -82,8 +82,8 @@ class Card(models.Model):
             ])
             if others:
                 raise ValidationError(_(
-                    "%(nom)s a déjà une adhésion en vigueur. Retirez-la avant "
-                    "d'en signer une nouvelle.",
+                    "%(nom)s already has a membership card in force. "
+                    "Withdraw it before signing a new one.",
                     nom=card.employee_id.display_name,
                 ))
 

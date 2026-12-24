@@ -12,52 +12,52 @@ class Delegate(models.Model):
     """
 
     _name = "bf.labour.delegate"
-    _description = "Délégué syndical"
+    _description = "Union steward"
     _inherit = ["mail.thread"]
     _order = "unit_id, date_start desc, id desc"
 
     membership_id = fields.Many2one(
-        "bf.labour.membership", string="Appartenance", required=True,
+        "bf.labour.membership", string="Unit membership", required=True,
         ondelete="cascade", index=True,
     )
     employee_id = fields.Many2one(
-        "hr.employee", string="Personne", related="membership_id.employee_id",
+        "hr.employee", string="Person", related="membership_id.employee_id",
         store=True, readonly=True,
     )
     unit_id = fields.Many2one(
-        "bf.labour.unit", string="Unité", related="membership_id.unit_id",
+        "bf.labour.unit", string="Unit", related="membership_id.unit_id",
         store=True, readonly=True, index=True,
     )
     company_id = fields.Many2one(
-        "res.company", string="Société", related="membership_id.company_id",
+        "res.company", string="Company", related="membership_id.company_id",
         store=True, readonly=True, index=True,
     )
     role = fields.Selection(
         [
-            ("delegate", "Délégué"),
-            ("chief_delegate", "Délégué en chef"),
-            ("executive", "Exécutif"),
-            ("health_safety", "Santé et sécurité"),
+            ("delegate", "Steward"),
+            ("chief_delegate", "Chief steward"),
+            ("executive", "Executive"),
+            ("health_safety", "Health and safety"),
         ],
-        string="Fonction", default="delegate", required=True,
+        string="Role", default="delegate", required=True,
     )
     date_start = fields.Date(
-        string="Depuis", required=True, default=fields.Date.context_today,
+        string="From", required=True, default=fields.Date.context_today,
     )
-    date_end = fields.Date(string="Jusqu'au")
+    date_end = fields.Date(string="Until")
     hours_granted = fields.Float(
-        string="Heures accordées",
-        help="Ce que la convention accorde pour la période du mandat.",
+        string="Hours granted",
+        help="What the agreement grants for the term of office.",
     )
     release_ids = fields.One2many(
-        "bf.labour.delegate.release", "delegate_id", string="Libérations",
+        "bf.labour.delegate.release", "delegate_id", string="Release time",
     )
-    hours_taken = fields.Float(string="Heures prises", compute="_compute_hours")
-    hours_left = fields.Float(string="Heures restantes", compute="_compute_hours")
-    is_over = fields.Boolean(string="Banque dépassée", compute="_compute_hours")
+    hours_taken = fields.Float(string="Hours taken", compute="_compute_hours")
+    hours_left = fields.Float(string="Hours left", compute="_compute_hours")
+    is_over = fields.Boolean(string="Bank exceeded", compute="_compute_hours")
 
     # ⚠️ NON stocké : contre aujourd'hui.
-    is_current = fields.Boolean(string="En fonction", compute="_compute_is_current")
+    is_current = fields.Boolean(string="In office", compute="_compute_is_current")
 
     @api.depends("release_ids.hours", "release_ids.state", "hours_granted")
     def _compute_hours(self):
@@ -85,7 +85,7 @@ class Delegate(models.Model):
         for delegate in self:
             if delegate.date_end and delegate.date_end < delegate.date_start:
                 raise ValidationError(_(
-                    "La fin d'un mandat ne précède pas son début."
+                    "A term of office cannot end before it begins."
                 ))
 
 
@@ -97,45 +97,46 @@ class DelegateRelease(models.Model):
     """
 
     _name = "bf.labour.delegate.release"
-    _description = "Libération syndicale"
+    _description = "Union release time"
     _order = "date desc, id desc"
 
     delegate_id = fields.Many2one(
-        "bf.labour.delegate", string="Délégué", required=True,
+        "bf.labour.delegate", string="Steward", required=True,
         ondelete="cascade", index=True,
     )
     company_id = fields.Many2one(
-        "res.company", string="Société", related="delegate_id.company_id",
+        "res.company", string="Company", related="delegate_id.company_id",
         store=True, readonly=True, index=True,
     )
     date = fields.Date(string="Date", required=True, default=fields.Date.context_today)
-    hours = fields.Float(string="Heures", required=True)
-    reason = fields.Char(string="Motif", required=True)
+    hours = fields.Float(string="Hours", required=True)
+    reason = fields.Char(string="Reason", required=True)
     grievance_id = fields.Many2one(
-        "bf.labour.grievance", string="Grief concerné", ondelete="set null",
-        help="Le grief du socle, pas une copie.",
+        "bf.labour.grievance", string="Related grievance", ondelete="set null",
+        help="The base module's grievance, not a copy.",
     )
     state = fields.Selection(
         [
-            ("requested", "Demandée"),
-            ("taken", "Prise"),
-            ("refused", "Refusée"),
+            ("requested", "Requested"),
+            ("taken", "Taken"),
+            ("refused", "Refused"),
         ],
-        string="État", default="requested", required=True,
+        string="Status", default="requested", required=True,
     )
-    refusal_reason = fields.Text(string="Motif du refus")
+    refusal_reason = fields.Text(string="Refusal reason")
 
     @api.constrains("state", "refusal_reason")
     def _check_refusal_reason(self):
         for release in self:
             if release.state == "refused" and not (release.refusal_reason or "").strip():
                 raise ValidationError(_(
-                    "Refuser une libération demande un motif écrit : c'est ce "
-                    "texte qui se relit en grief."
+                    "Refusing release time requires a written reason: "
+                    "this is the text that is reread in a grievance."
                 ))
 
     @api.constrains("hours")
     def _check_hours(self):
         for release in self:
             if release.hours <= 0:
-                raise ValidationError(_("Une libération se compte en heures positives."))
+                raise ValidationError(_("Release time is counted in "
+                                        "positive hours."))

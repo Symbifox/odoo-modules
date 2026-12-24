@@ -1,0 +1,1909 @@
+# Translation template for Labour Relations.
+# The module's source strings are written in English.
+msgid ""
+msgstr ""
+"Project-Id-Version: bf_labour_relations 18.0.1.1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-24 21:08+0000\n"
+"PO-Revision-Date: 2026-12-24 21:08+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: \n"
+
+#. module: bf_labour_relations
+#. odoo-python
+#: code:addons/bf_labour_relations/models/membership.py:0
+msgid ""
+"%(nom)s belongs to %(sienne)s, but this unit belongs to %(autre)s. A unit "
+"membership does not cross companies: a transfer ends on one side and opens "
+"on the other, and the agreement says whether seniority follows."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.constraint,message:bf_labour_relations.constraint_bf_labour_unit_certificate_unique
+msgid "A certification number can designate only one unit within a company."
+msgstr ""
+
+#. module: bf_labour_relations
+#. odoo-python
+#: code:addons/bf_labour_relations/models/unit.py:0
+msgid ""
+"A certified unit carries its certification date: it is the date from which "
+"the time limits for the first agreement run."
+msgstr ""
+
+#. module: bf_labour_relations
+#. odoo-python
+#: code:addons/bf_labour_relations/models/dues.py:0
+msgid ""
+"A dues rule with neither a percentage nor a fixed amount collects nothing. "
+"Enter at least one of the two forms."
+msgstr ""
+
+#. module: bf_labour_relations
+#. odoo-python
+#: code:addons/bf_labour_relations/models/grievance.py:0
+msgid "A grievance cannot be filed before the events it contests."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_dues_rule__date_start
+msgid ""
+"A rate changes during an agreement: the rule is dated, not overwritten."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.actions.act_window,help:bf_labour_relations.action_union
+msgid ""
+"A union holds its bargaining units. A single local can cover several, in as "
+"many companies."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.actions.act_window,help:bf_labour_relations.action_unit
+msgid ""
+"A unit belongs to a company. A group in which each establishment is a "
+"separate company has as many units as establishments, each with its own "
+"agreement and its own expiry date."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_agreement__message_needaction
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_remittance__message_needaction
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance__message_needaction
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_membership__message_needaction
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_union__message_needaction
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_unit__message_needaction
+msgid "Action Needed"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_membership__active
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_union__active
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_unit__active
+msgid "Active"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance__activity_ids
+msgid "Activities"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance__activity_state
+msgid "Activity State"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance__activity_type_icon
+msgid "Activity Type Icon"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_remittance_form
+msgid "Add one line per covered person"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_union_form
+msgid "Affiliated central labour body, if any"
+msgstr ""
+
+#. module: bf_labour_relations
+#. odoo-python
+#: code:addons/bf_labour_relations/models/agreement.py:0
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_agreement_article__agreement_id
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_rule__agreement_id
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_article_search
+msgid "Agreement"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model,name:bf_labour_relations.model_bf_labour_agreement_article
+msgid "Agreement article"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.actions.act_window,name:bf_labour_relations.action_article
+msgid "Agreement articles"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_unit__current_agreement_id
+msgid "Agreement in force"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance__agreement_id
+msgid "Agreement invoked"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_unit__agreement_ids
+#: model:ir.ui.menu,name:bf_labour_relations.menu_conventions
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_agreement_list
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_agreement_search
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_unit_form
+msgid "Agreements"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_remittance_line__amount
+msgid "Amount"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_remittance_form
+msgid ""
+"Amounts are entered by hand. Nothing computes them: no payroll is installed,"
+" so the module does not know what was deducted. The button adds the lines so"
+" that no one is forgotten."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.actions.act_window,help:bf_labour_relations.action_agreement
+msgid ""
+"An agreement is not rewritten, it is superseded. The old one stays readable,"
+" because a grievance from two years ago is assessed against the text of the "
+"time."
+msgstr ""
+
+#. module: bf_labour_relations
+#. odoo-python
+#: code:addons/bf_labour_relations/models/agreement.py:0
+msgid "An agreement's expiry date cannot precede its effective date."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_grievance__kind
+msgid ""
+"An employer grievance is filed by the employer against the union. The model "
+"provides for it because it exists."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_agreement__state
+msgid ""
+"An expired agreement remains “in force” until it is superseded: its terms "
+"continue to apply, and it is the expiry date, not the status, that says it "
+"is time to bargain."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance_step__answer
+msgid "Answer received"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields.selection,name:bf_labour_relations.selection__bf_labour_unit__state__requested
+msgid "Application filed"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_dues_rule__rate_percent
+msgid ""
+"Applied to the chosen basis. Zero if the agreement only provides for a fixed"
+" amount."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_agreement_article__number
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_agreement_form
+msgid "Article"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance__article_id
+msgid "Article invoked"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_agreement__article_ids
+#: model:ir.ui.menu,name:bf_labour_relations.menu_article
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_agreement_form
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_article_list
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_article_search
+msgid "Articles"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_grievance_step__name
+msgid ""
+"As the agreement names it, for example “First step, immediate supervisor”."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_agreement__message_attachment_count
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_remittance__message_attachment_count
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance__message_attachment_count
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_membership__message_attachment_count
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_union__message_attachment_count
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_unit__message_attachment_count
+msgid "Attachment Count"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model,name:bf_labour_relations.model_bf_labour_unit
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_agreement__unit_id
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_remittance__unit_id
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance__unit_id
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_membership__unit_id
+#: model:ir.model.fields,field_description:bf_labour_relations.field_hr_employee__labour_unit_id
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_unit_form
+msgid "Bargaining unit"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model,name:bf_labour_relations.model_bf_labour_membership
+msgid "Bargaining unit membership"
+msgstr ""
+
+#. module: bf_labour_relations
+#. odoo-python
+#: code:addons/bf_labour_relations/models/union.py:0
+#: model:ir.actions.act_window,name:bf_labour_relations.action_unit
+#: model:ir.ui.menu,name:bf_labour_relations.menu_unit
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_unit_list
+msgid "Bargaining units"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_rule__basis
+msgid "Basis"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_membership__covered
+msgid ""
+"Belongs to the group covered by the certification. This status, not union "
+"membership, is what triggers the dues deduction."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_dues_rule_form
+msgid "Both forms, cumulative"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_agreement_form
+msgid "Built automatically if left empty"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_rule__cap_amount
+msgid "Cap"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.ui.menu,name:bf_labour_relations.menu_dossiers
+msgid "Cases"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_union__central
+msgid "Central labour body"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_unit__certificate_date
+msgid "Certification date"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_unit__certificate_number
+msgid "Certification number"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields.selection,name:bf_labour_relations.selection__bf_labour_unit__state__certified
+msgid "Certified"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_unit_search
+msgid "Certified units"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance__date_closed
+msgid "Closing date"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_dues_rule__initiation_fee
+msgid "Collected once on joining. It does not follow the current rule."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model,name:bf_labour_relations.model_bf_labour_agreement
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_agreement_form
+msgid "Collective agreement"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.actions.act_window,name:bf_labour_relations.action_agreement
+#: model:ir.ui.menu,name:bf_labour_relations.menu_agreement
+msgid "Collective agreements"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_agreement__company_id
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_agreement_article__company_id
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_remittance__company_id
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_remittance_line__company_id
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_rule__company_id
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance__company_id
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance_step__company_id
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_membership__company_id
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_unit__company_id
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_agreement_search
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_grievance_search
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_membership_search
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_unit_search
+msgid "Company"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_membership__seniority_years
+msgid "Computed as of today, read only."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_grievance_step__deadline
+msgid ""
+"Computed from the start date and the time limit; can be changed if the other"
+" party has granted an extension."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.ui.menu,name:bf_labour_relations.menu_config
+msgid "Configuration"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_union__contact_ids
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_union_form
+msgid "Contact persons"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_membership_list
+msgid "Covered"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_hr_employee__labour_covered
+msgid "Covered by a certification"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_membership__covered
+msgid "Covered by the unit"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_unit__covered_count
+msgid "Covered employees"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_membership_search
+msgid "Covered people"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_unit_form
+msgid "Covered staff"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_membership_form
+msgid ""
+"Covered without having joined. Dues are deducted anyway: section 47 of the "
+"Labour Code requires it for every employee in the unit. What is missing is "
+"the right to vote."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_membership_search
+msgid "Covered, not union members"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_agreement__create_uid
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_agreement_article__create_uid
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_remittance__create_uid
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_remittance_line__create_uid
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_rule__create_uid
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance__create_uid
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance_step__create_uid
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_membership__create_uid
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_union__create_uid
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_unit__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_agreement__create_date
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_agreement_article__create_date
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_remittance__create_date
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_remittance_line__create_date
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_rule__create_date
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance__create_date
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance_step__create_date
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_membership__create_date
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_union__create_date
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_unit__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_remittance__currency_id
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_remittance_line__currency_id
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_rule__currency_id
+msgid "Currency"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance__date_event
+msgid "Date of the events"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_grievance_form
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_membership_form
+msgid "Dates"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_grievance_list
+msgid "Days left"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance__days_to_deadline
+msgid "Days to deadline"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_agreement__days_to_expiry
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_agreement_list
+msgid "Days to expiry"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance_step__deadline
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_grievance_form
+msgid "Deadline"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_grievance_search
+msgid "Deadline passed"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_remittance_form
+msgid "Declare"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields.selection,name:bf_labour_relations.selection__bf_labour_dues_remittance__state__declared
+msgid "Declared"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,help:bf_labour_relations.field_hr_employee__labour_covered
+msgid "Determines the dues deduction, regardless of union membership."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields.selection,name:bf_labour_relations.selection__bf_labour_agreement_article__subject__discipline
+msgid "Discipline"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_agreement__display_name
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_agreement_article__display_name
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_remittance__display_name
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_remittance_line__display_name
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_rule__display_name
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance__display_name
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance_step__display_name
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_membership__display_name
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_union__display_name
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_unit__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields.selection,name:bf_labour_relations.selection__bf_labour_grievance_step__state__done
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_grievance_form
+msgid "Done"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance_step__date_done
+msgid "Done on"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields.selection,name:bf_labour_relations.selection__bf_labour_dues_remittance__state__draft
+#: model:ir.model.fields.selection,name:bf_labour_relations.selection__bf_labour_grievance__state__draft
+msgid "Draft"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.ui.menu,name:bf_labour_relations.menu_dues
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_agreement_form
+msgid "Dues"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_dues_rule_form
+msgid ""
+"Dues follow the unit, not union membership. Section 47 of the Labour Code "
+"requires the deduction from every employee in the bargaining unit, whether a"
+" union member or not."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model,name:bf_labour_relations.model_bf_labour_dues_remittance
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_remittance_form
+msgid "Dues remittance"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model,name:bf_labour_relations.model_bf_labour_dues_remittance_line
+msgid "Dues remittance line"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.actions.act_window,name:bf_labour_relations.action_remittance
+msgid "Dues remittances"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_dues_rule_form
+msgid "Dues rule"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.actions.act_window,name:bf_labour_relations.action_dues_rule
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_agreement__dues_rule_ids
+#: model:ir.ui.menu,name:bf_labour_relations.menu_dues_rule
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_dues_rule_list
+msgid "Dues rules"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.actions.act_window,help:bf_labour_relations.action_grievance
+msgid ""
+"Each step carries its time limit under the agreement and its computed "
+"deadline. The calendar is what this module watches, because that is where "
+"cases are lost."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_agreement__date_start
+msgid "Effective date"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model,name:bf_labour_relations.model_hr_employee
+msgid "Employee"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields.selection,name:bf_labour_relations.selection__bf_labour_grievance__kind__employer
+msgid "Employer grievance"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields.selection,name:bf_labour_relations.selection__bf_labour_grievance__claimant_side__employer
+msgid "Employer side"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_grievance__employee_ids
+msgid ""
+"Empty for a union or employer grievance, which concerns no one in "
+"particular."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_agreement__is_expired
+msgid "Expired"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_agreement_search
+msgid "Expiring within a year"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_agreement__date_end
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_agreement_search
+msgid "Expiry date"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_grievance_form
+msgid "File"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields.selection,name:bf_labour_relations.selection__bf_labour_grievance__state__filed
+msgid "Filed"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance__date_filed
+msgid "Filing date"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_rule__amount_fixed
+msgid "Fixed amount"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_rule__floor_amount
+msgid "Floor"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_agreement__message_follower_ids
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_remittance__message_follower_ids
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance__message_follower_ids
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_membership__message_follower_ids
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_union__message_follower_ids
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_unit__message_follower_ids
+msgid "Followers"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_agreement__message_partner_ids
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_remittance__message_partner_ids
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance__message_partner_ids
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_membership__message_partner_ids
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_union__message_partner_ids
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_unit__message_partner_ids
+msgid "Followers (Partners)"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_grievance__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_membership__seniority_hours
+msgid ""
+"For agreements that count seniority in hours rather than by date. Both "
+"coexist: the agreement says which one prevails."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model,name:bf_labour_relations.model_bf_labour_grievance
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance_step__grievance_id
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_grievance_form
+msgid "Grievance"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields.selection,name:bf_labour_relations.selection__bf_labour_agreement_article__subject__grievance
+msgid "Grievance and arbitration"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model,name:bf_labour_relations.model_bf_labour_grievance_step
+msgid "Grievance step"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_grievance_form
+msgid "Grievance subject"
+msgstr ""
+
+#. module: bf_labour_relations
+#. odoo-python
+#: code:addons/bf_labour_relations/models/unit.py:0
+#: model:ir.actions.act_window,name:bf_labour_relations.action_grievance
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_unit__grievance_ids
+#: model:ir.ui.menu,name:bf_labour_relations.menu_grievance
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_grievance_list
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_grievance_search
+msgid "Grievances"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance__claimant_side
+msgid "Grieving party"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields.selection,name:bf_labour_relations.selection__bf_labour_dues_rule__basis__gross
+msgid "Gross pay"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields.selection,name:bf_labour_relations.selection__bf_labour_grievance__kind__group
+msgid "Group"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_agreement_search
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_article_search
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_grievance_search
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_membership_search
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_unit_search
+msgid "Group By"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_unit__scope_description
+msgid "Group covered"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_unit_form
+msgid "Group covered by the certification"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_agreement__has_message
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_remittance__has_message
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance__has_message
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_membership__has_message
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_union__has_message
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_unit__has_message
+msgid "Has Message"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_membership__is_member
+msgid ""
+"Has joined the union. This status is what grants the right to vote. A "
+"covered person who has not joined still pays dues."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields.selection,name:bf_labour_relations.selection__bf_labour_dues_rule__basis__hours
+msgid "Hours worked"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_agreement__id
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_agreement_article__id
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_remittance__id
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_remittance_line__id
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_rule__id
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance__id
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance_step__id
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_membership__id
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_union__id
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_unit__id
+msgid "ID"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance__activity_exception_icon
+msgid "Icon"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_grievance__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_agreement__message_needaction
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_dues_remittance__message_needaction
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_grievance__message_needaction
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_membership__message_needaction
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_union__message_needaction
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_unit__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_agreement__message_has_error
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_agreement__message_has_sms_error
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_dues_remittance__message_has_error
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_dues_remittance__message_has_sms_error
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_grievance__message_has_error
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_grievance__message_has_sms_error
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_membership__message_has_error
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_membership__message_has_sms_error
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_union__message_has_error
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_union__message_has_sms_error
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_unit__message_has_error
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_unit__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_agreement__name
+msgid "If left empty, it is built from the unit and the years covered."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_membership__date_end
+msgid ""
+"If left empty, the person is still attached. An exit does not delete the "
+"line: seniority for a recall is read from it."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields.selection,name:bf_labour_relations.selection__bf_labour_grievance__state__arbitration
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_grievance_search
+msgid "In arbitration"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields.selection,name:bf_labour_relations.selection__bf_labour_agreement__state__in_force
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_agreement_search
+msgid "In force"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_rule__date_start
+msgid "In force since"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields.selection,name:bf_labour_relations.selection__bf_labour_grievance__state__in_progress
+msgid "In progress"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields.selection,name:bf_labour_relations.selection__bf_labour_grievance__kind__individual
+msgid "Individual"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_rule__initiation_fee
+msgid "Initiation fee"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields.selection,name:bf_labour_relations.selection__bf_labour_agreement_article__subject__benefit
+msgid "Insurance and pension"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_agreement__message_is_follower
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_remittance__message_is_follower
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance__message_is_follower
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_membership__message_is_follower
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_union__message_is_follower
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_unit__message_is_follower
+msgid "Is Follower"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.ui.menu,name:bf_labour_relations.menu_root
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_employee_form_labour
+#: model:ir.module.module,shortdesc:base.module_bf_labour_relations
+msgid "Labour Relations"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_agreement__write_uid
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_agreement_article__write_uid
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_remittance__write_uid
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_remittance_line__write_uid
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_rule__write_uid
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance__write_uid
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance_step__write_uid
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_membership__write_uid
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_union__write_uid
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_unit__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_agreement__write_date
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_agreement_article__write_date
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_remittance__write_date
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_remittance_line__write_date
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_rule__write_date
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance__write_date
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance_step__write_date
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_membership__write_date
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_union__write_date
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_unit__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields.selection,name:bf_labour_relations.selection__bf_labour_agreement_article__subject__leave
+msgid "Leave and vacation"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_dues_rule_form
+msgid "Limits"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_remittance__line_ids
+msgid "Lines"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_union__local_number
+msgid "Local"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_remittance_form
+msgid "Mark as remitted"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_dues_rule__cap_amount
+msgid ""
+"Maximum amount per period. Zero means no cap, which is not the same as a cap"
+" of zero."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_membership_list
+msgid "Member"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_unit__member_count
+msgid "Members"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_agreement__message_has_error
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_remittance__message_has_error
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance__message_has_error
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_membership__message_has_error
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_union__message_has_error
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_unit__message_has_error
+msgid "Message Delivery error"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_agreement__message_ids
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_remittance__message_ids
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance__message_ids
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_membership__message_ids
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_union__message_ids
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_unit__message_ids
+msgid "Messages"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_dues_rule__floor_amount
+msgid "Minimum amount per period. Zero means no floor."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_agreement__name
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_rule__name
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_union__name
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_unit__name
+msgid "Name"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_agreement__days_to_expiry
+msgid "Negative once the expiry date has passed."
+msgstr ""
+
+#. module: bf_labour_relations
+#. odoo-python
+#: code:addons/bf_labour_relations/models/grievance.py:0
+msgid "New"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance__activity_summary
+msgid "Next Activity Summary"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance__activity_type_id
+msgid "Next Activity Type"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance__next_deadline
+msgid "Next deadline"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.actions.act_window,help:bf_labour_relations.action_agreement
+msgid "No agreement"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.actions.act_window,help:bf_labour_relations.action_unit
+msgid "No bargaining unit"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.actions.act_window,help:bf_labour_relations.action_grievance
+msgid "No grievance"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.actions.act_window,help:bf_labour_relations.action_membership
+msgid "No one is attached to a unit"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.actions.act_window,help:bf_labour_relations.action_union
+msgid "No union recorded"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields.selection,name:bf_labour_relations.selection__bf_labour_grievance_step__state__cancelled
+msgid "Not applicable"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_agreement__note
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_remittance__note
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_rule__note
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_membership__note
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_union__note
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_agreement_form
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_dues_rule_form
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_membership_form
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_remittance_form
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_union_form
+msgid "Note"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance__name
+msgid "Number"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_agreement__message_needaction_counter
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_remittance__message_needaction_counter
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance__message_needaction_counter
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_membership__message_needaction_counter
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_union__message_needaction_counter
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_unit__message_needaction_counter
+msgid "Number of Actions"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_agreement__message_has_error_counter
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_remittance__message_has_error_counter
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance__message_has_error_counter
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_membership__message_has_error_counter
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_union__message_has_error_counter
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_unit__message_has_error_counter
+msgid "Number of errors"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_agreement__message_needaction_counter
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_dues_remittance__message_needaction_counter
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_grievance__message_needaction_counter
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_membership__message_needaction_counter
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_union__message_needaction_counter
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_unit__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_agreement__message_has_error_counter
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_dues_remittance__message_has_error_counter
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_grievance__message_has_error_counter
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_membership__message_has_error_counter
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_union__message_has_error_counter
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_unit__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_union__unit_count
+msgid "Number of units"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_membership__is_current
+#: model:ir.model.fields.selection,name:bf_labour_relations.selection__bf_labour_grievance_step__state__pending
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_membership_search
+msgid "Ongoing"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_grievance_search
+msgid "Open"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_unit__open_grievance_count
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_unit_form
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_unit_list
+msgid "Open grievances"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields.selection,name:bf_labour_relations.selection__bf_labour_agreement_article__subject__other
+msgid "Other"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance__outcome
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_grievance_form
+msgid "Outcome"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_dues_rule_form
+msgid "Outside regular dues"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance__is_late
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance_step__is_late
+msgid "Overdue"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_union__partner_id
+msgid "Partner"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_remittance__headcount
+msgid "People"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance__employee_ids
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_grievance_form
+msgid "People concerned"
+msgstr ""
+
+#. module: bf_labour_relations
+#. odoo-python
+#: code:addons/bf_labour_relations/models/unit.py:0
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_unit__membership_ids
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_unit_form
+msgid "People in the unit"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields.selection,name:bf_labour_relations.selection__bf_labour_dues_rule__period__month
+msgid "Per month"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields.selection,name:bf_labour_relations.selection__bf_labour_dues_rule__period__pay
+msgid "Per pay"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_dues_rule__amount_fixed
+msgid ""
+"Per period. Added to the percentage: both forms coexist in many agreements."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_rule__rate_percent
+msgid "Percentage"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_rule__period
+msgid "Period"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_remittance__period_end
+msgid "Period end"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_remittance__period_start
+msgid "Period start"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_remittance_line__employee_id
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_membership__employee_id
+msgid "Person"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields.selection,name:bf_labour_relations.selection__bf_labour_agreement_article__subject__posting
+msgid "Postings and movements"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields.selection,name:bf_labour_relations.selection__bf_labour_agreement__state__draft
+msgid "Proposed"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_agreement_form
+msgid "Put in force"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_membership__seniority_reason
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_membership_form
+msgid "Reason for the date used"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_grievance_form
+msgid "Refer to arbitration"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_remittance__name
+msgid "Reference"
+msgstr ""
+
+#. module: bf_labour_relations
+#. odoo-python
+#: code:addons/bf_labour_relations/models/dues.py:0
+msgid "Regular dues"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields.selection,name:bf_labour_relations.selection__bf_labour_dues_rule__basis__regular
+msgid "Regular pay, excluding overtime"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields.selection,name:bf_labour_relations.selection__bf_labour_grievance__state__rejected
+msgid "Rejected"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance__remedy_sought
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_grievance_form
+msgid "Remedy sought"
+msgstr ""
+
+#. module: bf_labour_relations
+#. odoo-python
+#: code:addons/bf_labour_relations/models/dues.py:0
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_remittance_line__remittance_id
+msgid "Remittance"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.ui.menu,name:bf_labour_relations.menu_remittance
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_remittance_list
+msgid "Remittances"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields.selection,name:bf_labour_relations.selection__bf_labour_dues_remittance__state__remitted
+msgid "Remitted"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_remittance__date_remitted
+msgid "Remitted on"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_membership__seniority_reason
+msgid ""
+"Required as soon as the seniority date differs from the unit entry date. A "
+"person who challenges their ranking must be able to be told why."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance_step__responsible_id
+msgid "Responsible"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance__activity_user_id
+msgid "Responsible User"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields.selection,name:bf_labour_relations.selection__bf_labour_unit__state__revoked
+msgid "Revoked"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_agreement__message_has_sms_error
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_remittance__message_has_sms_error
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance__message_has_sms_error
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_membership__message_has_sms_error
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_union__message_has_sms_error
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_unit__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields.selection,name:bf_labour_relations.selection__bf_labour_agreement_article__subject__schedule
+msgid "Schedule and hours"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_dues_rule_form
+msgid "Scope"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields.selection,name:bf_labour_relations.selection__bf_labour_agreement_article__subject__seniority
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_membership_form
+msgid "Seniority"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_hr_employee__labour_seniority_date
+msgid "Seniority (agreement)"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_membership__seniority_date
+msgid "Seniority date"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_membership__seniority_hours
+msgid "Seniority hours"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.actions.act_window,name:bf_labour_relations.action_membership
+#: model:ir.ui.menu,name:bf_labour_relations.menu_membership
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_membership_list
+msgid "Seniority list"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.actions.act_window,help:bf_labour_relations.action_membership
+msgid ""
+"Seniority lives here, not on the contract. It is not the same as the one "
+"that opens a benefit: one gives entitlement to insurance, the other decides "
+"a layoff."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_agreement_article__sequence
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance_step__sequence
+msgid "Sequence"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_unit_form
+msgid "Service employees, establishment X"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_grievance_form
+msgid "Settle"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields.selection,name:bf_labour_relations.selection__bf_labour_grievance__state__settled
+msgid "Settled"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_agreement__signature_date
+msgid "Signing date"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_rule__special_assessment
+msgid "Special assessment"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance_step__date_start
+msgid "Start"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance__description
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_grievance_form
+msgid "Statement"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_agreement__state
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_remittance__state
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance__state
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance_step__state
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_unit__state
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_grievance_search
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_unit_search
+msgid "Status"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_grievance__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance_step__name
+msgid "Step"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance__step_ids
+msgid "Steps"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_grievance_form
+msgid "Steps and time limits"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_dues_rule__special_assessment
+msgid ""
+"Strike fund or levy voted at a meeting. It is added to the regular dues for "
+"the period decided."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance__subject
+msgid "Subject"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields.selection,name:bf_labour_relations.selection__bf_labour_agreement__state__superseded
+msgid "Superseded"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_agreement__superseded_by_id
+msgid "Superseded by"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_agreement_article__content
+msgid "Text"
+msgstr ""
+
+#. module: bf_labour_relations
+#. odoo-python
+#: code:addons/bf_labour_relations/models/grievance.py:0
+msgid "The agreement invoked belongs to another unit."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_grievance_form
+msgid "The case"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_grievance__date_event
+msgid "The date from which the filing time limit runs."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_membership__seniority_date
+msgid ""
+"The date the agreement recognizes, which is not necessarily the unit entry "
+"date."
+msgstr ""
+
+#. module: bf_labour_relations
+#. odoo-python
+#: code:addons/bf_labour_relations/models/dues.py:0
+msgid "The dues floor exceeds its cap."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_grievance__next_deadline
+msgid "The earliest deadline still open among the steps."
+msgstr ""
+
+#. module: bf_labour_relations
+#. odoo-python
+#: code:addons/bf_labour_relations/models/dues.py:0
+msgid "The end of a dues rule cannot precede its start."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_grievance_form
+msgid "The facts, as the grieving party states them."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_agreement_article__number
+msgid "The number as written, for example “12.04”."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_grievance__agreement_id
+msgid "The one in force on the date of the events, not today's."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,help:bf_labour_relations.field_hr_employee__labour_seniority_date
+msgid ""
+"The one the agreement recognizes. It is not the first contract date, and the"
+" two diverge as soon as there has been an interruption or a negotiated "
+"recognition."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_union__central
+msgid "The organization the local is affiliated with, if any."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_union__contact_ids
+msgid "The people you call: union adviser, president, the local's stewards."
+msgstr ""
+
+#. module: bf_labour_relations
+#. odoo-python
+#: code:addons/bf_labour_relations/models/dues.py:0
+msgid "The period end precedes its start."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_union__partner_id
+msgid ""
+"The record that correspondence is addressed to and the remittance is paid "
+"to."
+msgstr ""
+
+#. module: bf_labour_relations
+#. odoo-python
+#: code:addons/bf_labour_relations/models/membership.py:0
+msgid ""
+"The seniority date of %(nom)s differs from their unit entry date. Write the "
+"reason: this is the text that will be reread the day the ranking is "
+"challenged."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_grievance_form
+msgid "The text invoked"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_agreement_form
+msgid "The text of the article."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_grievance_form
+msgid ""
+"The time limit for the next step has passed. A grievance is lost on the "
+"calendar, not on the merits."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_grievance_step__delay_days
+msgid ""
+"The time limit the agreement grants for this step. Zero means it imposes "
+"none, not that the deadline is today."
+msgstr ""
+
+#. module: bf_labour_relations
+#. odoo-python
+#: code:addons/bf_labour_relations/models/membership.py:0
+msgid "The unit exit date cannot precede the entry date."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_unit_form
+msgid "The wording of the certificate: who is covered, and who is not."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_unit__scope_description
+msgid ""
+"The wording of the certificate: who is covered, and who is not. This text "
+"settles borderline cases, not the list of people attached here."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_agreement_form
+msgid ""
+"This agreement has expired. Its terms continue to apply until it is "
+"superseded: the expiry date says it is time to bargain, not that the text "
+"has ceased to be valid."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.constraint,message:bf_labour_relations.constraint_bf_labour_membership_employee_unit_unique
+msgid "This person is already attached to this unit on this date."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_membership_form
+msgid ""
+"This person is not covered by the certification: no dues are deducted from "
+"their pay, even if they are a member."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance_step__delay_days
+msgid "Time limit (days)"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_agreement_article__name
+msgid "Title"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_agreement_article__subject
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_article_search
+msgid "Topic"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_remittance__amount_total
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_remittance_form
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_remittance_list
+msgid "Total"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_membership_form
+msgid "Two statuses, not one"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance__kind
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_grievance_search
+msgid "Type"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_grievance__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model,name:bf_labour_relations.model_bf_labour_union
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_agreement__union_id
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_remittance__union_id
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance__union_id
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_membership__union_id
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_unit__union_id
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_union_form
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_unit_search
+msgid "Union"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields.selection,name:bf_labour_relations.selection__bf_labour_agreement_article__subject__dues
+msgid "Union dues"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model,name:bf_labour_relations.model_bf_labour_dues_rule
+msgid "Union dues rule"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields.selection,name:bf_labour_relations.selection__bf_labour_grievance__kind__union
+msgid "Union grievance"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_membership__is_member
+#: model:ir.model.fields,field_description:bf_labour_relations.field_hr_employee__labour_is_member
+msgid "Union member"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_membership_search
+msgid "Union members"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_membership__card_date
+msgid "Union membership date"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_union_form
+msgid "Union name"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields.selection,name:bf_labour_relations.selection__bf_labour_grievance__claimant_side__union
+msgid "Union side"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.actions.act_window,name:bf_labour_relations.action_union
+#: model:ir.ui.menu,name:bf_labour_relations.menu_union
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_union_list
+msgid "Unions"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_agreement_search
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_grievance_search
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_membership_search
+msgid "Unit"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_membership__date_start
+msgid "Unit entry date"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_membership__date_end
+msgid "Unit exit date"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_remittance_line__membership_id
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_membership_form
+msgid "Unit membership"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_hr_employee__labour_membership_count
+msgid "Unit membership count"
+msgstr ""
+
+#. module: bf_labour_relations
+#. odoo-python
+#: code:addons/bf_labour_relations/models/hr_employee.py:0
+#: model:ir.model.fields,field_description:bf_labour_relations.field_hr_employee__labour_membership_ids
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_membership_search
+msgid "Unit memberships"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_union__unit_ids
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_union_form
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_unit_search
+msgid "Units"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_rule__date_end
+msgid "Until"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields.selection,name:bf_labour_relations.selection__bf_labour_agreement_article__subject__wage
+msgid "Wages and premiums"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_agreement__website_message_ids
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_dues_remittance__website_message_ids
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_grievance__website_message_ids
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_membership__website_message_ids
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_union__website_message_ids
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_unit__website_message_ids
+msgid "Website Messages"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_agreement__website_message_ids
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_dues_remittance__website_message_ids
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_grievance__website_message_ids
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_membership__website_message_ids
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_union__website_message_ids
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_unit__website_message_ids
+msgid "Website communication history"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_unit__name
+msgid ""
+"What it is called day to day, for example “Service employees, Résidence du "
+"Parc”."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_grievance_form
+msgid "What the parties agreed on, or what the arbitrator decided."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,help:bf_labour_relations.field_bf_labour_dues_rule__basis
+msgid ""
+"What the percentage applies to. “Excluding overtime” is not a detail: it is "
+"often the point in dispute."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_membership_form
+msgid "Who, and where"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_membership_form
+msgid ""
+"Why this date rather than the unit entry date. A person who challenges their"
+" ranking must be able to be told why."
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_grievance_form
+msgid "Withdraw"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields.selection,name:bf_labour_relations.selection__bf_labour_grievance__state__withdrawn
+msgid "Withdrawn"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model_terms:ir.ui.view,arch_db:bf_labour_relations.view_membership_list
+msgid "Years"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.model.fields,field_description:bf_labour_relations.field_bf_labour_membership__seniority_years
+msgid "Years of seniority"
+msgstr ""
+
+#. module: bf_labour_relations
+#. odoo-python
+#: code:addons/bf_labour_relations/models/membership.py:0
+msgid "this person"
+msgstr ""
+
+#. module: bf_labour_relations
+#: model:ir.module.module,summary:base.module_bf_labour_relations
+msgid ""
+"Certification, collective agreements, seniority, grievances and union dues, "
+"on the employer side as well as the union side"
+msgstr ""

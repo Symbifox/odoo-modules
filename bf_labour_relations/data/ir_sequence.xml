@@ -3,7 +3,7 @@
     <data noupdate="1">
 
         <record id="seq_grievance" model="ir.sequence">
-            <field name="name">Grief</field>
+            <field name="name">Grievance</field>
             <field name="code">bf.labour.grievance</field>
             <field name="prefix">GR/%(year)s/</field>
             <field name="padding">4</field>

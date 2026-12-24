@@ -14,67 +14,67 @@ class DuesReceipt(models.Model):
     """
 
     _name = "bf.labour.dues.receipt"
-    _description = "Cotisations perçues"
+    _description = "Dues receipts"
     _inherit = ["mail.thread"]
     _order = "period_end desc, id desc"
 
     name = fields.Char(
-        string="Référence", compute="_compute_name", store=True, readonly=False,
+        string="Reference", compute="_compute_name", store=True, readonly=False,
     )
     unit_id = fields.Many2one(
-        "bf.labour.unit", string="Unité de négociation", required=True,
+        "bf.labour.unit", string="Bargaining unit", required=True,
         ondelete="restrict", index=True, tracking=True,
     )
     company_id = fields.Many2one(
-        "res.company", string="Société", related="unit_id.company_id",
+        "res.company", string="Company", related="unit_id.company_id",
         store=True, readonly=True, index=True,
     )
     union_id = fields.Many2one(
-        "bf.labour.union", string="Syndicat", related="unit_id.union_id",
+        "bf.labour.union", string="Union", related="unit_id.union_id",
         store=True, readonly=True,
     )
     currency_id = fields.Many2one(
         "res.currency", related="company_id.currency_id", readonly=True,
     )
-    period_start = fields.Date(string="Début de la période", required=True)
-    period_end = fields.Date(string="Fin de la période", required=True)
+    period_start = fields.Date(string="Period start", required=True)
+    period_end = fields.Date(string="Period end", required=True)
     amount_received = fields.Monetary(
-        string="Montant reçu", currency_field="currency_id", tracking=True,
+        string="Amount received", currency_field="currency_id", tracking=True,
     )
     headcount_received = fields.Integer(
-        string="Personnes au relevé",
-        help="Le nombre de personnes que l'employeur a portées au relevé, "
-             "qu'on compare au nombre de couverts.",
+        string="People on the statement",
+        help="The number of people the employer listed on the statement, "
+             "to compare with the number covered.",
     )
-    date_received = fields.Date(string="Reçu le", default=fields.Date.context_today)
+    date_received = fields.Date(string="Received on", default=fields.Date.context_today)
     remittance_id = fields.Many2one(
-        "bf.labour.dues.remittance", string="Remise de l'employeur",
+        "bf.labour.dues.remittance", string="Employer remittance",
         domain="[('unit_id', '=', unit_id)]", ondelete="set null", tracking=True,
     )
     note = fields.Text(string="Note")
 
     # ⚠️ NON stockés : ils dépendent de la remise liée, qui bouge de son côté.
     amount_declared = fields.Monetary(
-        string="Montant déclaré remis", currency_field="currency_id",
+        string="Amount declared as remitted", currency_field="currency_id",
         compute="_compute_reconciliation",
     )
     gap_amount = fields.Monetary(
-        string="Écart", currency_field="currency_id", compute="_compute_reconciliation",
+        string="Difference", currency_field="currency_id", compute="_compute_reconciliation",
     )
     headcount_declared = fields.Integer(
-        string="Personnes déclarées", compute="_compute_reconciliation",
+        string="People declared", compute="_compute_reconciliation",
     )
     headcount_gap = fields.Integer(
-        string="Écart de personnes", compute="_compute_reconciliation",
+        string="Headcount difference", compute="_compute_reconciliation",
     )
     covered_count = fields.Integer(
-        string="Couverts dans l'unité", compute="_compute_reconciliation",
-        help="Ce que le socle connaît de l'unité à la fin de la période. Un "
-             "relevé qui compte moins de monde que l'unité n'en couvre mérite "
-             "une question.",
+        string="Covered in the unit", compute="_compute_reconciliation",
+        help="What the base module knows of the unit at the end of the "
+             "period. A statement that counts fewer people than the unit "
+             "covers deserves a question.",
     )
     is_reconciled = fields.Boolean(
-        string="Rapproché", compute="_compute_reconciliation",
+        string="Reconciled", compute="_compute_reconciliation",
     )
 
     @api.depends("unit_id.name", "period_end")
@@ -82,7 +82,7 @@ class DuesReceipt(models.Model):
         for receipt in self:
             if receipt.name:
                 continue
-            bits = [_("Cotisations reçues")]
+            bits = [_("Dues received")]
             if receipt.unit_id:
                 bits.append(receipt.unit_id.name)
             if receipt.period_end:

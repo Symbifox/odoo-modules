@@ -14,17 +14,17 @@ class DuesRemittanceLine(models.Model):
     _inherit = "bf.labour.dues.remittance.line"
 
     base_amount = fields.Monetary(
-        string="Assiette", currency_field="currency_id",
-        help="Le salaire ou les heures de la période, repris du système de "
-             "paie. C'est la seule donnée que le module ne peut pas produire.",
+        string="Basis", currency_field="currency_id",
+        help="The pay or hours for the period, taken from the payroll "
+             "system. It is the only data the module cannot produce.",
     )
     computed_amount = fields.Monetary(
-        string="Montant selon la règle", currency_field="currency_id",
+        string="Amount per rule", currency_field="currency_id",
         compute="_compute_computed_amount",
-        help="Ce que la règle de la convention prélèverait sur cette assiette.",
+        help="What the agreement's rule would collect on this basis.",
     )
     # ⚠️ NON stocké : il dépend de la règle en vigueur, qui peut changer.
-    has_gap = fields.Boolean(string="Écart", compute="_compute_computed_amount")
+    has_gap = fields.Boolean(string="Difference", compute="_compute_computed_amount")
 
     @api.depends("base_amount", "amount", "remittance_id.period_end",
                  "remittance_id.unit_id")
@@ -72,19 +72,20 @@ class DuesRemittance(models.Model):
     # Les trois derniers dépendent de la règle en vigueur à la période, donc ils
     # ne peuvent pas être stockés ; le premier suit.
     base_total = fields.Monetary(
-        string="Assiette totale", currency_field="currency_id",
+        string="Total basis", currency_field="currency_id",
         compute="_compute_gap",
     )
     computed_total = fields.Monetary(
-        string="Total selon la règle", currency_field="currency_id",
+        string="Total per rule", currency_field="currency_id",
         compute="_compute_gap",
     )
     gap_amount = fields.Monetary(
-        string="Écart", currency_field="currency_id", compute="_compute_gap",
-        help="Entre ce qui est saisi et ce que la règle donnerait. Un écart "
-             "n'est pas une erreur : il se justifie, ou il se corrige.",
+        string="Difference", currency_field="currency_id", compute="_compute_gap",
+        help="Between what is entered and what the rule would give. A "
+             "difference is not an error: it is either justified or "
+             "corrected.",
     )
-    gap_line_count = fields.Integer(string="Lignes en écart", compute="_compute_gap")
+    gap_line_count = fields.Integer(string="Lines with a difference", compute="_compute_gap")
 
     @api.depends("line_ids.base_amount", "line_ids.amount",
                  "line_ids.computed_amount", "line_ids.has_gap")
@@ -105,8 +106,9 @@ class DuesRemittance(models.Model):
         for remittance in self:
             if remittance.state != "draft":
                 raise UserError(_(
-                    "Une remise déclarée ne se recalcule pas. Le montant "
-                    "déclaré est ce que l'employeur affirme avoir retenu."
+                    "A declared remittance cannot be recalculated. The "
+                    "declared amount is what the employer states it "
+                    "deducted."
                 ))
             for line in remittance.line_ids.filtered("base_amount"):
                 line.amount = line.computed_amount

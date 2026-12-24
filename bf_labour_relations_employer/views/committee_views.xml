@@ -5,7 +5,7 @@
         <field name="name">bf.labour.committee.list</field>
         <field name="model">bf.labour.committee</field>
         <field name="arch" type="xml">
-            <list string="Comités" decoration-warning="is_overdue == True">
+            <list string="Committees" decoration-warning="is_overdue == True">
                 <field name="name"/>
                 <field name="unit_id" optional="show"/>
                 <field name="company_id" groups="base.group_multi_company"/>
@@ -21,11 +21,10 @@
         <field name="name">bf.labour.committee.form</field>
         <field name="model">bf.labour.committee</field>
         <field name="arch" type="xml">
-            <form string="Comité">
+            <form string="Committee">
                 <sheet>
                     <div class="alert alert-warning" role="alert" invisible="not is_overdue">
-                        La cadence prévue n'est plus tenue : la dernière rencontre
-                        tenue remonte à plus d'une période.
+                        The planned frequency is no longer being met: the last meeting held was more than one period ago.
                     </div>
                     <div class="oe_title">
                         <label for="name"/>
@@ -33,7 +32,7 @@
                     </div>
                     <group>
                         <group>
-                            <field name="unit_id" placeholder="Comité de la société"
+                            <field name="unit_id" placeholder="Company committee"
                                    options="{'no_create': True}"/>
                             <field name="company_id" groups="base.group_multi_company"
                                    readonly="unit_id" options="{'no_create': True}"/>
@@ -47,13 +46,13 @@
                         </group>
                     </group>
                     <group>
-                        <group string="Représentation patronale">
+                        <group string="Employer representatives">
                             <field name="employer_member_ids" nolabel="1" widget="many2many_tags"/>
                         </group>
                         <group>
-                            <separator string="Représentation syndicale" colspan="2"
+                            <separator string="Union representatives" colspan="2"
                                        invisible="not unit_id"/>
-                            <separator string="Représentation des salariés" colspan="2"
+                            <separator string="Employee representatives" colspan="2"
                                        invisible="unit_id"/>
                             <field name="union_member_ids" nolabel="1" colspan="2"
                                    widget="many2many_tags"/>
@@ -76,7 +75,7 @@
         <field name="name">bf.labour.committee.meeting.list</field>
         <field name="model">bf.labour.committee.meeting</field>
         <field name="arch" type="xml">
-            <list string="Rencontres du comité">
+            <list string="Committee meetings">
                 <field name="date"/>
                 <field name="name"/>
                 <field name="committee_id"/>
@@ -90,9 +89,9 @@
         <field name="name">bf.labour.committee.meeting.form</field>
         <field name="model">bf.labour.committee.meeting</field>
         <field name="arch" type="xml">
-            <form string="Rencontre du comité">
+            <form string="Committee meeting">
                 <header>
-                    <button name="action_hold" type="object" string="Marquer tenue"
+                    <button name="action_hold" type="object" string="Mark as held"
                             class="btn-primary" invisible="state != 'planned'"/>
                     <field name="state" widget="statusbar"/>
                 </header>
@@ -111,16 +110,16 @@
                             <field name="committee_unit_id" invisible="1"/>
                         </group>
                     </group>
-                    <group string="Griefs discutés"
+                    <group string="Grievances discussed"
                            invisible="not committee_unit_id and not grievance_ids">
                         <field name="grievance_ids" nolabel="1" widget="many2many_tags"
                                domain="[('company_id', '=', company_id)]"/>
                     </group>
                     <notebook>
-                        <page string="Ordre du jour" name="agenda">
+                        <page string="Agenda" name="agenda">
                             <field name="agenda"/>
                         </page>
-                        <page string="Compte rendu" name="minutes">
+                        <page string="Minutes" name="minutes">
                             <field name="minutes"/>
                         </page>
                     </notebook>
@@ -131,13 +130,13 @@
     </record>
 
     <record id="action_committee" model="ir.actions.act_window">
-        <field name="name">Comités</field>
+        <field name="name">Committees</field>
         <field name="res_model">bf.labour.committee</field>
         <field name="view_mode">list,form</field>
     </record>
 
     <record id="action_committee_meeting" model="ir.actions.act_window">
-        <field name="name">Rencontres du comité</field>
+        <field name="name">Committee meetings</field>
         <field name="res_model">bf.labour.committee.meeting</field>
         <field name="view_mode">list,form</field>
     </record>

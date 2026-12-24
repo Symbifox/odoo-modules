@@ -1,8 +1,7 @@
 {
-    "name": "Relations de travail : côté syndical",
-    "summary": "Adhésions, cotisations perçues et rapprochement, assemblées et "
-               "votes, délégués et libérations, le grief vu du plaignant",
-    "version": "18.0.1.0.0",
+    "name": "Labour Relations: union side",
+    "summary": "Membership cards, dues received and reconciliation, meetings and votes, stewards and release time, the grievance as seen by the grieving party",
+    "version": "18.0.1.1.0",
     "category": "Human Resources",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",
@@ -10,38 +9,39 @@
     "application": False,
     "installable": True,
     "description": """
-Relations de travail : côté syndical
-====================================
+Labour relations: union side
+============================
 
-Le pendant du greffon employeur. Le socle décrit ce que la relation **est** ;
-celui-ci porte ce que le syndicat **fait**.
+The counterpart of the employer add-on. The base module describes what the
+relationship **is**; this one carries what the union **does**.
 
-Ce qu'il ajoute
----------------
+What it adds
+------------
 
-* **Les adhésions** (`bf.labour.card`), avec signature, retrait et réadhésion.
-  Une personne quitte et revient ; l'historique reste, parce que c'est lui qui
-  répond à « depuis quand est-elle membre ».
-* **Le rapprochement des cotisations** (`bf.labour.dues.receipt`) : ce que le
-  syndicat a reçu, contre ce que l'employeur a déclaré remettre. **L'écart est
-  le chiffre intéressant**, et c'est la seule raison d'exister du modèle.
-* **Les assemblées et les votes** (`bf.labour.assembly`, `bf.labour.assembly.vote`).
-  🔴 Le droit de vote suit l'ADHÉSION, jamais la couverture : c'est le miroir
-  exact de la cotisation, qui suit la couverture et jamais l'adhésion. Les deux
-  états du socle servent ici à des choses opposées, et c'est pour ça qu'ils
-  sont deux.
-* **Les délégués et leurs libérations** (`bf.labour.delegate`), avec les heures
-  prévues par la convention et les heures prises.
-* **Le grief vu du plaignant** : mandat, personne-ressource, décision de porter
-  à l'arbitrage. Des champs sur le grief du socle, jamais un second grief.
+* **Membership cards** (`bf.labour.card`), with signature, withdrawal and
+  rejoining. A person leaves and comes back; the history remains, because it
+  is what answers “since when has this person been a member”.
+* **Dues reconciliation** (`bf.labour.dues.receipt`): what the union
+  received, against what the employer declared it remitted. **The difference
+  is the interesting number**, and it is the model's only reason to exist.
+* **Meetings and votes** (`bf.labour.assembly`, `bf.labour.assembly.vote`).
+  🔴 The right to vote follows MEMBERSHIP, never coverage: it is the exact
+  mirror of dues, which follow coverage and never membership. The two
+  statuses of the base module serve opposite purposes here, and that is why
+  there are two.
+* **Stewards and their release time** (`bf.labour.delegate`), with the hours
+  provided by the agreement and the hours taken.
+* **The grievance as seen by the grieving party**: mandate, contact person,
+  decision to refer to arbitration. Fields on the base module's grievance,
+  never a second grievance.
 
-Ce qu'il ne fait pas
---------------------
+What it does not do
+-------------------
 
-* Il ne duplique pas le grief. Les deux côtés lisent le même dossier, sinon ils
-  cessent de parler de la même chose.
-* Il ne calcule pas les cotisations. Il enregistre ce qui a été reçu et le
-  compare à ce que l'employeur déclare.
+* It does not duplicate the grievance. Both sides read the same case,
+  otherwise they stop talking about the same thing.
+* It does not compute dues. It records what was received and compares it to
+  what the employer declares.
 """,
     "depends": [
         "bf_labour_relations",

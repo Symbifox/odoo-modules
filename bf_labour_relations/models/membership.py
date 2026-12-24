@@ -21,82 +21,83 @@ class Membership(models.Model):
     """
 
     _name = "bf.labour.membership"
-    _description = "Appartenance à une unité"
+    _description = "Bargaining unit membership"
     _inherit = ["mail.thread"]
     _order = "unit_id, seniority_date, id"
 
     employee_id = fields.Many2one(
-        "hr.employee", string="Personne", required=True,
+        "hr.employee", string="Person", required=True,
         ondelete="cascade", index=True, tracking=True,
     )
     unit_id = fields.Many2one(
-        "bf.labour.unit", string="Unité de négociation", required=True,
+        "bf.labour.unit", string="Bargaining unit", required=True,
         ondelete="cascade", index=True, tracking=True,
     )
     company_id = fields.Many2one(
-        "res.company", string="Société", related="unit_id.company_id",
+        "res.company", string="Company", related="unit_id.company_id",
         store=True, readonly=True, index=True,
     )
     union_id = fields.Many2one(
-        "bf.labour.union", string="Syndicat", related="unit_id.union_id",
+        "bf.labour.union", string="Union", related="unit_id.union_id",
         store=True, readonly=True,
     )
 
     date_start = fields.Date(
-        string="Entrée dans l'unité", required=True,
+        string="Unit entry date", required=True,
         default=fields.Date.context_today, tracking=True,
     )
     date_end = fields.Date(
-        string="Sortie de l'unité", tracking=True,
-        help="Laissée vide, la personne est toujours rattachée. Une sortie ne "
-             "supprime pas la ligne : l'ancienneté d'un rappel se lit dedans.",
+        string="Unit exit date", tracking=True,
+        help="If left empty, the person is still attached. An exit does "
+             "not delete the line: seniority for a recall is read from it.",
     )
 
     seniority_date = fields.Date(
-        string="Date d'ancienneté", required=True, tracking=True,
-        help="La date que la convention reconnaît, qui n'est pas forcément "
-             "celle de l'entrée dans l'unité.",
+        string="Seniority date", required=True, tracking=True,
+        help="The date the agreement recognizes, which is not necessarily "
+             "the unit entry date.",
     )
     seniority_hours = fields.Float(
-        string="Heures d'ancienneté", tracking=True,
-        help="Pour les conventions qui comptent l'ancienneté en heures plutôt "
-             "qu'en date. Les deux coexistent : c'est la convention qui dit "
-             "laquelle fait foi.",
+        string="Seniority hours", tracking=True,
+        help="For agreements that count seniority in hours rather than by "
+             "date. Both coexist: the agreement says which one prevails.",
     )
     seniority_reason = fields.Text(
-        string="Motif de la date retenue",
-        help="Obligatoire dès que la date d'ancienneté diffère de l'entrée dans "
-             "l'unité. Une personne qui conteste son rang doit pouvoir "
-             "s'entendre expliquer pourquoi.",
+        string="Reason for the date used",
+        help="Required as soon as the seniority date differs from the "
+             "unit entry date. A person who challenges their ranking must "
+             "be able to be told why.",
     )
 
     covered = fields.Boolean(
-        string="Couverte par l'unité", default=True, tracking=True,
-        help="Fait partie du groupe visé par l'accréditation. C'est cet état, "
-             "et non l'adhésion, qui déclenche la retenue de la cotisation.",
+        string="Covered by the unit", default=True, tracking=True,
+        help="Belongs to the group covered by the certification. This "
+             "status, not union membership, is what triggers the dues "
+             "deduction.",
     )
     is_member = fields.Boolean(
-        string="Membre du syndicat", default=True, tracking=True,
-        help="A adhéré au syndicat. C'est cet état qui ouvre le droit de vote. "
-             "Une personne couverte qui n'a pas adhéré cotise quand même.",
+        string="Union member", default=True, tracking=True,
+        help="Has joined the union. This status is what grants the right "
+             "to vote. A covered person who has not joined still pays "
+             "dues.",
     )
-    card_date = fields.Date(string="Date d'adhésion")
+    card_date = fields.Date(string="Union membership date")
 
-    active = fields.Boolean(string="Actif", default=True)
+    active = fields.Boolean(string="Active", default=True)
     note = fields.Text(string="Note")
 
     # ⚠️ NON stocké : « en cours » se juge contre aujourd'hui.
-    is_current = fields.Boolean(string="En cours", compute="_compute_is_current")
+    is_current = fields.Boolean(string="Ongoing", compute="_compute_is_current")
     seniority_years = fields.Float(
-        string="Années d'ancienneté", compute="_compute_seniority_years",
-        help="Calculée à la date du jour, pour lecture seulement.",
+        string="Years of seniority", compute="_compute_seniority_years",
+        help="Computed as of today, read only.",
     )
 
     _sql_constraints = [
         (
             "employee_unit_unique",
             "unique(employee_id, unit_id, date_start)",
-            "Cette personne est déjà rattachée à cette unité à cette date.",
+            "This person is already attached to this unit on this date.",
         ),
     ]
 
@@ -129,10 +130,11 @@ class Membership(models.Model):
                 continue
             if line.seniority_date != line.date_start and not (line.seniority_reason or "").strip():
                 raise ValidationError(_(
-                    "La date d'ancienneté de %(nom)s diffère de son entrée dans "
-                    "l'unité. Écrivez le motif : c'est ce texte qu'on relira le "
-                    "jour où le rang est contesté.",
-                    nom=line.employee_id.display_name or _("cette personne"),
+                    "The seniority date of %(nom)s differs from their "
+                    "unit entry date. Write the reason: this is the text "
+                    "that will be reread the day the ranking is "
+                    "challenged.",
+                    nom=line.employee_id.display_name or _("this person"),
                 ))
 
     @api.constrains("date_start", "date_end")
@@ -140,7 +142,7 @@ class Membership(models.Model):
         for line in self:
             if line.date_end and line.date_start and line.date_end < line.date_start:
                 raise ValidationError(_(
-                    "La sortie de l'unité ne peut pas précéder l'entrée."
+                    "The unit exit date cannot precede the entry date."
                 ))
 
     @api.constrains("employee_id", "unit_id")
@@ -155,10 +157,10 @@ class Membership(models.Model):
             employee_company = line.employee_id.company_id
             if employee_company and line.unit_id.company_id != employee_company:
                 raise ValidationError(_(
-                    "%(nom)s appartient à %(sienne)s, mais cette unité est celle "
-                    "de %(autre)s. Une appartenance ne traverse pas les sociétés : "
-                    "un transfert se termine d'un côté et s'ouvre de l'autre, et "
-                    "c'est la convention qui dit si l'ancienneté suit.",
+                    "%(nom)s belongs to %(sienne)s, but this unit belongs "
+                    "to %(autre)s. A unit membership does not cross companies: "
+                    "a transfer ends on one side and opens on the other, "
+                    "and the agreement says whether seniority follows.",
                     nom=line.employee_id.display_name,
                     sienne=employee_company.display_name,
                     autre=line.unit_id.company_id.display_name,

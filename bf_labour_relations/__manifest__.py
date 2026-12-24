@@ -1,8 +1,7 @@
 {
-    "name": "Relations de travail",
-    "summary": "Accréditation, convention collective, ancienneté, grief et "
-               "cotisations syndicales, du côté employeur comme du côté syndical",
-    "version": "18.0.1.0.0",
+    "name": "Labour Relations",
+    "summary": "Certification, collective agreements, seniority, grievances and union dues, on the employer side as well as the union side",
+    "version": "18.0.1.1.0",
     "category": "Human Resources",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",
@@ -10,58 +9,59 @@
     "application": True,
     "installable": True,
     "description": """
-Relations de travail
-====================
+Labour relations
+================
 
-Odoo sait qui travaille ici. Il ne sait pas quelle convention couvre cette
-personne, depuis quand elle a de l'ancienneté dans son unité, ni quel délai
-court sur le grief déposé la semaine dernière. Ce module ajoute cette
-moitié-là.
+Odoo knows who works here. It does not know which agreement covers this
+person, since when they have had seniority in their unit, or which time limit
+is running on the grievance filed last week. This module adds that
+half.
 
-Rien dans Odoo Community ne touche aux relations de travail : `hr` connaît la
-personne et le poste, jamais l'unité qui la couvre.
+Nothing in Odoo Community deals with labour relations: `hr` knows the
+person and the job position, never the unit that covers them.
 
-Ce qu'il ajoute
----------------
+What it adds
+------------
 
-* **Le syndicat** (`bf.labour.union`), adossé à un partenaire : centrale,
-  section locale, personnes-ressources.
-* **L'unité de négociation** (`bf.labour.unit`), portée par une société, avec
-  son accréditation et le groupe de salariés qu'elle vise. Un groupe dont
-  chaque établissement est une société distincte a autant d'unités que
-  d'établissements.
-* **La convention** (`bf.labour.agreement`) et ses **articles**
-  (`bf.labour.agreement.article`), chaque article portant un *sujet normalisé*
-  (salaire, horaire, congés, ancienneté, discipline, grief, affichage,
-  cotisations). C'est ce sujet qui rendra l'automatisation possible le jour où
-  une paie existera.
-* **L'appartenance** (`bf.labour.membership`), qui porte **la date
-  d'ancienneté** de l'unité, et deux états volontairement séparés : *couverte
-  par l'unité* et *membre du syndicat*. Ce ne sont pas les mêmes choses, et
-  l'article 47 du Code du travail est la raison.
-* **Le grief** (`bf.labour.grievance`) et ses **étapes**
-  (`bf.labour.grievance.step`), chaque étape portant son délai conventionnel et
-  son échéance calculée. Un grief se perd sur le calendrier, pas sur le fond.
-* **Les cotisations** : une règle par convention (`bf.labour.dues.rule`) qui
-  porte le montant fixe et le pourcentage ensemble, et une remise déclarée par
-  période (`bf.labour.dues.remittance`).
+* **The union** (`bf.labour.union`), backed by a partner: central labour body,
+  local, contact persons.
+* **The bargaining unit** (`bf.labour.unit`), held by a company, with its
+  certification and the group of employees it covers. A group where each
+  establishment is a separate company has as many units as
+  establishments.
+* **The agreement** (`bf.labour.agreement`) and its **articles**
+  (`bf.labour.agreement.article`), each article carrying a *normalized topic*
+  (wages, schedule, leave, seniority, discipline, grievance, posting,
+  dues). This topic is what will make automation possible the day a
+  payroll exists.
+* **The unit membership** (`bf.labour.membership`), which holds **the unit
+  seniority date**, and two deliberately separate statuses: *covered
+  by the unit* and *union member*. They are not the same thing, and
+  section 47 of the Labour Code is the reason.
+* **The grievance** (`bf.labour.grievance`) and its **steps**
+  (`bf.labour.grievance.step`), each step carrying its time limit from the
+  agreement and its computed deadline. A grievance is lost on the calendar,
+  not on the merits.
+* **Dues**: one rule per agreement (`bf.labour.dues.rule`) that holds the
+  fixed amount and the percentage together, and a remittance declared per
+  period (`bf.labour.dues.remittance`).
 
-Ce qu'il ne fait pas
---------------------
+What it does not do
+-------------------
 
-* **Il ne calcule pas la paie.** Aucune paie n'est installée, et le module n'en
-  suppose aucune. La clause de salaire se lit, la cotisation se déclare et se
-  remet. Le jour où une paie arrive, les sujets normalisés sont déjà là pour
-  l'alimenter.
-* **Il ne gère pas la négociation** : rondes, mandats, offres patronales. Autre
-  chantier.
-* **Il n'a rien à voir avec le syndicat de copropriété**, que la suite
-  `bf_property` sert déjà, ni avec le registre corporatif, que
-  `bf_corporate_governance` couvre.
-* **Il ne prend pas parti.** Le socle décrit la relation ; son vocabulaire reste
-  neutre, plaignant et intimé, parce qu'un grief patronal existe aussi. Les deux
-  greffons, employeur et syndical, ajoutent des champs et des vues au même
-  enregistrement, jamais un second modèle de grief.
+* **It does not compute payroll.** No payroll is installed, and the module
+  assumes none. The wage clause is read, dues are declared and
+  remitted. The day a payroll arrives, the normalized topics are already there
+  to feed it.
+* **It does not handle bargaining**: rounds, mandates, employer offers. A
+  separate project.
+* **It has nothing to do with a condominium's syndicate of co-owners**, which
+  the `bf_property` suite already serves, nor with the corporate register,
+  which `bf_corporate_governance` covers.
+* **It does not take sides.** The base module describes the relationship; its
+  vocabulary stays neutral, grieving party and respondent, because an employer
+  grievance also exists. The two add-ons, employer and union, add fields and
+  views to the same record, never a second grievance model.
 """,
     "depends": [
         "hr",

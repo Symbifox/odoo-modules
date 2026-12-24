@@ -1,8 +1,7 @@
 {
-    "name": "Relations de travail : côté employeur",
-    "summary": "Obligations et rappels, liste d'ancienneté affichée, affichages de "
-               "poste et mouvements, préparation de la remise, comité",
-    "version": "18.0.1.1.0",
+    "name": "Labour Relations: employer side",
+    "summary": "Obligations and reminders, posted seniority list, job postings and movements, remittance preparation, committee",
+    "version": "18.0.1.2.0",
     "category": "Human Resources",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",
@@ -10,52 +9,51 @@
     "application": False,
     "installable": True,
     "description": """
-Relations de travail : côté employeur
-=====================================
+Labour relations: employer side
+===============================
 
-Le socle décrit ce que la relation **est**. Ce greffon porte ce que l'employeur
-**doit faire**, et quand.
+The base module describes what the relationship **is**. This add-on carries
+what the employer **must do**, and when.
 
-Ce qu'il ajoute
----------------
+What it adds
+------------
 
-* **Les obligations** (`bf.labour.obligation`) : ce que la convention ou la loi
-  impose à l'employeur, avec son échéance et son rappel. Transmettre la liste
-  d'ancienneté, afficher un poste dans les délais, convoquer le comité, remettre
-  les cotisations. Un traitement planifié pose l'activité avant l'échéance,
-  parce qu'une obligation dont personne n'est averti est une obligation manquée.
-* **La liste d'ancienneté affichée** (`bf.labour.seniority.list`), qui est une
-  **photo figée**, pas une vue. C'est la distinction qui compte : les rangs se
-  contestent contre la liste affichée à une date, pas contre l'état d'aujourd'hui.
-  Une liste publiée ne se récrit plus.
-* **Les affichages de poste et les mouvements** (`bf.labour.posting`), avec les
-  mises en candidature classées par ancienneté **au moment de l'affichage**.
-  Affichage ordinaire, supplantation, rappel : ce sont trois portes différentes
-  vers le même poste.
-* **La préparation de la remise** : la règle de cotisation de la convention
-  s'applique à une assiette saisie, ligne par ligne. Le module ne devine pas
-  l'assiette, il l'attend ; ce qu'il garantit, c'est que la règle est appliquée
-  uniformément.
-* **Le comité de relations de travail** (`bf.labour.committee`) et ses
-  rencontres, parce que la plupart des conventions en imposent la fréquence.
+* **Obligations** (`bf.labour.obligation`): what the agreement or the law
+  imposes on the employer, with its deadline and its reminder. Sending the
+  seniority list, posting a job within the time limits, convening the
+  committee, remitting dues. A scheduled action posts the activity before the
+  deadline, because an obligation nobody is warned about is a missed
+  obligation.
+* **The posted seniority list** (`bf.labour.seniority.list`), which is a
+  **frozen snapshot**, not a view. That is the distinction that matters: ranks
+  are contested against the list posted on a given date, not against today's
+  state. A posted list is never rewritten.
+* **Job postings and movements** (`bf.labour.posting`), with the job bids
+  ranked by seniority **at the time of posting**. Regular posting, bumping,
+  recall: three different doors to the same position.
+* **Remittance preparation**: the agreement's dues rule is applied to an
+  entered basis, line by line. The module does not guess the basis, it waits
+  for it; what it guarantees is that the rule is applied uniformly.
+* **The labour relations committee** (`bf.labour.committee`) and its
+  meetings, because most agreements set how often it meets.
 
-Sans syndicat aussi
+Without a union too
 -------------------
 
-L'unité de négociation est **facultative** sur les obligations, les comités et
-les affichages : c'est alors la **société** qui porte la portée. Un employeur
-non syndiqué y consigne ses obligations légales (affichage des normes du
-travail, politique de harcèlement, équité salariale), son comité de santé et de
-sécurité et ses affichages internes, sans inventer d'unité. La liste
-d'ancienneté et la remise des cotisations, elles, restent propres à une unité.
+The bargaining unit is **optional** on obligations, committees and postings:
+the **company** then carries the scope. A non-unionized employer records its
+legal obligations there (posting of labour standards, harassment policy, pay
+equity), its health and safety committee and its internal postings, without
+inventing a unit. The seniority list and the dues remittance remain specific
+to a unit.
 
-Ce qu'il ne fait pas
---------------------
+What it does not do
+-------------------
 
-* Il ne crée pas un second modèle de grief. Le grief vit au socle, et les deux
-  côtés lisent le même dossier.
-* Il ne calcule pas la paie. L'assiette de la cotisation est saisie ; c'est la
-  règle qui est appliquée, pas le salaire qui est produit.
+* It does not create a second grievance model. The grievance lives in the
+  base module, and both sides read the same case.
+* It does not compute payroll. The dues basis is entered; it is the rule that
+  is applied, not the wage that is produced.
 """,
     "depends": [
         "bf_labour_relations",
