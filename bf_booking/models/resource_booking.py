@@ -281,8 +281,14 @@ class ResourceBooking(models.Model):
     def _bf_combler_demandeur(self):
         """Un demandeur vidé à la main, alors qu'il reste des participants, est
         remplacé par le défaut : les courriels du rendez-vous n'auraient plus
-        de destinataire."""
-        for reservation in self.filtered(lambda r: r.partner_ids and not r.partner_id):
+        de destinataire.
+
+        Une réservation répétée dans le recordset n'est comblée qu'une fois :
+        chaque écriture réécrivait son événement."""
+        uniques = self.browse(dict.fromkeys(self._ids))
+        for reservation in uniques.filtered(
+            lambda r: r.partner_ids and not r.partner_id
+        ):
             reservation.partner_id = reservation._bf_demandeur_par_defaut()
 
     @api.depends("meeting_id.user_id")
@@ -729,7 +735,14 @@ class ResourceBooking(models.Model):
     def _sync_meeting(self):
         """Faire suivre l'événement d'agenda à la réservation (R17)."""
         deja = self.env.context.get("syncing_booking_ids") or []
-        a_faire = self.filtered(lambda b: b.id not in deja)
+        # Une réservation répétée dans le recordset (`browse([b, b])`, un
+        # `write` par API sur des ids répétés) se synchronise une seule fois.
+        # Sinon elle demandait deux événements, que la garde de
+        # `calendar.event.create` refuse, ou réécrivait deux fois le sien, et
+        # ses participants recevaient deux avis de changement.
+        a_faire = self.browse(dict.fromkeys(self._ids)).filtered(
+            lambda b: b.id not in deja
+        )
         if not a_faire:
             return
         a_faire = a_faire.with_context(syncing_booking_ids=list(deja) + a_faire.ids)

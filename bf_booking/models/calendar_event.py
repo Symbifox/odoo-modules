@@ -72,7 +72,11 @@ class CalendarEvent(models.Model):
             crees[i] = super(
                 CalendarEvent,
                 naissance.with_context(
-                    resource_booking_ids=vals["resource_booking_ids"],
+                    # En commandes : une liste d'ids, un tuple ou un recordset
+                    # se lit comme un `Command.set`.
+                    resource_booking_ids=self._commandes_de_reservations(
+                        vals["resource_booking_ids"]
+                    ),
                     mail_notify_author=True,
                 ),
             ).create([vals])
@@ -216,7 +220,12 @@ class CalendarEvent(models.Model):
         """Les partenaires à faire naître « acceptés » : les usagers d'une combinaison
         choisie à la main (7.1)."""
         Booking = self.env["resource.booking"]
-        commandes = self.env.context.get("resource_booking_ids")
+        # Toutes les formes que l'ORM lit comme un lien comptent : une liste
+        # d'ids, un tuple, un recordset (lus comme un `set`) et `link`. Seul
+        # `Command.set` faisait accepter d'office.
+        commandes = self._commandes_de_reservations(
+            self.env.context.get("resource_booking_ids")
+        )
         partenaires = self.env["res.partner"]
         if commandes:
             for commande in commandes:
@@ -228,10 +237,11 @@ class CalendarEvent(models.Model):
                         "partner_id"
                     ):
                         partenaires |= partenaires.browse(valeurs["partner_id"])
-                elif commande[0] == 6:
+                elif commande[0] in (4, 6):
+                    ids = commande[2] if commande[0] == 6 else [commande[1]]
                     manuelles = (
                         Booking.sudo()
-                        .browse(commande[2])
+                        .browse(ids or [])
                         .filtered(lambda b: not b.combination_auto_assign)
                     )
                     partenaires |= (

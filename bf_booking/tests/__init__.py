@@ -5,3 +5,4 @@ from . import test_reservation
 from . import test_echeance_fuseau
 from . import test_controle_sans_groupe
 from . import test_personne_partie_et_fin
+from . import test_repetition_et_formes_de_lien

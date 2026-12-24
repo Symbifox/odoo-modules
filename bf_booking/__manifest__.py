@@ -92,7 +92,13 @@
     #   de 7.1 n'accepte plus d'office la personne d'une attribution automatique. La
     #   fin se calcule à la minute, comme l'agenda (20 min finissait 12 s trop tôt) ;
     #   une migration remet à la minute les fins déjà en base.
-    "version": "18.0.2.2.7",
+    # 18.0.2.2.8 : une réservation répétée dans un même appel (`write` par API
+    #   sur des ids répétés) se synchronise une seule fois ; elle
+    #   était refusée (« un seul événement ») ou envoyait deux avis de changement.
+    #   Une combinaison choisie à la main fait accepter d'office son usager quelle
+    #   que soit la forme qui lie la réservation (liste d'ids, tuple, recordset,
+    #   `link`) ; seul `Command.set` le faisait.
+    "version": "18.0.2.2.8",
     "category": "Productivity",
     "summary": "Réservation de ressources combinées, avec agenda et portail",
     "author": "Les services de consultation Blue Fox, Inc.",

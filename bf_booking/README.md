@@ -98,10 +98,14 @@ its extensions), which adds public booking pages, reminders and the rest.
   to answer, also when the booking is scheduled from the calendar
   (18.0.2.2.3) or when they are added later to an existing event
   (18.0.2.2.7). When several events are created in one API call, each event
-  only looks at its own bookings (18.0.2.2.4).
+  only looks at its own bookings (18.0.2.2.4). Every form that links an
+  existing booking to a new event counts: `set`, `link`, a list of ids, a
+  tuple or a recordset (18.0.2.2.8).
 - A booking is linked to one event only. An API call that creates several
   events naming the same booking (or several events under the booking's
   default value) is refused before any event is created (18.0.2.2.6).
+- A booking repeated in one call (an API `write` on repeated ids) is
+  synchronised with its event once (18.0.2.2.8).
 - Activities of the *Booking* category open (or create) the booking. Marking
   one done with a comment appends that comment to the booking's description.
 - An activity linked to a booking is due on the day the booking starts in the
@@ -164,6 +168,12 @@ the active company or none.
 Sources are in French, like the rest of the family. `i18n/en.po` provides the
 English labels for `en_*` languages other than the source (`en_CA`, for
 instance).
+
+Limit: a user whose language is `en_US` sees French. Odoo stores the source in
+the `en_US` slot and never translates code messages into `en_US`. Give English
+users `en_CA` (or another `en_*` language) instead. Do not load English (US)
+translations with *overwrite*: `en.po` would replace the French source, for
+French users too.
 
 ## Upgrading from the former core
 
