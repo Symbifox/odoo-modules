@@ -149,6 +149,9 @@ class TestEvenement(CoeurCase):
         self.assertEqual(designes, self.demandeur)
 
     def test_7_1_repli_sur_l_evenement_existant(self):
+        # 18.0.2.2.7 : le repli suit la règle du contexte. En
+        # attribution automatique, la personne rajoutée n'est pas acceptée
+        # d'office ; choisie à la main, elle l'est.
         type_u = self._type("Type usager repli", self.horaire, [self.combi_u])
         booking = self._reservation(self.lundi, type_id=type_u.id)
         self.assertTrue(booking.combination_auto_assign)
@@ -157,11 +160,23 @@ class TestEvenement(CoeurCase):
         self.assertFalse(self._participant(booking, self.usager.partner_id))
         evenement.partner_ids = [Command.link(self.usager.partner_id.id)]
         self.assertEqual(
-            self._participant(booking, self.usager.partner_id).state, "accepted"
+            self._participant(booking, self.usager.partner_id).state, "needsAction"
+        )
+        manuelle = self._reservation(
+            self.lundi + timedelta(hours=3),
+            type_id=type_u.id,
+            combination_auto_assign=False,
+            combination_id=self.combi_u.id,
+        )
+        evenement_manuel = manuelle.meeting_id
+        evenement_manuel.partner_ids = [Command.unlink(self.usager.partner_id.id)]
+        evenement_manuel.partner_ids = [Command.link(self.usager.partner_id.id)]
+        self.assertEqual(
+            self._participant(manuelle, self.usager.partner_id).state, "accepted"
         )
         autre = self.env["res.partner"].create({"name": "Invité repli"})
         evenement.partner_ids = [Command.link(autre.id)]
-        self.assertNotEqual(self._participant(booking, autre).state, "accepted")
+        self.assertEqual(self._participant(booking, autre).state, "needsAction")
 
 
 @tagged("post_install", "-at_install", "bf_booking")

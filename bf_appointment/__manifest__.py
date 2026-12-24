@@ -623,7 +623,10 @@
     #   porte « agenda » pose aussi le drapeau sur les écritures de SYNCHRONISATION d'un
     #   gestionnaire. Une réservation placée par lui sur un créneau pris refusait ensuite
     #   tout enregistrement, même le sien.
-    "version": "18.0.3.3.4",
+    # 18.0.3.3.5 : en K-of-N, seules les ressources retenues comptent pour retirer de
+    #   l'événement la personne qui n'est plus engagée. Exige bf_booking 18.0.2.2.7 :
+    #   poser les deux ensemble.
+    "version": "18.0.3.3.5",
     "category": "Appointments",
     "summary": "Public self-service booking pages extending the Symbifox booking core",
     'author': 'Les services de consultation Blue Fox, Inc.',

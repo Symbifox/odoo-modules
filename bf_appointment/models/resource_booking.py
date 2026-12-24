@@ -1032,6 +1032,11 @@ class ResourceBooking(models.Model):
         ).mapped("user_id").filtered(lambda u: u.active and not u.share)
         return users if len(users) == 1 else self.env["res.users"].browse()
 
+    def _bf_partenaires_des_ressources(self):
+        """K-of-N : seules les ressources retenues (`attendee_resource_ids`)
+        sont à l'événement (18.0.3.3.5)."""
+        return self._bf_assigned_partners()
+
     def _prepare_meeting_vals(self):
         """Override to use attendee_resource_ids (K-of-N aware) instead of
         combination_id.resource_ids when populating calendar.event partners,
@@ -1074,18 +1079,22 @@ class ResourceBooking(models.Model):
         #
         # « Même créneau » = même début et même durée à 2 décimales, l'arrondi
         # de l'agenda (`calendar.event._get_duration`), et PAS la même fin :
-        # la réservation calcule sa fin sans arrondi (20 min = 0,33 h → fin à
-        # 19 min 48 s), l'agenda la dérive de sa propre durée. Comparer les fins
-        # réécrivait l'heure une fois sur deux sur un créneau de 20 min.
-        # `duration` part avec l'heure : écrite seule, elle fait
-        # recalculer la fin de l'événement (`_compute_stop`), qui bougeait, et la
-        # garde de délai de bf_booking prenait ce recalcul pour un déplacement.
+        # avant bf_booking 18.0.2.2.7, la réservation calculait sa fin sans
+        # arrondi (20 min = 0,33 h → fin à 19 min 48 s), l'agenda la dérive de sa
+        # propre durée. Comparer les fins réécrivait l'heure une fois sur deux sur
+        # un créneau de 20 min, et un événement d'avant la
+        # migration peut encore porter l'ancienne fin. `duration` part avec
+        # l'heure : écrite seule, elle fait recalculer la fin de l'événement
+        # (`_compute_stop`), qui bougeait, et la garde de délai de bf_booking
+        # prenait ce recalcul pour un déplacement.
         #
         # Sauf en attribution AUTOMATIQUE quand l'organisatrice change : pour un
-        # événement qui existe, le repli de 7.1 (bf_booking) fait naître
+        # événement qui existe, le repli de 7.1 (bf_booking) faisait naître
         # « acceptée » la personne de la combinaison, attribution automatique
         # comprise. L'heure réécrite la remet à répondre, comme en 18.0.3.3.2.
         # D'où cette garde APRÈS l'organisatrice.
+        # bf_booking 18.0.2.2.7 corrige le repli ; la garde reste pour
+        # un cœur plus ancien.
         evenement = self.meeting_id
         if (
             evenement
@@ -2617,7 +2626,9 @@ class ResourceBooking(models.Model):
         if not debut:
             return False
         duration_hours = self.duration or 1.0
-        stop = debut + timedelta(hours=duration_hours)
+        # À la minute, comme la fin de la réservation et celle de l'événement
+        # (bf_booking 18.0.2.2.7) : 0,33 h donnait DTEND à 19 min 48 s.
+        stop = debut + timedelta(minutes=round(duration_hours * 60))
         # Localize once, in the booker display tz, and reuse for BOTH the
         # human-readable DESCRIPTION and DTSTART/DTEND below — otherwise the
         # notes text renders in naive UTC and contradicts the grid time
@@ -3372,7 +3383,7 @@ class ResourceBooking(models.Model):
                 )
             elif schedule.trigger == "after":
                 stop = booking.start + timedelta(
-                    hours=booking.duration or 1.0
+                    minutes=round((booking.duration or 1.0) * 60)
                 )
                 send_at = stop + timedelta(hours=schedule.hours)
                 should_send = now >= send_at

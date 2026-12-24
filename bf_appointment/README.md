@@ -17,6 +17,17 @@ Public self-service booking pages, extending the Symbifox booking core
   automatic assignment still leaves them to answer. After *Schedule* on a slot
   that does not fall on the minute (20 minutes), the event keeps the end drawn in
   the calendar while the client's `.ics` carries the booking's end, 12 s earlier.
+  Since 18.0.3.3.5 (with `bf_booking` 18.0.2.2.7) the booking's end is on the
+  minute too, so the event and the `.ics` give the same end.
+- **The person who is no longer assigned leaves the event.** When the assigned
+  person changes (combination rewritten, or automatic assignment picking someone
+  else), the former one is removed from the calendar event, so it no longer sits
+  in their agenda or their notices. In K-of-N only the retained resources count.
+  They stay if they are also the requester, a guest or the organizer; an attendee
+  added by hand stays unless they were also engaged by the booking. An event
+  moved in the calendar catches up at the next save of the booking. Limit: when
+  the new combination has several people, the former organizer stays organizer,
+  hence attendee. Requires `bf_booking` 18.0.2.2.7.
 - **A manager's override holds after the fact, not on creation.** A booking
   manager may place a booking outside the offered hours or on a taken slot by
   changing its time on the form or dragging it in the calendar. A single API call
@@ -755,7 +766,7 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2028-12-23, this version converts automatically to
+- **Change Date**: on 2028-12-24, this version converts automatically to
   **LGPL-3.0-or-later**.
 
 ## A guest's calendar file (18.0.3.3.1)

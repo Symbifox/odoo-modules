@@ -23,7 +23,8 @@ Ce que ces essais tiennent en place :
   ni la fin ni la réponse ne bougent.
 """
 
-from datetime import timedelta
+import re
+from datetime import datetime, timedelta
 
 from odoo import Command, fields
 from odoo.tests.common import TransactionCase, new_test_user, tagged
@@ -371,3 +372,84 @@ class TestOrganisatriceAcceptee(TransactionCase):
         autre.write({"duration": 1 / 3, "slot_duration": 1 / 3})
         reservation.write({"type_id": autre.id, "duration": 1 / 3})
         self.assertEqual(self._etat(reservation), "accepted")
+
+    # ------------------------------------------------------------------
+    # 18.0.3.3.5 : la personne qui n'est plus assignée s'en va
+    # ------------------------------------------------------------------
+
+    def test_la_personne_qui_n_est_plus_assignee_quitte_l_evenement(self):
+        reservation = self._reservation(debut=self.debut, type_=self.type_deux)
+        self.assertEqual(self._etat(reservation), "accepted")
+        reservation.write({"combination_id": self.combinaison_2.id})
+        evenement = reservation.meeting_id
+        self.assertNotIn(self.conseillere.partner_id, evenement.partner_ids)
+        self.assertEqual(evenement.user_id, self.conseillere_2)
+        self.assertEqual(self._etat_de(reservation, self.conseillere_2), "accepted")
+        self.assertIn(self.client, evenement.partner_ids)
+
+    def test_auto_la_personne_qui_part_quitte_l_evenement(self):
+        reservation = self._reservation(
+            a_la_main=False, debut=self.debut, type_=self.type_deux
+        )
+        reservation.write({"combination_id": self.combinaison_2.id})
+        self.assertNotIn(
+            self.conseillere.partner_id, reservation.meeting_id.partner_ids
+        )
+
+    def test_k_parmi_n_ne_compte_que_les_ressources_retenues(self):
+        deux = self.env["resource.booking.combination"].create(
+            {
+                "resource_ids": [Command.set((self.ressource | self.ressource_2).ids)],
+                "min_required": 1,
+            }
+        )
+        type_k = self.type.copy(
+            {
+                "name": "Type essai K parmi N",
+                "combination_rel_ids": [Command.create({"combination_id": deux.id})],
+            }
+        )
+        reservation = self.env["resource.booking"].create(
+            {
+                "type_id": type_k.id,
+                "partner_ids": [Command.set(self.client.ids)],
+                "combination_auto_assign": False,
+                "combination_id": deux.id,
+                "start": self.debut,
+            }
+        )
+        retenue = reservation.attendee_resource_ids
+        # Le premier sous-ensemble libre, dans l'ordre des identifiants.
+        self.assertEqual(retenue, self.ressource)
+        self.assertEqual(
+            reservation._bf_partenaires_des_ressources(), retenue.user_id.partner_id
+        )
+        evenement = reservation.meeting_id
+        self.assertIn(retenue.user_id.partner_id, evenement.partner_ids)
+        # Celle qui n'est pas retenue, ajoutée à la main dans l'agenda : elle
+        # n'était pas engagée par la réservation, elle reste.
+        evenement.partner_ids = [Command.link(self.conseillere_2.partner_id.id)]
+        reservation.write({"combination_id": self.combinaison.id})
+        evenement = reservation.meeting_id
+        self.assertIn(self.conseillere.partner_id, evenement.partner_ids)
+        self.assertIn(self.conseillere_2.partner_id, evenement.partner_ids)
+
+    def test_vingt_minutes_la_reservation_et_l_evenement_finissent_ensemble(self):
+        reservation = self._planifier(
+            self._reservation(type_=self.type_20), minutes=20
+        )
+        fin = self.debut + timedelta(minutes=20)
+        self.assertEqual(reservation.meeting_id.stop, fin)
+        self.assertEqual(reservation.stop, fin)
+        reservation.write({"name": "Renommée essai fin"})
+        self.assertEqual(reservation.stop, fin)
+        self.assertEqual(reservation.meeting_id.stop, fin)
+        # Le fichier .ics du client finit lui aussi à la minute (0,33 h).
+        self.assertEqual(reservation.duration, 0.33)
+        ics = reservation._generate_ics_data().decode()
+        debut = re.search(r"DTSTART[^:]*:(\d{8}T\d{6})", ics).group(1)
+        fin_ics = re.search(r"DTEND[^:]*:(\d{8}T\d{6})", ics).group(1)
+        ecart = datetime.strptime(fin_ics, "%Y%m%dT%H%M%S") - datetime.strptime(  # noqa: DTZ007
+            debut, "%Y%m%dT%H%M%S"
+        )
+        self.assertEqual(ecart, timedelta(minutes=20))

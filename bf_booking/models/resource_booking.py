@@ -134,6 +134,19 @@ class ResourceBooking(models.Model):
         help="Cochée, la combinaison est choisie selon les disponibilités à chaque "
         "changement d'heure ou de type.",
     )
+    bf_partenaires_engages_ids = fields.Many2many(
+        "res.partner",
+        "resource_booking_partenaires_engages_rel",
+        "booking_id",
+        "partner_id",
+        string="Personnes engagées à l'événement",
+        copy=False,
+        readonly=True,
+        help="Les personnes des ressources que la dernière synchronisation a "
+        "mises à l'événement. Sert à retirer celle que la réservation n'engage "
+        "plus, même quand la combinaison a changé sans passer par la "
+        "réservation (événement déplacé dans l'agenda).",
+    )
     meeting_id = fields.Many2one(
         "calendar.event",
         string="Événement",
@@ -311,8 +324,12 @@ class ResourceBooking(models.Model):
     def _compute_stop(self):
         for reservation in self:
             if reservation.start and reservation.duration:
+                # À la minute, comme l'agenda (`calendar.event._compute_stop`) :
+                # la durée de l'événement est arrondie au centième d'heure
+                # (20 min = 0,33 h), et une fin en heures tombait 12 s avant
+                # celle de l'événement (18.0.2.2.7).
                 reservation.stop = reservation.start + timedelta(
-                    hours=reservation.duration
+                    minutes=round(reservation.duration * 60)
                 )
             else:
                 reservation.stop = False
@@ -658,6 +675,57 @@ class ResourceBooking(models.Model):
             "res_id": False,
         }
 
+    def _bf_partenaires_des_ressources(self):
+        """Les partenaires des usagers des ressources que la réservation engage.
+
+        Ceux que `_prepare_meeting_vals` met à l'événement en plus du demandeur
+        et des invités. Une couche qui n'engage qu'une partie de la combinaison
+        surcharge ce calcul.
+        """
+        self.ensure_one()
+        return self.combination_id.resource_ids.filtered(
+            lambda r: r.resource_type == "user"
+        ).user_id.partner_id
+
+    def _bf_retirer_les_personnes_parties(self, avant):
+        """Retirer de l'événement les personnes que la réservation n'engage plus.
+
+        La synchronisation ne fait qu'AJOUTER des participants : quand la
+        combinaison change, l'ancienne personne restait sur l'événement, à son
+        agenda et dans les avis (18.0.2.2.7). On ne retire que les
+        personnes des ressources d'AVANT l'écriture, et seulement si elles ne
+        sont plus ni des ressources, ni demandeur ou invitées, ni organisatrices.
+        Un participant ajouté à la main sur l'événement reste.
+
+        ``avant`` : {id de réservation : partenaires des ressources avant}. On y
+        joint ceux que la dernière synchronisation a posés
+        (`bf_partenaires_engages_ids`) : un événement glissé dans l'agenda
+        change la combinaison sans écrire la réservation, et l'état d'avant
+        l'écriture suivante désigne déjà la nouvelle personne.
+        """
+        maintenant = fields.Datetime.now()
+        for reservation in self:
+            evenement = reservation.meeting_id
+            if not evenement or reservation.id not in avant:
+                continue
+            # Le passé ne bouge pas : une réservation finie garde qui l'a tenue,
+            # même si sa ressource a été archivée ou remplacée depuis (les
+            # crons d'anonymisation et de rappel l'écrivent encore).
+            if reservation.stop and reservation.stop < maintenant:
+                continue
+            parties = (
+                avant[reservation.id]
+                - reservation._bf_partenaires_des_ressources()
+                - reservation.partner_ids
+                - evenement.user_id.partner_id
+            ) & evenement.partner_ids
+            if parties:
+                # Sans `dont_notify` : le cœur rafraîchit alors les rappels, et
+                # la personne retirée ne garde pas celui de l'événement.
+                evenement.with_context(no_mail_to_attendees=True).write(
+                    {"partner_ids": [Command.unlink(p.id) for p in parties]}
+                )
+
     def _sync_meeting(self):
         """Faire suivre l'événement d'agenda à la réservation (R17)."""
         deja = self.env.context.get("syncing_booking_ids") or []
@@ -685,6 +753,25 @@ class ResourceBooking(models.Model):
                 a_creer.append(valeurs)
         if a_creer:
             a_faire.env["calendar.event"].create(a_creer)
+        a_faire._bf_memoriser_les_personnes_engagees()
+
+    def _bf_memoriser_les_personnes_engagees(self):
+        """Retenir les personnes des ressources que l'événement porte à présent.
+
+        Tenue interne : écrite en ``sudo`` et sans repasser par ``write`` (qui
+        resynchroniserait), seulement quand l'ensemble change.
+        """
+        for reservation in self:
+            evenement = reservation.meeting_id
+            if not evenement:
+                continue
+            engagees = (
+                reservation._bf_partenaires_des_ressources() & evenement.partner_ids
+            )
+            if engagees != reservation.bf_partenaires_engages_ids:
+                super(ResourceBooking, reservation.sudo()).write(
+                    {"bf_partenaires_engages_ids": [Command.set(engagees.ids)]}
+                )
 
     def _jour_du_debut_chez(self, usager):
         """Le jour où la réservation commence, dans le fuseau de ``usager``.
@@ -770,6 +857,12 @@ class ResourceBooking(models.Model):
         return records
 
     def write(self, vals):
+        avant = {
+            reservation.id: reservation._bf_partenaires_des_ressources()
+            | reservation.bf_partenaires_engages_ids
+            for reservation in self
+            if reservation.meeting_id
+        }
         result = super().write(vals)
         if "partner_id" in vals or "partner_ids" in vals:
             self._bf_combler_demandeur()
@@ -777,6 +870,7 @@ class ResourceBooking(models.Model):
         # création (`calendar.event.create`), pas pendant.
         if not self.env.context.get("bf_booking_evenement_naissant"):
             self._sync_meeting()
+            self._bf_retirer_les_personnes_parties(avant)
         if vals.get("start") or "meeting_id" in vals:
             self._sync_activities()
         return result

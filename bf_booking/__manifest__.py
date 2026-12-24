@@ -87,7 +87,12 @@
     #   une ressource archivée n'est plus jamais libre (offre, attribution, R12).
     #   Remplacer la liste des ressources d'une combinaison ne retire plus celle que
     #   l'usager ne voit pas : la relecture en sudo de 2.2.5 la laissait au cache.
-    "version": "18.0.2.2.6",
+    # 18.0.2.2.7 : quand la combinaison change, la
+    #   personne qui n'est plus engagée quitte l'événement (elle y restait). Le repli
+    #   de 7.1 n'accepte plus d'office la personne d'une attribution automatique. La
+    #   fin se calcule à la minute, comme l'agenda (20 min finissait 12 s trop tôt) ;
+    #   une migration remet à la minute les fins déjà en base.
+    "version": "18.0.2.2.7",
     "category": "Productivity",
     "summary": "Réservation de ressources combinées, avec agenda et portail",
     "author": "Les services de consultation Blue Fox, Inc.",

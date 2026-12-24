@@ -238,8 +238,16 @@ class CalendarEvent(models.Model):
                         manuelles.combination_id.resource_ids.user_id.partner_id
                     )
             return partenaires
+        # Repli : un événement qui existe déjà (participants ajoutés après coup).
+        # Même règle que le contexte : seules les combinaisons choisies à la main
+        # (18.0.2.2.7). Le repli acceptait aussi la personne d'une
+        # attribution automatique quand elle changeait sur un événement existant.
         if self:
-            reservations = self.sudo().mapped("resource_booking_ids")
+            reservations = (
+                self.sudo()
+                .mapped("resource_booking_ids")
+                .filtered(lambda b: not b.combination_auto_assign)
+            )
             partenaires |= reservations.combination_id.resource_ids.user_id.partner_id
         return partenaires
 

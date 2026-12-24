@@ -24,6 +24,17 @@ its extensions), which adds public booking pages, reminders and the rest.
 - When automatic assignment is on, the combination is chosen again whenever the
   start changes: the current one if it is still free, otherwise the first free
   one by priority.
+- When the combination changes, the users it no longer engages leave the event,
+  unless they are also the requester, a guest or the organizer. An attendee added
+  by hand in the calendar stays, unless that person was also engaged by the
+  booking before. When the event is moved in the calendar and the automatic
+  assignment picks someone else, the event catches up at the next save of the
+  booking: the new person is added and the former one removed. No notice is
+  sent to the person removed.
+- The end is the start plus the duration rounded to the minute, as in the
+  calendar: a 20-minute slot ends on the minute (it used to end 12 s early once
+  the calendar had rounded the duration to 0.33 h). Upgrading to 18.0.2.2.7 puts
+  the ends already stored back on the minute.
 - A scheduled booking must fit within the type's working hours and the
   combination's availability. Existing calendar events of the resources count
   as busy time while a booking is being analysed, so an existing appointment
@@ -85,7 +96,8 @@ its extensions), which adds public booking pages, reminders and the rest.
 - When the combination was chosen by hand, the users of its resources are added
   to the event as *accepted*. When it was assigned automatically, they are left
   to answer, also when the booking is scheduled from the calendar
-  (18.0.2.2.3). When several events are created in one API call, each event
+  (18.0.2.2.3) or when they are added later to an existing event
+  (18.0.2.2.7). When several events are created in one API call, each event
   only looks at its own bookings (18.0.2.2.4).
 - A booking is linked to one event only. An API call that creates several
   events naming the same booking (or several events under the booking's
@@ -193,7 +205,7 @@ This module is licensed under the **Business Source License 1.1**; see
   own internal business operations. Providing it to third parties as a product
   or service (hosted, managed or resold) requires a separate written agreement
   with the Licensor.
-- **Change Date:** 2028-12-23. On that date, the Licensed Work becomes available
+- **Change Date:** 2028-12-24. On that date, the Licensed Work becomes available
   under the **LGPL-3.0-or-later**.
 
 The manifest declares `"license": "Other proprietary"`, the closest value Odoo
