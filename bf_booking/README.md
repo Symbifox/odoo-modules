@@ -57,12 +57,29 @@ its extensions), which adds public booking pages, reminders and the rest.
   cannot be archived either, and neither can the employee who owns it:
   archiving the employee archives the resource. Unschedule the booking or give
   it another combination first. Bookings that are already over do not hold it
-  (18.0.2.2.5).
+  (18.0.2.2.5), and neither do archived (cancelled) bookings; an archived
+  combination still does (18.0.2.2.6).
+- An archived booking is cancelled and no longer holds its combination, even
+  when it keeps its calendar event (some modules keep it, marked as cancelled
+  and free): its slot is free again. Without such a module, the event stays in
+  the calendars as it was, and a person who is a resource stays busy in their
+  own calendar until it is removed. Unarchiving a booking checks its slot
+  again (a module may still let booking managers through) (18.0.2.2.6).
+- A combination that holds an archived resource is never free: it is no longer
+  offered, automatic assignment skips it, and a booking still to come cannot be
+  scheduled on it (a module may still let booking managers move a booking
+  there on purpose). A booking that is over keeps its combination.
+  Unarchiving the resource makes it available again
+  (18.0.2.2.6).
 - A resource cannot be removed from a combination without a replacement while
   a scheduled booking still to come (or under way) holds that combination: the
   slot would no longer hold the resource. Replace it, or unschedule the bookings
   or give them another combination first. Bookings that are already over do not
-  hold it (18.0.2.2.5).
+  hold it (18.0.2.2.5), and neither do archived (cancelled) bookings
+  (18.0.2.2.6).
+- Changing a combination's resources never removes a resource the user cannot
+  see (one of another company, for instance): replacing the whole list
+  replaces what the user sees and keeps the rest (18.0.2.2.6).
 - Moving or deleting the event of a booking whose modification deadline has
   passed is refused, except for booking managers.
 - When the combination was chosen by hand, the users of its resources are added
@@ -70,6 +87,9 @@ its extensions), which adds public booking pages, reminders and the rest.
   to answer, also when the booking is scheduled from the calendar
   (18.0.2.2.3). When several events are created in one API call, each event
   only looks at its own bookings (18.0.2.2.4).
+- A booking is linked to one event only. An API call that creates several
+  events naming the same booking (or several events under the booking's
+  default value) is refused before any event is created (18.0.2.2.6).
 - Activities of the *Booking* category open (or create) the booking. Marking
   one done with a comment appends that comment to the booking's description.
 - An activity linked to a booking is due on the day the booking starts in the
@@ -173,7 +193,7 @@ This module is licensed under the **Business Source License 1.1**; see
   own internal business operations. Providing it to third parties as a product
   or service (hosted, managed or resold) requires a separate written agreement
   with the Licensor.
-- **Change Date:** 2028-12-22. On that date, the Licensed Work becomes available
+- **Change Date:** 2028-12-23. On that date, the Licensed Work becomes available
   under the **LGPL-3.0-or-later**.
 
 The manifest declares `"license": "Other proprietary"`, the closest value Odoo

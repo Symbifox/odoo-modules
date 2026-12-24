@@ -6,11 +6,12 @@ from datetime import date, timedelta
 from unittest.mock import patch
 
 from odoo import Command, fields
+from odoo.addons.resource.models.utils import Intervals
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import Form, new_test_user, tagged
 
 from ..models.calendar_event import CalendarEvent
-from .common import Coeur, CoeurCase
+from .common import Coeur, CoeurCase, aware
 
 
 @tagged("post_install", "-at_install", "bf_booking")
@@ -756,6 +757,120 @@ class TestReservation(CoeurCase):
         self.assertEqual(booking.meeting_id, premier)
         self.assertEqual(booking.start, self.lundi)
 
+    def test_r23_un_appel_qui_lie_deux_fois_la_meme_reservation_est_refuse(self):
+        # La réservation finissait sur le dernier événement, les autres
+        # restaient en base sans elle, leurs invitations parties.
+        Evenement = self.env["calendar.event"]
+        mardi = self.lundi + timedelta(days=1)
+        mercredi = self.lundi + timedelta(days=2)
+
+        def vals(nom, debut, **autres):
+            return dict(
+                name=nom, start=debut, stop=debut + timedelta(hours=1), **autres
+            )
+
+        booking = self._reservation()
+        autre = self._reservation()
+        defaut = booking.action_schedule()["context"]
+        lots = {
+            "nommée par deux événements": (
+                Evenement,
+                [
+                    vals(
+                        "E1",
+                        self.lundi,
+                        resource_booking_ids=[Command.set(booking.ids)],
+                    ),
+                    vals("E2", mardi, resource_booking_ids=[Command.link(booking.id)]),
+                ],
+            ),
+            "deux événements sous la valeur par défaut": (
+                Evenement.with_context(**defaut),
+                [vals("O1", self.lundi), vals("O2", mardi)],
+            ),
+            "nommée, puis par défaut, une autre entre les deux": (
+                Evenement.with_context(**defaut),
+                [
+                    vals(
+                        "E1",
+                        self.lundi,
+                        resource_booking_ids=[Command.set(booking.ids)],
+                    ),
+                    vals("E2", mardi, resource_booking_ids=[Command.set(autre.ids)]),
+                    vals("O3", mercredi),
+                ],
+            ),
+            # L'ORM lit une liste d'ids, un tuple ou un recordset comme un `set`.
+            "nommée par une liste d'ids, puis par un tuple": (
+                Evenement,
+                [
+                    vals("E1", self.lundi, resource_booking_ids=booking.ids),
+                    vals("E2", mardi, resource_booking_ids=tuple(booking.ids)),
+                ],
+            ),
+            "deux événements sous une valeur par défaut en liste d'ids": (
+                Evenement.with_context(default_resource_booking_ids=booking.ids),
+                [vals("O1", self.lundi), vals("O2", mardi)],
+            ),
+            "nommée par un recordset, puis par une liste d'ids": (
+                Evenement,
+                [
+                    vals("E1", self.lundi, resource_booking_ids=booking),
+                    vals("E2", mardi, resource_booking_ids=booking.ids),
+                ],
+            ),
+        }
+        # Le refus vient AVANT toute création : `assertRaises` annule son
+        # savepoint, compter les événements après coup ne le dirait pas.
+        crees = []
+        creer = type(Evenement)._create
+
+        def espion(modele, data_list):
+            crees.extend(data_list)
+            return creer(modele, data_list)
+
+        for cas, (modele, vals_list) in lots.items():
+            with self.subTest(cas=cas):
+                crees.clear()
+                with (
+                    patch.object(type(Evenement), "_create", espion),
+                    self.assertRaises(UserError) as refus,
+                ):
+                    modele.create(vals_list)
+                self.assertIn("un seul événement", str(refus.exception))
+                self.assertFalse(crees)
+                self.assertFalse(booking.meeting_id)
+                self.assertFalse(autre.meeting_id)
+        # Une valeur par défaut en liste de dicts fait naître une réservation
+        # neuve avec l'événement (`Command.create`) : rien à lier, rien à refuser.
+        neuve = Evenement.with_context(
+            default_resource_booking_ids=[
+                {
+                    "type_id": self.type.id,
+                    "partner_ids": [Command.set(self.demandeur.ids)],
+                }
+            ]
+        ).create([vals("Neuve", mercredi)])
+        self.assertEqual(len(neuve.resource_booking_ids), 1)
+        # Le témoin de l'espion : une création ordinaire passe par lui.
+        with patch.object(type(Evenement), "_create", espion):
+            Evenement.create([vals("Témoin", mercredi)])
+        self.assertTrue(crees)
+        # Nommée deux fois par UN événement : un seul lien, pas un doublon.
+        evenement = Evenement.create(
+            [
+                vals(
+                    "E",
+                    self.lundi,
+                    resource_booking_ids=[
+                        Command.set(booking.ids),
+                        Command.link(booking.id),
+                    ],
+                )
+            ]
+        )
+        self.assertEqual(booking.meeting_id, evenement)
+
     def test_combinaison_d_une_reservation_planifiee_ne_se_supprime_pas(self):
         # La base vidait `combination_id` sans passer par l'ORM : la
         # réservation restait planifiée sans ressource.
@@ -766,13 +881,13 @@ class TestReservation(CoeurCase):
         with self.assertRaisesRegex(UserError, "réservations planifiées"):
             self.combi_a.unlink()
         self.assertEqual(planifiee.combination_id, self.combi_a)
-        # Archivée sans perdre son événement, elle la retient encore, comme la
+        # Archivée en gardant son événement (la famille le garde à
+        # l'annulation), elle la retient encore pour la suppression, comme la
         # contrainte SQL d'avant.
-        planifiee.active = False
-        self.assertTrue(planifiee.meeting_id)
+        self._archiver_en_gardant_l_evenement(planifiee)
         with self.assertRaisesRegex(UserError, "réservations planifiées"):
             self.combi_a.unlink()
-        planifiee.active = True
+        self._desarchiver_sans_controle(planifiee)
         # Le gestionnaire d'une seule société, à qui la règle cache la
         # réservation d'un type d'une autre : la garde cherche en sudo.
         autre_societe = self.env["res.company"].create(
@@ -815,12 +930,12 @@ class TestReservation(CoeurCase):
                 combination_auto_assign=False,
                 combination_id=self.combi_a.id,
             )
-        # Archivée sans perdre son événement, elle la retient encore.
-        planifiee.active = False
-        self.assertTrue(planifiee.meeting_id)
+        # Archivée en gardant son événement, elle la retient encore pour la
+        # suppression.
+        self._archiver_en_gardant_l_evenement(planifiee)
         with self.assertRaisesRegex(UserError, "Cette ressource"):
             self.ressource_a.unlink()
-        planifiee.active = True
+        self._desarchiver_sans_controle(planifiee)
         # Le gestionnaire d'une seule société, à qui la règle cache la
         # réservation d'un type d'une autre : la garde cherche en sudo.
         autre_societe = self.env["res.company"].create(
@@ -865,11 +980,18 @@ class TestReservation(CoeurCase):
             self.ressource_a.write({"active": False, "name": "Salle A partie"})
         self.assertTrue(self.ressource_a.active)
         self.assertEqual(self.combi_a.resource_ids, self.ressource_a)
-        # Archivée sans perdre son événement, la réservation retient encore.
-        planifiee.active = False
+        # Une combinaison archivée retient encore ses ressources.
+        self.combi_a.active = False
         with self.assertRaisesRegex(UserError, "avant de l'archiver"):
             self.ressource_a.action_archive()
-        planifiee.active = True
+        self.combi_a.active = True
+        # Archivée (annulée), la réservation ne retient plus, même si elle a
+        # gardé son événement.
+        self._archiver_en_gardant_l_evenement(planifiee)
+        self.ressource_a.action_archive()
+        self.assertFalse(self.ressource_a.active)
+        self.ressource_a.action_unarchive()
+        self._desarchiver_sans_controle(planifiee)
         # Le gestionnaire d'une seule société, à qui la règle cache la
         # réservation d'un type d'une autre : la garde cherche en sudo.
         autre_societe = self.env["res.company"].create(
@@ -1100,10 +1222,19 @@ class TestReservation(CoeurCase):
                 combination_auto_assign=False,
                 combination_id=self.combi_a.id,
             )
-        # Archivée sans perdre son événement, elle retient encore.
-        planifiee.active = False
+        # Une combinaison archivée retient encore ses ressources.
+        duo.active = False
         self._retrait_refuse(duo, retirer_a)
-        planifiee.active = True
+        duo.active = True
+        # Archivée (annulée), la réservation ne retient plus, même si elle a
+        # gardé son événement.
+        self._archiver_en_gardant_l_evenement(planifiee)
+        with self.env.cr.savepoint() as point:
+            duo.write(retirer_a)
+            self.assertEqual(duo.resource_ids, self.ressource_b)
+            point.rollback()
+        self.env.invalidate_all()
+        self._desarchiver_sans_controle(planifiee)
         # Le gestionnaire d'une seule société, à qui la règle cache la
         # réservation d'un type d'une autre : la garde cherche en sudo.
         autre_societe = self.env["res.company"].create(
@@ -1182,22 +1313,33 @@ class TestReservation(CoeurCase):
             }
         )
         salle_d.action_archive()
-        self._retrait_refuse(
-            duo.with_context(active_test=False),
-            {
-                "resource_ids": [
-                    Command.unlink(self.ressource_a.id),
-                    Command.link(salle_d.id),
-                ]
-            },
-        )
+        # Elle n'y entre même plus : R12 refuse une combinaison tenue qui
+        # porterait une ressource archivée. La famille réécrit le
+        # message de R12 : seul le refus compte ici.
+        with self.assertRaises(ValidationError), self.env.cr.savepoint():
+            duo.with_context(active_test=False).write(
+                {
+                    "resource_ids": [
+                        Command.unlink(self.ressource_a.id),
+                        Command.link(salle_d.id),
+                    ]
+                }
+            )
+        self.env.invalidate_all()
         self.assertEqual(
             duo.with_context(active_test=False).resource_ids,
             self.ressource_a | self.ressource_b,
         )
-        # Une ressource archivée ne se retire que sous active_test=False :
-        # sans lui, Odoo garde le lien vers ce qu'il ne lit pas.
-        duo.write({"resource_ids": [Command.link(salle_d.id)]})
+        # Une archivée déjà liée (donnée d'avant) se retire sans rien faire
+        # rétrécir. Elle ne se retire que sous active_test=False : sans lui,
+        # Odoo garde le lien vers ce qu'il ne lit pas.
+        self.env.cr.execute(
+            "INSERT INTO resource_booking_combination_resource_resource_rel "
+            "(resource_booking_combination_id, resource_resource_id) "
+            "VALUES (%s, %s)",
+            (duo.id, salle_d.id),
+        )
+        self.env.invalidate_all()
         duo.with_context(active_test=False).write(
             {"resource_ids": [Command.unlink(salle_d.id)]}
         )
@@ -1206,10 +1348,11 @@ class TestReservation(CoeurCase):
             self.ressource_a | self.ressource_b,
         )
 
-    def test_combinaison_retrecit_meme_par_une_ressource_que_la_regle_cache(self):
-        # Le gestionnaire d'une seule société ne voit pas la salle d'une autre ;
-        # Command.set de ce qu'il voit la retire quand même. Le compte se fait
-        # en sudo, sans quoi la combinaison ne rétrécissait pas à ses yeux.
+    def test_combinaison_ne_perd_pas_une_ressource_que_la_regle_cache(self):
+        # Le gestionnaire d'une seule société ne voit pas la salle d'une autre.
+        # En 2.2.5, la relecture en sudo laissait au cache la liste entière, et
+        # Command.set de ce qu'il voit la retirait, remplacée ou non. Relue
+        # en base à son nom, la liste est filtrée : elle reste.
         duo, _planifiee = self._combinaison_duo()
         autre_societe = self.env["res.company"].create(
             {"name": "Autre société essai ressource cachée"}
@@ -1220,10 +1363,239 @@ class TestReservation(CoeurCase):
             login="coeur-gestionnaire-ressource-cachee",
             groups="base.group_user,bf_booking.group_manager",
         )
-        self.env.invalidate_all()
-        self.assertEqual(duo.with_user(gestionnaire).resource_ids, self.ressource_a)
-        self._retrait_refuse(
-            duo.with_user(gestionnaire),
-            {"resource_ids": [Command.set(self.ressource_a.ids)]},
+        salle_n = self.env["resource.resource"].create(
+            {
+                "name": "Salle N essai ressource cachée",
+                "resource_type": "material",
+                "calendar_id": self.horaire.id,
+                "tz": "UTC",
+            }
         )
-        self.assertEqual(duo.resource_ids, self.ressource_a | self.ressource_b)
+        self.env.invalidate_all()
+        vue = duo.with_user(gestionnaire)
+        self.assertEqual(vue.resource_ids, self.ressource_a)
+        a_b = self.ressource_a | self.ressource_b
+        for commandes in (
+            [Command.set(self.ressource_a.ids)],
+            [Command.unlink(self.ressource_b.id)],
+            [Command.set((self.ressource_a | salle_n).ids)],
+        ):
+            # Une lecture en sudo juste avant ne change rien.
+            self.assertTrue(duo.sudo().resource_ids)
+            vue.write({"resource_ids": commandes})
+            self.env.invalidate_all()
+            self.assertIn(self.ressource_b, duo.resource_ids)
+        a_b = a_b | salle_n
+        self.assertEqual(duo.resource_ids, a_b)
+        self.env.invalidate_all()
+        self.assertEqual(vue.resource_ids, self.ressource_a | salle_n)
+        # Ce qu'il voit, il ne le retire pas d'une combinaison tenue sans le
+        # remplacer, même quand le cache garde la liste lue à son nom.
+        self._retrait_refuse(
+            vue, {"resource_ids": [Command.unlink(self.ressource_a.id)]}
+        )
+        self.assertEqual(duo.resource_ids, a_b)
+
+    # -- Réservation annulée, ressource archivée -------------------------
+
+    def _archiver_en_gardant_l_evenement(self, reservation):
+        """Archiver une réservation garde son événement (la famille le garde
+        exprès, marqué annulé)."""
+        reservation.active = False
+        self.env.flush_all()
+        self.assertTrue(reservation.meeting_id)
+
+    def _desarchiver_sans_controle(self, reservation):
+        self.env.cr.execute(
+            "UPDATE resource_booking SET active = true WHERE id = %s",
+            (reservation.id,),
+        )
+        self.env.invalidate_all()
+
+    def test_reservation_archivee_ne_retient_rien(self):
+        # Archivée, une réservation est annulée : elle ne retient pas son
+        # créneau, même si elle a gardé son événement (la famille le garde,
+        # marqué annulé).
+        gardee = self._reservation(
+            self.lundi, combination_auto_assign=False, combination_id=self.combi_a.id
+        )
+        self._archiver_en_gardant_l_evenement(gardee)
+        self.assertEqual(gardee.state, "canceled")
+        reprise = self._reservation(
+            self.lundi, combination_auto_assign=False, combination_id=self.combi_a.id
+        )
+        self.assertTrue(reprise.meeting_id)
+        # La désarchiver la soumet de nouveau à R12 : le créneau est repris.
+        # Seul le contrôle du cœur est éprouvé : la famille laisse passer son
+        # équipe quand elle écrit `active` sans le bouton.
+        self._desarchiver_sans_controle(gardee)
+        with self.assertRaises(ValidationError):
+            Coeur._check_scheduling(gardee)
+        self.env.cr.execute(
+            "UPDATE resource_booking SET active = false WHERE id = %s", (gardee.id,)
+        )
+        self.env.invalidate_all()
+        self.assertFalse(gardee.active)
+        # R12 ne contrôle pas une annulée : changer sa combinaison passe, même
+        # vers celle dont le créneau est repris.
+        gardee.combination_id = self.combi_b
+        self.env.flush_all()
+        gardee.combination_id = self.combi_a
+        self.env.flush_all()
+
+    def test_combinaison_d_une_ressource_archivee_n_est_plus_libre(self):
+        # Une fois la ressource archivée, sa combinaison restait offerte, et
+        # une réservation s'y planifiait au nom de la ressource partie.
+        duo = self.env["resource.booking.combination"].create(
+            {"resource_ids": [Command.set((self.ressource_a | self.ressource_b).ids)]}
+        )
+        type_duo = self._type("Type duo essai archivée", self.horaire, [duo])
+        type_deux = self._type(
+            "Type deux essai archivée", self.horaire, [duo, self.combi_u]
+        )
+        passee = self._reservation(
+            self.lundi,
+            type_id=type_duo.id,
+            combination_auto_assign=False,
+            combination_id=duo.id,
+        )
+        self._passer(passee)
+        self.env.cr.execute(
+            "UPDATE resource_booking b SET start = e.start, stop = e.stop "
+            "FROM calendar_event e WHERE e.id = b.meeting_id AND b.id = %s",
+            (passee.id,),
+        )
+        self.env.invalidate_all()
+        # Une réservation passée en attribution automatique, sur un type qui
+        # offre aussi une autre combinaison.
+        passee_auto = self._reservation(
+            self.lundi + timedelta(days=1),
+            type_id=type_deux.id,
+            combination_auto_assign=False,
+            combination_id=duo.id,
+        )
+        self._passer(passee_auto, jours=3)
+        self.env.cr.execute(
+            "UPDATE resource_booking b SET start = e.start, stop = e.stop, "
+            "combination_auto_assign = true "
+            "FROM calendar_event e WHERE e.id = b.meeting_id AND b.id = %s",
+            (passee_auto.id,),
+        )
+        self.env.invalidate_all()
+        self.ressource_a.action_archive()
+        with self.assertRaises(ValidationError), self.env.cr.savepoint():
+            self._reservation(
+                self.lundi,
+                type_id=type_duo.id,
+                combination_auto_assign=False,
+                combination_id=duo.id,
+            )
+        self.env.invalidate_all()
+        partie = self.Booking.new(
+            {
+                "type_id": type_duo.id,
+                "combination_auto_assign": False,
+                "combination_id": duo.id,
+                "meeting_id": self._evenement(self.lundi).id,
+                "start": self.lundi,
+                "duration": 1.0,
+            }
+        )
+        with self.assertRaisesRegex(ValidationError, "est archivée"):
+            Coeur._check_scheduling(partie)
+        # Elle sort de l'offre : aucune heure libre, l'attribution automatique
+        # passe à la suivante.
+        debut, fin = aware(2030, 1, 7), aware(2030, 1, 8)
+        self.assertFalse(duo._get_intervals(debut, fin))
+        self.assertFalse(
+            self.Booking.new({"type_id": type_duo.id})._get_intervals(debut, fin)
+        )
+        auto = self._reservation(self.lundi, type_id=type_deux.id)
+        self.assertEqual(auto.combination_id, self.combi_u)
+        # Archivée elle-même, elle ne redevient pas libre.
+        duo.active = False
+        self.assertFalse(duo._get_intervals(debut, fin))
+        duo.active = True
+        # Une copie en saisie (NewId) compte pour l'enregistrement.
+        copie = duo.new(origin=duo)
+        self.assertEqual(copie._porteuses_d_une_ressource_archivee(), copie)
+        # Un module qui réécrit `_get_intervals` de la combinaison (un groupe
+        # « K parmi N ») ne la remet pas dans l'offre de la réservation.
+        Combinaison = type(duo)
+        with patch.object(
+            Combinaison,
+            "_get_intervals",
+            lambda combinaisons, d, f: Intervals([(d, f, combinaisons)]),
+        ):
+            self.assertFalse(
+                self.Booking.new({"type_id": type_duo.id})._get_intervals(debut, fin)
+            )
+        # La recherche se fait en sudo : la règle des sociétés cache au
+        # gestionnaire la ressource archivée d'une autre société, il ne
+        # planifie pas pour autant sur sa combinaison.
+        autre_societe = self.env["res.company"].create(
+            {"name": "Autre société essai ressource archivée"}
+        )
+        cachee = self.env["resource.resource"].create(
+            {
+                "name": "Salle cachée essai archivée",
+                "resource_type": "material",
+                "calendar_id": self.horaire.id,
+                "tz": "UTC",
+                "company_id": autre_societe.id,
+            }
+        )
+        mixte = self.env["resource.booking.combination"].create(
+            {"resource_ids": [Command.set((self.ressource_b | cachee).ids)]}
+        )
+        cachee.action_archive()
+        type_mixte = self._type("Type mixte essai archivée", self.horaire, [mixte])
+        gestionnaire = new_test_user(
+            self.env,
+            login="coeur-gestionnaire-ressource-archivee-cachee",
+            groups="base.group_user,bf_booking.group_manager",
+        )
+        self.env.invalidate_all()
+        with self.assertRaises(ValidationError), self.env.cr.savepoint():
+            self.Booking.with_user(gestionnaire).create(
+                {
+                    "type_id": type_mixte.id,
+                    "partner_ids": [Command.set(self.demandeur.ids)],
+                    "combination_auto_assign": False,
+                    "combination_id": mixte.id,
+                    "start": self.lundi,
+                }
+            )
+        # R12 contrôle déjà en sudo ; l'offre, elle, se lit au nom du
+        # gestionnaire, qui ne voit pas la ressource archivée.
+        self.env.invalidate_all()
+        self.assertEqual(
+            mixte.with_user(gestionnaire)._porteuses_d_une_ressource_archivee(),
+            mixte,
+        )
+        self.assertFalse(
+            self.Booking.with_user(gestionnaire)
+            .new({"type_id": type_mixte.id})
+            ._get_intervals(debut, fin)
+        )
+        self.env.invalidate_all()
+        # Le passé n'est pas touché : retouchée, une réservation finie garde
+        # sa combinaison et ses participants, attribution automatique comprise.
+        passee.name = "Réservation passée retouchée"
+        self.env.flush_all()
+        self.assertEqual(Coeur._get_best_combination(passee_auto), duo)
+        participants = passee_auto.meeting_id.partner_ids
+        passee_auto.name = "Réservation passée automatique retouchée"
+        self.env.flush_all()
+        self.assertEqual(passee_auto.combination_id, duo)
+        self.assertEqual(passee_auto.meeting_id.partner_ids, participants)
+        # Désarchivée, la ressource rend la combinaison.
+        self.ressource_a.action_unarchive()
+        self.assertTrue(duo._get_intervals(debut, fin))
+        reservee = self._reservation(
+            self.lundi + timedelta(hours=2),
+            type_id=type_duo.id,
+            combination_auto_assign=False,
+            combination_id=duo.id,
+        )
+        self.assertTrue(reservee.meeting_id)

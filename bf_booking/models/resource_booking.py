@@ -445,12 +445,19 @@ class ResourceBooking(models.Model):
         return {"analyzing_booking": numero, "exclude_public_holidays": True}
 
     def _combinaisons_analysees(self, combination=None):
-        """Celle qu'on désigne, sinon celle de la réservation, sinon celles du type."""
-        return (
+        """Celle qu'on désigne, sinon celle de la réservation, sinon celles du type.
+
+        Moins celles qui portent une ressource archivée : elles ne sont jamais
+        libres, même quand un module réécrit `_get_intervals` de la combinaison
+        (un groupe « K parmi N ») ou relit ces combinaisons pour y ajouter des
+        heures (les plages ouvertes).
+        """
+        combinaisons = (
             combination
             or self.combination_id
             or self.type_id.combination_rel_ids.combination_id
         )
+        return combinaisons - combinaisons._porteuses_d_une_ressource_archivee()
 
     def _get_intervals(self, start_dt, end_dt, combination=None):
         """Les heures où cette réservation peut avoir lieu (R14)."""
@@ -482,6 +489,16 @@ class ResourceBooking(models.Model):
         actuelle = self.combination_id
         if not self.start:
             return actuelle
+        # Le passé n'est pas touché : une réservation finie garde la
+        # combinaison qu'elle a tenue, même si une ressource en a été archivée
+        # depuis (la retoucher la déplaçait, et invitait la remplaçante).
+        if (
+            actuelle
+            and self.stop
+            and self.stop < fields.Datetime.now()
+            and actuelle._porteuses_d_une_ressource_archivee()
+        ):
+            return actuelle
         debut = self._en_fuseau(self.start)
         fin = self._en_fuseau(self.stop or self.start)
         candidates = actuelle | self.type_id._get_combinations_priorized()
@@ -501,10 +518,14 @@ class ResourceBooking(models.Model):
             )
         return self.env["resource.booking.combination"]
 
-    @api.constrains("combination_id", "meeting_id", "type_id")
+    @api.constrains("active", "combination_id", "meeting_id", "type_id")
     def _check_scheduling(self):
-        """Une réservation planifiée tient dans les heures offertes (R12)."""
-        planifiees = self.filtered("meeting_id")
+        """Une réservation planifiée tient dans les heures offertes (R12).
+
+        Une réservation archivée est annulée : elle ne retient rien et n'a rien
+        à tenir. La désarchiver la soumet de nouveau au contrôle.
+        """
+        planifiees = self.filtered(lambda b: b.meeting_id and b.active)
         sans_ressource = planifiees.filtered(
             lambda b: not b.with_context(active_test=False).combination_id.resource_ids
         )
@@ -517,10 +538,21 @@ class ResourceBooking(models.Model):
                 )
             )
         maintenant = fields.Datetime.now()
+        a_venir = planifiees.filtered(
+            lambda b: b.start and not (b.stop and b.stop < maintenant)
+        )
+        porteuses = a_venir.combination_id._porteuses_d_une_ressource_archivee()
+        partie = a_venir.filtered(lambda b: b.combination_id in porteuses)
+        if partie:
+            raise ValidationError(
+                _(
+                    "Une ressource de la combinaison est archivée pour :\n%s\n"
+                    "Choisissez une autre combinaison, ou désarchivez la ressource.",
+                    "\n".join(partie.mapped("display_name")),
+                )
+            )
         hors_creneau = self.browse()
-        for booking in planifiees:
-            if not booking.start or (booking.stop and booking.stop < maintenant):
-                continue
+        for booking in a_venir:
             debut = booking._en_fuseau(booking.start)
             fin = booking._en_fuseau(booking.stop or booking.start)
             if not _availability_is_fitting(

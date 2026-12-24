@@ -99,9 +99,21 @@ class ResourceCalendar(models.Model):
             ("start", "<", _utc_naif(end_dt)),
             ("stop", ">", _utc_naif(start_dt)),
         ]
+        # Une réservation archivée (annulée) ne retient rien, même si elle a
+        # gardé son événement : la famille le garde exprès, marqué
+        # annulé et libre.
         par_reservation = Evenement.search(
             fenetre
-            + [("resource_booking_ids.combination_id.resource_ids", "in", resource.ids)]
+            + [
+                (
+                    "resource_booking_ids",
+                    "any",
+                    [
+                        ("active", "=", True),
+                        ("combination_id.resource_ids", "in", resource.ids),
+                    ],
+                )
+            ]
         )
         par_agenda = Evenement
         usager = resource.user_id if resource.resource_type == "user" else None
@@ -220,8 +232,9 @@ class ResourceResource(models.Model):
         Archiver un employé archive sa ressource (champ lié) : il
         est refusé de même. Portée de la garde de suppression, moins le passé :
         une réservation dont l'événement est fini ne retient pas, sans quoi
-        une ressource qui a servi ne s'archiverait plus jamais. Le refus n'en
-        nomme aucune.
+        une ressource qui a servi ne s'archiverait plus jamais. Une réservation
+        archivée (annulée) ne retient pas non plus ; une
+        combinaison archivée, si. Le refus n'en nomme aucune.
         """
         if not self:
             return
@@ -231,6 +244,7 @@ class ResourceResource(models.Model):
             .with_context(active_test=False)
             .search_count(
                 [
+                    ("active", "=", True),
                     ("combination_id.resource_ids", "in", self.ids),
                     ("meeting_id.stop", ">", fields.Datetime.now()),
                 ],

@@ -91,29 +91,43 @@ class ResourceBookingCombination(models.Model):
 
     def write(self, vals):
         # Une combinaison pas encore enregistrée (NewId) n'a rien en base à
-        # recompter : l'invalidation jetterait les valeurs de son cache.
+        # relire : l'invalidation jetterait les valeurs de son cache.
         if "resource_ids" not in vals or not all(self._ids):
             return super().write(vals)
-        avant = self._compter_les_ressources()
+        avant = self._lire_les_ressources()
         resultat = super().write(vals)
-        apres = self._compter_les_ressources()
+        apres = self._lire_les_ressources()
+        # On compte ce que lit R12 : les ressources actives, quel que soit le
+        # contexte de l'appelant (sous `active_test=False`, une remplaçante
+        # archivée comptait).
         self.browse(
-            [ident for ident, compte in apres.items() if compte < avant[ident]]
+            [
+                ident
+                for ident, ressources in apres.items()
+                if len(ressources.filtered("active"))
+                < len(avant[ident].filtered("active"))
+            ]
         )._check_shrink_except_upcoming_bookings()
         return resultat
 
-    def _compter_les_ressources(self):
-        """Le nombre de ressources actives de chaque combinaison, relu en base.
+    def _lire_les_ressources(self):
+        """Les ressources de chaque combinaison, archivées comprises, relues en base.
 
-        En sudo, et pas dans le cache : l'usager à qui la règle des sociétés
-        cache une ressource y laisse la liste filtrée pour lui, et
-        `Command.set` de ce qu'il voit retire pourtant la ressource cachée.
+        En sudo : le compte doit voir aussi les ressources que la règle des
+        sociétés cache à l'usager. Invalidé avant : une lecture antérieure, en
+        sudo ou au nom de l'usager, a pu laisser au cache une liste qui n'est
+        pas celle de la base.
         """
-        # Les seules actives, quel que soit le contexte de l'appelant : sous
-        # `active_test=False`, une remplaçante archivée comptait.
-        combinaisons = self.sudo().with_context(active_test=True)
+        combinaisons = self.sudo().with_context(active_test=False)
         combinaisons.invalidate_recordset(["resource_ids"])
-        return {c.id: len(c.resource_ids) for c in combinaisons}
+        lues = {c.id: c.resource_ids for c in combinaisons}
+        # Et après : rien de cette lecture ne reste au cache. L'écriture de
+        # l'usager y reprendrait la liste entière, et `Command.set` de ce qu'il
+        # voit retirait la ressource que la règle lui cache. Relue en base à
+        # son nom, la liste est filtrée par la règle : la ressource cachée
+        # reste.
+        combinaisons.invalidate_recordset(["resource_ids"])
+        return lues
 
     def _check_shrink_except_upcoming_bookings(self):
         """Refuser qu'une combinaison que tient une réservation à venir rétrécisse.
@@ -126,8 +140,9 @@ class ResourceBookingCombination(models.Model):
         est refusé (la combinaison rétrécit) ; un remplacement passe par R12,
         qui contrôle la remplaçante. On compte ce que lit R12 : les ressources
         actives. Portée de la garde d'archivage d'une ressource :
-        réservation dont l'événement n'est pas fini, archivée comprise,
-        cherchée en sudo ; le passé ne retient pas. Le refus n'en nomme aucune ;
+        réservation active dont l'événement n'est pas fini, cherchée en sudo,
+        combinaison archivée comprise. Le passé ne retient pas, une réservation
+        archivée (annulée) non plus. Le refus n'en nomme aucune ;
         `write` a déjà contrôlé le droit d'écrire.
         """
         if not self:
@@ -138,6 +153,7 @@ class ResourceBookingCombination(models.Model):
             .with_context(active_test=False)
             .search_count(
                 [
+                    ("active", "=", True),
                     ("combination_id", "in", self.ids),
                     ("meeting_id.stop", ">", fields.Datetime.now()),
                 ],
@@ -184,13 +200,39 @@ class ResourceBookingCombination(models.Model):
                 )
             )
 
+    def _porteuses_d_une_ressource_archivee(self):
+        """Celles de ces combinaisons qui portent une ressource archivée.
+
+        Cherché en base, en sudo et sous `active_test=False` : la lecture de
+        `resource_ids` cache justement les ressources archivées. Un `NewId`
+        compte pour l'enregistrement dont il est la copie.
+        """
+        origines = {c: c._origin.id for c in self if c._origin.id}
+        if not origines:
+            return self.browse()
+        trouvees = set(
+            self.sudo()
+            .with_context(active_test=False)
+            .search(
+                [
+                    ("id", "in", list(origines.values())),
+                    ("resource_ids.active", "=", False),
+                ]
+            )
+            .ids
+        )
+        return self.filtered(lambda c: origines.get(c) in trouvees)
+
     def _get_intervals(self, start_dt, end_dt):
         """Les heures où toutes les ressources d'une combinaison sont libres (R24).
 
         Union sur les combinaisons de ``self`` ; chaque intervalle porte le jeu
-        entier des combinaisons analysées.
+        entier des combinaisons analysées. Une combinaison qui porte une
+        ressource archivée n'est jamais libre : la lecture ne montre plus cette
+        ressource, et la combinaison se réservait au nom d'une ressource partie.
         """
         cadre = Intervals([(start_dt, end_dt, self)])
+        archivees = self._porteuses_d_une_ressource_archivee()
 
         def heures_de(combinaison, ressource):
             horaire = combinaison.forced_calendar_id or ressource.calendar_id
@@ -201,6 +243,8 @@ class ResourceBookingCombination(models.Model):
             ]
 
         def libre(combinaison):
+            if combinaison in archivees:
+                return Intervals([])
             return reduce(
                 lambda acquis, ressource: acquis & heures_de(combinaison, ressource),
                 combinaison.resource_ids,

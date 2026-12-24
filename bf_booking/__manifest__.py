@@ -76,7 +76,18 @@
     #   Et retirer une ressource d'une combinaison sans la remplacer
     #   est refusé quand une réservation planifiée à venir ou en cours la tient : le
     #   créneau ne retenait plus la ressource retirée. Un remplacement passe par R12.
-    "version": "18.0.2.2.5",
+    # 18.0.2.2.6 : un seul appel (API) qui lie la même réservation à
+    #   plusieurs événements est refusé avant d'en créer un seul. Elle finissait sur
+    #   le dernier, et les autres restaient en base sans elle, leurs invitations
+    #   parties. Même chose pour plusieurs événements créés sous la valeur par
+    #   défaut de « Planifier ». L'interface crée un événement à la fois.
+    #   Et une réservation archivée est annulée et ne retient
+    #   rien, événement gardé ou non : son créneau se libère, la désarchiver repasse
+    #   R12, et les gardes de 2.2.5 cessent de la compter. Une combinaison qui porte
+    #   une ressource archivée n'est plus jamais libre (offre, attribution, R12).
+    #   Remplacer la liste des ressources d'une combinaison ne retire plus celle que
+    #   l'usager ne voit pas : la relecture en sudo de 2.2.5 la laissait au cache.
+    "version": "18.0.2.2.6",
     "category": "Productivity",
     "summary": "Réservation de ressources combinées, avec agenda et portail",
     "author": "Les services de consultation Blue Fox, Inc.",

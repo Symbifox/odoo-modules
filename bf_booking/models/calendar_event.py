@@ -109,20 +109,39 @@ class CalendarEvent(models.Model):
         un deuxième événement créé dans la même vue y déplaçait la réservation,
         et le premier restait au nom du client, client invité. Pour changer
         l'heure, on déplace l'événement.
+
+        De même, une réservation ne se lie pas à deux événements créés
+        ensemble : elle finissait sur le dernier, et les autres restaient en
+        base sans elle, leurs invitations déjà parties (API seulement : deux
+        événements qui la nomment, ou deux événements ordinaires sous
+        `default_resource_booking_ids`).
         """
         defaut = self.env.context.get("default_resource_booking_ids")
         ids = set()
+        doublons = set()
         for vals in vals_list:
-            commandes = vals.get("resource_booking_ids", defaut) or []
+            commandes = self._commandes_de_reservations(
+                vals.get("resource_booking_ids", defaut)
+            )
+            liees = set()
             for commande in commandes:
                 if not isinstance(commande, (list, tuple)) or not commande:
                     continue
                 if commande[0] == 6:
-                    ids.update(commande[2] or [])
+                    liees.update(commande[2] or [])
                 elif commande[0] == 4:
-                    ids.add(commande[1])
+                    liees.add(commande[1])
+            doublons |= ids & liees
+            ids |= liees
         if not ids:
             return
+        if self.env["resource.booking"].sudo().browse(doublons).exists():
+            raise UserError(
+                _(
+                    "Une réservation ne se lie qu'à un seul événement : "
+                    "créez un événement par réservation."
+                )
+            )
         planifiees = (
             self.env["resource.booking"]
             .sudo()
@@ -137,6 +156,27 @@ class CalendarEvent(models.Model):
                     "déplacez son événement dans l'agenda."
                 )
             )
+
+    @api.model
+    def _commandes_de_reservations(self, valeur):
+        """La valeur de `resource_booking_ids` en commandes, comme l'ORM la lit.
+
+        L'ORM accepte aussi une liste d'ids, un tuple ou un recordset, et les
+        lit comme un `Command.set` : sans cela, les gardes ci-dessus ne
+        voyaient aucune réservation.
+        """
+        if isinstance(valeur, tuple):
+            return [Command.set(valeur)]
+        if isinstance(valeur, models.BaseModel) and valeur._name == "resource.booking":
+            return [Command.set(valeur._ids)]
+        # Une liste de dicts est une suite de `Command.create` : rien à lier.
+        if (
+            isinstance(valeur, list)
+            and valeur
+            and not isinstance(valeur[0], (list, tuple, dict))
+        ):
+            return [Command.set(tuple(valeur))]
+        return valeur or []
 
     def write(self, vals):
         avant = {evenement.id: (evenement.start, evenement.stop) for evenement in self}
