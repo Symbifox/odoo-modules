@@ -2,7 +2,7 @@
 # The module's source strings are written in English.
 msgid ""
 msgstr ""
-"Project-Id-Version: bf_bookmarks 18.0.1.7.1\n"
+"Project-Id-Version: bf_bookmarks 18.0.1.7.3\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-19 05:43+0000\n"
 "PO-Revision-Date: 2026-11-19 05:43+0000\n"
@@ -177,7 +177,7 @@ msgstr ""
 #. module: bf_bookmarks
 #. odoo-python
 #: code:addons/bf_bookmarks/models/bookmark_folder.py:0
-msgid "A browser root is a top-level folder of the Perso."
+msgid "A browser root is a top-level folder of the Personal section."
 msgstr ""
 
 #. module: bf_bookmarks
@@ -290,6 +290,8 @@ msgid "Add"
 msgstr ""
 
 #. module: bf_bookmarks
+#. odoo-javascript
+#: code:addons/bf_bookmarks/static/src/js/bookmarks_systray.js:0
 #: model_terms:ir.ui.view,arch_db:bf_bookmarks.bookmark_view_form_quick
 msgid "Add a bookmark"
 msgstr ""
@@ -297,6 +299,12 @@ msgstr ""
 #. module: bf_bookmarks
 #: model_terms:ir.actions.act_window,help:bf_bookmarks.action_bookmark
 msgid "Add a first bookmark"
+msgstr ""
+
+#. module: bf_bookmarks
+#. odoo-javascript
+#: code:addons/bf_bookmarks/static/src/js/bookmarks_tree.js:0
+msgid "Add to favourites"
 msgstr ""
 
 #. module: bf_bookmarks
@@ -396,6 +404,13 @@ msgstr ""
 
 #. module: bf_bookmarks
 #. odoo-javascript
+#: code:addons/bf_bookmarks/static/src/js/bookmarks_palette.js:0
+msgid "Bookmark: %(title)s — %(path)s"
+msgstr ""
+
+#. module: bf_bookmarks
+#. odoo-javascript
+#: code:addons/bf_bookmarks/static/src/js/bookmarks_palette.js:0
 #: code:addons/bf_bookmarks/static/src/xml/bookmarks.xml:0
 #: model:ir.actions.act_window,name:bf_bookmarks.action_bookmark
 #: model:ir.model.fields,field_description:bf_bookmarks.field_bf_bookmark_folder__bookmark_ids
@@ -491,9 +506,16 @@ msgid ""
 msgstr ""
 
 #. module: bf_bookmarks
+#. odoo-javascript
+#: code:addons/bf_bookmarks/static/src/js/bookmarks_home.js:0
 #: model:ir.model.fields.selection,name:bf_bookmarks.selection__bf_bookmark_folder__scope__company
 #: model_terms:ir.ui.view,arch_db:bf_bookmarks.bookmark_view_search
 msgid "Company-wide"
+msgstr ""
+
+#. module: bf_bookmarks
+#: model:ir.model,name:bf_bookmarks.model_res_partner
+msgid "Contact"
 msgstr ""
 
 #. module: bf_bookmarks
@@ -613,12 +635,6 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/bf_bookmarks/static/src/xml/bookmarks.xml:0
 msgid "Enforced: editable by the managers"
-msgstr ""
-
-#. module: bf_bookmarks
-#: model:ir.model.fields,field_description:bf_bookmarks.field_bf_bookmark__failed_message_ids
-#: model:ir.model.fields,field_description:bf_bookmarks.field_bf_bookmark_proposal__failed_message_ids
-msgid "Failed Messages"
 msgstr ""
 
 #. module: bf_bookmarks
@@ -887,6 +903,17 @@ msgid "Link Failures"
 msgstr ""
 
 #. module: bf_bookmarks
+#: model:ir.model.fields,field_description:bf_bookmarks.field_bf_bookmark__link_result
+msgid "Link Result"
+msgstr ""
+
+#. module: bf_bookmarks
+#. odoo-javascript
+#: code:addons/bf_bookmarks/static/src/js/bookmarks_data.js:0
+msgid "Link copied."
+msgstr ""
+
+#. module: bf_bookmarks
 #: model:ir.model.fields,field_description:bf_bookmarks.field_bf_bookmark_dedup__jeton
 msgid "List seen when opened"
 msgstr ""
@@ -899,33 +926,9 @@ msgid "Manage"
 msgstr ""
 
 #. module: bf_bookmarks
-#: model:ir.model.fields,field_description:bf_bookmarks.field_bf_bookmark__message_content
-#: model:ir.model.fields,field_description:bf_bookmarks.field_bf_bookmark_proposal__message_content
-msgid "Message Content"
-msgstr ""
-
-#. module: bf_bookmarks
 #: model:ir.model.fields,field_description:bf_bookmarks.field_bf_bookmark__message_has_error
 #: model:ir.model.fields,field_description:bf_bookmarks.field_bf_bookmark_proposal__message_has_error
 msgid "Message Delivery error"
-msgstr ""
-
-#. module: bf_bookmarks
-#: model:ir.model.fields,field_description:bf_bookmarks.field_bf_bookmark__message_search
-#: model:ir.model.fields,field_description:bf_bookmarks.field_bf_bookmark_proposal__message_search
-msgid "Message Search"
-msgstr ""
-
-#. module: bf_bookmarks
-#: model:ir.model.fields,help:bf_bookmarks.field_bf_bookmark__message_content
-#: model:ir.model.fields,help:bf_bookmarks.field_bf_bookmark_proposal__message_content
-msgid "Message content, to be used only in searches"
-msgstr ""
-
-#. module: bf_bookmarks
-#: model:ir.model.fields,help:bf_bookmarks.field_bf_bookmark__message_search
-#: model:ir.model.fields,help:bf_bookmarks.field_bf_bookmark_proposal__message_search
-msgid "Message search, to be used only in searches"
 msgstr ""
 
 #. module: bf_bookmarks
@@ -968,12 +971,6 @@ msgstr ""
 #. module: bf_bookmarks
 #: model:ir.model.fields,field_description:bf_bookmarks.field_bf_bookmark_folder__name
 msgid "Name"
-msgstr ""
-
-#. module: bf_bookmarks
-#: model:ir.model.fields,field_description:bf_bookmarks.field_bf_bookmark__activity_calendar_event_id
-#: model:ir.model.fields,field_description:bf_bookmarks.field_bf_bookmark_proposal__activity_calendar_event_id
-msgid "Next Activity Calendar Event"
 msgstr ""
 
 #. module: bf_bookmarks
@@ -1156,14 +1153,18 @@ msgid "Pending"
 msgstr ""
 
 #. module: bf_bookmarks
+#. odoo-javascript
 #. odoo-python
 #: code:addons/bf_bookmarks/models/bookmark_folder.py:0
+#: code:addons/bf_bookmarks/static/src/js/bookmarks_home.js:0
 #: model:ir.model.fields.selection,name:bf_bookmarks.selection__bf_bookmark_folder__scope__personal
 #: model_terms:ir.ui.view,arch_db:bf_bookmarks.bookmark_view_search
-msgid "Perso"
+msgid "Personal"
 msgstr ""
 
 #. module: bf_bookmarks
+#. odoo-javascript
+#: code:addons/bf_bookmarks/static/src/js/bookmarks_home.js:0
 #: model:ir.model,name:bf_bookmarks.model_project_project
 #: model:ir.model.fields,field_description:bf_bookmarks.field_bf_bookmark__project_id
 #: model:ir.model.fields,field_description:bf_bookmarks.field_bf_bookmark_folder__project_id
@@ -1212,6 +1213,8 @@ msgid "Remove duplicate addresses"
 msgstr ""
 
 #. module: bf_bookmarks
+#. odoo-javascript
+#: code:addons/bf_bookmarks/static/src/js/bookmarks_tree.js:0
 #: model_terms:ir.ui.view,arch_db:bf_bookmarks.bookmark_usage_view_list_favorites
 msgid "Remove from favourites"
 msgstr ""
@@ -1320,6 +1323,7 @@ msgstr ""
 
 #. module: bf_bookmarks
 #. odoo-javascript
+#: code:addons/bf_bookmarks/static/src/js/bookmarks_data.js:0
 #: code:addons/bf_bookmarks/static/src/xml/bookmarks.xml:0
 msgid "Suggest to the team"
 msgstr ""
@@ -1342,6 +1346,12 @@ msgid "Suggestions"
 msgstr ""
 
 #. module: bf_bookmarks
+#. odoo-javascript
+#: code:addons/bf_bookmarks/static/src/js/bookmarks_home.js:0
+msgid "Team"
+msgstr ""
+
+#. module: bf_bookmarks
 #: model:ir.model.fields.selection,name:bf_bookmarks.selection__bf_bookmark_folder__scope__department
 msgid "Team (department)"
 msgstr ""
@@ -1360,6 +1370,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/bf_bookmarks/static/src/xml/bookmarks.xml:0
 msgid "The bookmarks could not be read."
+msgstr ""
+
+#. module: bf_bookmarks
+#. odoo-javascript
+#: code:addons/bf_bookmarks/static/src/js/bookmarks_data.js:0
+msgid "The browser refused the copy."
 msgstr ""
 
 #. module: bf_bookmarks
@@ -1408,13 +1424,13 @@ msgstr ""
 #. odoo-python
 #: code:addons/bf_bookmarks/models/bookmark_folder.py:0
 #: model:ir.model.constraint,message:bf_bookmarks.constraint_bf_bookmark_folder_browser_root_uniq
-msgid "This Perso already has a folder for that browser root."
+msgid "This Personal section already has a folder for that browser root."
 msgstr ""
 
 #. module: bf_bookmarks
 #: model_terms:ir.ui.view,arch_db:bf_bookmarks.bookmark_folder_view_form
 msgid ""
-"This Perso carries only the folders of your browser roots\n"
+"This Personal section carries only the folders of your browser roots\n"
 "                        (\"Bookmarks bar\", \"Other bookmarks\"…). Add your bookmarks\n"
 "                        inside one of them: dropped here, they would land in the bookmarks bar."
 msgstr ""
@@ -1556,7 +1572,49 @@ msgstr ""
 #. module: bf_bookmarks
 #. odoo-python
 #: code:addons/bf_bookmarks/models/bookmark_links.py:0
+msgid "invalid address"
+msgstr ""
+
+#. module: bf_bookmarks
+#. odoo-python
+#: code:addons/bf_bookmarks/models/bookmark_links.py:0
+msgid "name does not resolve"
+msgstr ""
+
+#. module: bf_bookmarks
+#. odoo-python
+#: code:addons/bf_bookmarks/models/bookmark_links.py:0
+msgid "no address"
+msgstr ""
+
+#. module: bf_bookmarks
+#. odoo-python
+#: code:addons/bf_bookmarks/models/bookmark_links.py:0
+msgid "non-public address"
+msgstr ""
+
+#. module: bf_bookmarks
+#. odoo-python
+#: code:addons/bf_bookmarks/models/bookmark_links.py:0
+msgid "non-standard port"
+msgstr ""
+
+#. module: bf_bookmarks
+#. odoo-python
+#: code:addons/bf_bookmarks/models/bookmark_links.py:0
 msgid "not checked (%s)"
+msgstr ""
+
+#. module: bf_bookmarks
+#. odoo-python
+#: code:addons/bf_bookmarks/models/bookmark_links.py:0
+msgid "redirect without a destination"
+msgstr ""
+
+#. module: bf_bookmarks
+#. odoo-python
+#: code:addons/bf_bookmarks/models/bookmark_links.py:0
+msgid "scheme refused"
 msgstr ""
 
 #. module: bf_bookmarks
@@ -1568,5 +1626,59 @@ msgstr ""
 #. module: bf_bookmarks
 #. odoo-python
 #: code:addons/bf_bookmarks/models/bookmark_links.py:0
+msgid "too large"
+msgstr ""
+
+#. module: bf_bookmarks
+#. odoo-python
+#: code:addons/bf_bookmarks/models/bookmark_links.py:0
+msgid "too many redirects"
+msgstr ""
+
+#. module: bf_bookmarks
+#. odoo-python
+#: code:addons/bf_bookmarks/models/bookmark_links.py:0
 msgid "unreachable"
+msgstr ""
+
+#. module: bf_bookmarks
+#. odoo-python
+#: code:addons/bf_bookmarks/models/bookmark_links.py:0
+msgid "urllib3 is missing"
+msgstr ""
+
+#. module: bf_bookmarks
+#: model:ir.model.fields,field_description:bf_bookmarks.field_bf_bookmark__failed_message_ids
+#: model:ir.model.fields,field_description:bf_bookmarks.field_bf_bookmark_proposal__failed_message_ids
+msgid "Failed Messages"
+msgstr ""
+
+#. module: bf_bookmarks
+#: model:ir.model.fields,field_description:bf_bookmarks.field_bf_bookmark__message_content
+#: model:ir.model.fields,field_description:bf_bookmarks.field_bf_bookmark_proposal__message_content
+msgid "Message Content"
+msgstr ""
+
+#. module: bf_bookmarks
+#: model:ir.model.fields,field_description:bf_bookmarks.field_bf_bookmark__message_search
+#: model:ir.model.fields,field_description:bf_bookmarks.field_bf_bookmark_proposal__message_search
+msgid "Message Search"
+msgstr ""
+
+#. module: bf_bookmarks
+#: model:ir.model.fields,help:bf_bookmarks.field_bf_bookmark__message_content
+#: model:ir.model.fields,help:bf_bookmarks.field_bf_bookmark_proposal__message_content
+msgid "Message content, to be used only in searches"
+msgstr ""
+
+#. module: bf_bookmarks
+#: model:ir.model.fields,help:bf_bookmarks.field_bf_bookmark__message_search
+#: model:ir.model.fields,help:bf_bookmarks.field_bf_bookmark_proposal__message_search
+msgid "Message search, to be used only in searches"
+msgstr ""
+
+#. module: bf_bookmarks
+#: model:ir.model.fields,field_description:bf_bookmarks.field_bf_bookmark__activity_calendar_event_id
+#: model:ir.model.fields,field_description:bf_bookmarks.field_bf_bookmark_proposal__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
 msgstr ""

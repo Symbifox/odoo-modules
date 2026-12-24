@@ -78,7 +78,7 @@
                 <field name="name"/>
                 <field name="url"/>
                 <field name="folder_id"/>
-                <filter name="filter_personal" string="Perso" domain="[('scope', '=', 'personal')]"/>
+                <filter name="filter_personal" string="Personal" domain="[('scope', '=', 'personal')]"/>
                 <filter name="filter_company" string="Company-wide" domain="[('scope', '=', 'company')]"/>
                 <filter name="filter_team" string="Teams" domain="[('scope', 'in', ('department', 'project'))]"/>
                 <separator/>

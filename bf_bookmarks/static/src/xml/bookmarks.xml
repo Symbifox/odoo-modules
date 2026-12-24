@@ -27,8 +27,8 @@
             </button>
             <button type="button" class="btn btn-link btn-sm p-0 px-1 o_bf_star"
                     t-att-class="{ 'o_bf_star_on': props.lien.favorite }"
-                    t-att-title="props.lien.favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'"
-                    t-att-aria-label="props.lien.favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'"
+                    t-att-title="etoile"
+                    t-att-aria-label="etoile"
                     t-att-aria-pressed="props.lien.favorite ? 'true' : 'false'"
                     t-on-click.stop="() => props.gestes.favori(props.lien)">
                 <i t-att-class="'fa ' + (props.lien.favorite ? 'fa-star' : 'fa-star-o')" aria-hidden="true"/>

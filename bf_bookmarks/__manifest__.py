@@ -7,7 +7,12 @@
     #   en français.
     # 18.0.1.7.2: l'assistant de dédoublonnage n'est lisible que par son
     #   auteur, comme celui d'import.
-    "version": "18.0.1.7.2",
+    # 18.0.1.7.3: browser texts (copy notices, window titles, page scopes,
+    #   command-palette category) go through _t(), and a suggestion's activity
+    #   reads in the language of whoever decides. The « Perso » scope is
+    #   called « Personal » in English. A link check is stored as a neutral
+    #   result and reads in the reader's language (existing notes migrated).
+    "version": "18.0.1.7.3",
     "category": "Productivity",
     "summary": "Les signets d'entreprise, d'équipe et perso, gardés dans Odoo et "
                "portés au navigateur par l'extension Symbifox",

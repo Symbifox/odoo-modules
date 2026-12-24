@@ -164,7 +164,13 @@ choose another name. Nothing is unarchived on its own.
 ## Languages
 
 Since 18.0.1.7.1 labels are written in English in the source, and `i18n/fr_CA.po`
-carries the French.
+carries the French. Since 18.0.1.7.3 so do the browser texts (copy notices, window
+titles, the scopes on the Bookmarks page, the command-palette category and entry prefix,
+the favourites star), and a suggestion's activity reads in the language of whoever
+decides, like a dead link's.
+The Personal scope, labelled « Perso » up to 18.0.1.7.2, now reads « Personal » in English.
+A link check is stored as a neutral result (`link_result`) and its note ("status 404",
+"unreachable") reads in the reader's language.
 
 ## Requirements
 
@@ -172,10 +178,10 @@ Odoo 18 (`hr`, `project`, `mail`). No external Python dependency.
 
 ## Tests
 
-`--test-tags /bf_bookmarks`: 168 tests covering the rights per scope, escalation by
+`--test-tags /bf_bookmarks`: 174 tests covering the rights per scope, escalation by
 move and by the copied scope fields, names leaking through forms, addresses, the extension protocol, import,
-favorites and recent links, the SSRF guard, dead links, proposals and the icon
-addresses.
+favorites and recent links, the SSRF guard, dead links, proposals, the icon
+addresses, and both languages (catalogue, browser texts, language of activities).
 
 ## Wizards are owner-scoped
 

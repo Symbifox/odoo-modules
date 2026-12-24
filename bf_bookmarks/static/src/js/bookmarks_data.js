@@ -1,4 +1,5 @@
 /** @odoo-module **/
+import { _t } from "@web/core/l10n/translation";
 /**
  * Ce que la barre et la page Signets partagent : lire l'arbre (le même que celui de
  * l'extension, donc les mêmes droits) avec mes favoris, mes récents et les icônes ;
@@ -122,15 +123,15 @@ export function gestes(orm, recharger, { notification, action } = {}) {
         async copier(lien) {
             try {
                 await navigator.clipboard.writeText(lien.url);
-                notification?.add("Lien copié.", { type: "success" });
+                notification?.add(_t("Link copied."), { type: "success" });
             } catch {
-                notification?.add("Le navigateur a refusé la copie.", { type: "warning" });
+                notification?.add(_t("The browser refused the copy."), { type: "warning" });
             }
         },
         proposer(lien) {
             action?.doAction({
                 type: "ir.actions.act_window",
-                name: "Proposer à l'équipe",
+                name: _t("Suggest to the team"),
                 res_model: "bf.bookmark.proposal",
                 views: [[false, "form"]],
                 target: "new",

@@ -1,5 +1,6 @@
 /** @odoo-module **/
 import { Component, useState } from "@odoo/owl";
+import { _t } from "@web/core/l10n/translation";
 import { GLISSE } from "./bookmarks_data";
 
 /**
@@ -19,6 +20,11 @@ export class BookmarkLink extends Component {
         onDeposer: { type: Function, optional: true },
         perso: { type: Boolean, optional: true },
     };
+
+    /** Le titre et l'étiquette de l'étoile, dans la langue de l'usager. */
+    get etoile() {
+        return this.props.lien.favorite ? _t("Remove from favourites") : _t("Add to favourites");
+    }
 
     onDragStart(ev) {
         if (!this.props.glisse) return;

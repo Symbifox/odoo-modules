@@ -18,6 +18,7 @@ from markupsafe import Markup
 
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
+from odoo.tools.misc import get_lang
 
 from .bookmark_favicon import FetchRefused, NotCheckable, http_get
 
@@ -70,24 +71,66 @@ class Bookmark(models.Model):
                                   string="Link", default="unknown", index=True, copy=False, readonly=True)
     link_checked_at = fields.Datetime(string="Checked on", copy=False, readonly=True)
     link_failures = fields.Integer(copy=False, readonly=True)
-    link_note = fields.Char(string="Last checked", copy=False, readonly=True)
+    # Le résultat d'une vérification est stocké sous une forme neutre (« status:404 »,
+    # « unreachable », « refused:<motif> », « not_checked:<motif> ») et ne devient du
+    # texte qu'à la lecture, dans la langue du lecteur : stocké en texte, il restait
+    # dans la langue du travail planifié qui l'avait écrit.
+    link_result = fields.Char(copy=False, readonly=True)
+    link_note = fields.Char(string="Last checked", compute="_compute_link_note")
+
+    @api.depends("link_result")
+    @api.depends_context("lang")
+    def _compute_link_note(self):
+        for bookmark in self:
+            bookmark.link_note = bookmark._link_label(bookmark.link_result)
+
+    def _link_label(self, result):
+        """Le texte d'un résultat de vérification, dans la langue de `self.env`."""
+        if not result:
+            return False
+        genre, _sep, detail = result.partition(":")
+        if genre == "status":
+            return self.env._("status %s", detail)
+        if genre == "unreachable":
+            return self.env._("unreachable")
+        if genre == "not_checked":
+            return self.env._("not checked (%s)", self._refusal_label(detail))
+        if genre == "refused":
+            return self._refusal_label(detail)
+        return result
+
+    def _refusal_label(self, motif):
+        """Les motifs de `FetchRefused` sont des clés : leur texte se traduit ici."""
+        libelles = {
+            "résolution impossible": self.env._("name does not resolve"),
+            "aucune adresse": self.env._("no address"),
+            "adresse invalide": self.env._("invalid address"),
+            "adresse non publique": self.env._("non-public address"),
+            "urllib3 absent": self.env._("urllib3 is missing"),
+            "schéma refusé": self.env._("scheme refused"),
+            "port non standard": self.env._("non-standard port"),
+            "redirection sans destination": self.env._("redirect without a destination"),
+            "trop volumineux": self.env._("too large"),
+            "trop de redirections": self.env._("too many redirects"),
+        }
+        return libelles.get(motif, motif)
 
     @api.model
     def _probe(self, url):
-        """(vivant, note). vivant = None quand on ne peut pas savoir (adresse interne)."""
+        """(vivant, résultat neutre, voir `link_result`). vivant = None quand on ne peut pas savoir (adresse interne)."""
         try:
             status, _h, _b, _u = http_get(url, PROBE_BYTES, truncate=True)
         except NotCheckable as exc:
-            return None, _("not checked (%s)", exc)
+            return None, f"not_checked:{exc}"
         except FetchRefused as exc:
-            return False, str(exc)
+            return False, f"refused:{exc}"
         except Exception:
             # Sans le nom de l'exception : « refusée » contre « délai dépassé » dirait
             # quels ports d'une adresse sont ouverts, à qui lit la note.
-            return False, _("unreachable")
+            return False, "unreachable"
         if status in DEAD_STATUSES:
-            return False, _("status %s", status)
-        return True, _("status %s", status)
+            return False, f"status:{status}"
+        return True, f"status:{status}"
 
     @api.model
     def _cron_check_links(self):
@@ -99,7 +142,7 @@ class Bookmark(models.Model):
         ], limit=LINK_BATCH, order="link_checked_at asc nulls first, id")
         for bookmark in due:
             alive, note = self._probe(bookmark.url)
-            vals = {"link_checked_at": now, "link_note": note}
+            vals = {"link_checked_at": now, "link_result": note}
             if alive is None:
                 vals.update(link_state="unknown", link_failures=0)
             elif alive:
@@ -134,7 +177,7 @@ class Bookmark(models.Model):
         # `user` qu'en DERNIER recours, après `self.env.lang`, donc la variable
         # ci-dessus ne sauve rien — il faut l'épingler.
         parle = self.sudo().with_context(
-            mail_activity_quick_update=True, lang=user.lang)
+            mail_activity_quick_update=True, lang=user.lang or get_lang(self.env).code)
         parle.activity_schedule(
             "mail.mail_activity_data_todo", user_id=user.id,
             summary=parle.env._("Dead link: %s", self.name),
@@ -142,7 +185,7 @@ class Bookmark(models.Model):
             note=Markup(parle.env._(
                 "\"%(name)s\" (%(url)s) no longer responds: %(note)s. Fix "
                 "the address, or archive the bookmark.")) % {
-                "name": self.name, "url": self.url, "note": note})
+                "name": self.name, "url": self.url, "note": parle._link_label(note)})
 
 
 class BookmarkProposal(models.Model):
@@ -198,12 +241,17 @@ class BookmarkProposal(models.Model):
         records = super().create(vals_list)
         for proposal in records:
             if proposal.responsible_id:
-                proposal.sudo().with_context(mail_activity_quick_update=True).activity_schedule(
+                # Dans la langue de qui DÉCIDE, pas de qui propose (même règle que le
+                # lien mort) : un `_()` nu rendrait la langue du proposant.
+                parle = proposal.sudo().with_context(
+                    mail_activity_quick_update=True,
+                    lang=proposal.responsible_id.lang or get_lang(self.env).code)
+                parle.activity_schedule(
                     "mail.mail_activity_data_todo", user_id=proposal.responsible_id.id,
-                    summary=_("Bookmark suggested: %s", proposal.name),
+                    summary=parle.env._("Bookmark suggested: %s", proposal.name),
                     # 🔴 Échappé : titre et adresse viennent du proposant, la note est du HTML.
-                    note=Markup(_("%(who)s suggests \"%(name)s\" "
-                                  "(%(url)s) for %(where)s.")) % {
+                    note=Markup(parle.env._("%(who)s suggests \"%(name)s\" "
+                                            "(%(url)s) for %(where)s.")) % {
                         "who": proposal.proposer_id.name, "name": proposal.name,
                         "url": proposal.url, "where": proposal.target_folder_id.complete_name})
         return records

@@ -60,9 +60,9 @@ READ_TIMEOUT = 5
 USER_AGENT = "Mozilla/5.0 (compatible; Symbifox-Signets/1.0; +https://symbifox.com)"
 
 
-# Les motifs de refus ci-dessous sont des chaînes NUES, stockées en diagnostic (fiche du signet,
-# activité « lien mort ») : aucun catalogue ne les traduit. Ils restent dans la langue qu'ils
-# avaient avant la bascule de la source en anglais, comme les motifs de NotCheckable.
+# Les motifs de refus ci-dessous sont des CLÉS. La note d'un lien les traduit à la lecture
+# (`_refusal_label` de bookmark_links.py : tout motif neuf y prend son texte anglais) ; la note
+# d'une icône, que seule l'administration lit, les garde tels quels.
 class FetchRefused(Exception):
     """Adresse refusée par la garde (non publique, schéma, taille)."""
 

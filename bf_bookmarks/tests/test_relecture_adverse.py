@@ -136,7 +136,7 @@ class TestRelectureAdverse(TransactionCase):
         self.assertIn("&lt;img", note)
         mark = self.env["bf.bookmark"].create(
             {"name": piege, "url": "https://mort.example/", "folder_id": self.croot.id})
-        mark._notify_dead_link("statut 404")
+        mark._notify_dead_link("status:404")
         note = str(mark.sudo().activity_ids.note)
         self.assertNotIn("<img", note)
         self.assertIn("&lt;img", note)

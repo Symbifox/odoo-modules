@@ -24,7 +24,7 @@ SCOPES = [
     ("company", "Company-wide"),
     ("department", "Team (department)"),
     ("project", "Team (project)"),
-    ("personal", "Perso"),
+    ("personal", "Personal"),
 ]
 
 # La cible de chaque portée : le seul champ qui doit être rempli.
@@ -132,7 +132,7 @@ class BookmarkFolder(models.Model):
     # pas égaux : les dossiers sans marque ne se gênent pas.
     _sql_constraints = [
         ("browser_root_uniq", "unique(parent_id, browser_root)",
-         "This Perso already has a folder for that browser root."),
+         "This Personal section already has a folder for that browser root."),
     ]
 
     can_edit = fields.Boolean(string="Editable", compute="_compute_can_edit",
@@ -231,7 +231,7 @@ class BookmarkFolder(models.Model):
             return self.env["hr.department"].browse(vals["department_id"]).name
         if scope == "project" and vals.get("project_id"):
             return self.env["project.project"].browse(vals["project_id"]).name
-        return _("Perso")
+        return _("Personal")
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -385,7 +385,7 @@ class BookmarkFolder(models.Model):
             if folder.scope != "personal" or not parent or parent.parent_id \
                     or parent.scope != "personal" or parent.owner_id != folder.owner_id:
                 raise ValidationError(_(
-                    "A browser root is a top-level folder of the Perso."))
+                    "A browser root is a top-level folder of the Personal section."))
             twins = self.sudo().with_context(active_test=False).search_count([
                 ("id", "!=", folder.id),
                 ("parent_id", "=", parent.id),
@@ -393,7 +393,7 @@ class BookmarkFolder(models.Model):
             ])
             if twins:
                 raise ValidationError(_(
-                    "This Perso already has a folder for that browser root."))
+                    "This Personal section already has a folder for that browser root."))
 
     def _check_single_root(self):
         """Une seule racine par cible. Appelé APRÈS les contrôles d'accès."""

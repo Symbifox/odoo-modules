@@ -1,6 +1,7 @@
 /** @odoo-module **/
 import { Component, onWillStart, useState } from "@odoo/owl";
 import { registry } from "@web/core/registry";
+import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
 import {
     aplatir, chargerSignets, chercher, cibleDeDepot, compter, gestes, nouvelOrdre, rangDeDepot,
@@ -8,12 +9,16 @@ import {
 } from "./bookmarks_data";
 import { BookmarkFolderTree, BookmarkLink } from "./bookmarks_tree";
 
-const PORTEES = {
-    company: "Entreprise",
-    department: "Équipe",
-    project: "Projet",
-    personal: "Perso",
-};
+// Lus à l'affichage, pas au chargement du fichier : la langue de l'usager n'est connue
+// qu'une fois l'interface lancée.
+function portees() {
+    return {
+        company: _t("Company-wide"),
+        department: _t("Team"),
+        project: _t("Project"),
+        personal: _t("Personal"),
+    };
+}
 
 /**
  * La page Signets : accueil du module, et application installable sur un téléphone
@@ -31,7 +36,7 @@ export class BookmarksHome extends Component {
         this.action = useService("action");
         this.notification = useService("notification");
         this.state = useState({ sections: [], favoris: [], recents: [], requete: "" });
-        this.portees = PORTEES;
+        this.portees = portees();
         this.compter = compter;
         this.gestes = gestes(this.orm, () => this.charger(), {
             notification: useService("notification"), action: useService("action") });

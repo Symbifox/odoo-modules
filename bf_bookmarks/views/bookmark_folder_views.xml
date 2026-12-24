@@ -48,7 +48,7 @@
                          l'offre plus, et on dit où taper. -->
                     <div class="alert alert-info" role="status"
                          invisible="parent_id or scope != 'personal'">
-                        This Perso carries only the folders of your browser roots
+                        This Personal section carries only the folders of your browser roots
                         ("Bookmarks bar", "Other bookmarks"…). Add your bookmarks
                         inside one of them: dropped here, they would land in the bookmarks bar.
                     </div>

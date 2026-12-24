@@ -2,6 +2,7 @@
 import { Component, useRef, useState } from "@odoo/owl";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { useDropdownState } from "@web/core/dropdown/dropdown_hooks";
+import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { aplatir, chargerSignets, chercher, gestes, nouvelOrdre, signetsConnus } from "./bookmarks_data";
@@ -91,7 +92,7 @@ export class BookmarksSystray extends Component {
         this.dropdown.close();
         this.action.doAction({
             type: "ir.actions.act_window",
-            name: "Ajouter un signet",
+            name: _t("Add a bookmark"),
             res_model: "bf.bookmark",
             views: [[false, "form"]],
             target: "new",
