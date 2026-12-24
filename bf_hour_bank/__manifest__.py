@@ -4,7 +4,8 @@
     # 18.0.1.17.2: l'enveloppe des courriels échappe ce qu'elle lit sur la société (nom, courriel, téléphone, site, couleurs).
     # 18.0.1.17.3: le site et les liens légaux n'entrent dans les courriels que s'ils sont http(s), les couleurs que si elles sont hexadécimales.
     # 18.0.1.18.1: les courriels (gabarit « Hour bank: report », et l'enveloppe du rapport planifié, de l'assistant et de l'alerte de palier) ne dessinent plus leur propre coquille : bf_onboarding_base.bf_mail_layout les habille. La migration (end-) découpe le gabarit en base, toutes langues ; le catalogue suit.
-    'version': '18.0.1.18.1',
+    # 18.0.1.18.2: l'onglet « À facturer » du classeur liste les heures que les crédits ne couvrent pas encore, les plus anciennes couvertes d'abord (comme l'assistant de facture, brouillons en moins), et non plus celles d'avant la première facture. Le solde cumulatif de chaque ligne et le solde restant de l'en-tête (PDF, portail) sont arrondis à 2 décimales et n'affichent plus « −0,00 ».
+    'version': '18.0.1.18.2',
     'category': 'Services/Project',
     'summary': 'Suivi automatisé des banques d\'heures client',
     'description': """

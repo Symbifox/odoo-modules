@@ -255,6 +255,7 @@ class HourBankClient(models.Model):
             return {
                 'entries': [],
                 'balance': 0.0,
+                'balance_display': 0.0,
                 'summary_by_project': {},
                 'summary_by_month': {},
                 'last_update': fields.Datetime.now(),
@@ -412,7 +413,11 @@ class HourBankClient(models.Model):
             entry = {
                 'date': row['entry_date'],
                 'hours': row['hours'],
-                'cumulative': balance,
+                # Arrondi à l'affichage (2 décimales), et `or 0.0` change le
+                # −0,0 d'un solde qui retombe à −0,0033 h en 0,0 : le PDF et le
+                # portail écrivaient « −0,00 ». Le solde n'est pas
+                # arrondi : les paliers et la facture le lisent tel quel.
+                'cumulative': round(balance, 2) or 0.0,
                 'description': row['description'] or '',
                 'project': project_name or '',
                 'task': row['task_name'] or '',
@@ -432,6 +437,9 @@ class HourBankClient(models.Model):
         return {
             'entries': entries,
             'balance': balance,
+            # Le solde tel qu'on l'AFFICHE (en-tête du PDF et du portail) :
+            # arrondi, sans « −0,00 » rouge au-dessus d'une ligne à « 0,00 ».
+            'balance_display': round(balance, 2) or 0.0,
             'summary_by_project': dict(summary_by_project),
             'summary_by_month': {k: dict(v) for k, v in summary_by_month.items()},
             'last_update': fields.Datetime.now(),
@@ -601,12 +609,20 @@ class HourBankClient(models.Model):
         cols4 = [env._("Date"), env._("Hours"), env._("Description"), env._("Project"), env._("Task")]
         style_header(ws4, cols4)
 
-        # Entries since last credit (invoice)
-        unbilled = []
-        for entry in reversed(data['entries']):
-            if entry['entry_type'] == 'credit':
-                break
-            unbilled.insert(0, entry)
+        # Les heures que les factures validées ne couvrent pas encore, les plus
+        # anciennes couvertes d'abord, comme l'assistant de facture. « Depuis le
+        # dernier crédit » parcourait les entrées dans le mauvais sens et
+        # rendait celles d'avant la PREMIÈRE facture ; même dans le bon sens,
+        # il oubliait le reste d'une facture qui ne couvre qu'une partie.
+        # Une heure couverte en partie n'y figure que pour son reste, en négatif
+        # comme au premier onglet : le total égale le solde quand il est négatif.
+        # Un reste qui s'arrondit à 0,00 h n'en
+        # fait pas une ligne « −0,00 ».
+        unbilled = [
+            dict(entry, hours=-entry['hours'])
+            for entry in self._bf_uncovered_debits(None, data=data)
+            if round(entry['hours'], 2) > 0
+        ]
 
         row = 2
         total_unbilled = 0.0
@@ -624,7 +640,7 @@ class HourBankClient(models.Model):
         # Total row
         ws4.cell(row=row, column=1, value=env._("TOTAL")).font = Font(bold=True)
         ws4.cell(row=row, column=1).border = thin_border
-        total_cell = ws4.cell(row=row, column=2, value=total_unbilled)
+        total_cell = ws4.cell(row=row, column=2, value=round(total_unbilled, 2) or 0.0)
         total_cell.number_format = number_fmt
         total_cell.font = Font(bold=True)
         total_cell.border = thin_border
@@ -764,15 +780,20 @@ class HourBankClient(models.Model):
             self._bf_credit_line_domain(state='draft'),
         )
 
-    def _bf_uncovered_debits(self, date_cutoff, extra_credit=0.0):
-        """Débits non couverts portés jusqu'à `date_cutoff`, du plus ancien au
-        plus récent : [{'date', 'hours', 'project_id', 'project'}].
+    def _bf_uncovered_debits(self, date_cutoff, extra_credit=0.0, data=None):
+        """Débits non couverts portés jusqu'à `date_cutoff` (None : tous), du
+        plus ancien au plus récent : [{'date', 'hours', 'project_id',
+        'project', 'description', 'task'}], `hours` étant le reste non couvert.
 
         Les crédits (factures validées, ajustements positifs, plus
         `extra_credit`, les heures déjà en brouillon) couvrent les débits les
-        plus anciens d'abord ; un débit peut n'être couvert qu'en partie."""
+        plus anciens d'abord ; un débit peut n'être couvert qu'en partie.
+        `data` : le résultat de `_get_report_data()` déjà calculé, s'il y en a
+        un (le classeur)."""
         self.ensure_one()
-        entries = list(reversed(self._get_report_data()['entries']))
+        if data is None:
+            data = self._get_report_data()
+        entries = list(reversed(data['entries']))
         # Une feuille de temps négative (correction) rend des heures au lot dès
         # le départ, comme un crédit : versée au fil de la boucle, elle arrivait
         # après les débits plus anciens qu'elle corrige, déjà déclarés non
@@ -791,12 +812,14 @@ class HourBankClient(models.Model):
             covered = min(max(pool, 0.0), need)
             pool -= covered
             rest = need - covered
-            if rest > 1e-6 and entry['date'] <= date_cutoff:
+            if rest > 1e-6 and (date_cutoff is None or entry['date'] <= date_cutoff):
                 uncovered.append({
                     'date': entry['date'],
                     'hours': rest,
                     'project_id': entry['project_id'],
                     'project': entry['project'],
+                    'description': entry['description'],
+                    'task': entry['task'],
                 })
         return uncovered
 

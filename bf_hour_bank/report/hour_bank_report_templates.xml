@@ -7,7 +7,7 @@
                 <t t-set="brand_company" t-value="doc.company_id or env.company"/><!-- 🔴 env.company est le PREMIER d'allowed_company_ids, pas la société du document : un rapport d'une seconde société sortait aux couleurs de la première dès que les deux sociétés étaient cochées, et un envoi par cron n'a aucun contexte. Patron repris de bf_meeting 18.0.3.56.0. -->
                 <t t-set="data" t-value="doc._get_report_data()"/>
                 <t t-set="entries" t-value="data['entries']"/>
-                <t t-set="balance" t-value="data['balance']"/>
+                <t t-set="balance" t-value="data['balance_display']"/>
                 <t t-set="summary_by_project" t-value="data['summary_by_project']"/>
                 <t t-set="summary_by_month" t-value="data['summary_by_month']"/>
                 <div class="article" style="padding: 0 !important; margin: 0 !important;">

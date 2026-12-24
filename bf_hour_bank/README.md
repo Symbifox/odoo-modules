@@ -8,7 +8,7 @@ An Odoo 18 module for automated tracking of client hour banks.
 - **Automatic balance calculation**: debits (timesheets) + credits (invoices) + manual adjustments
 - **Manual adjustments**: credits or debits outside invoices and timesheets (rebilling, corrections, journal entries)
 - **PDF report**: Symbifox branded, with banner, entry table (credits in green), per-project summary and monthly summary
-- **Excel report**: 4 sheets (Timesheets, Per-project summary, Monthly summary, To be invoiced)
+- **Excel report**: 4 sheets (Timesheets, Per-project summary, Monthly summary, To be invoiced). The "To be invoiced" sheet lists the hours that credits (posted invoices, positive adjustments, corrections) do not cover yet, the oldest covered first, like "Generate the invoice"; unlike the wizard, it does not deduct the hours already in a draft invoice. An hour covered in part only shows its remainder. Its total equals the balance when the balance is negative, and the sheet is empty when it is positive
 - **Email delivery**: a wizard with the PDF and Excel attached, in a Symbifox branded email
 - **Preview**: PDF preview directly from the sending wizard
 - **Automatic sending**: configurable cron (weekly, fortnightly, monthly) sending a branded report to the recipients
@@ -287,6 +287,19 @@ docker exec <container> odoo -d <db> -i bf_hour_bank --stop-after-init --no-http
 ```
 
 ## Changelog
+
+### 18.0.1.18.2
+
+- The « To be invoiced » sheet of the Excel report lists the hours that credits (posted
+  invoices, positive adjustments, corrections) do not cover yet, the oldest covered
+  first, like « Generate the invoice » (which also deducts the hours already in a draft
+  invoice). It used to list the hours logged before the FIRST invoice, so it claimed hours
+  already invoiced as soon as an invoice followed other hours. An hour covered in part
+  only shows its remainder; a remainder that rounds to 0.00 h is left out.
+- The running balance of each line, and the remaining balance at the top of the PDF and
+  of the portal page, are rounded to two decimals: a balance that falls to −0.0033 h
+  reads « 0.00 », no longer « −0.00 » in red. The balance itself is not rounded (the
+  thresholds and the invoice wizard read it as is).
 
 ### 18.0.1.18.1
 

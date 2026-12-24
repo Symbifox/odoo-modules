@@ -168,8 +168,8 @@
                 <div class="col-md-4">
                     <div class="hb-balance-card p-3 rounded">
                         <div class="text-muted small text-uppercase">Remaining balance</div>
-                        <div t-attf-class="fs-2 fw-bold #{'text-success' if data['balance'] &gt;= 0 else 'text-danger'}">
-                            <t t-out="data['balance']" t-options="{'widget': 'float', 'precision': 2}"/> h
+                        <div t-attf-class="fs-2 fw-bold #{'text-success' if data['balance_display'] &gt;= 0 else 'text-danger'}">
+                            <t t-out="data['balance_display']" t-options="{'widget': 'float', 'precision': 2}"/> h
                         </div>
                     </div>
                 </div>
