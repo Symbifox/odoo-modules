@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Each event wears the color of the calendar it lives in.
+     Sequence 90: after the held slots (5) and the work blocks (6), which keep
+     their own color, and before the old Nextcloud calendar (100), which
+     painted events with a calendar they had left. Editable, never rewritten. -->
+<odoo noupdate="1">
+    <record id="bf_color_rule_dav_calendar" model="bf.color.rule">
+        <field name="name">Events by calendar (apps)</field>
+        <field name="sequence">90</field>
+        <field name="company_id" eval="False"/>
+        <field name="model_id" ref="calendar.model_calendar_event"/>
+        <field name="field_id" ref="bf_dav_server.field_calendar_event__bf_dav_calendar_id"/>
+        <field name="only_listed" eval="False"/>
+    </record>
+</odoo>

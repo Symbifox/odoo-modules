@@ -1,0 +1,93 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_dav_server_color
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0-20261124\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-25 04:38+0000\n"
+"PO-Revision-Date: 2026-12-25 04:38+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: bf_dav_server_color
+#: model:ir.model,name:bf_dav_server_color.model_bf_dav_calendar
+msgid "CalDAV calendar"
+msgstr ""
+
+#. module: bf_dav_server_color
+#: model:ir.model,name:bf_dav_server_color.model_calendar_event
+msgid "Calendar Event"
+msgstr ""
+
+#. module: bf_dav_server_color
+#: model:ir.model.fields,help:bf_dav_server_color.field_bf_dav_calendar__color_resolved_index
+#: model:ir.model.fields,help:bf_dav_server_color.field_calendar_event__color_resolved_index
+msgid "Closest Odoo palette index, for views that only understand 0-11."
+msgstr ""
+
+#. module: bf_dav_server_color
+#: model_terms:ir.ui.view,arch_db:bf_dav_server_color.view_bf_dav_calendar_form_color
+#: model_terms:ir.ui.view,arch_db:bf_dav_server_color.view_bf_dav_calendar_list_color
+msgid "Color"
+msgstr ""
+
+#. module: bf_dav_server_color
+#: model:ir.model.fields,field_description:bf_dav_server_color.field_bf_dav_calendar__color_source
+#: model:ir.model.fields,field_description:bf_dav_server_color.field_calendar_event__color_source
+msgid "Color Source"
+msgstr ""
+
+#. module: bf_dav_server_color
+#: model:ir.model.fields,help:bf_dav_server_color.field_bf_dav_calendar__color_hex
+#: model:ir.model.fields,help:bf_dav_server_color.field_calendar_event__color_hex
+msgid "Color of the record for everyone (hex)."
+msgstr ""
+
+#. module: bf_dav_server_color
+#: model:ir.model.fields,help:bf_dav_server_color.field_bf_dav_calendar__color_resolved
+#: model:ir.model.fields,help:bf_dav_server_color.field_calendar_event__color_resolved
+msgid ""
+"Color shown to the current user, after personal, company and automatic "
+"rules."
+msgstr ""
+
+#. module: bf_dav_server_color
+#: model:ir.model.fields,field_description:bf_dav_server_color.field_bf_dav_calendar__color_resolved
+#: model:ir.model.fields,field_description:bf_dav_server_color.field_calendar_event__color_resolved
+msgid "Displayed color"
+msgstr ""
+
+#. module: bf_dav_server_color
+#: model:ir.model.fields,field_description:bf_dav_server_color.field_bf_dav_calendar__color_resolved_index
+#: model:ir.model.fields,field_description:bf_dav_server_color.field_calendar_event__color_resolved_index
+msgid "Displayed color (Odoo palette)"
+msgstr ""
+
+#. module: bf_dav_server_color
+#: model:bf.color.rule,name:bf_dav_server_color.bf_color_rule_dav_calendar
+msgid "Events by calendar (apps)"
+msgstr ""
+
+#. module: bf_dav_server_color
+#: model:ir.model.fields,field_description:bf_dav_server_color.field_bf_dav_calendar__color_hex
+#: model:ir.model.fields,field_description:bf_dav_server_color.field_calendar_event__color_hex
+msgid "Own color"
+msgstr ""
+
+#. module: bf_dav_server_color
+#: model:ir.model.fields,field_description:bf_dav_server_color.field_bf_dav_calendar__color_text
+#: model:ir.model.fields,field_description:bf_dav_server_color.field_calendar_event__color_text
+msgid "Text color"
+msgstr ""
+
+#. module: bf_dav_server_color
+#: model_terms:ir.ui.view,arch_db:bf_dav_server_color.view_bf_dav_calendar_form_color
+msgid ""
+"The color of this calendar and of its events, in Odoo and in calendar apps."
+msgstr ""

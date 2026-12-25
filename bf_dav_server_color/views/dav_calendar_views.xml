@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- One color control. The palette index follows the hex. -->
+    <record id="view_bf_dav_calendar_form_color" model="ir.ui.view">
+        <field name="name">bf.dav.calendar.form.color</field>
+        <field name="model">bf.dav.calendar</field>
+        <field name="inherit_id" ref="bf_dav_server.view_bf_dav_calendar_form"/>
+        <field name="arch" type="xml">
+            <field name="color" position="attributes">
+                <attribute name="string">Color</attribute>
+                <attribute name="help">The color of this calendar and of its events, in Odoo and in calendar apps.</attribute>
+            </field>
+            <field name="odoo_color" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </field>
+        </field>
+    </record>
+    <record id="view_bf_dav_calendar_list_color" model="ir.ui.view">
+        <field name="name">bf.dav.calendar.list.color</field>
+        <field name="model">bf.dav.calendar</field>
+        <field name="inherit_id" ref="bf_dav_server.view_bf_dav_calendar_list"/>
+        <field name="arch" type="xml">
+            <field name="color" position="attributes">
+                <attribute name="string">Color</attribute>
+            </field>
+            <field name="odoo_color" position="attributes">
+                <attribute name="column_invisible">1</attribute>
+            </field>
+        </field>
+    </record>
+    <!-- The grid reads the resolved color (bf_color): the calendar's own hex. -->
+    <record id="view_calendar_event_calendar_dav_color" model="ir.ui.view">
+        <field name="name">calendar.event.calendar.dav.color</field>
+        <field name="model">calendar.event</field>
+        <field name="inherit_id" ref="calendar.view_calendar_event_calendar"/>
+        <field name="arch" type="xml">
+            <xpath expr="//calendar" position="inside">
+                <field name="color_resolved" invisible="1"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
