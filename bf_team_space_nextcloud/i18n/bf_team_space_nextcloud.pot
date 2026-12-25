@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 18.0-20261124\n"
+"Project-Id-Version: bf_team_space_nextcloud 18.0.1.0.1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-24 23:35+0000\n"
 "PO-Revision-Date: 2026-12-24 23:35+0000\n"
@@ -78,4 +78,16 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/bf_team_space_nextcloud/static/src/thread_actions.js:0
 msgid "This team's folder cannot be opened."
+msgstr ""
+
+#. module: bf_team_space_nextcloud
+#: model:ir.module.module,shortdesc:base.module_bf_team_space_nextcloud
+msgid "Symbifox — Team Spaces: Nextcloud Folder"
+msgstr ""
+
+#. module: bf_team_space_nextcloud
+#: model:ir.module.module,summary:base.module_bf_team_space_nextcloud
+msgid ""
+"Team folder button in a team channel: the project's Nextcloud folder, or the"
+" one set on the department, opened in the file panel"
 msgstr ""
