@@ -7,7 +7,7 @@ Custom Odoo 18 Community Edition modules developed by [Les services de consultat
 Every module in this repository ships its full source. What differs is what you
 may do with it, and there are three regimes.
 
-**126 modules are LGPL-3.** Use them, modify them, redistribute them, build a
+**127 modules are LGPL-3.** Use them, modify them, redistribute them, build a
 product on them. Nothing is asked in return. These are the single-purpose
 modules — the UI fixes, the shared helpers, the Nextcloud integrations, the
 productivity pack. They are free because they are more useful to us being
@@ -118,7 +118,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_babillard` | Babillard | 18.0.1.9.0 | BUSL-1.1 | Announcements with an audience, an expiry date and named read receipts, with a confidential reporting path |
 | `bf_babillard_appointment_poll` | Noticeboard: availability poll | 18.0.1.0.2 | BUSL-1.1 | An editor announces on the feed that a date poll is looking for answers |
 | `bf_babillard_celebrations` | Babillard : célébrations | 18.0.1.1.0 | BUSL-1.1 | A delivered group greeting card appears on the noticeboard |
-| `bf_babillard_discuss` | Noticeboard: Discuss Announcements | 18.0.1.0.0 | BUSL-1.1 | A noticeboard post is announced in the Discuss channel of its audience |
+| `bf_babillard_discuss` | Noticeboard: Discuss Announcements | 18.0.1.0.1 | BUSL-1.1 | A noticeboard post is announced in the Discuss channel of its audience |
 | `bf_babillard_event` | Babillard : événements | 18.0.1.1.0 | BUSL-1.1 | Upcoming events appear on the noticeboard and follow their changes |
 | `bf_babillard_gamification` | Babillard : reconnaissance | 18.0.1.1.0 | BUSL-1.1 | A badge given by a colleague appears on the noticeboard |
 | `bf_babillard_home` | Babillard : accueil | 18.0.1.0.3 | BUSL-1.1 | What you still have to read, on the dashboard |
@@ -150,7 +150,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_calendar_block_appointment` | BF Calendar Work Blocks - Online Booking | 18.0.1.0.2 | LGPL-3 | Meeting slots booked in your calendar open online booking times, on top of your working hours. |
 | `bf_calendar_block_meeting` | BF Calendar Work Blocks - Meetings | 18.0.1.0.0 | LGPL-3 | Work blocks (focus, production, meeting slot, catch-up) need neither an agenda nor minutes, and stay off the meetings dashboard. |
 | `bf_calendar_hold` | BF Calendar Held Slots | 18.0.1.1.4 | LGPL-3 | Hold several candidate slots for a meeting that has to move, see them on the meeting and in their own colour, and move the meeting to the one that is chosen: the others are released. |
-| `bf_calendar_invite` | BF Calendar — usable invitations | 18.0.7.6.2 | LGPL-3 | Branded calendar invitations written in the guests' language, carrying the .ics and a link to the attendee's invitation page, plus a prefilled SMS body. |
+| `bf_calendar_invite` | BF Calendar — usable invitations | 18.0.7.7.0 | LGPL-3 | Branded calendar invitations written in the guests' language, carrying the .ics and a link to the attendee's invitation page, plus a prefilled SMS body. |
 | `bf_calendar_mobile` | Symbifox — Agenda mobile | 18.0.3.11.0 | LGPL-3 | Calendar, deadlines and activities for a mobile client, carrying what CalDAV cannot: the meeting agenda, the minutes, the RSVP, the two reminder gestures and the desktop meeting gestures (cancel, notify, POKE, duplicate, trash) |
 | `bf_calendar_nc_talk` | BF Calendar — Nextcloud Talk button | 18.0.1.3.0 | LGPL-3 | Adds a '+ Nextcloud Talk' button next to '+ Odoo meeting' on calendar events. Creates a public Talk conversation via the Spreed OCS API and writes the room URL into videocall_location. |
 | `bf_calendar_share` | BF Calendar Sharing | 18.0.1.2.0 | LGPL-3 | Choose what each colleague sees of your calendar: availability only, titles and locations, all details, or the right to edit. |
@@ -212,7 +212,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_default_all_companies` | BF Default All Companies | 18.0.1.0.0 | LGPL-3 | Pre-selects every allowed company in the multi-company switcher on first login |
 | `bf_desktop_pairing` | Symbifox Desktop Pairing | 18.0.1.0.0 | LGPL-3 | Device pairing for Blue Fox OS desktop widgets |
 | `bf_devices` | Symbifox Appareils | 18.0.1.3.0 | BUSL-1.1 | Every device paired to a person, across modules, on one portal page, and the gesture that revokes them all |
-| `bf_discuss_mobile` | Symbifox — Mobile Discussions | 18.0.1.3.0 | LGPL-3 | Colleague conversations (Discuss) in Symbifox Mobile, with push notifications to the phone |
+| `bf_discuss_mobile` | Symbifox — Mobile Discussions | 18.0.1.3.1 | LGPL-3 | Colleague conversations (Discuss) in Symbifox Mobile, with push notifications to the phone |
 | `bf_document_approval` | Documents — Approbation à plusieurs | 18.0.1.3.2 | BUSL-1.1 | A policy is published only once everyone who had to weigh in has done so, and its distribution follows the RACI recorded in the knowledge matrix |
 | `bf_document_export` | Policies & Procedures Export | 18.0.1.1.5 | BUSL-1.1 | Reproduce the policy and procedure registry as a folder tree: ZIP export with best-practice templates, classification plans, master list and manifest |
 | `bf_document_export_nextcloud` | Policies & Procedures Export - Nextcloud | 18.0.1.2.2 | BUSL-1.1 | Deposit the exported registry in a Nextcloud folder (only what changed, never overwriting, never deleting) and read the Nextcloud files behind external documents |
@@ -255,7 +255,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_expense_ocr` | Lecture des reçus | 18.0.2.2.0 | BUSL-1.1 | Photograph a meal receipt and let the extraction fill in the total, the taxes and the tip — read on the tenant's own Claude subscription, and nothing is pre-filled unless the receipt's own arithmetic balances |
 | `bf_expense_tip` | Pourboire | 18.0.1.1.0 | BUSL-1.1 | The tip on a meal receipt, entered on the expense that carries it and removed from the tax base, so input tax credits are not overstated |
 | `bf_expense_trip` | Business Trips | 18.0.1.0.2 | BUSL-1.1 | A business trip gathers its receipts, its meal allowances, its mileage and its hotel folio into one expense report, and an assistant can prepare it |
-| `bf_federation` | Fédération | 18.0.1.6.0 | LGPL-3 | Federate two Odoo/Symbifox instances: share an object with the other side, messages and attachments following. The core carries tasks; satellites add deliverables, agendas, process maps and a Discuss channel |
+| `bf_federation` | Fédération | 18.0.1.6.1 | LGPL-3 | Federate two Odoo/Symbifox instances: share an object with the other side, messages and attachments following. The core carries tasks; satellites add deliverables, agendas, process maps and a Discuss channel |
 | `bf_federation_discuss` | Fédération : canal de discussion | 18.0.1.1.2 | BUSL-1.1 | Un canal Discuss par objet fédéré, adossé au chatter qui fait foi |
 | `bf_federation_document` | Fédération : livrables remis | 18.0.1.2.3 | BUSL-1.1 | Remettre un document à un pair fédéré, daté et versionné, et savoir qu'il l'a lu |
 | `bf_federation_gantt` | Fédération : échéanciers | 18.0.1.0.2 | BUSL-1.1 | L'échéancier d'un chantier commun vit chez les deux firmes, et une date déplacée l'est des deux côtés |
@@ -299,7 +299,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_household_family_health` | Household Family: Healthy Fox | 18.0.1.2.0 | LGPL-3 | A child of the household is one record, in the family and in Healthy Fox |
 | `bf_impersonate` | Impersonate a User | 18.0.1.1.2 | LGPL-3 | See Symbifox as one of your users, read-only by default, with a reason, a time limit, a notice to the person and a journal no access right can rewrite |
 | `bf_impersonate_privacy` | Incarnation — pont Vie privée (Loi 25) | 18.0.1.0.0 | BUSL-1.1 | Finalité, calendrier de conservation et purge du journal des incarnations, avec inscription au registre de destruction |
-| `bf_insurance` | Insurance coverage | 18.0.1.2.1 | BUSL-1.1 | The company's insurance policies and bonds with their expiry, renewal reminders, retroactive-date gaps, endorsements and claims, checked against what its line of business usually requires |
+| `bf_insurance` | Insurance coverage | 18.0.1.2.2 | BUSL-1.1 | The company's insurance policies and bonds with their expiry, renewal reminders, retroactive-date gaps, endorsements and claims, checked against what its line of business usually requires |
 | `bf_insurance_agreement` | Insurance coverage: service agreements | 18.0.1.0.1 | BUSL-1.1 | The insurance a service agreement requires, compared with the company's policies in force, and the certificate to give the client |
 | `bf_insurance_document_request` | Insurance coverage: document requests | 18.0.1.0.1 | BUSL-1.1 | Ask a partner for its certificate of insurance through a document request, and get a reminder to record it once received |
 | `bf_insurance_fleet` | Insurance coverage: fleet | 18.0.1.0.1 | BUSL-1.1 | Which automobile policy covers each vehicle, and the vehicles on the road that none covers |
@@ -402,7 +402,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_property_access_expedibox` | Immeubles : boîte à colis Expedibox | 18.0.1.0.1 | BUSL-1.1 | A resident is signed up with the Expedibox parcel locker on arrival and taken off it once their departure is confirmed, with nothing retyped |
 | `bf_property_access_portal` | Immeubles : mes accès au portail | 18.0.1.1.3 | BUSL-1.1 | Residents see on the portal the doors they can open, with which credential, and can give a visitor temporary access to the common doors |
 | `bf_property_access_privacy` | Immeubles : accès et vie privée (Loi 25) | 18.0.1.0.4 | BUSL-1.1 | Access control in the Québec Act 25 processing register, declared versus applied retention, and a prefilled privacy impact assessment template |
-| `bf_property_camera` | Immeubles : caméras | 18.0.1.1.0 | BUSL-1.1 | A Québec Act 25 register for each building camera: what it films and what it leaves out, the sign, retention, who may view the footage and who did, and access requests from the people filmed. No footage ever passes through Odoo |
+| `bf_property_camera` | Immeubles : caméras | 18.0.1.1.2 | BUSL-1.1 | A Québec Act 25 register for each building camera: what it films and what it leaves out, the sign, retention, who may view the footage and who did, and access requests from the people filmed. No footage ever passes through Odoo |
 | `bf_property_camera_privacy` | Immeubles : caméras et vie privée (Loi 25) | 18.0.1.1.0 | BUSL-1.1 | Video surveillance in the Québec Act 25 processing register, with its notice and retention, and the declared period compared with each camera's own |
 | `bf_property_core` | Immeubles : socle | 18.0.2.10.2 | BUSL-1.1 | The neutral foundation: organisations, buildings, dwellings and occupants, for divided co-ownership and residential rental alike |
 | `bf_property_cx` | Copropriété : satisfaction des occupants | 18.0.1.4.0 | BUSL-1.1 | Ask the occupant how their maintenance request went, once it is closed |
@@ -523,9 +523,9 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_task_deadline_kanban` | BF Task Deadline Kanban | 18.0.1.0.0 | LGPL-3 | Drag a task to another date column of the kanban to move its deadline |
 | `bf_task_unblock_notify` | BF Notification de déblocage de tâche | 18.0.2.0.3 | LGPL-3 | Notifies assignees when their task becomes unblocked |
 | `bf_task_waiting_states` | Task Waiting States | 18.0.1.1.0 | LGPL-3 | Add Waiting on Client / Waiting on External task states (French: Attente - Client / Externe) |
-| `bf_team_space` | Symbifox — Team Spaces | 18.0.1.1.2 | BUSL-1.1 | Members-only Discuss channels kept up to date for every department and every project |
-| `bf_team_space_nextcloud` | Symbifox — Team Spaces: Nextcloud Folder | 18.0.1.0.0 | BUSL-1.1 | Team folder button in a team channel: the project's Nextcloud folder, or the one set on the department, opened in the file panel |
-| `bf_team_space_talk` | Symbifox — Team Spaces: Talk Call | 18.0.1.0.0 | BUSL-1.1 | Team call button in a team channel: a fresh Nextcloud Talk room, its link posted in the channel |
+| `bf_team_space` | Symbifox — Team Spaces | 18.0.1.1.3 | BUSL-1.1 | Members-only Discuss channels kept up to date for every department and every project |
+| `bf_team_space_nextcloud` | Symbifox — Team Spaces: Nextcloud Folder | 18.0.1.0.1 | BUSL-1.1 | Team folder button in a team channel: the project's Nextcloud folder, or the one set on the department, opened in the file panel |
+| `bf_team_space_talk` | Symbifox — Team Spaces: Talk Call | 18.0.1.0.1 | BUSL-1.1 | Team call button in a team channel: a fresh Nextcloud Talk room, its link posted in the channel |
 | `bf_time_of_day` | BF Time of Day | 18.0.1.5.2 | LGPL-3 | Time-of-day slots (Morning / Noon / End of day / Off hours) for tasks and activities, with per-user overrides |
 | `bf_timesheet_timer` | BF Timer - Feuilles de temps | 18.0.1.15.0 | LGPL-3 | Global timesheet timer with multi-timer support and an OWL UI |
 | `bf_timesheet_timer_mobile` | Chronomètre : application Android | 18.0.1.3.2 | BUSL-1.1 | API for the Symbifox Chronomètre Android app: PKCE device pairing and timer gestures, stop and log in one request |
@@ -540,13 +540,11 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_training_sign` | Registre de formation : accusé signé par module | 18.0.1.0.1 | BUSL-1.1 | Lire une politique et le confirmer par écrit devient une ligne du registre, datée et rattachée à la version lue |
 | `bf_training_slides` | Registre de formation : raccord eLearning | 18.0.1.0.4 | BUSL-1.1 | Une activité du registre adossée à un cours en ligne : la vraie date, les heures, et la dérive du contenu qui se voit |
 | `bf_universal_search` | BF Recherche universelle | 18.0.2.4.0 | LGPL-3 | Cross-module search through the command palette |
-| `bf_waiting_room` | Salle d'attente | 18.0.1.5.1 | BUSL-1.1 | A waiting room screen that shows the expected wait when it knows it and stays silent when it does not: QR tickets, calls to a station, videos, sound and games between videos |
+| `bf_waiting_room` | Salle d'attente | 18.0.1.5.2 | BUSL-1.1 | A waiting room screen that shows the expected wait when it knows it and stays silent when it does not: QR tickets, calls to a station, videos, sound and games between videos |
 | `bf_waiting_room_survey` | Salle d'attente : Sondages | 18.0.1.2.1 | BUSL-1.1 | Plays a quiz drawn from a survey on the waiting room screen, answered from tickets in rooms with self check-in, with a 250-question FR/EN bank and anonymous results |
 | `bf_warm_start` | Warm Start | 18.0.1.0.0 | LGPL-3 | Load web client translations once, before the workers fork, so the first page after a restart is fast |
-| `bf_wheel` | Roue de fortune | 18.0.1.3.0 | BUSL-1.1 | A projected wheel that draws at random, among its segments or the people who scanned its QR code, and the register of what it drew |
-| `bf_wheel_membership_assembly` | Roue de fortune : la présence à une assemblée | 18.0.1.0.0 | BUSL-1.1 | A member who scans the wheel's QR code is also marked present at the assembly |
-| `bf_zoho_import` | Zoho import | 18.0.1.0.0 | BUSL-1.1 | Bring a Zoho CRM backup into Odoo: companies, contacts, leads, deals, products, meetings and their history, with a preview before anything is written |
-| `bf_zoho_import_books` | Zoho Books import | 18.0.1.0.0 | BUSL-1.1 | Bring a Zoho Books backup into Odoo: chart of accounts, contacts, items, invoices, credit notes, bills, payments, expenses and journal entries, as drafts |
+| `bf_wheel` | Roue de fortune | 18.0.1.3.1 | BUSL-1.1 | A projected wheel that draws at random, among its segments or the people who scanned its QR code, and the register of what it drew |
+| `bf_wheel_membership_assembly` | Roue de fortune : la présence à une assemblée | 18.0.1.0.1 | BUSL-1.1 | A member who scans the wheel's QR code is also marked present at the assembly |
 | `bf_wheel_survey` | Roue de fortune : les participants d'une séance | 18.0.1.1.1 | BUSL-1.1 | The wheel draws among the people who joined the live session, or among the answers to one question |
 | `bf_work_category` | BF Work Category | 18.0.1.0.3 | LGPL-3 | Work categories on project labels, resolved and stored on projects, tasks and every bridged record, so work can be filtered, grouped and exported by category |
 | `bf_work_category_claude_chat` | BF Work Category - Gen | 18.0.1.0.1 | BUSL-1.1 | Work category on Gen conversations, from the record they are attached to |
@@ -566,10 +564,12 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_work_hours_timer` | BF Working Hours - Timer | 18.0.1.0.1 | LGPL-3 | Timer segments count as traces of working time, start and end kept |
 | `bf_work_hours_timesheet` | BF Working Hours - Timesheets | 18.0.1.1.0 | LGPL-3 | Entered timesheet hours beside the reconstructed hours: two numbers, never one replacing the other |
 | `bf_zerotouch_install` | Symbifox — Blue Fox OS Zero-Touch Install | 18.0.4.2.0 | BUSL-1.1 | The kickstart a Blue Fox OS installer fetches from its boot menu, rendered from the company's policy, with an OIDC device flow approved on a second device |
+| `bf_zoho_import` | Zoho import | 18.0.1.0.0 | BUSL-1.1 | Bring a Zoho CRM backup into Odoo: companies, contacts, leads, deals, products, meetings and their history, with a preview before anything is written |
+| `bf_zoho_import_books` | Zoho Books import | 18.0.1.0.0 | BUSL-1.1 | Bring a Zoho Books backup into Odoo: chart of accounts, contacts, items, invoices, credit notes, bills, payments, expenses and journal entries, as drafts |
 | `bluefox_branding` | Symbifox Branding | 18.0.3.36.0 | BUSL-1.1 | Per-company brand color + email layout overrides driven by the company brand fields of `bf_onboarding_base` (CSS variables injected via QWeb layout — no SCSS recompile) |
 | `bluefox_branding_contract` | Branding: Contract Emails | 18.0.1.0.0 | AGPL-3 | Rebrands the two contract emails (contract sent, contract changed) of the OCA contract module |
 | `bluefox_branding_helpdesk` | Branding: Helpdesk Emails | 18.0.1.0.0 | AGPL-3 | Rebrands the three ticket emails (assignment, stage change, closing) of the OCA helpdesk_mgmt module |
-| `calendar_nextcloud_sync` | Calendar Nextcloud Sync | 18.0.2.32.0 | LGPL-3 | Bidirectional calendar synchronization between Odoo and Nextcloud over CalDAV, and Google Calendar (API v3/OAuth2) |
+| `calendar_nextcloud_sync` | Calendar Nextcloud Sync | 18.0.2.33.0 | LGPL-3 | Bidirectional calendar synchronization between Odoo and Nextcloud over CalDAV, and Google Calendar (API v3/OAuth2) |
 | `contacts_nextcloud_sync` | Contacts Nextcloud Sync | 18.0.1.3.0 | LGPL-3 | Sync Odoo contacts with a Nextcloud address book via CardDAV |
 | `daily_todo_digest` | Daily To-Do Digest | 18.0.3.0.0 | LGPL-3 | Daily email digest with activities, overdue tasks, and a week-ahead view |
 | `hosting_management` | Gestion d'hébergement | 18.0.2.71.0 | BUSL-1.1 | Manage hosting services, client computer parks (endpoints, BitLocker, Action1 sync) and software license pools |
@@ -632,12 +632,12 @@ Three regimes — see [Licensing](#licensing) above for the details, and the
 `License` column of the table for the module you care about. The `LICENSE`
 file inside each module governs and carries its exact parameters.
 
-- **353 modules: BUSL-1.1.** Production use for your own internal business
+- **359 modules: BUSL-1.1.** Production use for your own internal business
   operations is permitted; providing them as a product or service to third
   parties requires an agreement. Each version converts to
   **LGPL-3.0-or-later two years after its release** (four years until
   2026-12-16, when every published version was brought forward).
-- **125 modules: LGPL-3.** Use, modify and redistribute them freely. The
+- **127 modules: LGPL-3.** Use, modify and redistribute them freely. The
   repository-root [`LICENSE`](LICENSE) carries the LGPL-3 text.
 - **14 modules: AGPL-3**, inherited rather than chosen: they extend Odoo
   Community Association code that is itself AGPL-3. Five are the fundraising
