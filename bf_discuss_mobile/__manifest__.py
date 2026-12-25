@@ -3,7 +3,9 @@
     "name": "Symbifox — Mobile Discussions",
     "summary": "Colleague conversations (Discuss) in Symbifox Mobile, "
                "with push notifications to the phone",
-    "version": "18.0.1.3.0",
+    # 18.0.1.3.1: fr_CA.po translates the module's name and summary in Apps
+    #   (ir.module.module, identifier base.module_bf_discuss_mobile).
+    "version": "18.0.1.3.1",
     "category": "Productivity/Discuss",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",

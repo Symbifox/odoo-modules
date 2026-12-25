@@ -149,6 +149,7 @@ The module is written in English and ships a French (`fr_CA`) catalogue.
 
 ## Changelog
 
+* 18.0.1.3.1: the module's name and summary in Apps are translated in the French catalogue.
 * 18.0.1.3.0: first public release. Serves the channels the person is a member
   of (list, thread, push; Mobile 3.38.0 or later), "mentions only" by default
   for a channel.
