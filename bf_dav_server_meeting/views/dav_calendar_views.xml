@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_bf_dav_calendar_form_meeting" model="ir.ui.view">
+        <field name="name">bf.dav.calendar.form.meeting</field>
+        <field name="model">bf.dav.calendar</field>
+        <field name="inherit_id" ref="bf_dav_server.view_bf_dav_calendar_form"/>
+        <field name="arch" type="xml">
+            <field name="is_default" position="after">
+                <field name="bf_meeting_followup" widget="boolean_toggle"/>
+            </field>
+        </field>
+    </record>
+    <record id="view_bf_dav_calendar_list_meeting" model="ir.ui.view">
+        <field name="name">bf.dav.calendar.list.meeting</field>
+        <field name="model">bf.dav.calendar</field>
+        <field name="inherit_id" ref="bf_dav_server.view_bf_dav_calendar_list"/>
+        <field name="arch" type="xml">
+            <field name="is_default" position="after">
+                <field name="bf_meeting_followup" widget="boolean_toggle"/>
+            </field>
+        </field>
+    </record>
+</odoo>

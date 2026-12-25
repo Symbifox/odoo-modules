@@ -1,0 +1,44 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_dav_server_meeting
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0-20261124\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-25 04:38+0000\n"
+"PO-Revision-Date: 2026-12-25 04:38+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: fr_CA\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: bf_dav_server_meeting
+#: model:ir.model.fields,field_description:bf_dav_server_meeting.field_bf_dav_calendar__bf_meeting_followup
+msgid "Agenda and minutes"
+msgstr "Ordre du jour et compte rendu"
+
+#. module: bf_dav_server_meeting
+#: model:ir.model,name:bf_dav_server_meeting.model_bf_dav_calendar
+msgid "CalDAV calendar"
+msgstr "Agenda CalDAV"
+
+#. module: bf_dav_server_meeting
+#: model:ir.model,name:bf_dav_server_meeting.model_calendar_event
+msgid "Calendar Event"
+msgstr "Événement du calendrier"
+
+#. module: bf_dav_server_meeting
+#: model:ir.model.fields,help:bf_dav_server_meeting.field_bf_dav_calendar__bf_meeting_followup
+msgid ""
+"Off: the events of this calendar ask for neither an agenda nor minutes, and "
+"stay off the meetings dashboard. Turning it off exempts the events already "
+"there; turning it on again takes no exemption back."
+msgstr ""
+"Désactivé : les événements de cet agenda ne demandent ni ordre du jour ni "
+"compte rendu, et restent hors du tableau de bord des rencontres. Le "
+"désactiver dispense les événements déjà présents ; le réactiver ne retire "
+"aucune dispense."
