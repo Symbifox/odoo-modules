@@ -1,0 +1,166 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_discuss_mobile
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0-20260817\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-09-27 11:09+0000\n"
+"PO-Revision-Date: 2026-09-27 11:09+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: bf_discuss_mobile
+#. odoo-python
+#: code:addons/bf_discuss_mobile/models/discuss_channel.py:0
+msgid "Choose at least one colleague."
+msgstr "Choisissez au moins un collègue."
+
+#. module: bf_discuss_mobile
+#: model:ir.model.fields,field_description:bf_discuss_mobile.field_bf_discuss_mobile_receipt__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: bf_discuss_mobile
+#: model:ir.model.fields,field_description:bf_discuss_mobile.field_bf_discuss_mobile_receipt__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: bf_discuss_mobile
+#: model:ir.model.fields,field_description:bf_discuss_mobile.field_bf_discuss_mobile_receipt__client_uuid
+msgid "Device identifier"
+msgstr "Identifiant de l'appareil"
+
+#. module: bf_discuss_mobile
+#: model:ir.model.fields,field_description:bf_discuss_mobile.field_bf_discuss_mobile_receipt__display_name
+msgid "Display Name"
+msgstr "Nom affiché"
+
+#. module: bf_discuss_mobile
+#: model:ir.model.fields,field_description:bf_discuss_mobile.field_bf_discuss_mobile_receipt__id
+msgid "ID"
+msgstr "ID"
+
+#. module: bf_discuss_mobile
+#. odoo-python
+#: code:addons/bf_discuss_mobile/models/discuss_channel.py:0
+msgid "Invalid action."
+msgstr "Action invalide."
+
+#. module: bf_discuss_mobile
+#. odoo-python
+#: code:addons/bf_discuss_mobile/models/discuss_channel.py:0
+msgid "Invalid attachment."
+msgstr "Pièce jointe invalide."
+
+#. module: bf_discuss_mobile
+#. odoo-python
+#: code:addons/bf_discuss_mobile/models/discuss_channel.py:0
+msgid "Invalid attachments."
+msgstr "Pièces jointes invalides."
+
+#. module: bf_discuss_mobile
+#. odoo-python
+#: code:addons/bf_discuss_mobile/models/discuss_channel.py:0
+msgid "Invalid colleague."
+msgstr "Collègue invalide."
+
+#. module: bf_discuss_mobile
+#. odoo-python
+#: code:addons/bf_discuss_mobile/models/discuss_channel.py:0
+msgid "Invalid conversation."
+msgstr "Conversation invalide."
+
+#. module: bf_discuss_mobile
+#. odoo-python
+#: code:addons/bf_discuss_mobile/models/discuss_channel.py:0
+msgid "Invalid cursor."
+msgstr "Curseur invalide."
+
+#. module: bf_discuss_mobile
+#. odoo-python
+#: code:addons/bf_discuss_mobile/models/discuss_channel.py:0
+msgid "Invalid message."
+msgstr "Message invalide."
+
+#. module: bf_discuss_mobile
+#. odoo-python
+#: code:addons/bf_discuss_mobile/models/discuss_channel.py:0
+msgid "Invalid reaction."
+msgstr "Réaction invalide."
+
+#. module: bf_discuss_mobile
+#: model:ir.model.fields,help:bf_discuss_mobile.field_bf_discuss_mobile_receipt__response
+msgid "JSON body returned the first time, returned again on replay."
+msgstr "Corps JSON rendu la première fois, rendu de nouveau au rejeu."
+
+#. module: bf_discuss_mobile
+#: model:ir.model.fields,field_description:bf_discuss_mobile.field_bf_discuss_mobile_receipt__write_uid
+msgid "Last Updated by"
+msgstr "Dernière modification par"
+
+#. module: bf_discuss_mobile
+#: model:ir.model.fields,field_description:bf_discuss_mobile.field_bf_discuss_mobile_receipt__write_date
+msgid "Last Updated on"
+msgstr "Dernière modification le"
+
+#. module: bf_discuss_mobile
+#: model:ir.model,name:bf_discuss_mobile.model_bf_discuss_mobile_receipt
+msgid "Mobile idempotency receipt (discuss)"
+msgstr "Accusé d'idempotence mobile (discussions)"
+
+#. module: bf_discuss_mobile
+#. odoo-python
+#: code:addons/bf_discuss_mobile/models/discuss_channel.py:0
+msgid "Only active colleagues can be added."
+msgstr "Seuls des collègues actifs peuvent être ajoutés."
+
+#. module: bf_discuss_mobile
+#: model:ir.model.fields,field_description:bf_discuss_mobile.field_bf_discuss_mobile_receipt__response
+msgid "Response"
+msgstr "Réponse"
+
+#. module: bf_discuss_mobile
+#: model:ir.model.fields,field_description:bf_discuss_mobile.field_bf_discuss_mobile_receipt__route
+msgid "Route"
+msgstr "Route"
+
+#. module: bf_discuss_mobile
+#. odoo-python
+#: code:addons/bf_discuss_mobile/models/discuss_channel.py:0
+msgid "The message is empty."
+msgstr "Le message est vide."
+
+#. module: bf_discuss_mobile
+#. odoo-python
+#: code:addons/bf_discuss_mobile/models/discuss_channel.py:0
+msgid "The quoted message is not in this conversation."
+msgstr "Le message cité n'est pas dans cette conversation."
+
+#. module: bf_discuss_mobile
+#. odoo-python
+#: code:addons/bf_discuss_mobile/models/discuss_channel.py:0
+msgid "These attachments cannot be sent here."
+msgstr "Ces pièces jointes ne peuvent pas être envoyées ici."
+
+#. module: bf_discuss_mobile
+#: model:ir.model.constraint,message:bf_discuss_mobile.constraint_bf_discuss_mobile_receipt_user_client_uuid_unique
+msgid "This device identifier was already used by this user."
+msgstr "Cet identifiant d'appareil a déjà servi à cette personne."
+
+#. module: bf_discuss_mobile
+#: model:ir.model.fields,field_description:bf_discuss_mobile.field_bf_discuss_mobile_receipt__user_id
+msgid "User"
+msgstr "Utilisateur"
+
+#. module: bf_discuss_mobile
+#. odoo-python
+#: code:addons/bf_discuss_mobile/models/discuss_channel.py:0
+msgid "You are not a member of this conversation."
+msgstr "Vous n'êtes pas membre de cette conversation."

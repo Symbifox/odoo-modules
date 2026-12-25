@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_bf_discuss_mobile_receipt_system,bf_discuss_mobile_receipt system,model_bf_discuss_mobile_receipt,base.group_system,1,1,1,1
+access_bf_discuss_mobile_sent_system,bf_discuss_mobile_sent system,model_bf_discuss_mobile_sent,base.group_system,1,1,1,1
+access_bf_discuss_mobile_push_system,bf_discuss_mobile_push system,model_bf_discuss_mobile_push,base.group_system,1,1,1,1
