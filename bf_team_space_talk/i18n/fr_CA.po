@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 18.0-20261124\n"
+"Project-Id-Version: bf_team_space_talk 18.0.1.0.1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-24 23:35+0000\n"
 "PO-Revision-Date: 2026-12-24 23:35+0000\n"
@@ -53,3 +53,17 @@ msgstr "Appel d'équipe (Talk)"
 #: code:addons/bf_team_space_talk/models/discuss_channel.py:0
 msgid "join the call"
 msgstr "joindre l'appel"
+
+#. module: bf_team_space_talk
+#: model:ir.module.module,shortdesc:base.module_bf_team_space_talk
+msgid "Symbifox — Team Spaces: Talk Call"
+msgstr "Symbifox — Espaces d'équipe : appel Talk"
+
+#. module: bf_team_space_talk
+#: model:ir.module.module,summary:base.module_bf_team_space_talk
+msgid ""
+"Team call button in a team channel: a fresh Nextcloud Talk room, its link "
+"posted in the channel"
+msgstr ""
+"Bouton « Appel » du canal d'équipe : une salle Nextcloud Talk neuve, dont le"
+" lien est posté dans le canal"

@@ -2,7 +2,9 @@
     "name": "Symbifox — Team Spaces: Talk Call",
     "summary": "Team call button in a team channel: a fresh Nextcloud Talk room, "
                "its link posted in the channel",
-    "version": "18.0.1.0.0",
+    # 18.0.1.0.1: fr_CA.po translates the module's name and summary in Apps
+    #   (ir.module.module, identifier base.module_bf_team_space_talk).
+    "version": "18.0.1.0.1",
     "category": "Productivity/Discuss",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",
