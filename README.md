@@ -7,7 +7,7 @@ Custom Odoo 18 Community Edition modules developed by [Les services de consultat
 Every module in this repository ships its full source. What differs is what you
 may do with it, and there are three regimes.
 
-**127 modules are LGPL-3.** Use them, modify them, redistribute them, build a
+**130 modules are LGPL-3.** Use them, modify them, redistribute them, build a
 product on them. Nothing is asked in return. These are the single-purpose
 modules — the UI fixes, the shared helpers, the Nextcloud integrations, the
 productivity pack. They are free because they are more useful to us being
@@ -151,6 +151,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_calendar_block_meeting` | BF Calendar Work Blocks - Meetings | 18.0.1.0.0 | LGPL-3 | Work blocks (focus, production, meeting slot, catch-up) need neither an agenda nor minutes, and stay off the meetings dashboard. |
 | `bf_calendar_hold` | BF Calendar Held Slots | 18.0.1.1.4 | LGPL-3 | Hold several candidate slots for a meeting that has to move, see them on the meeting and in their own colour, and move the meeting to the one that is chosen: the others are released. |
 | `bf_calendar_invite` | BF Calendar — usable invitations | 18.0.7.7.0 | LGPL-3 | Branded calendar invitations written in the guests' language, carrying the .ics and a link to the attendee's invitation page, plus a prefilled SMS body. |
+| `bf_calendar_leave` | BF Calendar - Time off | 18.0.1.0.0 | LGPL-3 | Book your time off in the calendar: the out-of-office reply, declined invitations and your absence status follow, and your booking pages say you are away. Chosen appointment types stay open during your time off, on your meeting slots only. |
 | `bf_calendar_mobile` | Symbifox — Agenda mobile | 18.0.3.11.0 | LGPL-3 | Calendar, deadlines and activities for a mobile client, carrying what CalDAV cannot: the meeting agenda, the minutes, the RSVP, the two reminder gestures and the desktop meeting gestures (cancel, notify, POKE, duplicate, trash) |
 | `bf_calendar_nc_talk` | BF Calendar — Nextcloud Talk button | 18.0.1.3.0 | LGPL-3 | Adds a '+ Nextcloud Talk' button next to '+ Odoo meeting' on calendar events. Creates a public Talk conversation via the Spreed OCS API and writes the room URL into videocall_location. |
 | `bf_calendar_share` | BF Calendar Sharing | 18.0.1.2.0 | LGPL-3 | Choose what each colleague sees of your calendar: availability only, titles and locations, all details, or the right to edit. |
@@ -208,7 +209,9 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_cx_subscription` | Expérience client : revenu récurrent à risque | 18.0.1.1.1 | BUSL-1.1 | Recurring revenue at risk on the Customer Experience dashboard tile |
 | `bf_cx_website` | Expérience client : témoignages sur le site web | 18.0.1.1.0 | BUSL-1.1 | Public /temoignages page rendered dynamically from published testimonials |
 | `bf_dark_mode` | Symbifox Dark Mode | 18.0.1.6.0 | LGPL-3 | Dark mode for Odoo using the Symbifox palette |
-| `bf_dav_server` | Calendar and contacts sync (CalDAV, CardDAV) | 18.0.1.7.0 | BUSL-1.1 | Thunderbird, Apple Calendar and Contacts, and Android (DAVx5) read and write the Odoo agenda and contacts directly, reminders and their state included |
+| `bf_dav_server` | Calendar and contacts sync (CalDAV, CardDAV) | 18.0.1.8.0 | BUSL-1.1 | Thunderbird, Apple Calendar and Contacts, and Android (DAVx5) read and write the Odoo agenda and contacts directly, reminders and their state included |
+| `bf_dav_server_color` | BF Calendars for apps - Colors | 18.0.1.0.0 | LGPL-3 | One color per calendar: the color of a calendar for apps paints its events in Odoo's calendar, in the Calendars panel and in calendar apps alike. |
+| `bf_dav_server_meeting` | BF Calendars for apps - Meetings | 18.0.1.0.1 | LGPL-3 | Each calendar for apps says whether its events ask for an agenda and minutes. Personal and birthday calendars never do. |
 | `bf_default_all_companies` | BF Default All Companies | 18.0.1.0.0 | LGPL-3 | Pre-selects every allowed company in the multi-company switcher on first login |
 | `bf_desktop_pairing` | Symbifox Desktop Pairing | 18.0.1.0.0 | LGPL-3 | Device pairing for Blue Fox OS desktop widgets |
 | `bf_devices` | Symbifox Appareils | 18.0.1.3.0 | BUSL-1.1 | Every device paired to a person, across modules, on one portal page, and the gesture that revokes them all |
@@ -335,7 +338,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_mass_notes` | Symbifox — Notes en lot | 18.0.1.1.1 | LGPL-3 | List-view Action to post a chatter note (or message) to many selected records at once; binds to all `mail.thread` models |
 | `bf_meeting` | Rencontres | 18.0.3.82.0 | BUSL-1.1 | Agendas, meeting records, and discussion items unified around `calendar.event` with automatic reminders |
 | `bf_meeting_call_archive` | Rencontres ↔ Archive d'appels | 18.0.1.1.0 | BUSL-1.1 | Optional link between a meeting record and an archived call |
-| `bf_meeting_landing` | BF Meetings - Landing page | 18.0.2.1.0 | LGPL-3 | One branded page per meeting: Join, agenda, report (with their PDFs), and for an appointment, Reschedule and Cancel. Invitations and .ics point to it instead of the raw video-call room. |
+| `bf_meeting_landing` | BF Meetings - Landing page | 18.0.2.4.0 | LGPL-3 | One branded page per meeting: Join, agenda, report (with their PDFs), and for an appointment, Reschedule and Cancel. Invitations and .ics point to it instead of the raw video-call room. |
 | `bf_meeting_portal` | Rencontres - Portail client | 18.0.2.3.0 | BUSL-1.1 | Portal read access to meeting reports that were already emailed to the client |
 | `bf_meeting_privacy` | Rencontres — Pont vie privée (Loi 25) | 18.0.1.2.0 | BUSL-1.1 | Déclarer au registre des traitements ce que les comptes rendus collectent, rendre les rencontres classifiables, et poser une règle de conservation sur les transcriptions et les enregistrements |
 | `bf_meeting_timer` | Chronomètre de rencontre | 18.0.1.7.0 | BUSL-1.1 | The real time each agenda topic actually took, and the projected end of the meeting while it is still running. |
@@ -346,7 +349,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_membership_portal` | Membres : portail, adhésion en ligne et répertoire | 18.0.1.2.5 | BUSL-1.1 | The member's portal: membership, renewal and online payment, membership card; a public application form and an opt-in member directory |
 | `bf_merchant_district` | Merchant district | 18.0.1.0.1 | BUSL-1.1 | The premises of a commercial district, who occupies them, the levy the city collects for the association, and the city's lists checked against the register |
 | `bf_merchant_district_membership` | Merchant district membership | 18.0.1.0.2 | BUSL-1.1 | One membership and one vote per establishment of a merchant district, paid as the city's list of payers says |
-| `bf_metronome` | Metronome - Time Management | 18.0.1.2.0 | LGPL-3 | Time management for each person: routines that protect their calendar every night (protected morning, no-meeting day, daily focus, weekly review), and a weekly reading of how the week really went, built from evidence rather than estimates, a Pomodoro timer with an intention per session, and shortened meetings. |
+| `bf_metronome` | Metronome - Time Management | 18.0.1.3.0 | LGPL-3 | Time management for each person: routines that protect their calendar every night (protected morning, no-meeting day, daily focus, weekly review), and a weekly reading of how the week really went, built from evidence rather than estimates, a Pomodoro timer with an intention per session, and shortened meetings. |
 | `bf_metronome_dnd` | Metronome - Do Not Disturb | 18.0.1.0.0 | LGPL-3 | Silences on-screen notices during a focus Pomodoro and, if the person wants it, during their Focus blocks (Metronome and Email Management together). |
 | `bf_multi_company_email` | Symbifox — Courriels multi-sociétés | 18.0.5.2.1 | LGPL-3 | Template-driven email signatures per company, quick footer links behind redirectable shortlinks, and a sender address per company |
 | `bf_music_licensing` | Licences musicales : conformité en établissement | 18.0.1.3.0 | BUSL-1.1 | Tracks the SOCAN and Re:Sound royalties an establishment owes, holding the proposed rate beside the certified one so a retroactive Copyright Board ruling is priced, not discovered |
@@ -637,7 +640,7 @@ file inside each module governs and carries its exact parameters.
   parties requires an agreement. Each version converts to
   **LGPL-3.0-or-later two years after its release** (four years until
   2026-12-16, when every published version was brought forward).
-- **127 modules: LGPL-3.** Use, modify and redistribute them freely. The
+- **130 modules: LGPL-3.** Use, modify and redistribute them freely. The
   repository-root [`LICENSE`](LICENSE) carries the LGPL-3 text.
 - **14 modules: AGPL-3**, inherited rather than chosen: they extend Odoo
   Community Association code that is itself AGPL-3. Five are the fundraising
