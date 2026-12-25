@@ -100,7 +100,9 @@ its extensions), which adds public booking pages, reminders and the rest.
   (18.0.2.2.7). When several events are created in one API call, each event
   only looks at its own bookings (18.0.2.2.4). Every form that links an
   existing booking to a new event counts: `set`, `link`, a list of ids, a
-  tuple or a recordset (18.0.2.2.8).
+  tuple or a recordset (18.0.2.2.8). A booking created together with its
+  event follows the same rule: the users of its combination are accepted,
+  not the person who asked for the booking (18.0.2.2.9).
 - A booking is linked to one event only. An API call that creates several
   events naming the same booking (or several events under the booking's
   default value) is refused before any event is created (18.0.2.2.6).

@@ -98,7 +98,11 @@
     #   Une combinaison choisie à la main fait accepter d'office son usager quelle
     #   que soit la forme qui lie la réservation (liste d'ids, tuple, recordset,
     #   `link`) ; seul `Command.set` le faisait.
-    "version": "18.0.2.2.8",
+    # 18.0.2.2.9 : une réservation créée avec son événement (`Command.create`)
+    #   fait accepter d'office l'usager de sa combinaison choisie à la main,
+    #   comme les autres formes. Elle acceptait le demandeur, qui n'avait pas
+    #   répondu.
+    "version": "18.0.2.2.9",
     "category": "Productivity",
     "summary": "Réservation de ressources combinées, avec agenda et portail",
     "author": "Les services de consultation Blue Fox, Inc.",

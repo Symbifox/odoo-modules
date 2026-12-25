@@ -138,15 +138,27 @@ class TestEvenement(CoeurCase):
 
     def test_7_1_commande_de_creation_dans_le_contexte(self):
         Evenement = self.env["calendar.event"]
+        # 18.0.2.2.9 : une création désigne les usagers de sa
+        # combinaison, pas son demandeur.
         designes = Evenement.with_context(
             resource_booking_ids=[
                 Command.create(
-                    {"combination_auto_assign": False, "partner_id": self.demandeur.id}
+                    {
+                        "combination_auto_assign": False,
+                        "combination_id": self.combi_u.id,
+                        "partner_id": self.demandeur.id,
+                    }
                 ),
-                Command.create({"combination_auto_assign": True, "partner_id": 999999}),
+                Command.create(
+                    {
+                        "combination_auto_assign": True,
+                        "combination_id": self.combi_a.id,
+                        "partner_id": 999999,
+                    }
+                ),
             ]
         )._participants_acceptes_d_office()
-        self.assertEqual(designes, self.demandeur)
+        self.assertEqual(designes, self.usager.partner_id)
 
     def test_7_1_repli_sur_l_evenement_existant(self):
         # 18.0.2.2.7 : le repli suit la règle du contexte. En

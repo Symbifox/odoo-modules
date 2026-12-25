@@ -220,6 +220,7 @@ class CalendarEvent(models.Model):
         """Les partenaires à faire naître « acceptés » : les usagers d'une combinaison
         choisie à la main (7.1)."""
         Booking = self.env["resource.booking"]
+        Combinaison = self.env["resource.booking.combination"]
         # Toutes les formes que l'ORM lit comme un lien comptent : une liste
         # d'ids, un tuple, un recordset (lus comme un `set`) et `link`. Seul
         # `Command.set` faisait accepter d'office.
@@ -232,11 +233,20 @@ class CalendarEvent(models.Model):
                 if not isinstance(commande, (list, tuple)):
                     continue
                 if commande[0] == 0:
+                    # Une création désigne les usagers de SA combinaison, comme
+                    # les autres formes. Elle acceptait son `partner_id`, le
+                    # demandeur, qui n'avait pas répondu.
                     valeurs = commande[2] or {}
-                    if not valeurs.get("combination_auto_assign", True) and valeurs.get(
-                        "partner_id"
-                    ):
-                        partenaires |= partenaires.browse(valeurs["partner_id"])
+                    if valeurs.get("combination_auto_assign", True):
+                        continue
+                    combinaison = valeurs.get("combination_id") or []
+                    if isinstance(combinaison, models.BaseModel):
+                        combinaison = combinaison.ids
+                    partenaires |= (
+                        Combinaison.sudo()
+                        .browse(combinaison)
+                        .resource_ids.user_id.partner_id
+                    )
                 elif commande[0] in (4, 6):
                     ids = commande[2] if commande[0] == 6 else [commande[1]]
                     manuelles = (
