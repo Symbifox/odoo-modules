@@ -17,6 +17,13 @@ is the only way to keep a reminder from dying at send time, since
 back but ``False``.
 """
 
+from types import SimpleNamespace
+
+# Stands in for the environment in ``check`` when there is none: its ``_``
+# fills in the English source without translating it.
+_NO_ENV = SimpleNamespace(
+    _=lambda source, *a, **k: source % (a or k) if (a or k) else source)
+
 # GSM 03.38 basic set: one septet each.
 GSM7_BASIC = (
     "@£$¥èéùìòÇ\nØø\rÅå"
@@ -68,8 +75,7 @@ def check(text, env=None):
     translation, with no environment in its frame, stayed in English. Without
     ``env``, the message is the English source.
     """
-    _ = env._ if env is not None else (
-        lambda source, *a, **k: source % (a or k) if (a or k) else source)
+    _ = (_NO_ENV if env is None else env)._
     length = septet_len(text)
     if length is None:
         bad = "".join(non_gsm7_chars(text))
