@@ -2,7 +2,7 @@
     "name": "Symbifox — Team Spaces",
     "summary": "Members-only Discuss channels kept up to date for every department "
                "and every project",
-    "version": "18.0.1.1.1",
+    "version": "18.0.1.1.2",
     "category": "Productivity/Discuss",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",

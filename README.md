@@ -523,7 +523,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_task_deadline_kanban` | BF Task Deadline Kanban | 18.0.1.0.0 | LGPL-3 | Drag a task to another date column of the kanban to move its deadline |
 | `bf_task_unblock_notify` | BF Notification de déblocage de tâche | 18.0.2.0.3 | LGPL-3 | Notifies assignees when their task becomes unblocked |
 | `bf_task_waiting_states` | Task Waiting States | 18.0.1.1.0 | LGPL-3 | Add Waiting on Client / Waiting on External task states (French: Attente - Client / Externe) |
-| `bf_team_space` | Symbifox — Team Spaces | 18.0.1.1.1 | BUSL-1.1 | Members-only Discuss channels kept up to date for every department and every project |
+| `bf_team_space` | Symbifox — Team Spaces | 18.0.1.1.2 | BUSL-1.1 | Members-only Discuss channels kept up to date for every department and every project |
 | `bf_team_space_nextcloud` | Symbifox — Team Spaces: Nextcloud Folder | 18.0.1.0.0 | BUSL-1.1 | Team folder button in a team channel: the project's Nextcloud folder, or the one set on the department, opened in the file panel |
 | `bf_team_space_talk` | Symbifox — Team Spaces: Talk Call | 18.0.1.0.0 | BUSL-1.1 | Team call button in a team channel: a fresh Nextcloud Talk room, its link posted in the channel |
 | `bf_time_of_day` | BF Time of Day | 18.0.1.5.2 | LGPL-3 | Time-of-day slots (Morning / Noon / End of day / Off hours) for tasks and activities, with per-user overrides |

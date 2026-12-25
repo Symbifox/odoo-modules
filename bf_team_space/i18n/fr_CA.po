@@ -128,8 +128,7 @@ msgid ""
 "departments and their managers, kept up to date."
 msgstr ""
 "Un canal réservé à ses membres par département : ses personnes, celles de "
-"ses sous-départements et leurs gestionnaires, tenus à jour.gestionnaire, "
-"tenus à jour."
+"ses sous-départements et leurs gestionnaires, tenus à jour."
 
 #. module: bf_team_space
 #: model_terms:ir.ui.view,arch_db:bf_team_space.res_config_settings_view_form

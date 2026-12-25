@@ -64,6 +64,8 @@ The module is written in English and ships a French (`fr_CA`) catalogue.
 
 ## Changelog
 
+* 18.0.1.1.2: the French help of *Team channel per department* repeated part of a
+  sentence; the upgrade reloads the module's translations, overwriting the old ones.
 * 18.0.1.1.1: the project's *Team channel* box is shown only while *Team channel
   per project* is on.
 * 18.0.1.1.0: the team screen in the channel header (open tasks, team
