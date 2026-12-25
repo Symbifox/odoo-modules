@@ -313,6 +313,18 @@ class TestBanquesMultiples(TransactionCase):
             'bf_hour_bank.action_report_hour_bank', bank.ids)[0].decode()
         self.assertFalse(re.search(r'-\W?0[.,]00\b', html), "« −0,00 » dans le PDF")
 
+    def test_total_par_projet_du_pdf_sans_moins_zero(self):
+        # Deux projets (-0,1 et -0,2) et un rajustement de +0,3 : la somme brute
+        # des lignes du résumé retombe sous zéro ; le PDF lit le total arrondi.
+        bank = self._banque(self.projet_a + self.projet_b)
+        self._fdt(self.projet_a, 0.1, 3)
+        self._fdt(self.projet_b, 0.2, 2)
+        self.env['hour.bank.adjustment'].create({
+            'hour_bank_id': bank.id, 'hours': 0.3, 'description': 'Rajustement'})
+        html = self.env['ir.actions.report']._render_qweb_html(
+            'bf_hour_bank.action_report_hour_bank', bank.ids)[0].decode()
+        self.assertFalse(re.search(r'-\W?0[.,]00\b', html), "« −0,00 » dans le PDF")
+
     # ------------------------------------------------------------------ vues
 
     def test_vues_et_regroupement_par_mode(self):

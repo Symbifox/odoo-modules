@@ -12,7 +12,12 @@
     #   filtres et regroupement par mode. Une note de crédit retire les heures de la facture qu'elle
     #   extourne. Paliers « Heures non facturées » et « % du budget » mesurés sur le reste non couvert
     #   (premier entré, premier couvert). Totaux des sommaires et solde arrondis, sans « −0,00 ».
-    'version': '18.0.1.19.0',
+    # 18.0.1.20.0: le taux horaire vit sur la fiche du client (`res.partner.bf_hourly_rate`),
+    #   et nulle part ailleurs. La banque le montre et l'écrit là ; une ligne de facture
+    #   neuve sur un produit d'heures le propose au lieu du prix catalogue (une facture
+    #   directe ignore les listes de prix d'Odoo). La migration verse le taux des banques
+    #   sur les fiches. Les devis suivent avec le module pont `bf_hour_bank_sale`.
+    'version': '18.0.1.20.0',
     'category': 'Services/Project',
     'summary': 'Suivi automatisé des banques d\'heures client',
     'description': """
@@ -58,6 +63,7 @@ Fonctionnalités:
         'views/hour_bank_portal_templates.xml',
         'views/menu_views.xml',
         'views/account_move_views.xml',
+        'views/res_partner_views.xml',
     ],
     'installable': True,
     'application': True,

@@ -216,7 +216,7 @@ Bank settings (Facturation tab, « Facture générée depuis la banque » group)
 | **Mode de facturation** | Postpaid: bill the hours consumed. Prepaid: bill a block of hours in advance |
 | **Tranche (h)** | Hours billed at each renewal, in prepaid mode |
 | **Produit facturé** | Must be a product the bank credits (product filter); the form refuses any other |
-| **Taux horaire** | Unit price of the lines. On update, prefilled from the last counted invoice line of an hourly product, never from the catalogue price |
+| **Taux horaire** | The one on the client's record: changing it here changes it there (see « Client hourly rate ») |
 | **Ventiler par projet** | Wizard default: one line per project, or a single line for the period |
 
 Hours proposed in postpaid mode: the **uncovered** hours logged up to the cut-off date,
@@ -280,6 +280,27 @@ rows either. (A file uploaded in a wizard before it is saved is stored as an
 attachment with `res_id` 0: Odoo lets its uploader and system administrators
 read it, whatever the rule.) Tests: `tests/test_wizard_owner.py`.
 
+## Client hourly rate (18.0.1.20.0)
+
+The rate agreed with a client is kept in **one place**: the **Hourly rate** field of the client's record
+(« Sales & Purchase » tab), whether the client has an hour bank or not. It is read on the company, never on
+its contacts. The contacts filter « With an hourly rate » gives the full register.
+
+| Where | What happens |
+|---|---|
+| Hour bank | Shows the client's rate and writes it on the client's record; keeps no copy |
+| New invoice line | The rate replaces the catalogue price on an hours product; it can still be changed |
+| New quotation line | Same, with the `bf_hour_bank_sale` module |
+| Existing lines | Never recomputed when the rate changes |
+
+An **hours product** is a sold service whose unit is the hour, or the product invoiced by an active bank of
+the client. A line in days carries the rate of a day. Without a rate, the product's own price applies. Two
+banks of the same client therefore share one rate.
+
+On update, the rates kept on existing banks move to the clients' records. When two banks of a client had
+different rates, the oldest active one wins and the log names the others. The update also installs
+`bf_hour_bank_sale` when Sales is installed and the module's folder is in the addons path.
+
 ## Several banks per client (18.0.1.19.0)
 
 A client may have several banks (for instance a prepaid support bank and a postpaid project). Each
@@ -330,6 +351,13 @@ docker exec <container> odoo -d <db> -i bf_hour_bank --stop-after-init --no-http
 ```
 
 ## Changelog
+
+### 18.0.1.20.0
+
+- The hourly rate lives on the client's record (`res.partner.bf_hourly_rate`) and nowhere else. Banks show
+  it and write it there; new invoice lines on an hours product offer it instead of the catalogue price.
+  Existing rates are moved on update; no existing line changes. New companion module `bf_hour_bank_sale`
+  does the same on quotations.
 
 ### 18.0.1.19.0
 

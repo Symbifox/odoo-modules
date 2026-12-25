@@ -155,11 +155,14 @@ class HourBankClient(models.Model):
              "product the bank credits (product filter), otherwise the "
              "posted invoice would not reduce the balance.",
     )
+    # Lu et écrit sur la fiche du client, sans copie ici.
     invoice_hourly_rate = fields.Float(
-        string="Hourly rate", digits='Product Price', tracking=True,
-        help="Unit price of the generated lines. Prefilled from the price "
-             "on the last invoice counted by the bank, never from the "
-             "catalogue price.",
+        string="Hourly rate", digits='Product Price',
+        compute='_compute_invoice_hourly_rate', inverse='_inverse_invoice_hourly_rate',
+        compute_sudo=True,
+        help="The client's hourly rate, kept on the client's record. Changing "
+             "it here changes it there, for every bank, invoice and quotation "
+             "to come.",
     )
     invoice_payment_term_id = fields.Many2one(
         'account.payment.term', string="Payment terms", tracking=True,
@@ -816,6 +819,19 @@ class HourBankClient(models.Model):
                     "product from the filter, or add it to the filter.",
                     product=rec.invoice_product_id.display_name,
                 ))
+
+    @api.depends('partner_id.commercial_partner_id.bf_hourly_rate')
+    def _compute_invoice_hourly_rate(self):
+        for rec in self:
+            rec.invoice_hourly_rate = rec.partner_id.commercial_partner_id.bf_hourly_rate
+
+    def _inverse_invoice_hourly_rate(self):
+        # En sudo : l'accès en écriture à la banque vient d'être vérifié, et qui la
+        # gère n'a pas toujours le droit de modifier un contact.
+        for rec in self:
+            client = rec.sudo().partner_id.commercial_partner_id
+            if client and client.bf_hourly_rate != rec.invoice_hourly_rate:
+                client.bf_hourly_rate = rec.invoice_hourly_rate
 
     @api.onchange('invoice_product_id')
     def _onchange_invoice_product_id(self):

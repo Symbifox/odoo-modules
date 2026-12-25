@@ -9,3 +9,4 @@ from . import test_enveloppe_echappee
 from . import test_mise_en_page_commune
 from . import test_onglet_a_facturer
 from . import test_banques_multiples
+from . import test_taux_client

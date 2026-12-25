@@ -822,6 +822,8 @@ msgstr "Banque_heures"
 #. module: bf_hour_bank
 #: model:ir.model.fields,field_description:bf_hour_bank.field_hour_bank_client__invoice_hourly_rate
 #: model:ir.model.fields,field_description:bf_hour_bank.field_hour_bank_invoice_wizard__price_unit
+#: model:ir.model.fields,field_description:bf_hour_bank.field_res_partner__bf_hourly_rate
+#: model:ir.model.fields,field_description:bf_hour_bank.field_res_users__bf_hourly_rate
 msgid "Hourly rate"
 msgstr "Taux horaire"
 
@@ -1747,12 +1749,19 @@ msgstr "Non couvertes à la coupe (h)"
 
 #. module: bf_hour_bank
 #: model:ir.model.fields,help:bf_hour_bank.field_hour_bank_client__invoice_hourly_rate
-msgid ""
-"Unit price of the generated lines. Prefilled from the price on the last "
-"invoice counted by the bank, never from the catalogue price."
-msgstr ""
-"Prix unitaire des lignes générées. Prérempli avec le prix de la dernière "
-"facture comptée par la banque, jamais avec le prix catalogue."
+msgid "The client's hourly rate, kept on the client's record. Changing it here changes it there, for every bank, invoice and quotation to come."
+msgstr "Le taux horaire du client, gardé sur sa fiche. Le changer ici le change là, pour toutes les banques, factures et devis à venir."
+
+#. module: bf_hour_bank
+#: model:ir.model.fields,help:bf_hour_bank.field_res_partner__bf_hourly_rate
+#: model:ir.model.fields,help:bf_hour_bank.field_res_users__bf_hourly_rate
+msgid "Rate agreed with this client, before taxes, in the company's currency. Offered on every new line sold by the hour; existing lines never change. Empty: the product's price applies."
+msgstr "Taux convenu avec ce client, avant taxes, dans la devise de la société. Proposé sur chaque nouvelle ligne vendue à l'heure ; les lignes existantes ne changent jamais. Vide : le prix du produit s'applique."
+
+#. module: bf_hour_bank
+#: model_terms:ir.ui.view,arch_db:bf_hour_bank.view_partner_filter_hourly_rate
+msgid "With an hourly rate"
+msgstr "Avec un taux horaire"
 
 #. module: bf_hour_bank
 #: model:onboarding.onboarding.step,button_text:bf_hour_bank.bf_onb_step_clients

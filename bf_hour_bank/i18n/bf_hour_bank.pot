@@ -773,6 +773,8 @@ msgstr ""
 #. module: bf_hour_bank
 #: model:ir.model.fields,field_description:bf_hour_bank.field_hour_bank_client__invoice_hourly_rate
 #: model:ir.model.fields,field_description:bf_hour_bank.field_hour_bank_invoice_wizard__price_unit
+#: model:ir.model.fields,field_description:bf_hour_bank.field_res_partner__bf_hourly_rate
+#: model:ir.model.fields,field_description:bf_hour_bank.field_res_users__bf_hourly_rate
 msgid "Hourly rate"
 msgstr ""
 
@@ -1652,9 +1654,18 @@ msgstr ""
 
 #. module: bf_hour_bank
 #: model:ir.model.fields,help:bf_hour_bank.field_hour_bank_client__invoice_hourly_rate
-msgid ""
-"Unit price of the generated lines. Prefilled from the price on the last "
-"invoice counted by the bank, never from the catalogue price."
+msgid "The client's hourly rate, kept on the client's record. Changing it here changes it there, for every bank, invoice and quotation to come."
+msgstr ""
+
+#. module: bf_hour_bank
+#: model:ir.model.fields,help:bf_hour_bank.field_res_partner__bf_hourly_rate
+#: model:ir.model.fields,help:bf_hour_bank.field_res_users__bf_hourly_rate
+msgid "Rate agreed with this client, before taxes, in the company's currency. Offered on every new line sold by the hour; existing lines never change. Empty: the product's price applies."
+msgstr ""
+
+#. module: bf_hour_bank
+#: model_terms:ir.ui.view,arch_db:bf_hour_bank.view_partner_filter_hourly_rate
+msgid "With an hourly rate"
 msgstr ""
 
 #. module: bf_hour_bank

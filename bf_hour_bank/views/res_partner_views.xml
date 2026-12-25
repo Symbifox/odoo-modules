@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Le taux du client : onglet « Ventes et achats », sur la société seulement. -->
+    <record id="view_partner_form_hourly_rate" model="ir.ui.view">
+        <field name="name">res.partner.form.hourly.rate</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='sales_purchases']//group[@name='sale']" position="inside">
+                <field name="bf_hourly_rate" invisible="not is_company and parent_id"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_partner_filter_hourly_rate" model="ir.ui.view">
+        <field name="name">res.partner.search.hourly.rate</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_res_partner_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='inactive']" position="before">
+                <filter string="With an hourly rate" name="bf_hourly_rate"
+                        domain="[('bf_hourly_rate', '&gt;', 0)]"
+                        groups="account.group_account_invoice,project.group_project_manager"/>
+                <separator/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>
