@@ -1,7 +1,8 @@
 # Tailored courses (`bf_tailored_course`)
 
 One eLearning course per learner, composed from a lesson bank: only the lessons of the apps
-installed on this database, pre-ticked from the menus the learner sees.
+installed on this database, pre-ticked from the menus the learner sees or from what the learner
+does here.
 
 ## Features
 
@@ -17,6 +18,20 @@ installed on this database, pre-ticked from the menus the learner sees.
 - **Pre-ticked from the menus**: a lesson is ticked when at least one learner sees a menu that
   leads to what it teaches. A written lesson steps back when its chapter has a video lesson.
   The person who builds the course then ticks and unticks freely.
+- **Or pre-ticked from what the learners do**: an administrator sees every menu, so the menus
+  tick nearly every lesson. With **Pre-tick from › What they do here**, a lesson is ticked when
+  a learner left a trace, over the last 180 days by default, in the records its menus open: a
+  message they wrote on one, a record they created, or a record they changed, within that
+  period. The root menu of an app stands for the lists under it, of the models the app itself
+  defines (the contacts under the CRM menu say nothing of the CRM). The basics stay ticked, and
+  a lesson that cannot be measured follows the menus: one whose menus open no list of records
+  that keeps who made them (a report, a wizard, a screen of its own), or none the person who
+  builds the course may read. The **Use** column shows what was found for each lesson.
+- **A choice measured elsewhere**: the learner often works in one database and follows the
+  course in another one, where the courses live. The **Share the choice** tab gives the keys
+  of the lessons ticked, to copy; in the other database, **Take a choice** pastes them into a
+  tailored course: exactly those lessons are ticked, the others unticked, and a lesson not
+  offered there is left out and named.
 - **Build the course** composes an eLearning course in the language chosen: one section per
   family, one lesson per choice with its video, its subtitles, its exercise and its quiz, and
   a certification that draws its questions from the lessons chosen (between 10 and 20
@@ -57,6 +72,13 @@ attachments: a browser refuses a subtitle track read from another site.
   value sent from outside is refused, whether in the values, in the context or in a personal
   default, and the build and the publication write only in the course and the survey the
   tailored course created itself. The form says who asked for the last build.
+- Pre-ticking from what the learners do runs with the rights of the person who builds the
+  course: a model they may not read answers "Cannot tell", and only the records they may read
+  are searched, so the **Use** column shows them nothing they could not find by searching
+  themselves; "Not used" then means "nothing among the records you may read". An
+  administrator of the settings, who may give themselves any right, searches every record: a
+  rule that keeps a mailbox to its owner would otherwise hide the learner's own use. A course
+  pre-ticked from the menus measures nothing.
 - The text of a lesson is sanitised again when the course is composed.
 - A tailored course is shown to its attendees only (`Course Attendees`, on invitation). Odoo
   enrols the responsible of a course in it.
@@ -76,5 +98,11 @@ attachments: a browser refuses a subtitle track read from another site.
 - Where Odoo's skills app is installed, enrolling a learner logs a note on their employee
   record: that is Odoo's trace, the module adds none.
 - A bank lesson a course holds cannot be deleted: archive it.
+- What a learner does is read from the traces Odoo keeps: who created a record, who changed
+  it last, who wrote a message. A change the learner made, then overwritten by someone else's,
+  leaves no trace of the learner, and a screen only looked at leaves none either: the builder adds what the learner
+  is about to use. A job that runs under the learner's account (a mailbox synchronised in their
+  name, for instance) counts as their use; a message posted by the system in their name does
+  not.
 - The exercises of the module lessons were written as read-only steps: they ask the learner
   to open a screen and look, never to change a record.

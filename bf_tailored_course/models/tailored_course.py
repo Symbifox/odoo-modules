@@ -1,16 +1,19 @@
 import hashlib
+from datetime import timedelta
 from itertools import groupby
 
 from markupsafe import Markup
 
 from odoo import SUPERUSER_ID, _, api, fields, models
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tools import SQL, html_sanitize
 
 from .tailored_bank import LANGS, PARAM_MEDIA, bank_lang
 
 DEFAULT_MEDIA = "https://symbifox.com/videos/"
 PASS_MARK = 80.0
+USAGE_DAYS = 180
+USAGE_DAYS_MAX = 3650
 DRAW_MIN, DRAW_MAX = 10, 20
 # What the build writes is never set by hand: a course or a survey named from outside would be
 # rewritten with the rights of the system (see `_build`).
@@ -31,11 +34,16 @@ WORDS = {
            "short": "Un cours composé pour vous, d'après les applications que vous utilisez.",
            "long": "%(lessons)s leçons courtes, choisies parmi les applications installées ici et celles que "
                    "vous voyez dans vos menus. Chaque leçon finit par un court quiz, et une attestation "
-                   "conclut le cours."},
+                   "conclut le cours.",
+           "long_usage": "%(lessons)s leçons courtes, choisies parmi les applications installées ici et celles "
+                         "dont vous vous servez. Chaque leçon finit par un court quiz, et une attestation "
+                         "conclut le cours."},
     "en": {"title": "Getting started with Symbifox: %s", "certificate": "Certificate: %s", "captions": "English",
            "short": "A course composed for you, from the apps you use.",
            "long": "%(lessons)s short lessons, chosen among the apps installed here and the ones you see in "
-                   "your menus. Each lesson ends with a short quiz, and a certificate concludes the course."},
+                   "your menus. Each lesson ends with a short quiz, and a certificate concludes the course.",
+           "long_usage": "%(lessons)s short lessons, chosen among the apps installed here and the ones you "
+                         "work with. Each lesson ends with a short quiz, and a certificate concludes the course."},
 }
 
 
@@ -81,6 +89,14 @@ class TailoredCourse(models.Model):
                             default=lambda self: bank_lang(self.env.lang))
     responsible_id = fields.Many2one("res.users", string="Responsible", required=True,
                                      default=lambda self: self.env.user)
+    preselect_basis = fields.Selection(
+        [("menus", "Menus they see"), ("usage", "What they do here")], string="Pre-tick from",
+        required=True, default="menus",
+        help="Menus they see: every lesson of an app a learner reaches. What they do here: only the apps where "
+             "a learner created, changed or wrote something lately; fits a person who sees every menu, such "
+             "as an administrator.")
+    usage_days = fields.Integer("Over the last (days)", default=USAGE_DAYS,
+                                help="How far back what the learners did counts, when pre-ticking from it.")
     with_certification = fields.Boolean("Certification", default=True,
                                         help="End the course with a certification that draws its questions "
                                              "from the lessons chosen.")
@@ -96,6 +112,9 @@ class TailoredCourse(models.Model):
     # The build runs as the system: without this, nothing would tell who asked for it.
     last_build_uid = fields.Many2one("res.users", string="Built by", readonly=True, copy=False)
     build_note = fields.Text("Report", readonly=True, copy=False)
+    choice_keys = fields.Text("Choice to copy", compute="_compute_choice_keys",
+                              help="The keys of the lessons ticked: copy them into a course of another database "
+                                   "with Take a choice, to follow there the choice measured here.")
 
     @api.depends("channel_id", "channel_id.is_published")
     def _compute_state(self):
@@ -111,6 +130,11 @@ class TailoredCourse(models.Model):
             lines = course.line_ids.filtered("selected")
             course.selected_count = len(lines)
             course.selected_duration = sum(lines.mapped("lesson_id.duration"))
+
+    @api.depends("line_ids.selected", "line_ids.lesson_id.key")
+    def _compute_choice_keys(self):
+        for course in self:
+            course.choice_keys = "\n".join(course.line_ids.filtered("selected").mapped("lesson_id.key"))
 
     @api.depends("user_ids", "lang")
     def _compute_name(self):
@@ -183,8 +207,13 @@ class TailoredCourse(models.Model):
         Lesson = self.env["bf.tailored.lesson"]
         installed = Lesson._installed_modules()
         offered = Lesson.search([]).filtered(lambda lesson: lesson._is_available(installed))
+        measured = self.filtered(lambda c: c.preselect_basis == "usage")
+        models_of = {lesson: self._lesson_models(lesson) for lesson in offered} if measured else {}
+        candidates = set().union(*models_of.values()) if models_of else set()
         for course in self:
             visible = course._visible_menus()
+            # Measured only when the course asks for it: a course from the menus reads nobody's use.
+            found = course._used_models(candidates) if course in measured else {}
             known = {line.lesson_id: line for line in course.line_ids}
             # A lesson that left the bank or whose module was uninstalled leaves the list,
             # unless the course already holds it: then the choice is the builder's to undo.
@@ -192,31 +221,149 @@ class TailoredCourse(models.Model):
             new = []
             for lesson in offered:
                 relevant = course._relevant(lesson, visible)
+                usage = course._usage(models_of.get(lesson, set()), found) if course in measured else False
                 line = known.get(lesson)
                 if not line:
-                    new.append({"course_id": course.id, "lesson_id": lesson.id, "relevant": relevant})
-                elif line.relevant != relevant:
-                    line.relevant = relevant
+                    new.append({"course_id": course.id, "lesson_id": lesson.id, "relevant": relevant,
+                                "usage": usage})
+                else:
+                    changes = {name: value for name, value in (("relevant", relevant), ("usage", usage))
+                               if line[name] != value}
+                    if changes:
+                        line.write(changes)
             self.env["bf.tailored.course.line"].create(new)
         return True
 
+    @api.constrains("usage_days")
+    def _check_usage_days(self):
+        for course in self:
+            if not 1 <= course.usage_days <= USAGE_DAYS_MAX:
+                raise ValidationError(_("Count what the learners did over 1 to %s days.", USAGE_DAYS_MAX))
+
+    @staticmethod
+    def _usage(models, found):
+        """Used, not used, or cannot tell, from what `_used_models` found for each model."""
+        seen = [found.get(name) for name in models]
+        if not any(answer is not None for answer in seen):
+            return "unknown"
+        return "used" if any(seen) else "unused"
+
+    @api.model
+    def _measurable(self, name):
+        """Whether a model keeps who created and who changed its records, in a table of its own."""
+        Model = self.env[name]
+        return not (Model._abstract or Model._transient or not Model._auto or not Model._log_access)
+
+    @api.model
+    def _lesson_models(self, lesson):
+        """Models the menus of a lesson open: where using what it teaches leaves a trace.
+
+        A menu that opens no list of records, such as the root of an app, stands for the lists its
+        sub-menus open, of the models the modules of the lesson define: under the root of the CRM,
+        the contacts belong to every app, the leads to the CRM alone. Empty when nothing is left (a
+        client action, a menu missing here, a report or a wizard, which keep no trace of who made
+        them): then nobody can tell whether the learner uses it.
+        """
+        Data = self.env["ir.model.data"].sudo()
+        Menu = self.env["ir.ui.menu"].sudo().with_context(**{"ir.ui.menu.full_list": True})
+
+        def opened(menus):
+            found = set()
+            for menu in menus:
+                # Odoo keeps the reference of a menu whose action was deleted.
+                action = menu.action and menu.action.exists()
+                if action and action._name == "ir.actions.act_window" and action.res_model in self.env \
+                        and self._measurable(action.res_model):
+                    found.add(action.res_model)
+            return found
+
+        own = set(lesson._module_list())
+        found = set()
+        for xmlid in lesson._menu_list():
+            res_id = Data._xmlid_to_res_id(xmlid, raise_if_not_found=False)
+            menu = Menu.browse(res_id).exists() if res_id else Menu
+            if not menu:
+                continue
+            found |= opened(menu) or {name for name in opened(Menu.search([("id", "child_of", menu.id)]))
+                                      if self.env[name]._original_module in own}
+        return found
+
+    def _used_models(self, candidates):
+        """For each model among `candidates`: whether a learner left a trace there lately.
+
+        A trace: a message the learner wrote on a record, a record the learner created, or a record
+        the learner changed, within the period. Read with the rights of the person who builds the
+        course: a model they cannot read answers None (cannot tell), and only the records they may
+        read are searched, so the measure tells them nothing they could not search for themselves.
+        An administrator of the settings, who may give themselves any right, reads every record: a
+        rule that hides the mailbox of a colleague would otherwise read as "not used".
+        """
+        self.ensure_one()
+        if not candidates or not self.user_ids:
+            return {}
+        env = self.env(su=True) if self.env.user.has_group("base.group_system") else self.env
+        since = fields.Datetime.now() - timedelta(days=self.usage_days)
+        uids = self.user_ids.ids
+        readable = {name for name in candidates if env[name].has_access("read")}
+        found = {name: None for name in candidates - readable}
+        # Written by the learners themselves: a post made by the system in their name is not their use.
+        groups = env["mail.message"]._read_group(
+            [("author_id", "in", self.user_ids.partner_id.ids), ("create_uid", "in", uids),
+             ("date", ">=", since), ("model", "in", sorted(readable))], ["model"])
+        written = {model for (model,) in groups}
+        for name in sorted(readable):
+            if name in written:
+                found[name] = True
+                continue
+            domain = ["|", "&", ("create_uid", "in", uids), ("create_date", ">=", since),
+                      "&", ("write_uid", "in", uids), ("write_date", ">=", since)]
+            found[name] = bool(env[name].with_context(active_test=False).search_count(domain, limit=1))
+        return found
+
+    def _wanted(self, line):
+        """Whether the pre-selection ticks a lesson, before a written lesson steps back."""
+        if not line.relevant:
+            return False
+        if self.preselect_basis != "usage" or line.lesson_id.kind == "base":
+            return True
+        # Nothing tells whether the learner uses it: the menus decide, as without measure.
+        return line.usage != "unused"
+
     def action_preselect(self):
-        """Tick the lessons of the apps the learners see; the builder adjusts afterwards."""
+        """Tick the lessons of the apps the learners see, or use; the builder adjusts afterwards."""
         # From scratch: a lesson that left the bank, unticked here, leaves the list with the others.
         self.line_ids.filtered("selected").write({"selected": False})
         self.action_load_lessons()
         for course in self:
             lines = course.line_ids
             with_video = {line.lesson_id.chapter_code for line in lines
-                          if line.relevant and line.lesson_id.kind == "module" and line.lesson_id.chapter_code}
+                          if course._wanted(line) and line.lesson_id.kind == "module" and line.lesson_id.chapter_code}
             for line in lines:
                 lesson = line.lesson_id
                 # A written lesson stands in for a chapter that has no video here: with one, it steps back.
                 stands_back = lesson.kind == "chapter" and lesson.chapter_code in with_video
-                wanted = bool(line.relevant and not stands_back)
+                wanted = bool(course._wanted(line) and not stands_back)
                 if line.selected != wanted:
                     line.selected = wanted
         return True
+
+    def action_take_choice(self):
+        self.ensure_one()
+        return {"type": "ir.actions.act_window", "name": _("Take a choice"), "res_model": "bf.tailored.course.take",
+                "view_mode": "form", "target": "new", "context": {"default_course_id": self.id}}
+
+    def _take_choice(self, keys):
+        """Tick exactly the lessons `keys` names; give back the keys this course cannot offer."""
+        self.ensure_one()
+        # The wizard names its course: the rules on the course decide who may change it.
+        self.check_access("write")
+        self.action_load_lessons()
+        wanted = set(keys)
+        lines = {line.lesson_id.key: line for line in self.line_ids}
+        for key, line in lines.items():
+            if line.selected != (key in wanted):
+                line.selected = key in wanted
+        return sorted(wanted - set(lines))
 
     def action_select_all(self):
         self.line_ids.filtered(lambda line: not line.selected).write({"selected": True})
@@ -292,7 +439,8 @@ class TailoredCourse(models.Model):
     def _channel_texts(self, lessons):
         words = WORDS[self.lang]
         return {"description_short": Markup("<p>%s</p>") % words["short"],
-                "description": Markup("<p>%s</p>") % (words["long"] % {"lessons": len(lessons)})}
+                "description": Markup("<p>%s</p>") % (
+                    words["long_usage" if self.preselect_basis == "usage" else "long"] % {"lessons": len(lessons)})}
 
     def _channel_settings(self):
         """Set when the course is created, then left to whoever manages it."""
@@ -572,6 +720,12 @@ class TailoredCourseLine(models.Model):
     selected = fields.Boolean("Chosen")
     relevant = fields.Boolean("Accessible", readonly=True,
                               help="At least one learner sees a menu that leads to what the lesson teaches.")
+    usage = fields.Selection([("used", "Used"), ("unused", "Not used"), ("unknown", "Cannot tell")],
+                             string="Use", readonly=True,
+                             help="Used: a learner wrote, created or changed something lately where the menus of "
+                                  "the lesson lead. Not used: nothing found among the records you may read. Cannot "
+                                  "tell: the lesson opens no list of records that keeps who made them, or none you may "
+                                  "read. Shown once the lessons are ticked again or the list refreshed.")
     sequence = fields.Integer(compute="_compute_sequence", store=True)
     family_id = fields.Many2one(related="lesson_id.family_id", store=True)
     kind = fields.Selection(related="lesson_id.kind")

@@ -33,8 +33,10 @@
                     <button name="action_publish" type="object" string="Enrol the learners"
                             invisible="state != 'published'"
                             help="Enrol the learners added since the course was published."/>
-                    <button name="action_preselect" type="object" string="Pre-tick from the menus"
-                            confirm="The lessons will be ticked again from the menus the learners see, and the choices made by hand are lost. Continue?"/>
+                    <button name="action_take_choice" type="object" string="Take a choice"
+                            help="Tick the lessons another course chose, in another database for instance: paste its choice."/>
+                    <button name="action_preselect" type="object" string="Pre-tick again"
+                            confirm="The lessons will be ticked again from the basis chosen, and the choices made by hand are lost. Continue?"/>
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
@@ -55,6 +57,8 @@
                             <field name="user_ids" widget="many2many_tags_avatar" options="{'no_create': True}"/>
                             <field name="lang"/>
                             <field name="with_certification"/>
+                            <field name="preselect_basis" widget="radio"/>
+                            <field name="usage_days" invisible="preselect_basis != 'usage'"/>
                         </group>
                         <group>
                             <field name="responsible_id" options="{'no_create': True}"/>
@@ -86,8 +90,15 @@
                                     <field name="has_video" optional="hide"/>
                                     <field name="duration" widget="float_time" sum="Total"/>
                                     <field name="relevant"/>
+                                    <field name="usage" column_invisible="parent.preselect_basis != 'usage'"
+                                           decoration-success="usage == 'used'" decoration-muted="usage != 'used'"/>
                                 </list>
                             </field>
+                        </page>
+                        <page string="Share the choice" name="share">
+                            <p class="text-muted">To follow this choice in another database, copy it here, then
+                                use Take a choice in the tailored course there.</p>
+                            <field name="choice_keys" widget="CopyClipboardText" readonly="1"/>
                         </page>
                         <page string="Last build" name="build" invisible="not last_build">
                             <group>
@@ -99,6 +110,24 @@
                         </page>
                     </notebook>
                 </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_tailored_course_take_form" model="ir.ui.view">
+        <field name="name">bf.tailored.course.take.form</field>
+        <field name="model">bf.tailored.course.take</field>
+        <field name="arch" type="xml">
+            <form string="Take a choice">
+                <p>Paste the choice copied from the Share the choice tab of another tailored course. The
+                    lessons it names are ticked, the others unticked; a lesson not offered in this database
+                    is left out and named.</p>
+                <field name="course_id" invisible="1"/>
+                <field name="keys" placeholder="base.login&#10;module.bf_meeting&#10;..." nolabel="1"/>
+                <footer>
+                    <button name="action_apply" type="object" string="Take the choice" class="oe_highlight"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
             </form>
         </field>
     </record>
@@ -124,7 +153,8 @@
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Compose a course for one person</p>
             <p>Name the learners: the lessons of the apps installed here are listed, and the ones
-               the learners see in their menus are ticked. Adjust the choice, then build the course.</p>
+               the learners see in their menus, or the ones they use, are ticked. Adjust the choice,
+               then build the course.</p>
         </field>
     </record>
 </odoo>

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0-20261124\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 09:53+0000\n"
+"POT-Creation-Date: 2026-12-25 03:19+0000\n"
 "PO-Revision-Date: 2026-11-29 09:53+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -20,9 +20,17 @@ msgstr ""
 #. odoo-python
 #: code:addons/bf_tailored_course/models/tailored_course.py:0
 msgid ""
-"%(lessons)s lesson(s) in %(sections)s section(s): %(created)s written, "
-"%(updated)s updated, %(archived)s archived."
-msgstr "%(lessons)s leçon(s) en %(sections)s section(s) : %(created)s écrite(s), %(updated)s mise(s) à jour, %(archived)s archivée(s)."
+"%(lessons)s lesson(s) in %(sections)s section(s): %(created)s written, %"
+"(updated)s updated, %(archived)s archived."
+msgstr ""
+"%(lessons)s leçon(s) en %(sections)s section(s) : %(created)s écrite(s), %"
+"(updated)s mise(s) à jour, %(archived)s archivée(s)."
+
+#. module: bf_tailored_course
+#. odoo-python
+#: code:addons/bf_tailored_course/models/tailored_take.py:0
+msgid "%(taken)s lesson(s) ticked, the others unticked."
+msgstr "%(taken)s leçon(s) cochée(s), les autres décochées."
 
 #. module: bf_tailored_course
 #: model_terms:ir.ui.view,arch_db:bf_tailored_course.view_tailored_course_form
@@ -44,7 +52,9 @@ msgstr "La clé d'une leçon doit être unique."
 msgid ""
 "A lesson of the Symbifox bank is rewritten each time the bank is loaded. "
 "Duplicate it to keep a version of your own."
-msgstr "Une leçon de la banque Symbifox est réécrite à chaque chargement de la banque. Dupliquez-la pour garder votre propre version."
+msgstr ""
+"Une leçon de la banque Symbifox est réécrite à chaque chargement de la "
+"banque. Dupliquez-la pour garder votre propre version."
 
 #. module: bf_tailored_course
 #: model:ir.model.constraint,message:bf_tailored_course.constraint_bf_tailored_course_line_lesson_uniq
@@ -103,13 +113,17 @@ msgstr "Archivée par la banque"
 msgid ""
 "Archived because the bank no longer carries the lesson: it comes back with "
 "the bank. A lesson archived by hand stays archived."
-msgstr "Archivée parce que la banque ne porte plus la leçon : elle revient avec la banque. Une leçon archivée à la main reste archivée."
+msgstr ""
+"Archivée parce que la banque ne porte plus la leçon : elle revient avec la "
+"banque. Une leçon archivée à la main reste archivée."
 
 #. module: bf_tailored_course
 #: model:ir.model.fields,help:bf_tailored_course.field_bf_tailored_course_line__relevant
 msgid ""
 "At least one learner sees a menu that leads to what the lesson teaches."
-msgstr "Au moins une des personnes à former voit un menu qui mène à ce que la leçon enseigne."
+msgstr ""
+"Au moins une des personnes à former voit un menu qui mène à ce que la leçon "
+"enseigne."
 
 #. module: bf_tailored_course
 #: model:ir.model.fields,field_description:bf_tailored_course.field_slide_slide__bf_tailored_family_id
@@ -149,6 +163,21 @@ msgid "Built by"
 msgstr "Bâti par"
 
 #. module: bf_tailored_course
+#: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_course__last_build
+msgid "Built on"
+msgstr "Composé le"
+
+#. module: bf_tailored_course
+#: model_terms:ir.ui.view,arch_db:bf_tailored_course.view_tailored_course_take_form
+msgid "Cancel"
+msgstr "Annuler"
+
+#. module: bf_tailored_course
+#: model:ir.model.fields.selection,name:bf_tailored_course.selection__bf_tailored_course_line__usage__unknown
+msgid "Cannot tell"
+msgstr "Impossible à dire"
+
+#. module: bf_tailored_course
 #: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_course__with_certification
 #: model:ir.model.fields.selection,name:bf_tailored_course.selection__bf_tailored_question__usage__certification
 msgid "Certification"
@@ -173,9 +202,11 @@ msgstr "Sondage de l'attestation"
 #. odoo-python
 #: code:addons/bf_tailored_course/models/tailored_course.py:0
 msgid ""
-"Certification: %(drawn)s question(s) drawn out of %(pool)s, pass mark "
-"%(mark)s %%."
-msgstr "Attestation : %(drawn)s question(s) tirée(s) parmi %(pool)s, note de passage %(mark)s %%."
+"Certification: %(drawn)s question(s) drawn out of %(pool)s, pass mark %"
+"(mark)s %%."
+msgstr ""
+"Attestation : %(drawn)s question(s) tirée(s) parmi %(pool)s, note de "
+"passage %(mark)s %%."
 
 #. module: bf_tailored_course
 #: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_course_line__chapter
@@ -201,6 +232,22 @@ msgstr "Code du chapitre"
 #: model:ir.model.fields,help:bf_tailored_course.field_bf_tailored_lesson__chapter_code
 msgid "Chapter of the user guide the lesson belongs to."
 msgstr "Chapitre du guide d'utilisation auquel la leçon se rattache."
+
+#. module: bf_tailored_course
+#: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_course_take__keys
+msgid "Choice"
+msgstr "Choix"
+
+#. module: bf_tailored_course
+#. odoo-python
+#: code:addons/bf_tailored_course/models/tailored_take.py:0
+msgid "Choice taken"
+msgstr "Choix repris"
+
+#. module: bf_tailored_course
+#: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_course__choice_keys
+msgid "Choice to copy"
+msgstr "Choix à copier"
 
 #. module: bf_tailored_course
 #: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_course_line__selected
@@ -238,9 +285,16 @@ msgid "Correct"
 msgstr "Bonne réponse"
 
 #. module: bf_tailored_course
+#. odoo-python
+#: code:addons/bf_tailored_course/models/tailored_course.py:0
+msgid "Count what the learners did over 1 to %s days."
+msgstr "Comptez ce qu'ont fait les personnes à former sur 1 à %s jours."
+
+#. module: bf_tailored_course
 #: model:ir.model,name:bf_tailored_course.model_slide_channel
 #: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_course__channel_id
 #: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_course_line__course_id
+#: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_course_take__course_id
 msgid "Course"
 msgstr "Cours"
 
@@ -258,6 +312,7 @@ msgstr "Titre du cours"
 #: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_answer__create_uid
 #: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_course__create_uid
 #: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_course_line__create_uid
+#: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_course_take__create_uid
 #: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_family__create_uid
 #: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_lesson__create_uid
 #: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_question__create_uid
@@ -268,6 +323,7 @@ msgstr "Créé par"
 #: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_answer__create_date
 #: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_course__create_date
 #: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_course_line__create_date
+#: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_course_take__create_date
 #: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_family__create_date
 #: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_lesson__create_date
 #: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_question__create_date
@@ -278,6 +334,7 @@ msgstr "Créé le"
 #: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_answer__display_name
 #: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_course__display_name
 #: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_course_line__display_name
+#: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_course_take__display_name
 #: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_family__display_name
 #: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_lesson__display_name
 #: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_question__display_name
@@ -296,7 +353,9 @@ msgstr "Durée"
 msgid ""
 "End the course with a certification that draws its questions from the "
 "lessons chosen."
-msgstr "Terminer le cours par une attestation dont les questions sont tirées des leçons retenues."
+msgstr ""
+"Terminer le cours par une attestation dont les questions sont tirées des "
+"leçons retenues."
 
 #. module: bf_tailored_course
 #: model:ir.model.fields.selection,name:bf_tailored_course.selection__bf_tailored_course__lang__en
@@ -320,7 +379,10 @@ msgid ""
 "External identifiers of the menus that lead to what the lesson teaches, "
 "separated by commas. The lesson is pre-ticked for a learner who sees one of "
 "them. Empty: pre-ticked for everyone."
-msgstr "Identifiants externes des menus qui mènent à ce que la leçon enseigne, séparés par des virgules. La leçon est précochée pour une personne qui voit l'un d'eux. Vide : précochée pour tout le monde."
+msgstr ""
+"Identifiants externes des menus qui mènent à ce que la leçon enseigne, "
+"séparés par des virgules. La leçon est précochée pour une personne qui voit "
+"l'un d'eux. Vide : précochée pour tout le monde."
 
 #. module: bf_tailored_course
 #: model:ir.ui.menu,name:bf_tailored_course.menu_tailored_family
@@ -356,9 +418,17 @@ msgid "French"
 msgstr "Français"
 
 #. module: bf_tailored_course
+#: model:ir.model.fields,help:bf_tailored_course.field_bf_tailored_course__usage_days
+msgid "How far back what the learners did counts, when pre-ticking from it."
+msgstr ""
+"Jusqu'où remonte ce que les personnes à former ont fait, quand on précoche "
+"d'après leur usage."
+
+#. module: bf_tailored_course
 #: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_answer__id
 #: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_course__id
 #: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_course_line__id
+#: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_course_take__id
 #: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_family__id
 #: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_lesson__id
 #: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_question__id
@@ -388,14 +458,10 @@ msgid "Language"
 msgstr "Langue"
 
 #. module: bf_tailored_course
-#: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_course__last_build
-msgid "Built on"
-msgstr "Composé le"
-
-#. module: bf_tailored_course
 #: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_answer__write_uid
 #: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_course__write_uid
 #: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_course_line__write_uid
+#: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_course_take__write_uid
 #: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_family__write_uid
 #: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_lesson__write_uid
 #: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_question__write_uid
@@ -406,6 +472,7 @@ msgstr "Dernière mise à jour par"
 #: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_answer__write_date
 #: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_course__write_date
 #: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_course_line__write_date
+#: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_course_take__write_date
 #: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_family__write_date
 #: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_lesson__write_date
 #: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_question__write_date
@@ -467,12 +534,32 @@ msgstr "Leçons retenues"
 msgid ""
 "List again the lessons that fit this database, after a module was installed "
 "or the bank updated. The choices already made stay."
-msgstr "Relister les leçons qui conviennent à cette base, après l'installation d'un module ou une mise à jour de la banque. Les choix déjà faits restent."
+msgstr ""
+"Relister les leçons qui conviennent à cette base, après l'installation d'un "
+"module ou une mise à jour de la banque. Les choix déjà faits restent."
 
 #. module: bf_tailored_course
 #: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_lesson__menu_xmlids
 msgid "Menus"
 msgstr "Menus"
+
+#. module: bf_tailored_course
+#: model:ir.model.fields.selection,name:bf_tailored_course.selection__bf_tailored_course__preselect_basis__menus
+msgid "Menus they see"
+msgstr "Les menus qu'elles voient"
+
+#. module: bf_tailored_course
+#: model:ir.model.fields,help:bf_tailored_course.field_bf_tailored_course__preselect_basis
+msgid ""
+"Menus they see: every lesson of an app a learner reaches. What they do "
+"here: only the apps where a learner created, changed or wrote something "
+"lately; fits a person who sees every menu, such as an administrator."
+msgstr ""
+"Les menus qu'elles voient : toutes les leçons d'une application qu'une "
+"personne à former peut ouvrir. Ce qu'elles font ici : seulement les "
+"applications où une personne à former a créé, modifié ou écrit quelque "
+"chose récemment ; convient à une personne qui voit tous les menus, comme un "
+"administrateur."
 
 #. module: bf_tailored_course
 #: model:ir.model.fields.selection,name:bf_tailored_course.selection__bf_tailored_lesson__kind__module
@@ -508,10 +595,17 @@ msgstr "Nommez au moins une personne à former avant de bâtir le cours."
 #. module: bf_tailored_course
 #: model_terms:ir.actions.act_window,help:bf_tailored_course.action_tailored_course
 msgid ""
-"Name the learners: the lessons of the apps installed here are listed, and the ones\n"
-"               the learners see in their menus are ticked. Adjust the choice, then build the course."
-msgstr "Nommez les personnes à former : les leçons des applications installées ici sont listées, et celles\n"
-"               que ces personnes voient dans leurs menus sont cochées. Ajustez le choix, puis bâtissez le cours."
+"Name the learners: the lessons of the apps installed here are listed, and "
+"the ones\n"
+"               the learners see in their menus, or the ones they use, are "
+"ticked. Adjust the choice,\n"
+"               then build the course."
+msgstr ""
+"Nommez les personnes à former : les leçons des applications installées ici "
+"sont listées, et celles\n"
+"               que ces personnes voient dans leurs menus, ou celles dont "
+"elles se servent, sont cochées. Ajustez le choix,\n"
+"               puis bâtissez le cours."
 
 #. module: bf_tailored_course
 #. odoo-python
@@ -523,12 +617,25 @@ msgstr "Pas d'attestation : le cours n'en demande pas."
 #. odoo-python
 #: code:addons/bf_tailored_course/models/tailored_course.py:0
 msgid "No certification: the lessons chosen hold no certification question."
-msgstr "Pas d'attestation : les leçons retenues ne portent aucune question d'attestation."
+msgstr ""
+"Pas d'attestation : les leçons retenues ne portent aucune question "
+"d'attestation."
 
 #. module: bf_tailored_course
 #: model_terms:ir.ui.view,arch_db:bf_tailored_course.view_tailored_lesson_search
 msgid "Not offered here"
 msgstr "Non offertes ici"
+
+#. module: bf_tailored_course
+#. odoo-python
+#: code:addons/bf_tailored_course/models/tailored_take.py:0
+msgid "Not offered here, left out: %(keys)s."
+msgstr "Pas offertes ici, laissées de côté : %(keys)s."
+
+#. module: bf_tailored_course
+#: model:ir.model.fields.selection,name:bf_tailored_course.selection__bf_tailored_course_line__usage__unused
+msgid "Not used"
+msgstr "Pas utilisé"
 
 #. module: bf_tailored_course
 #: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_lesson__is_installed
@@ -542,6 +649,26 @@ msgid "Origin"
 msgstr "Origine"
 
 #. module: bf_tailored_course
+#: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_course__usage_days
+msgid "Over the last (days)"
+msgstr "Sur les derniers (jours)"
+
+#. module: bf_tailored_course
+#: model_terms:ir.ui.view,arch_db:bf_tailored_course.view_tailored_course_take_form
+msgid ""
+"Paste the choice copied from the Share the choice tab of another tailored "
+"course. The\n"
+"                    lessons it names are ticked, the others unticked; a "
+"lesson not offered in this database\n"
+"                    is left out and named."
+msgstr ""
+"Collez le choix copié de l'onglet Partager le choix d'un autre cours sur "
+"mesure. Les\n"
+"                    leçons qu'il nomme sont cochées, les autres décochées ; "
+"une leçon qui n'est pas offerte dans cette base\n"
+"                    est laissée de côté et nommée."
+
+#. module: bf_tailored_course
 #: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_lesson__poster_en
 msgid "Poster (English)"
 msgstr "Affiche (anglais)"
@@ -553,8 +680,13 @@ msgstr "Affiche (français)"
 
 #. module: bf_tailored_course
 #: model_terms:ir.ui.view,arch_db:bf_tailored_course.view_tailored_course_form
-msgid "Pre-tick from the menus"
-msgstr "Précocher d'après les menus"
+msgid "Pre-tick again"
+msgstr "Précocher de nouveau"
+
+#. module: bf_tailored_course
+#: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_course__preselect_basis
+msgid "Pre-tick from"
+msgstr "Précocher d'après"
 
 #. module: bf_tailored_course
 #: model:ir.model.fields,field_description:bf_tailored_course.field_slide_slide__bf_tailored_hash
@@ -604,6 +736,11 @@ msgid "Refresh the list"
 msgstr "Actualiser la liste"
 
 #. module: bf_tailored_course
+#: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_course__build_note
+msgid "Report"
+msgstr "Bilan"
+
+#. module: bf_tailored_course
 #: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_course__responsible_id
 msgid "Responsible"
 msgstr "Responsable"
@@ -616,6 +753,11 @@ msgstr "Responsable"
 #: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_question__sequence
 msgid "Sequence"
 msgstr "Séquence"
+
+#. module: bf_tailored_course
+#: model_terms:ir.ui.view,arch_db:bf_tailored_course.view_tailored_course_form
+msgid "Share the choice"
+msgstr "Partager le choix"
 
 #. module: bf_tailored_course
 #: model:ir.model,name:bf_tailored_course.model_slide_slide
@@ -701,6 +843,11 @@ msgid "Tailored course: lesson family"
 msgstr "Cours sur mesure : famille de leçons"
 
 #. module: bf_tailored_course
+#: model:ir.model,name:bf_tailored_course.model_bf_tailored_course_take
+msgid "Tailored course: take a choice"
+msgstr "Cours sur mesure : reprendre un choix"
+
+#. module: bf_tailored_course
 #: model:ir.actions.act_window,name:bf_tailored_course.action_tailored_course
 #: model:ir.ui.menu,name:bf_tailored_course.menu_tailored_course
 #: model_terms:ir.ui.view,arch_db:bf_tailored_course.view_tailored_course_list
@@ -709,11 +856,26 @@ msgid "Tailored courses"
 msgstr "Cours sur mesure"
 
 #. module: bf_tailored_course
+#. odoo-python
+#: code:addons/bf_tailored_course/models/tailored_course.py:0
+#: model_terms:ir.ui.view,arch_db:bf_tailored_course.view_tailored_course_form
+#: model_terms:ir.ui.view,arch_db:bf_tailored_course.view_tailored_course_take_form
+msgid "Take a choice"
+msgstr "Reprendre un choix"
+
+#. module: bf_tailored_course
+#: model_terms:ir.ui.view,arch_db:bf_tailored_course.view_tailored_course_take_form
+msgid "Take the choice"
+msgstr "Reprendre ce choix"
+
+#. module: bf_tailored_course
 #: model:ir.model.fields,help:bf_tailored_course.field_bf_tailored_lesson__module_names
 msgid ""
 "Technical names, separated by commas. The lesson is offered only where they "
 "are installed. Empty: offered everywhere."
-msgstr "Noms techniques, séparés par des virgules. La leçon n'est offerte que là où ils sont installés. Vide : offerte partout."
+msgstr ""
+"Noms techniques, séparés par des virgules. La leçon n'est offerte que là où "
+"ils sont installés. Vide : offerte partout."
 
 #. module: bf_tailored_course
 #: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_lesson__body_en
@@ -736,14 +898,25 @@ msgstr "La banque porte la leçon %s en double."
 #: code:addons/bf_tailored_course/models/tailored_course.py:0
 msgid ""
 "The certification survey of this tailored course was not written by it."
-msgstr "Le sondage d'attestation de ce cours sur mesure n'a pas été écrit par lui."
+msgstr ""
+"Le sondage d'attestation de ce cours sur mesure n'a pas été écrit par lui."
 
 #. module: bf_tailored_course
 #. odoo-python
 #: code:addons/bf_tailored_course/models/tailored_course.py:0
 msgid ""
 "The certification was left as it is: learners have already attempted it."
-msgstr "L'attestation est restée telle quelle : des personnes l'ont déjà tentée."
+msgstr ""
+"L'attestation est restée telle quelle : des personnes l'ont déjà tentée."
+
+#. module: bf_tailored_course
+#: model:ir.model.fields,help:bf_tailored_course.field_bf_tailored_course_take__keys
+msgid ""
+"The choice copied from another tailored course: the keys of its lessons, "
+"one per line."
+msgstr ""
+"Le choix copié d'un autre cours sur mesure : les clés de ses leçons, une "
+"par ligne."
 
 #. module: bf_tailored_course
 #. odoo-python
@@ -751,7 +924,9 @@ msgstr "L'attestation est restée telle quelle : des personnes l'ont déjà tent
 msgid ""
 "The course and the certification of a tailored course are set when it is "
 "built, never by hand."
-msgstr "Le cours et l'attestation d'un cours sur mesure se posent quand on le bâtit, jamais à la main."
+msgstr ""
+"Le cours et l'attestation d'un cours sur mesure se posent quand on le "
+"bâtit, jamais à la main."
 
 #. module: bf_tailored_course
 #: model:ir.model.fields,help:bf_tailored_course.field_bf_tailored_course__user_ids
@@ -769,14 +944,27 @@ msgstr "Le cours de ce cours sur mesure n'a pas été écrit par lui."
 msgid ""
 "The course will show to its learners, and to them only. No email is sent. "
 "Publish?"
-msgstr "Le cours sera visible des personnes à former, et d'elles seules. Aucun courriel ne part. Publier?"
+msgstr ""
+"Le cours sera visible des personnes à former, et d'elles seules. Aucun "
+"courriel ne part. Publier?"
+
+#. module: bf_tailored_course
+#: model:ir.model.fields,help:bf_tailored_course.field_bf_tailored_course__choice_keys
+msgid ""
+"The keys of the lessons ticked: copy them into a course of another database "
+"with Take a choice, to follow there the choice measured here."
+msgstr ""
+"Les clés des leçons cochées : copiez-les dans un cours d'une autre base "
+"avec Reprendre un choix, pour y suivre le choix mesuré ici."
 
 #. module: bf_tailored_course
 #. odoo-python
 #: code:addons/bf_tailored_course/models/tailored_bank.py:0
 msgid ""
 "The lesson %(lesson)s names a family the bank does not hold: %(family)s."
-msgstr "La leçon %(lesson)s nomme une famille que la banque ne porte pas : %(family)s."
+msgstr ""
+"La leçon %(lesson)s nomme une famille que la banque ne porte pas : %"
+"(family)s."
 
 #. module: bf_tailored_course
 #. odoo-python
@@ -787,9 +975,11 @@ msgstr "La leçon %s a été écrite ici : la banque ne peut pas prendre sa clé
 #. module: bf_tailored_course
 #: model_terms:ir.ui.view,arch_db:bf_tailored_course.view_tailored_course_form
 msgid ""
-"The lessons will be ticked again from the menus the learners see, and the "
-"choices made by hand are lost. Continue?"
-msgstr "Les leçons seront cochées de nouveau d'après les menus que voient les personnes à former, et les choix faits à la main seront perdus. Continuer?"
+"The lessons will be ticked again from the basis chosen, and the choices "
+"made by hand are lost. Continue?"
+msgstr ""
+"Les leçons seront cochées de nouveau d'après le critère choisi, et les "
+"choix faits à la main seront perdus. Continuer?"
 
 #. module: bf_tailored_course
 #. odoo-python
@@ -797,7 +987,9 @@ msgstr "Les leçons seront cochées de nouveau d'après les menus que voient les
 msgid ""
 "The link to a tailored course is set when the course is built, never by "
 "hand."
-msgstr "Le lien vers un cours sur mesure se pose quand on bâtit le cours, jamais à la main."
+msgstr ""
+"Le lien vers un cours sur mesure se pose quand on bâtit le cours, jamais à "
+"la main."
 
 #. module: bf_tailored_course
 #: model:ir.model.fields,help:bf_tailored_course.field_bf_tailored_lesson__is_installed
@@ -809,7 +1001,8 @@ msgstr "Les modules que la leçon enseigne sont installés sur cette base."
 #: code:addons/bf_tailored_course/models/tailored_bank.py:0
 msgid ""
 "The question “%s” needs at least two answers, exactly one of them correct."
-msgstr "La question « %s » demande au moins deux réponses, dont une seule bonne."
+msgstr ""
+"La question « %s » demande au moins deux réponses, dont une seule bonne."
 
 #. module: bf_tailored_course
 #. odoo-python
@@ -820,10 +1013,14 @@ msgstr "Ce filtre distingue seulement les leçons offertes ici des autres."
 #. module: bf_tailored_course
 #: model_terms:ir.ui.view,arch_db:bf_tailored_course.view_tailored_lesson_form
 msgid ""
-"This lesson comes from the Symbifox bank: it is rewritten each time the bank is\n"
+"This lesson comes from the Symbifox bank: it is rewritten each time the "
+"bank is\n"
 "                        loaded. Duplicate it to keep a version of your own."
-msgstr "Cette leçon vient de la banque Symbifox : elle est réécrite à chaque chargement de la\n"
-"                        banque. Dupliquez-la pour garder votre propre version."
+msgstr ""
+"Cette leçon vient de la banque Symbifox : elle est réécrite à chaque "
+"chargement de la\n"
+"                        banque. Dupliquez-la pour garder votre propre "
+"version."
 
 #. module: bf_tailored_course
 #: model_terms:ir.ui.view,arch_db:bf_tailored_course.view_tailored_course_form
@@ -835,6 +1032,15 @@ msgstr "Tout cocher"
 #: code:addons/bf_tailored_course/models/tailored_course.py:0
 msgid "Tick at least one lesson before building the course."
 msgstr "Cochez au moins une leçon avant de bâtir le cours."
+
+#. module: bf_tailored_course
+#: model_terms:ir.ui.view,arch_db:bf_tailored_course.view_tailored_course_form
+msgid ""
+"Tick the lessons another course chose, in another database for instance: "
+"paste its choice."
+msgstr ""
+"Cocher les leçons qu'un autre cours a choisies, dans une autre base par "
+"exemple : collez son choix."
 
 #. module: bf_tailored_course
 #: model:ir.model.fields,help:bf_tailored_course.field_bf_tailored_course_line__duration
@@ -860,6 +1066,17 @@ msgstr "À bâtir"
 
 #. module: bf_tailored_course
 #: model_terms:ir.ui.view,arch_db:bf_tailored_course.view_tailored_course_form
+msgid ""
+"To follow this choice in another database, copy it here, then\n"
+"                                use Take a choice in the tailored course "
+"there."
+msgstr ""
+"Pour suivre ce choix dans une autre base, copiez-le ici, puis\n"
+"                                utilisez Reprendre un choix dans le cours "
+"sur mesure de cette base."
+
+#. module: bf_tailored_course
+#: model_terms:ir.ui.view,arch_db:bf_tailored_course.view_tailored_course_form
 msgid "Total"
 msgstr "Total"
 
@@ -871,14 +1088,42 @@ msgstr "Tout décocher"
 #. module: bf_tailored_course
 #: model_terms:ir.ui.view,arch_db:bf_tailored_course.view_tailored_course_form
 msgid ""
-"Update the course in place: a lesson taken away is archived, the progress of"
-" the learners stays."
-msgstr "Mettre le cours à jour sur place : une leçon retirée est archivée, la progression des personnes reste."
+"Update the course in place: a lesson taken away is archived, the progress "
+"of the learners stays."
+msgstr ""
+"Mettre le cours à jour sur place : une leçon retirée est archivée, la "
+"progression des personnes reste."
 
 #. module: bf_tailored_course
 #: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_question__usage
 msgid "Usage"
 msgstr "Usage"
+
+#. module: bf_tailored_course
+#: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_course_line__usage
+msgid "Use"
+msgstr "Usage"
+
+#. module: bf_tailored_course
+#: model:ir.model.fields.selection,name:bf_tailored_course.selection__bf_tailored_course_line__usage__used
+msgid "Used"
+msgstr "Utilisé"
+
+#. module: bf_tailored_course
+#: model:ir.model.fields,help:bf_tailored_course.field_bf_tailored_course_line__usage
+msgid ""
+"Used: a learner wrote, created or changed something lately where the menus "
+"of the lesson lead. Not used: nothing found among the records you may read. "
+"Cannot tell: the lesson opens no list of records that keeps who made them, "
+"or none you may read. Shown once the lessons are ticked again or the list "
+"refreshed."
+msgstr ""
+"Utilisé : une personne à former a écrit, créé ou modifié quelque chose "
+"récemment là où mènent les menus de la leçon. Pas utilisé : rien trouvé "
+"parmi les enregistrements que vous pouvez lire. Impossible à dire : la "
+"leçon n'ouvre aucune liste d'enregistrements qui garde qui les a faits, ou "
+"aucune que vous pouvez lire. Affiché une fois les leçons cochées de nouveau "
+"ou la liste rafraîchie."
 
 #. module: bf_tailored_course
 #: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_course_line__has_video
@@ -902,6 +1147,11 @@ msgid "WebVTT text."
 msgstr "Texte WebVTT."
 
 #. module: bf_tailored_course
+#: model:ir.model.fields.selection,name:bf_tailored_course.selection__bf_tailored_course__preselect_basis__usage
+msgid "What they do here"
+msgstr "Ce qu'elles font ici"
+
+#. module: bf_tailored_course
 #: model:ir.model.fields.selection,name:bf_tailored_course.selection__bf_tailored_lesson__origin__local
 #: model_terms:ir.ui.view,arch_db:bf_tailored_course.view_tailored_lesson_search
 msgid "Written here"
@@ -918,11 +1168,17 @@ msgid "Written lessons"
 msgstr "Leçons écrites"
 
 #. module: bf_tailored_course
+#: model_terms:ir.ui.view,arch_db:bf_tailored_course.view_tailored_course_take_form
+msgid ""
+"base.login\n"
+"module.bf_meeting\n"
+"..."
+msgstr ""
+"base.login\n"
+"module.bf_meeting\n"
+"..."
+
+#. module: bf_tailored_course
 #: model_terms:ir.ui.view,arch_db:bf_tailored_course.view_tailored_course_form
 msgid "e.g. Getting started with Symbifox: Alex Exemple"
 msgstr "p. ex. Prise en main de Symbifox : Alex Exemple"
-
-#. module: bf_tailored_course
-#: model:ir.model.fields,field_description:bf_tailored_course.field_bf_tailored_course__build_note
-msgid "Report"
-msgstr "Bilan"

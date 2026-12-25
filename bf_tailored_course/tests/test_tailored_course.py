@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 from odoo import Command
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import TransactionCase, new_test_user, tagged
@@ -216,6 +218,236 @@ class TestTailoredCourse(TransactionCase):
         course.action_preselect()
         self.assertEqual(self.keys(course.line_ids.filtered("selected")),
                          {"base.one", "module.open", "chapter.alone"})
+
+    # ------------------------------------------------------------------ pre-ticking from use
+    def usage_setup(self):
+        """An administrator, who sees every menu, and a lesson on tags, a model nobody else touches."""
+        action = self.env["ir.actions.act_window"].create({"name": "Tags", "res_model": "res.partner.category"})
+        menu = self.env["ir.ui.menu"].create({"name": "Tags of the test", "action": "%s,%s" % (action._name, action.id)})
+        self.env["ir.model.data"].create({"module": "bf_tailored_course", "name": "test_menu_tags",
+                                          "model": "ir.ui.menu", "res_id": menu.id})
+        self.Lesson._import_bank(bank(*self.payload["lessons"], lesson(
+            "module.tags", "work", 80, modules=["base"], menus=["bf_tailored_course.test_menu_tags"]), lesson(
+            "base.tags", "basics", 20, kind="base", menus=["bf_tailored_course.test_menu_tags"])))
+        return new_test_user(self.env, login="tailored_boss", name="Sam Exemple", lang="en_US",
+                             groups="base.group_user,base.group_system,base.group_partner_manager")
+
+    def usage_course(self, boss, **vals):
+        return self.Course.with_context(lang="en_US").create({
+            "user_ids": [Command.link(boss.id)], "lang": "en", "responsible_id": self.responsible.id,
+            "preselect_basis": "usage", **vals})
+
+    def usage_of(self, course):
+        return {line.lesson_id.key: line.usage for line in course.line_ids}
+
+    def test_preselection_from_what_the_learner_does(self):
+        """An administrator sees every menu: what they did here decides, the menus no longer do."""
+        boss = self.usage_setup()
+        by_menus = self.Course.create({"user_ids": [Command.link(boss.id)], "lang": "en"})
+        self.assertIn("module.tags", self.keys(by_menus.line_ids.filtered("selected")))
+        course = self.usage_course(boss)
+        usage = self.usage_of(course)
+        self.assertEqual((usage["module.open"], usage["module.tags"]), ("unused", "unused"))
+        self.assertEqual((usage["base.one"], usage["chapter.alone"]), ("unknown", "unknown"),
+                         "no menu, nothing to look at")
+        self.assertEqual(self.usage_of(course)["base.tags"], "unused")
+        self.assertEqual(self.keys(course.line_ids.filtered("selected")), {"base.one", "base.tags", "chapter.alone"},
+                         "the basics stay, even unused, and a lesson nobody can measure follows the menus")
+        self.env["res.partner.category"].with_user(boss).create({"name": "Tag of Sam"})
+        course.action_preselect()
+        self.assertEqual(self.usage_of(course)["module.tags"], "used")
+        self.assertEqual(self.keys(course.line_ids.filtered("selected")),
+                         {"base.one", "base.tags", "chapter.alone", "module.tags"})
+        # The message alone: posting it for real may also change the record (a module of the database
+        # can), and the test would not tell which trace counted.
+        someone = self.env["res.partner"].create({"name": "Someone of the test"})
+        message = {"model": "res.partner", "res_id": someone.id, "body": "Hello",
+                   "author_id": boss.partner_id.id, "message_type": "comment"}
+        self.env["mail.message"].create(message)
+        course.action_preselect()
+        self.assertEqual(self.usage_of(course)["module.open"], "unused",
+                         "a message the system wrote in the learner's name is not their use")
+        self.env["mail.message"].with_user(boss).sudo().create(message)
+        course.action_preselect()
+        self.assertEqual(self.keys(course.line_ids.filtered("selected")),
+                         {"base.one", "base.tags", "chapter.alone", "module.tags", "module.open", "module.hidden"},
+                         "a message written counts; the written lesson steps back behind the video")
+
+    def test_the_root_of_an_app_stands_for_its_sub_menus(self):
+        """A written lesson points at the root of its app, which opens nothing by itself."""
+        boss = self.usage_setup()
+        root = self.env["ir.ui.menu"].create({"name": "Root of the test"})
+        tags = self.env.ref("bf_tailored_course.test_menu_tags")
+        tags.parent_id = root
+        self.env["ir.model.data"].create({"module": "bf_tailored_course", "name": "test_menu_root",
+                                          "model": "ir.ui.menu", "res_id": root.id})
+        self.Lesson._import_bank(bank(*self.payload["lessons"], lesson(
+            "chapter.tags", "work", 90, kind="chapter", modules=["base"], chapter_code="tags",
+            menus=["bf_tailored_course.test_menu_root"])))
+        # Under the same root, a list of a model defined elsewhere: it says nothing of this app.
+        foreign = self.env["ir.actions.act_window"].create({"name": "Activity types",
+                                                            "res_model": "mail.activity.type"})
+        self.env["ir.ui.menu"].create({"name": "Activity types under the root", "parent_id": root.id,
+                                       "action": "%s,%s" % (foreign._name, foreign.id)})
+        self.env["mail.activity.type"].with_user(boss).create({"name": "Activity type of Sam"})
+        course = self.usage_course(boss)
+        self.assertEqual(self.usage_of(course)["chapter.tags"], "unused",
+                         "a model of another module under the root does not count")
+        self.assertNotIn("chapter.tags", self.keys(course.line_ids.filtered("selected")))
+        self.env["res.partner.category"].with_user(boss).create({"name": "Tag under the root"})
+        course.action_preselect()
+        self.assertEqual(self.usage_of(course)["chapter.tags"], "used")
+
+    def test_preselection_from_use_forgets_old_traces(self):
+        boss = self.usage_setup()
+        tag = self.env["res.partner.category"].with_user(boss).create({"name": "Old tag of Sam"})
+        tag.flush_recordset()
+        self.env.cr.execute("UPDATE res_partner_category SET create_date = now() - interval '400 days', "
+                            "write_date = now() - interval '400 days' WHERE id = %s", [tag.id])
+        course = self.usage_course(boss)
+        self.assertEqual(self.usage_of(course)["module.tags"], "unused")
+        course.usage_days = 500
+        course.action_preselect()
+        self.assertEqual(self.usage_of(course)["module.tags"], "used")
+        self.assertIn("module.tags", self.keys(course.line_ids.filtered("selected")))
+
+    def test_a_trace_counts_within_the_period_only(self):
+        boss = self.usage_setup()
+        # Created by the learner long ago, changed today by someone else: no trace of the learner.
+        tag = self.env["res.partner.category"].with_user(boss).create({"name": "Tag of Sam"})
+        tag.flush_recordset()
+        self.env.cr.execute("UPDATE res_partner_category SET create_date = now() - interval '400 days' "
+                            "WHERE id = %s", [tag.id])
+        tag.with_user(self.responsible).sudo().write({"name": "Tag renamed by someone else"})
+        course = self.usage_course(boss)
+        self.assertEqual(self.usage_of(course)["module.tags"], "unused")
+        # Changed today by the learner: a trace, whoever created the record and whenever.
+        tag.with_user(boss).write({"name": "Tag renamed by Sam"})
+        course.action_preselect()
+        self.assertEqual(self.usage_of(course)["module.tags"], "used")
+
+    def test_a_course_from_the_menus_measures_nothing(self):
+        boss = self.usage_setup()
+        self.env["res.partner.category"].with_user(boss).create({"name": "Tag of Sam"})
+        by_menus = self.Course.create({"user_ids": [Command.link(boss.id)], "lang": "en"})
+        self.assertEqual(set(by_menus.line_ids.mapped("usage")), {False})
+
+    def test_what_keeps_no_trace_cannot_tell(self):
+        """A wizard, or a menu whose action was deleted: nothing to measure, the menus decide."""
+        boss = self.usage_setup()
+        wizard = self.env["ir.actions.act_window"].create({"name": "Export", "res_model": "base.language.export"})
+        gone = self.env["ir.actions.act_window"].create({"name": "Gone", "res_model": "res.partner.category"})
+        for name, action in (("test_menu_wizard", wizard), ("test_menu_gone", gone)):
+            menu = self.env["ir.ui.menu"].create({"name": name, "action": "%s,%s" % (action._name, action.id)})
+            self.env["ir.model.data"].create({"module": "bf_tailored_course", "name": name,
+                                              "model": "ir.ui.menu", "res_id": menu.id})
+        gone.unlink()
+        self.Lesson._import_bank(bank(*self.payload["lessons"], lesson(
+            "module.wizard", "work", 85, modules=["base"], menus=["bf_tailored_course.test_menu_wizard"]), lesson(
+            "module.gone", "work", 86, modules=["base"], menus=["bf_tailored_course.test_menu_gone"])))
+        course = self.usage_course(boss)
+        usage = self.usage_of(course)
+        self.assertEqual((usage["module.wizard"], usage["module.gone"]), ("unknown", "unknown"))
+        self.assertIn("module.wizard", self.keys(course.line_ids.filtered("selected")))
+
+    def test_the_builder_learns_only_what_they_may_read(self):
+        boss = self.usage_setup()
+        action = self.env["ir.actions.act_window"].create({"name": "Parameters", "res_model": "ir.config_parameter"})
+        menu = self.env["ir.ui.menu"].create({"name": "Parameters of the test",
+                                              "action": "%s,%s" % (action._name, action.id)})
+        self.env["ir.model.data"].create({"module": "bf_tailored_course", "name": "test_menu_parameters",
+                                          "model": "ir.ui.menu", "res_id": menu.id})
+        self.Lesson._import_bank(bank(*self.payload["lessons"], lesson(
+            "module.parameters", "work", 87, modules=["base"], menus=["bf_tailored_course.test_menu_parameters"])))
+        self.env["ir.config_parameter"].with_user(boss).create({"key": "test.sam", "value": "1"})
+        self.assertFalse(self.env["ir.config_parameter"].with_user(self.officer).has_access("read"))
+        theirs = self.Course.with_user(self.officer).create({
+            "user_ids": [Command.link(boss.id)], "lang": "en", "responsible_id": self.officer.id,
+            "preselect_basis": "usage"})
+        self.assertEqual(self.usage_of(theirs)["module.parameters"], "unknown")
+        self.assertEqual(self.usage_of(self.usage_course(boss))["module.parameters"], "used")
+
+    def test_a_rule_hides_nothing_from_an_administrator(self):
+        """A rule keeps each tag to its author: the officer finds nothing, an administrator finds the use."""
+        boss = self.usage_setup()
+        self.env["ir.rule"].create({
+            "name": "Tags of the test: their author only", "domain_force": "[('create_uid', '=', user.id)]",
+            "model_id": self.env["ir.model"]._get_id("res.partner.category"),
+            "groups": [Command.link(self.env.ref("base.group_user").id)]})
+        self.env["res.partner.category"].with_user(boss).create({"name": "Tag of Sam"})
+        settings = new_test_user(self.env, login="tailored_settings", name="Kim Exemple", groups=(
+            "base.group_user,base.group_system,website_slides.group_website_slides_manager"))
+        theirs = self.Course.with_user(settings).create({
+            "user_ids": [Command.link(boss.id)], "lang": "en", "responsible_id": settings.id,
+            "preselect_basis": "usage"})
+        self.assertEqual(self.usage_of(theirs)["module.tags"], "used")
+        officers = self.Course.with_user(self.officer).create({
+            "user_ids": [Command.link(boss.id)], "lang": "en", "responsible_id": self.officer.id,
+            "preselect_basis": "usage"})
+        self.assertEqual(self.usage_of(officers)["module.tags"], "unused",
+                         "nothing among the records the officer may read")
+
+    def test_the_menus_never_read_anybody_s_use(self):
+        boss = self.usage_setup()
+        Course = type(self.Course)
+        with patch.object(Course, "_used_models", side_effect=AssertionError("measured")):
+            by_menus = self.Course.create({"user_ids": [Command.link(boss.id)], "lang": "en"})
+            by_menus.action_preselect()
+            by_menus.action_load_lessons()
+        with self.assertRaises(AssertionError), patch.object(Course, "_used_models",
+                                                           side_effect=AssertionError("measured")):
+            self.usage_course(boss)
+
+    def test_a_choice_travels_to_another_course(self):
+        """Measured where the learner works, followed where the course lives."""
+        boss = self.usage_setup()
+        self.env["res.partner.category"].with_user(boss).create({"name": "Tag of Sam"})
+        measured = self.usage_course(boss)
+        chosen = self.keys(measured.line_ids.filtered("selected"))
+        self.assertEqual(set(measured.choice_keys.split()), chosen)
+        followed = self.course()
+        self.assertNotEqual(self.keys(followed.line_ids.filtered("selected")), chosen)
+        take = self.env["bf.tailored.course.take"].create({
+            "course_id": followed.id, "keys": measured.choice_keys + "\nmodule.absent, not.a.key"})
+        result = take.action_apply()
+        self.assertEqual(self.keys(followed.line_ids.filtered("selected")), chosen,
+                         "exactly the choice: what the menus ticked here is unticked")
+        self.assertEqual(result["params"]["type"], "warning")
+        self.assertIn("module.absent, not.a.key", result["params"]["message"],
+                      "a lesson not offered here is named, never added")
+        self.assertFalse(followed.line_ids.filtered(lambda line: line.lesson_id.key == "module.absent"))
+
+    def test_a_choice_is_taken_only_into_ones_own_course(self):
+        course = self.course()
+        take = self.env["bf.tailored.course.take"].with_user(self.officer).create({
+            "course_id": course.id, "keys": "base.one"})
+        with self.assertRaises(AccessError):
+            take.action_apply()
+        self.assertIn("module.open", self.keys(course.line_ids.filtered("selected")), "nothing changed")
+
+    def test_the_period_is_bounded(self):
+        boss = self.usage_setup()
+        course = self.usage_course(boss)
+        for days in (0, -5, 100000):
+            with self.assertRaises(ValidationError), self.cr.savepoint():
+                course.usage_days = days
+                course.flush_recordset()
+
+    def test_use_of_someone_else_does_not_count(self):
+        boss = self.usage_setup()
+        # Created in the name of the officer (sudo keeps the user who acts).
+        self.env["res.partner.category"].with_user(self.officer).sudo().create({"name": "Tag of the officer"})
+        self.assertEqual(self.usage_of(self.usage_course(boss))["module.tags"], "unused")
+
+    def test_a_course_from_use_says_so(self):
+        boss = self.usage_setup()
+        course = self.usage_course(boss)
+        course.action_build()
+        self.assertIn("the ones you work with", str(course.channel_id.description))
+        by_menus = self.course()
+        by_menus.action_build()
+        self.assertIn("you see in your menus", str(by_menus.channel_id.description),
+                      "a course from the menus keeps its words")
 
     def test_title_follows_learners_until_typed(self):
         course = self.course()

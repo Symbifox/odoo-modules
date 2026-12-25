@@ -9,3 +9,4 @@ access_bf_tailored_answer_officer,bf.tailored.answer officer,model_bf_tailored_a
 access_bf_tailored_answer_manager,bf.tailored.answer manager,model_bf_tailored_answer,website_slides.group_website_slides_manager,1,1,1,1
 access_bf_tailored_course_officer,bf.tailored.course officer,model_bf_tailored_course,website_slides.group_website_slides_officer,1,1,1,1
 access_bf_tailored_course_line_officer,bf.tailored.course.line officer,model_bf_tailored_course_line,website_slides.group_website_slides_officer,1,1,1,1
+access_bf_tailored_course_take_officer,bf.tailored.course.take officer,model_bf_tailored_course_take,website_slides.group_website_slides_officer,1,1,1,0
