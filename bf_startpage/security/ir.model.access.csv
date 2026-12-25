@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_bf_startpage_user,bf.startpage user,model_bf_startpage,base.group_user,1,1,1,1
+access_bf_startpage_system,bf.startpage admin,model_bf_startpage,base.group_system,1,1,1,1

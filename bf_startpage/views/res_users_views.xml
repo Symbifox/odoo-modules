@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_users_form_simple_modif_bf_startpage" model="ir.ui.view">
+        <field name="name">res.users.preferences.form.bf_startpage</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form_simple_modif"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='preferences_page']" position="inside">
+                <group name="bf_startpage" string="Start pages">
+                    <div colspan="2">
+                        <button name="bf_action_my_startpages" type="object" class="btn btn-link ps-0"
+                                icon="fa-home" string="Choose the page each app opens on"/>
+                    </div>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

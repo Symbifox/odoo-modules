@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_bf_startpage_list_company" model="ir.ui.view">
+        <field name="name">bf.startpage.list.company</field>
+        <field name="model">bf.startpage</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="company_id" groups="base.group_multi_company" required="1"
+                       options="{'no_create': True}"/>
+                <field name="app_id" options="{'no_create': True, 'no_open': True}"/>
+                <field name="menu_id" options="{'no_create': True, 'no_open': True}"/>
+                <field name="view_type"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_bf_startpage_list_mine" model="ir.ui.view">
+        <field name="name">bf.startpage.list.mine</field>
+        <field name="model">bf.startpage</field>
+        <field name="priority">30</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="user_id" column_invisible="1"/>
+                <field name="app_id" options="{'no_create': True, 'no_open': True}"/>
+                <field name="menu_id" options="{'no_create': True, 'no_open': True}"/>
+                <field name="view_type"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_bf_startpage_search" model="ir.ui.view">
+        <field name="name">bf.startpage.search</field>
+        <field name="model">bf.startpage</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="app_id"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <group>
+                    <filter name="group_company" string="Company" context="{'group_by': 'company_id'}"
+                            groups="base.group_multi_company"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_bf_startpage_company" model="ir.actions.act_window">
+        <field name="name">App start pages</field>
+        <field name="res_model">bf.startpage</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_bf_startpage_list_company"/>
+        <field name="domain">[('company_id', '!=', False), ('company_id', 'in', allowed_company_ids)]</field>
+        <field name="context">{'default_company_id': allowed_company_ids[0]}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Choose the page an app opens on</p>
+            <p>By default, an app opens on its first menu. Pick another one here, for everyone in
+               the company. Each person can still choose their own, from the gear menu of a view
+               or from My Preferences.</p>
+        </field>
+    </record>
+
+    <record id="action_bf_startpage_mine" model="ir.actions.act_window">
+        <field name="name">My start pages</field>
+        <field name="res_model">bf.startpage</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_bf_startpage_list_mine"/>
+        <field name="domain">[('user_id', '=', uid)]</field>
+        <field name="context">{'default_user_id': uid}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Open an app on the page you want</p>
+            <p>In any list or kanban, the gear menu offers to open the app on that page. Your
+               choices show up here, where you can change or remove them. Without a choice of
+               yours, the app opens where your company decided.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_bf_startpage_company" name="App start pages"
+              parent="base.menu_users" action="action_bf_startpage_company"
+              groups="base.group_system" sequence="40"/>
+</odoo>

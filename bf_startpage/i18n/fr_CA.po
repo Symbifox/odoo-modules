@@ -1,0 +1,223 @@
+# Translation of Symbifox : Page de départ des applications - French (Canada).
+# The module's source strings are written in English: this catalogue carries
+# the French that users of fr_CA read.
+msgid ""
+msgstr ""
+"Project-Id-Version: bf_startpage 18.0.1.0.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-25 02:06+0000\n"
+"PO-Revision-Date: 2026-12-25 02:10+0000\n"
+"Last-Translator: \n"
+"Language-Team: French (Canada)\n"
+"Language: fr_CA\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: bf_startpage
+#. odoo-javascript
+#: code:addons/bf_startpage/static/src/startpage_cog_item.js:0
+msgid "%s will now open on this page."
+msgstr "%s s'ouvrira désormais sur cette page."
+
+#. module: bf_startpage
+#. odoo-javascript
+#: code:addons/bf_startpage/static/src/startpage_cog_item.js:0
+msgid "%s will open on its usual page again."
+msgstr "%s s'ouvrira de nouveau sur sa page habituelle."
+
+#. module: bf_startpage
+#: model:ir.model.constraint,message:bf_startpage.constraint_bf_startpage_bf_startpage_owner
+msgid "A start page belongs either to a user or to a company."
+msgstr "Une page de départ appartient soit à un usager, soit à une société."
+
+#. module: bf_startpage
+#: model:ir.model.fields,field_description:bf_startpage.field_bf_startpage__app_id
+msgid "App"
+msgstr "Application"
+
+#. module: bf_startpage
+#: model:ir.model,name:bf_startpage.model_bf_startpage
+msgid "App start page"
+msgstr "Page de départ d'une application"
+
+#. module: bf_startpage
+#: model:ir.actions.act_window,name:bf_startpage.action_bf_startpage_company
+#: model:ir.ui.menu,name:bf_startpage.menu_bf_startpage_company
+msgid "App start pages"
+msgstr "Pages de départ des applications"
+
+#. module: bf_startpage
+#: model_terms:ir.actions.act_window,help:bf_startpage.action_bf_startpage_company
+msgid ""
+"By default, an app opens on its first menu. Pick another one here, for everyone in\n"
+"               the company. Each person can still choose their own, from the gear menu of a view\n"
+"               or from My Preferences."
+msgstr ""
+"Par défaut, une application s'ouvre sur son premier menu. Choisissez-en un "
+"autre ici, pour toute la société. Chaque personne peut encore choisir le "
+"sien, depuis le menu engrenage d'une vue ou depuis Mes préférences."
+
+#. module: bf_startpage
+#: model_terms:ir.actions.act_window,help:bf_startpage.action_bf_startpage_company
+msgid "Choose the page an app opens on"
+msgstr "Choisissez la page sur laquelle une application s'ouvre"
+
+#. module: bf_startpage
+#: model_terms:ir.ui.view,arch_db:bf_startpage.view_users_form_simple_modif_bf_startpage
+msgid "Choose the page each app opens on"
+msgstr "Choisir la page d'ouverture de chaque application"
+
+#. module: bf_startpage
+#: model:ir.model.fields,field_description:bf_startpage.field_bf_startpage__company_id
+#: model_terms:ir.ui.view,arch_db:bf_startpage.view_bf_startpage_search
+msgid "Company"
+msgstr "Société"
+
+#. module: bf_startpage
+#: model:ir.model.fields,field_description:bf_startpage.field_bf_startpage__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: bf_startpage
+#: model:ir.model.fields,field_description:bf_startpage.field_bf_startpage__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: bf_startpage
+#: model:ir.model.fields,field_description:bf_startpage.field_bf_startpage__display_name
+msgid "Display Name"
+msgstr "Nom affiché"
+
+#. module: bf_startpage
+#: model:ir.model.fields,field_description:bf_startpage.field_bf_startpage__id
+msgid "ID"
+msgstr "ID"
+
+#. module: bf_startpage
+#: model_terms:ir.actions.act_window,help:bf_startpage.action_bf_startpage_mine
+msgid ""
+"In any list or kanban, the gear menu offers to open the app on that page. Your\n"
+"               choices show up here, where you can change or remove them. Without a choice of\n"
+"               yours, the app opens where your company decided."
+msgstr ""
+"Dans toute liste ou tout kanban, le menu engrenage propose d'ouvrir "
+"l'application sur cette page. Vos choix s'affichent ici, où vous pouvez les "
+"changer ou les retirer. Sans choix de votre part, l'application s'ouvre là "
+"où votre société l'a décidé."
+
+#. module: bf_startpage
+#: model:ir.model.fields,field_description:bf_startpage.field_bf_startpage__write_uid
+msgid "Last Updated by"
+msgstr "Dernière modification par"
+
+#. module: bf_startpage
+#: model:ir.model.fields,field_description:bf_startpage.field_bf_startpage__write_date
+msgid "Last Updated on"
+msgstr "Dernière modification le"
+
+#. module: bf_startpage
+#: model:ir.model.fields,help:bf_startpage.field_bf_startpage__view_type
+msgid "Leave empty to keep the view the menu opens by default."
+msgstr "Laisser vide pour garder la vue que le menu ouvre d'habitude."
+
+#. module: bf_startpage
+#: model:ir.actions.act_window,name:bf_startpage.action_bf_startpage_mine
+msgid "My start pages"
+msgstr "Mes pages de départ"
+
+#. module: bf_startpage
+#. odoo-javascript
+#: code:addons/bf_startpage/static/src/startpage_cog_item.js:0
+msgid "Open %s here"
+msgstr "Ouvrir %s ici"
+
+#. module: bf_startpage
+#: model_terms:ir.actions.act_window,help:bf_startpage.action_bf_startpage_mine
+msgid "Open an app on the page you want"
+msgstr "Ouvrez une application sur la page de votre choix"
+
+#. module: bf_startpage
+#: model:ir.model.fields,field_description:bf_startpage.field_bf_startpage__menu_id
+msgid "Opens on"
+msgstr "S'ouvre sur"
+
+#. module: bf_startpage
+#. odoo-javascript
+#: code:addons/bf_startpage/static/src/startpage_cog_item.js:0
+msgid "Saved. It will apply the next time the page is reloaded."
+msgstr ""
+"Enregistré. Le choix s'appliquera au prochain rechargement de la page."
+
+#. module: bf_startpage
+#: model_terms:ir.ui.view,arch_db:bf_startpage.view_users_form_simple_modif_bf_startpage
+msgid "Start pages"
+msgstr "Pages de départ"
+
+#. module: bf_startpage
+#. odoo-javascript
+#: code:addons/bf_startpage/static/src/startpage_cog_item.js:0
+msgid "Stop opening %s here"
+msgstr "Ne plus ouvrir %s ici"
+
+#. module: bf_startpage
+#: model:ir.model.fields,help:bf_startpage.field_bf_startpage__menu_id
+msgid ""
+"The app itself means the page Odoo opens it on (useful to set the view only,"
+" or to go back to Odoo's page over a company default)."
+msgstr ""
+"L'application elle-même désigne la page sur laquelle Odoo l'ouvre (utile "
+"pour ne choisir que la vue, ou pour revenir à la page d'Odoo par-dessus le "
+"défaut de la société)."
+
+#. module: bf_startpage
+#: model:ir.model.constraint,message:bf_startpage.constraint_bf_startpage_bf_startpage_company_uniq
+msgid "This company already has a start page for this app."
+msgstr "Cette société a déjà une page de départ pour cette application."
+
+#. module: bf_startpage
+#. odoo-python
+#: code:addons/bf_startpage/models/bf_startpage.py:0
+msgid "This menu is not available to you."
+msgstr "Ce menu ne vous est pas accessible."
+
+#. module: bf_startpage
+#: model:ir.model.constraint,message:bf_startpage.constraint_bf_startpage_bf_startpage_user_uniq
+msgid "This user already has a start page for this app."
+msgstr "Cet usager a déjà une page de départ pour cette application."
+
+#. module: bf_startpage
+#: model:ir.model,name:bf_startpage.model_res_users
+#: model:ir.model.fields,field_description:bf_startpage.field_bf_startpage__user_id
+msgid "User"
+msgstr "Usager"
+
+#. module: bf_startpage
+#: model:ir.model.fields,field_description:bf_startpage.field_bf_startpage__view_type
+msgid "View"
+msgstr "Vue"
+
+#. module: bf_startpage
+#. odoo-python
+#: code:addons/bf_startpage/models/bf_startpage.py:0
+msgid "You can only change your own start pages."
+msgstr "Vous ne pouvez modifier que vos propres pages de départ."
+
+#. module: bf_startpage
+#. odoo-python
+#: code:addons/bf_startpage/models/bf_startpage.py:0
+msgid "“%(menu)s” is not a menu of the app “%(app)s”."
+msgstr "« %(menu)s » n'est pas un menu de l'application « %(app)s »."
+
+#. module: bf_startpage
+#. odoo-python
+#: code:addons/bf_startpage/models/bf_startpage.py:0
+msgid "“%s” is not an app."
+msgstr "« %s » n'est pas une application."
+
+#. module: bf_startpage
+#. odoo-python
+#: code:addons/bf_startpage/models/bf_startpage.py:0
+msgid "“%s” opens nothing."
+msgstr "« %s » n'ouvre rien."
