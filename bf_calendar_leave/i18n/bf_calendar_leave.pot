@@ -1,0 +1,140 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_calendar_leave
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0-20261124\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-25 04:38+0000\n"
+"PO-Revision-Date: 2026-12-25 04:38+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: bf_calendar_leave
+#: model:ir.model.fields,help:bf_calendar_leave.field_resource_booking_type__bf_show_leave
+msgid ""
+"A day off is shown on the booking page as « On time off » instead of being "
+"left out, when nobody who could take the appointment is there that day."
+msgstr ""
+
+#. module: bf_calendar_leave
+#: model_terms:ir.ui.view,arch_db:bf_calendar_leave.view_calendar_event_form_leave
+msgid ""
+"A time off sets your absence and your out-of-office reply only when it lasts"
+" all day."
+msgstr ""
+
+#. module: bf_calendar_leave
+#: model:ir.model.fields,field_description:bf_calendar_leave.field_calendar_event__bf_leave_absence_id
+msgid "Absence"
+msgstr ""
+
+#. module: bf_calendar_leave
+#: model:ir.model.fields,help:bf_calendar_leave.field_calendar_event_type__bf_is_leave
+msgid ""
+"An event with this tag is time off for its organizer: their out-of-office "
+"reply, declined invitations and absence status follow it, and their booking "
+"pages say they are away."
+msgstr ""
+
+#. module: bf_calendar_leave
+#: model:ir.model,name:bf_calendar_leave.model_calendar_event
+msgid "Calendar Event"
+msgstr ""
+
+#. module: bf_calendar_leave
+#: model:ir.model.fields,help:bf_calendar_leave.field_resource_booking_type__bf_open_during_leave
+msgid ""
+"During time off, the meeting slots of the people of this type stay bookable "
+"through it, public holidays included. Their working hours stay closed."
+msgstr ""
+
+#. module: bf_calendar_leave
+#: model:ir.model,name:bf_calendar_leave.model_calendar_event_type
+msgid "Event Meeting Type"
+msgstr ""
+
+#. module: bf_calendar_leave
+#: model:ir.model.fields,field_description:bf_calendar_leave.field_resource_booking_type__bf_open_during_leave
+msgid "Open during my time off"
+msgstr ""
+
+#. module: bf_calendar_leave
+#: model:ir.model,name:bf_calendar_leave.model_bf_email_absence
+msgid "Out-of-office reply"
+msgstr ""
+
+#. module: bf_calendar_leave
+#: model:ir.model,name:bf_calendar_leave.model_resource_calendar
+msgid "Resource Working Time"
+msgstr ""
+
+#. module: bf_calendar_leave
+#: model:ir.model,name:bf_calendar_leave.model_resource_booking
+msgid "Réservation"
+msgstr ""
+
+#. module: bf_calendar_leave
+#: model:ir.model.fields,field_description:bf_calendar_leave.field_resource_booking_type__bf_show_leave
+msgid "Show my time off"
+msgstr ""
+
+#. module: bf_calendar_leave
+#: model:ir.model.fields,help:bf_calendar_leave.field_calendar_event__bf_leave_absence_id
+msgid "The absence this time off holds for its organizer."
+msgstr ""
+
+#. module: bf_calendar_leave
+#: model:ir.model.fields,help:bf_calendar_leave.field_calendar_event__bf_is_leave
+msgid "The event carries a time off tag."
+msgstr ""
+
+#. module: bf_calendar_leave
+#. odoo-python
+#: code:addons/bf_calendar_leave/models/calendar_event.py:0
+msgid "This time off does not set your absence: %s"
+msgstr ""
+
+#. module: bf_calendar_leave
+#: model:ir.model.fields,field_description:bf_calendar_leave.field_calendar_event__bf_is_leave
+#: model:ir.model.fields,field_description:bf_calendar_leave.field_calendar_event_type__bf_is_leave
+msgid "Time off"
+msgstr ""
+
+#. module: bf_calendar_leave
+#. odoo-python
+#: code:addons/bf_calendar_leave/models/calendar_event.py:0
+msgid "Time off booked in the calendar"
+msgstr ""
+
+#. module: bf_calendar_leave
+#: model:ir.model,name:bf_calendar_leave.model_resource_booking_type
+msgid "Type de réservation"
+msgstr ""
+
+#. module: bf_calendar_leave
+#. odoo-python
+#: code:addons/bf_calendar_leave/models/calendar_event.py:0
+msgid "it lasts more than %s days; check its dates."
+msgstr ""
+
+#. module: bf_calendar_leave
+#. odoo-python
+#: code:addons/bf_calendar_leave/models/calendar_event.py:0
+msgid ""
+"only %s, an email administrator or an administrator may set their out-of-"
+"office reply."
+msgstr ""
+
+#. module: bf_calendar_leave
+#. odoo-python
+#: code:addons/bf_calendar_leave/models/calendar_event_type.py:0
+msgid ""
+"Events already carry this tag: make a new tag rather than turning this one "
+"into time off, or back."
+msgstr ""

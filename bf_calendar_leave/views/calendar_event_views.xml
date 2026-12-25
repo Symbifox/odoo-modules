@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The absence a time off holds, next to its tags. -->
+    <record id="view_calendar_event_form_leave" model="ir.ui.view">
+        <field name="name">calendar.event.form.bf_calendar_leave</field>
+        <field name="model">calendar.event</field>
+        <field name="inherit_id" ref="calendar.view_calendar_event_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='categ_ids']" position="after">
+                <field name="bf_is_leave" invisible="1"/>
+                <field name="bf_leave_absence_id" invisible="not bf_leave_absence_id" options="{'no_create': True}"/>
+                <div colspan="2" class="text-muted small" invisible="not bf_is_leave or allday">
+                    A time off sets your absence and your out-of-office reply only when it lasts all day.
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

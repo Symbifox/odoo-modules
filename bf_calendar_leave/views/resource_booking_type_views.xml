@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="resource_booking_type_view_form_leave" model="ir.ui.view">
+        <field name="name">resource.booking.type.form.bf_calendar_leave</field>
+        <field name="model">resource.booking.type</field>
+        <field name="inherit_id" ref="bf_booking.resource_booking_type_view_form"/>
+        <field name="arch" type="xml">
+            <group name="timing" position="inside">
+                <field name="bf_open_during_leave"/>
+                <field name="bf_show_leave"/>
+            </group>
+        </field>
+    </record>
+</odoo>

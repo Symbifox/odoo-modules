@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- A day off is listed as such, when the type shows time off.
+         Days with slots are untouched; a day off with slots (a type open during
+         time off) shows its slots. -->
+    <template id="appointment_scheduling_calendar_leave" inherit_id="bf_appointment.appointment_scheduling_calendar">
+        <xpath expr="//t[@t-set='sorted_days']" position="before">
+            <t t-set="bf_leave_days" t-value="booking._bf_leave_days_shown({'start': start, 'now': now})"/>
+        </xpath>
+        <xpath expr="//t[@t-set='sorted_days']" position="attributes">
+            <attribute name="t-value">sorted(set(d for d in slots if slots[d]) | set(bf_leave_days or []))</attribute>
+        </xpath>
+        <!-- The « no slots this month » notice stays keyed on the slots: a month
+             of days off only is still a month with nothing to book. -->
+        <xpath expr="//p[@t-if='not sorted_days']" position="attributes">
+            <attribute name="t-if">not any(slots.get(d) for d in sorted_days)</attribute>
+        </xpath>
+        <xpath expr="//t[@t-foreach='slots[day]']" position="attributes">
+            <attribute name="t-foreach">slots.get(day) or []</attribute>
+        </xpath>
+        <xpath expr="//div[hasclass('bf-slot-bubbles')]" position="before">
+            <span t-if="not slots.get(day)" class="badge rounded-pill text-bg-light border bf-slot-leave">
+                <i class="fa fa-plane me-1" aria-hidden="true"/>
+                <t t-out="'On time off' if _en else 'En congé'"/>
+            </span>
+        </xpath>
+    </template>
+</odoo>
