@@ -36,7 +36,22 @@
     #   signed by the recognised guest. A logged-in internal participant passes.
     # 18.0.2.1.0: the recording on the page (read-only Nextcloud share, download
     #   hidden, until the box is unticked); fr_CA catalog of the labels.
-    "version": "18.0.2.1.0",
+    # 18.0.2.2.0: a CONFIRMED (or finished) agenda shows on the page as it is,
+    #   sent or not, changed since sending or not. The PDF, the documents and the
+    #   access to a sensitive meeting still follow the proven sending.
+    # 18.0.2.3.0: once the meeting is held (agenda « Done » or report on the
+    #   page), the agenda shows as it is under the report. The « Propose a
+    #   topic » form only for the agenda the page shows, before the meeting (a
+    #   QWeb loop named `topic` showed it to any visitor). Recording path found
+    #   in the requester's Nextcloud by the report's file name (box still
+    #   manual). Page redesigned (date tile, section menu, order by moment).
+    # 18.0.2.4.0: the meeting page and the appointment page come before the
+    #   video call, as buttons, on the form and in the calendar popover (meeting
+    #   page first). The popover asks for them when it opens, never with the
+    #   grid: the page address draws a token. Same guard as before for the
+    #   meeting page; the appointment page for appointment users only (it
+    #   carries the requester's token), never for a cancelled appointment.
+    "version": "18.0.2.4.0",
     "category": "Productivity/Calendar",
     "website": "https://symbifox.com",
     "author": "Les services de consultation Blue Fox, Inc.",
@@ -54,6 +69,12 @@
         "views/res_config_settings_views.xml",
         "views/sensitive_views.xml",
     ],
+    "assets": {
+        "web.assets_backend": [
+            "bf_meeting_landing/static/src/js/calendar_popover_links.js",
+            "bf_meeting_landing/static/src/xml/calendar_popover_links.xml",
+        ],
+    },
     "post_init_hook": "post_init_hook",
     "installable": True,
     "application": False,

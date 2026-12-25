@@ -6,6 +6,20 @@
         <field name="model">calendar.event</field>
         <field name="inherit_id" ref="calendar.view_calendar_event_form"/>
         <field name="arch" type="xml">
+            <!-- The meeting's pages come first, apart from the video call;
+                 the meeting page leads. The address of the meeting page stays below,
+                 to copy. -->
+            <xpath expr="//label[@for='videocall_location']" position="before">
+                <field name="bf_booking_page_available" invisible="1"/>
+                <label for="bf_landing_page_url" string="Pages" invisible="not bf_landing_page_url and not bf_booking_page_available"/>
+                <div name="bf_meeting_pages" class="d-flex flex-wrap gap-2 mb-2"
+                     invisible="not bf_landing_page_url and not bf_booking_page_available">
+                    <button name="action_bf_open_landing_page" type="object" class="btn btn-primary"
+                            icon="fa-external-link" string="Meeting page" invisible="not bf_landing_page_url"/>
+                    <button name="action_bf_open_booking_page" type="object" class="btn btn-outline-primary"
+                            icon="fa-calendar-check-o" string="Appointment page" invisible="not bf_booking_page_available"/>
+                </div>
+            </xpath>
             <xpath expr="//div[@name='videocall_location_div']" position="after">
                 <field name="bf_landing_on" invisible="1"/>
                 <field name="bf_landing_page_url" widget="CopyClipboardChar" invisible="not bf_landing_page_url"/>
@@ -51,6 +65,10 @@
             <xpath expr="//page[@name='documents']" position="inside">
                 <group string="Recording on the meeting page" name="bf_recording">
                     <field name="bf_recording_path" placeholder="/Recordings/Recorded Meetings/2026/…"/>
+                    <button name="action_bf_recording_find" type="object" string="Find in my Nextcloud"
+                            icon="fa-search" class="btn-link" colspan="2"
+                            invisible="bf_recording_live or bf_recording_path"
+                            help="Looks in your own Nextcloud for the file this report was made from, and fills the path. The box is not ticked."/>
                     <field name="bf_recording_on"/>
                     <field name="bf_recording_live" invisible="1"/>
                     <div colspan="2" class="text-muted" invisible="not bf_recording_live">

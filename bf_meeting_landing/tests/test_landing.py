@@ -245,6 +245,14 @@ class TestLandingPage(HttpCase):
         self.assertIn("noindex", res.headers.get("X-Robots-Tag", ""))
         self.assertEqual(res.headers.get("Cache-Control"), "no-store")
 
+    def test_a_room_that_is_a_meeting_page_offers_nothing_to_join(self):
+        """A room that is the page itself: Join led back to the page."""
+        own = "https://www.example.com" + ROUTE + self.event.bf_landing_token
+        self.event.write({"videocall_location": own})
+        text = self._get().text
+        self.assertNotIn(f'href="{own}"', text)
+        self.assertNotIn("bf-join", text.split("</style>")[-1])
+
     def test_cancelled_meeting_offers_nothing_to_join(self):
         self.env.cr.execute(
             "UPDATE calendar_event SET bf_event_status = 'cancelled' WHERE id = %s",
@@ -328,6 +336,159 @@ class TestLandingPage(HttpCase):
         self.assertNotIn("OBJECTIF-RETOUCHE-INTERNE", text)
         self.assertNotIn("OBJECTIF-ESSAI", text)
         self.assertRegex(text, "depuis son envoi|changed since it was sent")
+
+    def _settle(self):
+        """End of « the transaction that created it »: Odoo does not track a
+        change made in the same transaction as the creation, and a real
+        agenda is always confirmed later than it is created."""
+        self.env.flush_all()
+        self.env.cr.precommit.run()
+
+    def _confirm(self, agenda):
+        self._settle()
+        agenda.write({"state": "confirmed"})
+        self.env.flush_all()
+        self.env.cr.precommit.run()
+        self.assertTrue(self.env["mail.tracking.value"].sudo().search_count([
+            ("mail_message_id.model", "=", "meeting.agenda"),
+            ("mail_message_id.res_id", "=", agenda.id),
+            ("field_id.name", "=", "state")]), "the confirmation must be tracked")
+
+    def test_confirmed_agenda_is_shown_without_sending(self):
+        """Confirming is saying « this is the agenda »."""
+        agenda = self._agenda()
+        self.assertNotIn("OBJECTIF-ESSAI", self._get().text)
+        self._confirm(agenda)
+        text = self._get().text
+        self.assertIn("OBJECTIF-ESSAI", text)
+        # Shown, but its PDF still needs a proven, unchanged sending.
+        self.assertNotIn("ordre-du-jour.pdf", text)
+        token = self.event.bf_landing_token
+        self.assertEqual(
+            self.url_open(f"{ROUTE}{token}/ordre-du-jour.pdf").status_code, 404)
+
+    def test_confirmed_agenda_changed_since_sent_shows_its_current_text(self):
+        agenda = self._agenda()
+        agenda.action_mark_sent_manually()
+        agenda.write({"objectives": "OBJECTIF-RETOUCHE"})
+        self.assertTrue(agenda.has_changes_since_sent)
+        self.assertRegex(self._get().text, "depuis son envoi|changed since it was sent")
+        self._confirm(agenda)
+        text = self._get().text
+        self.assertIn("OBJECTIF-RETOUCHE", text)
+        self.assertNotRegex(text, "depuis son envoi|changed since it was sent")
+        self.assertNotIn("ordre-du-jour.pdf", text)
+
+    def test_confirmed_agenda_stays_behind_the_code_of_a_sensitive_meeting(self):
+        agenda = self._agenda()
+        self._confirm(agenda)
+        self.event.sudo().write({"bf_sensitive": True})
+        self.assertNotIn("OBJECTIF-ESSAI", self._get().text)
+
+    def test_agenda_done_without_confirmation_is_not_shown(self):
+        """A draft becomes « done » when its report is created: not a confirmation."""
+        agenda = self._agenda()
+        self._settle()
+        agenda.write({"state": "done"})
+        self.env.flush_all()
+        self.env.cr.precommit.run()
+        self.assertNotIn("OBJECTIF-ESSAI", self._get().text)
+
+    def test_sent_agenda_edited_then_done_shows_its_current_text(self):
+        """Once the meeting is held, the agenda shows as it is now. A sent
+        agenda edited, then « done » by its report, no longer shows the
+        notice in place of the agenda."""
+        agenda = self._agenda()
+        agenda.action_mark_sent_manually()
+        agenda.write({"objectives": "OBJECTIF-RETOUCHE"})
+        self._settle()
+        agenda.write({"state": "done"})
+        self._settle()
+        self.assertTrue(agenda.has_changes_since_sent)
+        text = self._get().text
+        self.assertIn("OBJECTIF-RETOUCHE", text)
+        self.assertNotRegex(text, "depuis son envoi|changed since it was sent")
+        # Its PDF still follows the proven, unchanged sending.
+        self.assertNotIn("ordre-du-jour.pdf", text)
+
+    def test_sent_agenda_edited_shows_under_its_sent_report(self):
+        """A draft agenda (never confirmed nor « done ») of a meeting whose
+        report is on the page: shown as it is now, under the report."""
+        agenda = self._agenda()
+        agenda.action_mark_sent_manually()
+        agenda.write({"objectives": "OBJECTIF-APRES-CR"})
+        self.assertRegex(self._get().text, "depuis son envoi|changed since it was sent")
+        record = self._record("RESUME-AVANT-ODJ")
+        record.write({"report_state": "sent", "report_sent_date": fields.Datetime.now()})
+        text = self._get().text
+        self.assertIn("OBJECTIF-APRES-CR", text)
+        self.assertNotRegex(text, "depuis son envoi|changed since it was sent")
+        self.assertLess(text.index('id="compte-rendu"'), text.index('id="ordre-du-jour"'))
+
+    def test_agenda_leads_before_the_meeting(self):
+        agenda = self._agenda()
+        agenda.action_mark_sent_manually()
+        text = self._get().text
+        self.assertIn('id="ordre-du-jour"', text)
+        self.assertNotIn('id="compte-rendu"', text)
+        self.assertNotRegex(text, "Préparé avant la rencontre|Prepared before the meeting")
+
+    def test_loops_never_open_the_topic_form(self):
+        """Every page with agenda or report topics once showed
+        « Propose a topic » to an anonymous visitor: the template's loops were
+        named `topic`, like the form's value."""
+        agenda = self._agenda()
+        agenda.write({"allow_contributions": True, "sent_date": fields.Datetime.now()})
+        self.env["meeting.agenda.topic"].create({"agenda_id": agenda.id, "name": "SUJET-ODJ"})
+        agenda.action_mark_sent_manually()
+        self.assertTrue(agenda.contributions_open)
+        text = self._get().text
+        self.assertIn("SUJET-ODJ", text)
+        self.assertNotIn('id="sujet"', text)
+        record = self._record("RESUME-BOUCLE")
+        record.write({"report_state": "sent", "report_sent_date": fields.Datetime.now(),
+                      "structured_notes_json": '{"topics": [{"title": "SUJET-CR", "points": ["p"]}]}'})
+        text = self._get().text
+        self.assertIn("SUJET-CR", text)
+        self.assertNotIn('id="sujet"', text)
+
+    def test_newer_sent_agenda_wins_over_an_older_confirmed_one(self):
+        old = self._agenda()
+        self._confirm(old)
+        new = self._agenda()
+        new.write({"objectives": "OBJECTIF-NOUVEAU",
+                   "date": old.date + timedelta(minutes=5)})
+        new.action_mark_sent_manually()
+        text = self._get().text
+        self.assertIn("OBJECTIF-NOUVEAU", text)
+        self.assertNotIn("OBJECTIF-ESSAI", text)
+
+    def test_agenda_done_after_confirmation_is_shown(self):
+        agenda = self._agenda()
+        self._confirm(agenda)
+        agenda.write({"state": "done", "objectives": "OBJECTIF-APRES"})
+        self.env.flush_all()
+        self.env.cr.precommit.run()
+        self.assertIn("OBJECTIF-APRES", self._get().text)
+
+    def test_duplicated_agenda_is_not_shown_before_its_own_confirmation(self):
+        agenda = self._agenda()
+        self._confirm(agenda)
+        # A copy starts as a draft; one put « confirmed » without a trace (by
+        # SQL, an import, or a module writing without tracking) is not shown.
+        copy = agenda.copy({"objectives": "OBJECTIF-COPIE"})
+        self._settle()
+        copy.with_context(mail_notrack=True).write({"state": "confirmed"})
+        self._settle()
+        text = self._get().text
+        self.assertIn("OBJECTIF-ESSAI", text)
+        self.assertNotIn("OBJECTIF-COPIE", text)
+
+    def test_cancelled_agenda_is_not_shown(self):
+        agenda = self._agenda()
+        self._confirm(agenda)
+        agenda.write({"state": "cancelled"})
+        self.assertNotIn("OBJECTIF-ESSAI", self._get().text)
 
     def _record(self, summary):
         return self.env["meeting.record"].create({

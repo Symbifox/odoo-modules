@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- Meeting page first, then the appointment page, above the
+         popover's fields, where the video call keeps its own line. -->
+    <t t-name="bf_meeting_landing.PopoverLinks"
+       t-inherit="calendar.AttendeeCalendarCommonPopover.body"
+       t-inherit-mode="extension">
+        <xpath expr="//ul[hasclass('o_cw_popover_fields_secondary')]" position="before">
+            <div t-if="bfLinks.items.length" class="d-flex flex-wrap gap-2 px-3 py-2 border-bottom o_bf_meeting_links">
+                <t t-foreach="bfLinks.items" t-as="link" t-key="link.kind">
+                    <a t-att-href="link.url" target="_blank" rel="noopener noreferrer"
+                       t-att-title="link.help"
+                       t-attf-class="btn btn-sm #{link.kind === 'landing' ? 'btn-primary' : 'btn-outline-primary'} o_bf_meeting_link_#{link.kind}">
+                        <i t-attf-class="fa fa-fw #{link.kind === 'landing' ? 'fa-external-link' : 'fa-calendar-check-o'} me-1"/>
+                        <t t-esc="link.label"/>
+                    </a>
+                </t>
+            </div>
+        </xpath>
+    </t>
+</templates>

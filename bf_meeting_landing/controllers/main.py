@@ -8,6 +8,11 @@ What it shows, and on what condition:
 - Join: the event's room, unless the meeting is cancelled.
 - Agenda: only once it really left (`email_sent_date`). `sent_date` is stamped
   by merely opening the composer and proves nothing (see bf_meeting_portal).
+  Since 18.0.2.2.0, a CONFIRMED (or done) agenda is shown as it is now, sent
+  or not, changed since or not; its PDF still needs the
+  proven, unchanged sending below. Since 18.0.2.3.0, once the meeting is held
+  (agenda « done », or report on the page), the agenda is shown as it is now
+  under the report, even if it changed since its sending.
 - Report: `report_state == 'sent'` AND `report_sent_date`, the portal's own
   rule minus the recipient check: the page opens by token, without login, so
   a forwarded invitation shows the report too. That is the intended trade-off.
@@ -29,6 +34,7 @@ import logging
 import random
 import time
 from datetime import timedelta
+from urllib.parse import urlsplit
 
 import pytz
 from babel.dates import format_datetime
@@ -41,6 +47,7 @@ from odoo.http import content_disposition, request
 from odoo.addons.bf_meeting.controllers.main import MeetingContributionController
 from odoo.addons.bf_meeting_portal.controllers.portal import PortalMeeting
 
+from ..models.calendar_event import ROUTE
 from ..models.landing_access import mask, normalize, plain_paragraphs
 
 _logger = logging.getLogger(__name__)
@@ -96,6 +103,12 @@ def _text_on(background, dark):
         if _contrast(candidate, background) >= 4.5:
             return candidate
     return "#000000"
+
+# A confirmed agenda is shown on the page as it is now, sent or not, changed
+# since its sending or not. « done » counts only after a
+# confirmation (`_agenda_was_confirmed`): a draft becomes « done » by itself
+# when its report is created or its timer stopped.
+CONFIRMED_AGENDA_STATES = ("confirmed", "done")
 
 
 class MeetingLanding(http.Controller):
@@ -279,8 +292,10 @@ class MeetingLanding(http.Controller):
         found = self._guarded(token)
         if not found:
             return request.not_found()
-        _event, agenda, _report, viewer = found
-        if not agenda or not agenda.contributions_open:
+        event, agenda, _report, viewer = found
+        # The same rule as the form: a POST must not reach what the page hides.
+        shown, _confirmed = self._agenda_shown(event, agenda)
+        if not self._topic_ctx(agenda, shown, self._status(event)):
             return redirect(f"/rencontre/{token}?m=closed", code=303)
         name = (kw.get("name") or "").strip()[:MAX_TOPIC]
         if not name:
@@ -415,8 +430,17 @@ class MeetingLanding(http.Controller):
         # ; the organizer's setting says how much.
         locked = bool(event.bf_sensitive and not viewer)
         preview = event._bf_landing_preview() if locked else "all"
-        agenda_ctx = None if locked else self._agenda_ctx(agenda)
-        if agenda_ctx and self._agenda_pdf_allowed(event, agenda):
+        # What the page SHOWS may be a confirmed agenda not sent yet; who may
+        # see a sensitive page, the PDF and the documents still follow the
+        # agenda whose sending is proven (`agenda`).
+        shown, confirmed = self._agenda_shown(event, agenda)
+        status = self._status(event)
+        # Once the meeting is held (its agenda « done », or its report on the
+        # page), the agenda is shown as it is now under the report, changed
+        # since its sending or not.
+        held = bool(shown) and (shown.state == "done" or bool(report))
+        agenda_ctx = None if locked else self._agenda_ctx(shown, confirmed, held)
+        if agenda_ctx and shown == agenda and self._agenda_pdf_allowed(event, agenda):
             agenda_ctx["pdf_url"] = f"/rencontre/{token}/ordre-du-jour.pdf"
         report_ctx = None if locked else self._report_ctx(report)
         if report_ctx and self._outside_guests(event):
@@ -424,13 +448,13 @@ class MeetingLanding(http.Controller):
         # The company that wrote to the guests: the report's, else the
         # agenda's, else the organizer's. A multi-company tenant would
         # otherwise dress every page in the organizer's default company.
-        company = (report.company_id or agenda.company_id
+        company = (report.company_id or shown.company_id or agenda.company_id
                    or event.user_id.company_id or request.env.company)
         primary = _hex(company.report_brand_primary, "#29ABE2")
         dark = _hex(company.report_brand_dark, "#2E3132")
-        status = self._status(event)
         room = (event.videocall_location or "").strip()
-        joinable = status != "cancelled" and room.startswith(("http://", "https://"))
+        joinable = (status != "cancelled" and room.startswith(("http://", "https://"))
+                    and not self._is_landing_address(room))
         join_url = room if joinable and not locked else ""
         documents = [] if locked else [
             {"name": att.name or "",
@@ -459,13 +483,16 @@ class MeetingLanding(http.Controller):
             "meeting": {
                 "name": (event.name or "") if show_title else "",
                 "when": event._bf_landing_when(lang, company) if show_when
-                else {"day": "", "time": "", "tz": ""},
+                else {"day": "", "time": "", "tz": "", "num": "", "mon": ""},
                 "organizer": (event.user_id.partner_id.name or "") if show_when else "",
                 "status": status if show_when else "",
                 "join_url": join_url,
                 "sensitive": bool(event.bf_sensitive),
             },
             "locked": locked,
+            # After the meeting the report leads, then the recording, then the
+            # agenda; before it, the agenda leads.
+            "after": bool(report_ctx) or status == "past",
             "agenda": agenda_ctx,
             "report": report_ctx,
             "documents": documents,
@@ -483,15 +510,26 @@ class MeetingLanding(http.Controller):
             "recording": report._bf_recording_for_page() if viewer and report else None,
             "recording_hint": bool(not viewer and not locked and report
                                    and report._bf_recording_for_page()),
-            "topic": self._topic_ctx(agenda) if viewer else None,
+            # `topic_form`, never `topic`: QWeb loops of the template iterate
+            # `t-as` names in the same scope, and a loop named `topic` left the
+            # form on every page, anonymous visitor and confirmed agenda included
+            # (seen on real pages).
+            "topic_form": self._topic_ctx(agenda, shown, status) if viewer else None,
             "chat": self._chat_ctx(agenda, report, lang, event._bf_landing_when(
                 lang, company)["zone"]) if viewer else None,
         }
 
     @staticmethod
-    def _topic_ctx(agenda):
-        """The topic form, while the agenda takes contributions."""
-        if not agenda or not agenda.sudo().contributions_open:
+    def _topic_ctx(agenda, shown, status):
+        """The topic form, while the agenda takes contributions.
+
+        Only for the agenda the page shows, before the meeting: a confirmed
+        (or done) agenda shown on the page closes it even when an older sent
+        draft still counts as open.
+        """
+        if status not in ("upcoming", "live") or not agenda or agenda != shown:
+            return None
+        if not agenda.sudo().contributions_open:
             return None
         return {"open": True}
 
@@ -571,6 +609,78 @@ class MeetingLanding(http.Controller):
         ], order="email_sent_date desc")
         proven = (a for a in agendas if cls._agenda_really_left(a))
         return next(proven, agendas.browse())
+
+    @staticmethod
+    def _is_landing_address(url):
+        """A meeting page's address, on any host: never a room to join.
+
+        A meeting's room was once its own page (pasted by hand in the place,
+        then carried to « Meeting URL »): Join opened
+        the page again, in a loop, during the meeting. No button beats that.
+        """
+        try:
+            path = urlsplit(url).path
+        except ValueError:
+            return False
+        return path.startswith(ROUTE)
+
+    @classmethod
+    def _agenda_shown(cls, event, proven):
+        """The agenda the page shows: the latest CONFIRMED (or done) one, as it
+        is now, sent or not, changed since its sending or not.
+        Confirming is the organizer saying « this is the agenda ».
+        Else the agenda whose sending is proven, under the rules of `_agenda`.
+
+        Display only. The PDF, the documents and who may open a sensitive page
+        keep following the proven sending.
+
+        The state alone is not enough: a
+        DUPLICATED agenda keeps its state and its meeting, and a draft becomes
+        « done » when its report is created. Counted: an agenda whose own
+        history shows it entering « Confirmé », or leaving it.
+
+        Returns (agenda, confirmed). The more recent of the confirmed one and
+        the proven one wins (a newer agenda sent without being
+        confirmed must not lose to an older confirmed one). `confirmed` says
+        whether the agenda returned was itself confirmed: only then is it shown
+        changed since its sending (a sent agenda edited, then
+        put « done » by its report, must not show text that never left).
+        """
+        candidates = request.env["meeting.agenda"].sudo().search([
+            ("calendar_event_id", "in", event._bf_landing_lineage().ids),
+            ("state", "in", CONFIRMED_AGENDA_STATES),
+        ], order="date desc, id desc")
+        confirmed_ids = cls._agenda_was_confirmed(candidates | proven)
+        best = next((a for a in candidates if a.id in confirmed_ids), candidates.browse())
+        if proven and (not best or (proven.date, proven.id) > (best.date, best.id)):
+            best = proven
+        return best, bool(best) and best.id in confirmed_ids
+
+    @staticmethod
+    def _agenda_was_confirmed(agendas):
+        """Ids of `agendas` whose state tracking shows « confirmed ».
+
+        Tracking keeps the selection's LABEL, in the language of whoever made
+        the change: every installed language's label is read.
+        """
+        if not agendas:
+            return set()
+        env = request.env
+        field = env["ir.model.fields"].sudo()._get("meeting.agenda", "state")
+        labels = {"confirmed"}
+        for code, _name in env["res.lang"].get_installed():
+            selection = dict(env["meeting.agenda"].with_context(lang=code)
+                             .fields_get(["state"], ["selection"])["state"]["selection"])
+            labels.add(selection.get("confirmed"))
+        values = env["mail.tracking.value"].sudo().search([
+            ("field_id", "=", field.id),
+            ("mail_message_id.model", "=", "meeting.agenda"),
+            ("mail_message_id.res_id", "in", agendas.ids),
+        ])
+        return {
+            value.mail_message_id.res_id for value in values
+            if value.new_value_char in labels or value.old_value_char in labels
+        }
 
     @staticmethod
     def _agenda_really_left(agenda):
@@ -706,12 +816,16 @@ class MeetingLanding(http.Controller):
             lambda p: not p.user_ids.filtered(lambda u: not u.share))
 
     @staticmethod
-    def _agenda_ctx(agenda):
+    def _agenda_ctx(agenda, confirmed=False, held=False):
         if not agenda:
             return None
-        if agenda.has_changes_since_sent:
+        if agenda.has_changes_since_sent and not held and not (
+                confirmed and agenda.state in CONFIRMED_AGENDA_STATES):
             # The page can only show the agenda as it is NOW; what left is
             # kept as fingerprints only. Changed since: say so, show nothing.
+            # A confirmed agenda is shown as it is now, and so is the agenda
+            # of a meeting held (after the meeting, the notice kept for a sent
+            # agenda edited, then made « done », is lifted).
             return {"changed": True}
         # No contribution link: its token is a write access shared with the
         # agenda's recipients, and must never sit where a forwarded message

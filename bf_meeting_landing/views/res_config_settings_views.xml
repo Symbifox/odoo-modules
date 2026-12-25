@@ -7,7 +7,7 @@
         <field name="arch" type="xml">
             <xpath expr="//block[@name='calendar']" position="inside">
                 <setting id="bf_meeting_landing_setting"
-                         help="Invitations and their .ics point to a branded page: Join, agenda once sent, meeting report once sent, and for an appointment, Reschedule and Cancel. Untick to send the raw video-call link again.">
+                         help="Invitations and their .ics point to a branded page: Join, agenda once confirmed or sent, meeting report once sent, and for an appointment, Reschedule and Cancel. Untick to send the raw video-call link again.">
                     <field name="bf_meeting_landing_enabled"/>
                 </setting>
                 <setting id="bf_meeting_landing_sensitive_setting"

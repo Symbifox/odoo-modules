@@ -15,7 +15,15 @@ meeting, and their `.ics`, point to it instead of the raw video-call room.
 - **Agenda**, once its sending is proven (declared sent by hand, a composer
   message with recipients, or a direct send whose mail is kept) AND only if it
   has not changed since. Changed: the page says the new version will appear
-  once sent. No link to the contribution page: its token is a write access.
+  once sent. A **confirmed** (or done) agenda is shown as it is now, sent or
+  not, changed since or not (18.0.2.2.0); its PDF still needs the proven,
+  unchanged sending. Once the meeting is held (its agenda done, or its report
+  on the page), the agenda is shown as it is now, under the report, changed
+  since its sending or not (18.0.2.3.0). No link to the contribution page: its
+  token is a write access.
+- **Order of the sections**: before the meeting, the agenda leads; after it,
+  the report, then the recording, then the agenda (« Prepared before the
+  meeting »). A menu of the sections stays at the top of the screen.
 - **Reschedule** and **Cancel**, for an upcoming appointment, through
   bf_appointment's own pages.
 - **PDF downloads** (`/rencontre/<token>/compte-rendu.pdf` and
@@ -75,8 +83,9 @@ address is invited or not, and draws no code for an unknown one.
     house, while the file is still the one that left (checksum, or the same
     URL). Another email of the thread proves nothing. Documents of sendings
     before 18.0.2.0.0 were not noted: they need the code;
-  - **Propose a topic**, while the agenda takes contributions: a pending topic
-    signed with their name and address, which the organizer reviews;
+  - **Propose a topic**, while the agenda the page shows takes contributions,
+    before the meeting: a pending topic signed with their name and address,
+    which the organizer reviews. A confirmed agenda closes it (18.0.2.3.0);
   - **Messages**: the public messages of the agenda and the report that are
     addressed to everyone (never an internal note, a message addressed to some
     people only, or an incoming email reply), and a form that posts a public
@@ -123,7 +132,12 @@ On a meeting report, tab Documents: **Recording (Nextcloud path)** and
   connection of the person who ticks (Nextcloud browser, `bf_nextcloud_browser`).
   Without a connection, the box is refused and says so. The path is never
   guessed from the report's source file (it lives in another account's
-  Nextcloud). A Nextcloud that gives public links an end date is refused:
+  Nextcloud). **Find in my Nextcloud** (18.0.2.3.0) looks, in the Nextcloud of
+  the person who asks, for a file named exactly like the report's recording
+  (`processing_filename` or `source_filename`; one file in all, or none is taken) and fills the path; ticking
+  the box with an empty path does the same first. Two files of that name and
+  nothing is filled nor shown: the path is given by hand. The box is never ticked for
+  anyone. A Nextcloud that gives public links an end date is refused:
   the recording would vanish on its own. Never through an import.
 - The link lives until the box is unticked. Unticking removes it in
   Nextcloud AFTER the save, with the connection of the person who made it:
@@ -149,12 +163,21 @@ On a meeting report, tab Documents: **Recording (Nextcloud path)** and
   `/s/<link>/download` answers 404, that address still answers). A guest who
   copies it can save the file. The page asks not to share it.
 
-## On the event form
+## On the event form and on the popover
 
 **Meeting page**, with a copy button, under the video-call URL: filled only for a
 user who can read an agenda or a report of the meeting (their own access
 rules), or when the meeting is sensitive. Any employee reads an event; the page
 of a meeting that is not sensitive shows its agenda and report without a code.
+
+Above the video call, apart from it (18.0.2.4.0), two buttons:
+**Meeting page** first, then **Appointment page** for a meeting booked through
+an appointment. The same two buttons head the popover of the Calendar app,
+whose video call keeps its own line. Each is given to whoever may have it:
+the meeting page as above; the appointment page to the users of the
+appointments only (it carries the booker's token), never for a cancelled
+appointment. The popover asks for them when it opens, for that event only:
+the page's address draws a token, and the grid never does.
 
 ## What changes in the messages
 

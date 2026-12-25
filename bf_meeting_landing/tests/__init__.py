@@ -3,3 +3,4 @@ from . import test_page_dans_l_odj
 from . import test_libelles
 from . import test_acces
 from . import test_enregistrement
+from . import test_liens_bulle

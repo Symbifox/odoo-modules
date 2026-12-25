@@ -22,6 +22,9 @@ It is a brake, not a lock: whoever holds it can still save the stream.
 import logging
 import posixpath
 import re
+from urllib.parse import unquote as url_unquote
+from urllib.parse import urlsplit
+from xml.sax.saxutils import escape as xml_escape
 
 import requests
 
@@ -147,6 +150,12 @@ class MeetingRecord(models.Model):
     def _bf_recording_sync(self):
         for rec in self:
             shared = rec.sudo()
+            if rec.bf_recording_on and not (rec.bf_recording_path or "").strip():
+                # Ticked without a path: the box asks for the recording, so
+                # look for it first.
+                found = rec._bf_recording_find()
+                if found:
+                    super(MeetingRecord, rec).write({"bf_recording_path": found})
             wanted = clean_recording_path(self.env, rec.bf_recording_path) \
                 if rec.bf_recording_on else ""
             if rec.bf_recording_on and not wanted:
@@ -187,15 +196,91 @@ class MeetingRecord(models.Model):
                 "(bf_nextcloud_browser) and your Nextcloud connection."))
         if not user or user.share:
             raise UserError(_("Only an internal user can publish a recording."))
+        config = self._bf_recording_config(user)
+        # Raises NcNotConnected (« connect your Nextcloud ») when there is none.
+        auth = config._get_auth()
+        return config.nextcloud_base_url.rstrip("/"), auth, config._tls_verify
+
+    def _bf_recording_config(self, user):
+        """The Nextcloud configuration, speaking as `user`'s own connection."""
         config = self.env["bf.nc.browser"].sudo()._default_config()
         if not config:
             raise UserError(_("No Nextcloud configuration is available."))
         # sudo for the system-only connection fields, under `user`'s uid: the
         # connection used is that person's (`_nc_person` checks the uid).
-        config = config.with_user(user).sudo().with_context(bf_nc_as_user=user.id)
-        # Raises NcNotConnected (« connect your Nextcloud ») when there is none.
-        auth = config._get_auth()
-        return config.nextcloud_base_url.rstrip("/"), auth, config._tls_verify
+        return config.with_user(user).sudo().with_context(bf_nc_as_user=user.id)
+
+    # ------------------------------------------------------------------
+    # Finding the recording (« pre-fill the path »)
+    #
+    # Reports seldom carry a path, while the meeting processor keeps
+    # the recording's exact file name and the file sits in the organizer's
+    # Nextcloud (Recordings/Recorded Meetings/<year>). The path is searched
+    # in the Nextcloud of whoever asks, by that exact name, never guessed
+    # from `source_nc_path` (another account's path).
+    # Ticking the box stays a person's choice.
+    # ------------------------------------------------------------------
+    def _bf_recording_names(self):
+        """File names this report's recording may carry, most precise first."""
+        self.ensure_one()
+        names = []
+        for field in ("processing_filename", "source_filename"):
+            name = (self[field] or "").strip() if field in self._fields else ""
+            name = posixpath.basename(name)
+            if name and recording_kind(name) and name not in names:
+                names.append(name)
+        return names
+
+    def _bf_recording_find(self, user=None):
+        """Path of this report's recording in `user`'s own Nextcloud, or ''.
+        Two files of that name and none is chosen: the one shown to the
+        guests is never a guess."""
+        self.ensure_one()
+        user = user or self.env.user
+        names = self._bf_recording_names()
+        if not names:
+            return ""
+        if not user or user.share or "bf.nc.browser" not in self.env:
+            return ""
+        config = self._bf_recording_config(user)
+        _endpoint, account = config._dav_search_target()
+        paths = []
+        for name in names:
+            where = ("<d:eq><d:prop><d:displayname/></d:prop>"
+                     f"<d:literal>{xml_escape(name)}</d:literal></d:eq>")
+            for entry in config._webdav_search("/", where, limit=10):
+                if entry.get("is_dir") or entry.get("name") != name:
+                    continue
+                path = self._bf_recording_path_of(entry.get("href") or "", account)
+                if path and recording_kind(path) and path not in paths:
+                    paths.append(path)
+        if len(paths) > 1:
+            raise UserError(_(
+                "Several files in your Nextcloud bear this name: %s. Give the path "
+                "of this meeting's recording by hand.", " ; ".join(paths)))
+        return paths[0] if paths else ""
+
+    @staticmethod
+    def _bf_recording_path_of(href, account):
+        """`/Recordings/…/file.webm` from a DAV href under `account`
+        (`/files/<user>`), or '' when the href is elsewhere."""
+        href = url_unquote(urlsplit(href).path)
+        cut = href.find(account.rstrip("/") + "/")
+        if cut < 0:
+            return ""
+        return "/" + href[cut + len(account.rstrip("/")) + 1:].lstrip("/")
+
+    def action_bf_recording_find(self):
+        """« Find in my Nextcloud »: fill the path, never tick the box."""
+        self.ensure_one()
+        self.check_access("write")
+        path = self._bf_recording_find()
+        if not path:
+            raise UserError(_(
+                "No recording named %s in your Nextcloud. Give its path by hand.",
+                " / ".join(self._bf_recording_names()) or _("(no file name on this report)")))
+        self.write({"bf_recording_path": path})
+        return True
 
     def _bf_recording_ocs(self, endpoint, method, suffix="", data=None):
         base, auth, verify = endpoint

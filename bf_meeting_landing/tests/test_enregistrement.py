@@ -227,6 +227,88 @@ class TestRecordingShare(_RecordingFixture, TransactionCase):
             self.record.bf_recording_on = True
         self.assertEqual(nc.methods(), [])
 
+    # -- finding the file (« pre-fill the path ») ---------------------------
+
+    def _search(self, hits):
+        """Nextcloud's SEARCH, as the configuration of the person asking."""
+        if "bf.nc.browser" not in self.env:
+            # The search lives in bf_nextcloud_browser: without it, nothing is looked for.
+            self.skipTest("bf_nextcloud_browser is not installed")
+        calls = []
+        Config = type(self.env["nextcloud.document.config"])
+
+        def search(config, scope, where, limit=100):
+            calls.append((scope, where))
+            return hits
+        self.startPatcher(patch.object(Config, "_webdav_search", search))
+        self.startPatcher(patch.object(
+            Config, "_dav_search_target",
+            lambda config: (BASE + "/remote.php/dav/", "/files/jdoe@essai.invalid")))
+        self.startPatcher(patch.object(
+            type(self.env["meeting.record"]), "_bf_recording_config",
+            lambda rec, user: self.env["nextcloud.document.config"].sudo().new({})))
+        return calls
+
+    @staticmethod
+    def _hit(path, name=None):
+        href = "/remote.php/dav/files/jdoe@essai.invalid" + path.replace(" ", "%20")
+        return {"href": href, "is_dir": False, "name": name or path.rsplit("/", 1)[1]}
+
+    def test_find_fills_the_path_from_the_report_s_file_name(self):
+        name = PATH.rsplit("/", 1)[1]
+        self.record.write({"processing_filename": name})
+        calls = self._search([self._hit(PATH)])
+        self.record.action_bf_recording_find()
+        self.assertEqual(self.record.bf_recording_path, PATH)
+        self.assertFalse(self.record.bf_recording_on, "finding never ticks the box")
+        self.assertIn("<d:eq>", calls[0][1])
+        self.assertIn(name, calls[0][1])
+
+    def test_find_keeps_only_the_exact_name_and_a_playable_file(self):
+        name = PATH.rsplit("/", 1)[1]
+        self.record.write({"processing_filename": name})
+        self._search([
+            # Another name that merely contains it.
+            self._hit("/Ailleurs/" + name + ".txt", name=name + ".txt"),
+            # The exact name, but under another account's files.
+            {"href": "/remote.php/dav/files/autre/" + name, "is_dir": False, "name": name}])
+        with self.assertRaises(UserError) as caught:
+            self.record.action_bf_recording_find()
+        self.assertIn(name, str(caught.exception))
+        self.assertFalse(self.record.bf_recording_path)
+
+    def test_two_files_of_that_name_are_never_a_guess(self):
+        name = PATH.rsplit("/", 1)[1]
+        self.record.write({"processing_filename": name})
+        other = "/Perso/" + name
+        self._search([self._hit(other), self._hit(PATH)])
+        nc = self._nextcloud()
+        with self.assertRaises(UserError) as caught:
+            self.record.action_bf_recording_find()
+        self.assertIn(other, str(caught.exception))
+        self.assertIn(PATH, str(caught.exception))
+        self.assertFalse(self.record.bf_recording_path)
+        with self.assertRaises(UserError):
+            self.record.bf_recording_on = True
+        self.assertFalse(self.record.bf_recording_path)
+        self.assertEqual(nc.methods(), [], "nothing is shared on a guess")
+
+    def test_find_without_a_file_name_asks_nothing(self):
+        calls = self._search([self._hit(PATH)])
+        self.record.write({"processing_filename": "notes.txt", "source_filename": False})
+        with self.assertRaises(UserError):
+            self.record.action_bf_recording_find()
+        self.assertEqual(calls, [])
+
+    def test_ticking_without_a_path_finds_it_then_publishes(self):
+        name = PATH.rsplit("/", 1)[1]
+        self.record.write({"processing_filename": name})
+        self._search([self._hit(PATH)])
+        nc = self._nextcloud()
+        self.record.bf_recording_on = True
+        self.assertEqual(self.record.bf_recording_path, PATH)
+        self.assertEqual(nc.calls[0][2]["path"], PATH)
+
     def test_audio_plays_as_audio(self):
         self._nextcloud()
         self.record.write({"bf_recording_path": "/Recordings/appel-essai.m4a",

@@ -2,6 +2,7 @@
 guest, the documents, the topic and the messages."""
 
 import re
+from datetime import timedelta
 from unittest.mock import patch
 
 from odoo import fields
@@ -306,6 +307,41 @@ class TestSensitivePage(_Fixture, HttpCase):
         self.agenda.allow_contributions = False
         self._prove()
         self.assertNotIn('id="sujet"', self._page().text)
+
+    def test_no_topic_form_once_a_confirmed_agenda_is_shown(self):
+        """A confirmed agenda takes no more topics. An
+        older sent draft still open does not bring the form back."""
+        self.agenda.write({"allow_contributions": True, "sent_date": fields.Datetime.now()})
+        self._prove()
+        self.assertIn('id="sujet"', self._page().text)
+        # Confirmed without being sent: the page shows it, while the proven
+        # agenda (the one the code and the POST read) stays the older draft.
+        newer = self.env["meeting.agenda"].with_context(skip_auto_refine=True).create({
+            "name": "OdJ essai-3 bis", "project_id": self.project.id,
+            "date": self.agenda.date + timedelta(minutes=5),
+            "calendar_event_id": self.event.id, "objectives": "OBJECTIF-CONFIRME-ESSAI",
+            "recipient_ids": [(6, 0, [self.guest.id])]})
+        self.env.flush_all()
+        self.env.cr.precommit.run()
+        newer.write({"state": "confirmed"})
+        self.env.flush_all()
+        self.env.cr.precommit.run()
+        self.assertTrue(self.agenda.contributions_open)
+        text = self._page().text
+        self.assertIn("OBJECTIF-CONFIRME-ESSAI", text)
+        self.assertNotIn('id="sujet"', text)
+        out = self._post("/sujet", {"name": "SUJET-TARDIF"}, allow_redirects=False)
+        self.assertIn("m=closed", out.headers.get("Location", ""))
+        self.assertFalse(self.agenda.topic_ids.filtered(lambda t: t.name == "SUJET-TARDIF"))
+
+    def test_no_topic_form_after_the_meeting(self):
+        self.agenda.write({"allow_contributions": True, "sent_date": fields.Datetime.now()})
+        self._prove()
+        past = fields.Datetime.now() - timedelta(days=1)
+        self.event.write({"start": past, "stop": past + timedelta(hours=1)})
+        self.assertNotIn('id="sujet"', self._page().text)
+        out = self._post("/sujet", {"name": "SUJET-APRES"}, allow_redirects=False)
+        self.assertIn("m=closed", out.headers.get("Location", ""))
 
     def test_old_contribution_page_is_closed_when_sensitive(self):
         self.agenda.write({"allow_contributions": True, "sent_date": fields.Datetime.now()})

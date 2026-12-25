@@ -5,6 +5,7 @@ what is checked here is who gets which PDF, not wkhtmltopdf.
 """
 
 from contextlib import contextmanager
+from datetime import timedelta
 from unittest.mock import patch
 
 from odoo import fields
@@ -148,6 +149,22 @@ class TestLandingPdf(HttpCase):
         self.assertNotIn("/ordre-du-jour.pdf", text)
         self.assertEqual(self._pdf("ordre-du-jour.pdf").status_code, 404)
         self.assertEqual(self.rendered, [])
+
+    def test_agenda_pdf_link_only_when_the_shown_agenda_is_the_sent_one(self):
+        """18.0.2.2.0: a confirmed agenda not sent is shown; the PDF link
+        would hand the OTHER agenda (the sent one) under its heading."""
+        self._agenda(recipient_ids=[(6, 0, [self.guest.id])])
+        self.assertIn("/ordre-du-jour.pdf", self._page())
+        later = self._agenda_unsent(objectives="OBJECTIF-CONFIRME",
+                                    date=self.event.start + timedelta(minutes=5))
+        self.env.flush_all()
+        self.env.cr.precommit.run()
+        later.write({"state": "confirmed"})
+        self.env.flush_all()
+        self.env.cr.precommit.run()
+        text = self._page()
+        self.assertIn("OBJECTIF-CONFIRME", text)
+        self.assertNotIn("/ordre-du-jour.pdf", text)
 
     def test_agenda_changed_since_sent_has_no_pdf(self):
         agenda = self._agenda(recipient_ids=[(6, 0, [self.guest.id])])
