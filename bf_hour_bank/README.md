@@ -29,7 +29,8 @@ An Odoo 18 module for automated tracking of client hour banks.
 ```
 Debits      = timesheets on the configured projects (account.analytic.line)
 Credits     = posted customer invoice lines (account.move.line)
-              filtered by company + partner + product (all optional)
+              filtered by company + partner + product (all optional),
+              or linked to the bank; credit notes taken off
 Adjustments = manual entries (positive = credit, negative = debit)
 
 Balance = Σ credits + Σ adjustments - Σ debits
@@ -147,17 +148,16 @@ disabled by default.
 
 | Mode | Measure | Rearming |
 |------|---------|----------|
-| **Unbilled hours** | Sum of debits since the client's last posted invoice | A new posted invoice |
+| **Unbilled hours** | Hours that credits do not cover yet, oldest covered first (18.0.1.19.0) | A new posted invoice |
 | **% of allocated budget** | `unbilled hours / allocated budget × 100` | A change to `Allocated budget (h)` on the bank |
 | **Remaining balance below a floor** | Current cumulative balance | The balance rising back above `floor + 0.5h` (hysteresis) |
 
 The floor may be **negative**, which is the useful form on a postpaid account:
 there the client buys nothing up front, hours pile up as a debt and each invoice
 lifts the balance back towards zero. A floor of `-12` alerts once the debt passes
-twelve hours, and rearms on the next invoice. Prefer it over **Unbilled hours**
-in that setup: unbilled counts from the last credit entry only, so any hours an
-invoice did not cover are dropped from the measure and the alert lands late by
-that residual. Zero is rejected, so that a threshold line saved without a value
+twelve hours, and rearms on the next invoice. Before 18.0.1.19.0, **Unbilled hours**
+counted from the last credit entry only and dropped what an invoice left
+uncovered; it now measures the uncovered remainder, like the « To bill » sheet. Zero is rejected, so that a threshold line saved without a value
 cannot silently alert on the first empty balance. Below zero the line reads
 "Dette de 12.0h" (debt of) rather than "balance below -12.0h", which is also the
 wording the client sees in the alert subject.
@@ -280,6 +280,49 @@ rows either. (A file uploaded in a wizard before it is saved is stored as an
 attachment with `res_id` 0: Odoo lets its uploader and system administrators
 read it, whatever the rule.) Tests: `tests/test_wizard_owner.py`.
 
+## Several banks per client (18.0.1.19.0)
+
+A client may have several banks (for instance a prepaid support bank and a postpaid project). Each
+bank has an editable **Name**: left at the client's name, it follows the client; a chosen name stays.
+Emptied, it takes the client's name back. When it differs from the client's name, the report, the
+portal and the file names read « Client — Name ».
+
+Which bank an invoice credits is decided by the invoice's **Hour bank** field (« Other info » tab):
+
+| Situation | Bank credited |
+|---|---|
+| Invoice linked to a bank | That bank only (product and company filters still apply) |
+| Unlinked invoice, client with a **single** active bank | That bank, per its filters (as before) |
+| Unlinked invoice, client with **several** active banks | None: choose the bank on the invoice |
+
+The link is set automatically when a single active bank of the client would count the invoice (billed
+contact, company and products accepted); when several would, the invoice says so at the top and the
+choice is left to whoever enters it. **Generate the invoice** always sets its own bank. An invoice
+added to a bank's « Extra invoices » is linked to it; removed, it goes back to the common rule. A
+credit note follows the link of the invoice it reverses, even when that link changes later. A link
+already set, by hand or by the wizard, stays as long as its bank still counts a line of the invoice;
+otherwise (product changed, invoice duplicated then edited) it is set again by the common rule. On the
+update to 18.0.1.19.0, existing invoices are linked by the same rule: balances do not move. When a
+client goes from one active bank to several (bank created, duplicated, unarchived or moved to it), the
+unlinked invoices its single bank counted are linked to it: it keeps its history, and the new bank takes
+none of it. Duplicating a bank does not copy its extra invoices.
+
+**Limits.** An invoice credits one bank only: an invoice mixing the products of two banks (support and
+project) only credits the one it is linked to; make one invoice per bank. The link is chosen among the
+banks of the invoice's client; an invoice addressed to another client is attached through « Extra
+invoices ». A credit note takes back the quantity of its lines: a discount entered on the hours product
+(1 × $50) takes back one hour; enter it on another product.
+
+**Payment terms** (top of the record): used by « Generate the invoice ». Empty: those of the billed
+contact.
+
+**Credit notes**: a posted credit note takes its hours back off the bank, whether it reverses a linked
+invoice, an invoice of the client or an extra invoice.
+
+**Bank list**: name, client, billing mode, balance in red below zero; « Prepaid » and « Postpaid »
+filters, grouping by mode or by client. The **Invoices** button on the record opens the invoices and
+credit notes the bank counts.
+
 ## Installation
 
 ```bash
@@ -287,6 +330,25 @@ docker exec <container> odoo -d <db> -i bf_hour_bank --stop-after-init --no-http
 ```
 
 ## Changelog
+
+### 18.0.1.19.0
+
+- Several banks per client: an editable name, and an invoice → bank link (`account.move.hour_bank_id`).
+  A linked invoice only credits its bank; an unlinked one credits the client's bank only while the
+  client has a single active bank. The link is set automatically when a single bank would count the
+  invoice (a warning shows when several would), by « Generate the invoice », by listing the invoice
+  under « Extra invoices », or by hand. Existing invoices are linked on update; balances do not move.
+  A credit note follows the link of the invoice it reverses. When a client goes from one active bank
+  to several, the single bank keeps the unlinked invoices it counted.
+  A named bank reads « Client — Name » on its report, portal page and file names.
+- Payment terms on the bank, used by « Generate the invoice » (otherwise the billed contact's).
+- Bank list: name, billing mode, balance coloured by sign; prepaid / postpaid filters and grouping.
+  An « Invoices » button on the record.
+- A posted credit note takes back the hours of the invoice it reverses (it used to leave them credited).
+- « Unbilled hours » and « % of allocated budget » thresholds measure the hours credits do not cover
+  yet, oldest covered first (as the « To bill » sheet). Counting « since the last credit » dropped what
+  a partial invoice left uncovered.
+- Per-project and monthly totals, and the current balance, are rounded: no more « −0.00 ».
 
 ### 18.0.1.18.2
 

@@ -147,9 +147,12 @@ class TestLangueDuLecteur(TransactionCase):
         self.assertIn('Current measure', en.body_html)
         self.assertIn('non facturées', fr.body_html)
         self.assertIn('unbilled', en.body_html)
-        # Les heures suivent la langue : virgule décimale en français.
-        self.assertIn('4,00 h', fr.body_html)
-        self.assertIn('4.00 h', en.body_html)
+        # Les heures suivent la langue : virgule décimale en français. La mesure
+        # est le reste non couvert : 5 h + 4 h portées, 3 h créditées
+        # (facture de 2 h, rajustement de 1 h) ; « depuis le dernier crédit »
+        # donnait 4 h.
+        self.assertIn('6,00 h', fr.body_html)
+        self.assertIn('6.00 h', en.body_html)
 
     def test_assistant_prerempli_dans_la_langue_du_client(self):
         for lang, sujet, phrase in (

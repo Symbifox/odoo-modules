@@ -213,7 +213,7 @@
                             <div class="banner-content">
                                 <div class="doc-type">Report</div>
                                 <h1>Hour bank statement</h1>
-                                <div class="doc-subtitle">Client: <t t-out="doc.partner_id.name"/></div>
+                                <div class="doc-subtitle">Client: <t t-out="doc.display_label"/></div>
                             </div>
                         </div>
                         <div class="hb-accent-bar"/>
@@ -280,7 +280,7 @@
                                         </t>
                                         <tr class="total">
                                             <td>Total</td>
-                                            <td class="num"><t t-out="grand_total" t-options="{'widget': 'float', 'precision': 2}"/></td>
+                                            <td class="num"><t t-out="data['summary_total']" t-options="{'widget': 'float', 'precision': 2}"/></td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -310,7 +310,7 @@
                                                     <td class="num"><t t-out="val" t-options="{'widget': 'float', 'precision': 2}"/></td>
                                                     <t t-set="month_total" t-value="month_total + val"/>
                                                 </t>
-                                                <td class="num" style="font-weight:700"><t t-out="month_total" t-options="{'widget': 'float', 'precision': 2}"/></td>
+                                                <td class="num" style="font-weight:700"><t t-out="data['month_totals'].get(month_item[0], 0.0)" t-options="{'widget': 'float', 'precision': 2}"/></td>
                                             </tr>
                                         </t>
                                     </tbody>

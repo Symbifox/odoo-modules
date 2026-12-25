@@ -353,6 +353,7 @@ msgstr "Facturation"
 
 #. module: bf_hour_bank
 #: model:ir.model.fields,field_description:bf_hour_bank.field_hour_bank_client__invoice_mode
+#: model_terms:ir.ui.view,arch_db:bf_hour_bank.hour_bank_client_search
 msgid "Billing mode"
 msgstr "Mode de facturation"
 
@@ -416,6 +417,7 @@ msgstr "Choisissez à qui facturer."
 #. module: bf_hour_bank
 #: model:ir.model.fields,field_description:bf_hour_bank.field_hour_bank_adjustment__partner_id
 #: model:ir.model.fields,field_description:bf_hour_bank.field_hour_bank_client__partner_id
+#: model_terms:ir.ui.view,arch_db:bf_hour_bank.hour_bank_client_search
 #: model_terms:ir.ui.view,arch_db:bf_hour_bank.portal_my_hour_banks
 msgid "Client"
 msgstr "Client"
@@ -723,6 +725,8 @@ msgstr "Bonjour,"
 #. module: bf_hour_bank
 #. odoo-python
 #: code:addons/bf_hour_bank/wizard/hour_bank_send_wizard.py:0
+#: model:ir.model.fields,field_description:bf_hour_bank.field_account_bank_statement_line__hour_bank_id
+#: model:ir.model.fields,field_description:bf_hour_bank.field_account_move__hour_bank_id
 #: model:ir.model.fields,field_description:bf_hour_bank.field_hour_bank_adjustment__hour_bank_id
 #: model:ir.model.fields,field_description:bf_hour_bank.field_hour_bank_invoice_wizard__bank_id
 #: model:ir.model.fields,field_description:bf_hour_bank.field_hour_bank_send_wizard__hour_bank_id
@@ -954,6 +958,7 @@ msgid "Kind regards,"
 msgstr "Cordialement,"
 
 #. module: bf_hour_bank
+#: model:ir.model.fields,field_description:bf_hour_bank.field_hour_bank_client__display_label
 #: model:ir.model.fields,field_description:bf_hour_bank.field_hour_bank_invoice_wizard_line__name
 #: model:ir.model.fields,field_description:bf_hour_bank.field_hour_bank_threshold_line__name
 msgid "Label"
@@ -1070,6 +1075,7 @@ msgstr "Messages"
 #. module: bf_hour_bank
 #: model:ir.model.fields,field_description:bf_hour_bank.field_hour_bank_invoice_wizard__invoice_mode
 #: model:ir.model.fields,field_description:bf_hour_bank.field_hour_bank_threshold_line__mode
+#: model_terms:ir.ui.view,arch_db:bf_hour_bank.hour_bank_client_list
 #: model_terms:ir.ui.view,arch_db:bf_hour_bank.hour_bank_threshold_event_search
 msgid "Mode"
 msgstr "Mode"
@@ -1818,3 +1824,127 @@ msgstr "object._bf_file_stem(time.strftime('%Y-%m-%d'))"
 #: code:addons/bf_hour_bank/wizard/hour_bank_invoice_wizard.py:0
 msgid "prepaid block"
 msgstr "tranche prépayée"
+
+#. module: bf_hour_bank
+#: model_terms:ir.ui.view,arch_db:bf_hour_bank.hour_bank_client_form
+msgid ""
+"An invoice linked to this bank (field \"Hour bank\" of the\n"
+"                                invoice) only credits this bank. Without a link, the rules\n"
+"                                below apply, and only while the client has no other active bank."
+msgstr ""
+"Une facture liée à cette banque (champ « Banque d'heures » de la\n"
+"                                facture) ne crédite qu'elle. Sans lien, les règles\n"
+"                                ci-dessous s'appliquent, et seulement tant que le client n'a\n"
+"                                pas d'autre banque active."
+
+#. module: bf_hour_bank
+#. odoo-python
+#: code:addons/bf_hour_bank/models/hour_bank_client.py:0
+msgid "Credit note"
+msgstr "Note de crédit"
+
+#. module: bf_hour_bank
+#: model:ir.model.fields,field_description:bf_hour_bank.field_hour_bank_client__name_is_custom
+msgid "Custom name"
+msgstr "Nom choisi"
+
+#. module: bf_hour_bank
+#: model:ir.model.fields,field_description:bf_hour_bank.field_account_bank_statement_line__hour_bank_choice_needed
+#: model:ir.model.fields,field_description:bf_hour_bank.field_account_move__hour_bank_choice_needed
+msgid "Hour bank to choose"
+msgstr "Banque d'heures à choisir"
+
+#. module: bf_hour_bank
+#: model:ir.model.fields,field_description:bf_hour_bank.field_hour_bank_client__credited_invoice_count
+#: model_terms:ir.ui.view,arch_db:bf_hour_bank.hour_bank_client_form
+msgid "Invoices"
+msgstr "Factures"
+
+#. module: bf_hour_bank
+#. odoo-python
+#: code:addons/bf_hour_bank/models/hour_bank_client.py:0
+msgid "Invoices counted by %(bank)s"
+msgstr "Factures comptées par %(bank)s"
+
+#. module: bf_hour_bank
+#: model:ir.model,name:bf_hour_bank.model_account_move
+msgid "Journal Entry"
+msgstr "Pièce comptable"
+
+#. module: bf_hour_bank
+#: model:ir.model.fields,help:bf_hour_bank.field_hour_bank_client__name
+msgid ""
+"Name of the bank, shown in the lists, and next to the client's name on the "
+"report, the portal and the file names. Leave the client's name, or name each"
+" bank when a client has several."
+msgstr ""
+"Nom de la banque, affiché dans les listes, et à côté du nom du client sur le"
+" rapport, le portail et les noms de fichier. Laissez le nom du client, ou "
+"nommez chaque banque quand un client en a plusieurs."
+
+#. module: bf_hour_bank
+#: model:ir.model.fields,field_description:bf_hour_bank.field_hour_bank_client__invoice_payment_term_id
+#: model:ir.model.fields,field_description:bf_hour_bank.field_hour_bank_invoice_wizard__payment_term_id
+msgid "Payment terms"
+msgstr "Conditions de paiement"
+
+#. module: bf_hour_bank
+#: model:ir.model.fields,help:bf_hour_bank.field_hour_bank_client__invoice_payment_term_id
+msgid ""
+"Payment terms of the invoices generated from this bank. Empty: the client's "
+"payment terms."
+msgstr ""
+"Conditions de paiement des factures générées depuis cette banque. Vide : "
+"celles du client."
+
+#. module: bf_hour_bank
+#: model_terms:ir.ui.view,arch_db:bf_hour_bank.hour_bank_client_search
+msgid "Postpaid"
+msgstr "Postpayées"
+
+#. module: bf_hour_bank
+#: model_terms:ir.ui.view,arch_db:bf_hour_bank.hour_bank_client_search
+msgid "Prepaid"
+msgstr "Prépayées"
+
+#. module: bf_hour_bank
+#: model_terms:ir.ui.view,arch_db:bf_hour_bank.hour_bank_client_form
+msgid "The client's"
+msgstr "Celles du client"
+
+#. module: bf_hour_bank
+#: model:ir.model.fields,help:bf_hour_bank.field_account_bank_statement_line__hour_bank_id
+#: model:ir.model.fields,help:bf_hour_bank.field_account_move__hour_bank_id
+msgid ""
+"The hour bank this invoice credits. Filled in automatically when a single "
+"hour bank of the client would count it; choose it when the client has "
+"several."
+msgstr ""
+"La banque d'heures que cette facture crédite. Remplie d'office quand une "
+"seule banque du client la compterait ; à choisir quand il en a plusieurs."
+
+#. module: bf_hour_bank
+#: model_terms:ir.ui.view,arch_db:bf_hour_bank.view_move_form_hour_bank
+msgid ""
+"This client has several hour banks that would count this invoice:\n"
+"                    choose the one it credits (« Other info » tab, field « Hour bank »).\n"
+"                    Without it, no bank counts it."
+msgstr ""
+"Ce client a plusieurs banques d'heures qui compteraient cette facture :\n"
+"                    choisissez celle qu'elle crédite (onglet « Autres informations », champ « Banque d'heures »).\n"
+"                    Sans ce choix, aucune banque ne la compte."
+
+#. module: bf_hour_bank
+#: model:ir.model.fields,help:bf_hour_bank.field_hour_bank_invoice_wizard__payment_term_id
+msgid "Those of the bank, otherwise those of the billed contact."
+msgstr "Celles de la banque, sinon celles du contact facturé."
+
+#. module: bf_hour_bank
+#: model_terms:ir.ui.view,arch_db:bf_hour_bank.hour_bank_client_form
+msgid "What credits the bank"
+msgstr "Ce qui crédite la banque"
+
+#. module: bf_hour_bank
+#: model_terms:ir.ui.view,arch_db:bf_hour_bank.hour_bank_client_form
+msgid "e.g. Support bank"
+msgstr "ex. Banque de soutien"

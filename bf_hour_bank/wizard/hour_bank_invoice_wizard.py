@@ -51,6 +51,12 @@ class HourBankInvoiceWizard(models.TransientModel):
         'res.partner', string="Bill to",
         compute='_compute_from_bank', store=True, readonly=False, precompute=True,
     )
+    payment_term_id = fields.Many2one(
+        'account.payment.term', string="Payment terms",
+        compute='_compute_payment_term_id', store=True, readonly=False, precompute=True,
+        domain="[('company_id', 'in', [company_id, False])]",
+        help="Those of the bank, otherwise those of the billed contact.",
+    )
     price_unit = fields.Float(
         string="Hourly rate", digits='Product Price',
         compute='_compute_price_unit', store=True, readonly=False, precompute=True,
@@ -99,6 +105,15 @@ class HourBankInvoiceWizard(models.TransientModel):
                 last.move_id.partner_id.filtered(bank._bf_partner_credits)
                 or bank.invoice_partner_ids[:1]
                 or bank.partner_id
+            )
+
+    @api.depends('bank_id', 'partner_id')
+    def _compute_payment_term_id(self):
+        for wiz in self:
+            company = wiz.bank_id.company_id or self.env.company
+            wiz.payment_term_id = (
+                wiz.bank_id.invoice_payment_term_id
+                or wiz.partner_id.with_company(company).property_payment_term_id
             )
 
     @api.depends('product_id')
@@ -279,9 +294,14 @@ class HourBankInvoiceWizard(models.TransientModel):
             move_vals = {'journal_id': last.move_id.journal_id.id,
                          'currency_id': last.move_id.currency_id.id}
         product_name = self.product_id.with_context(lang=self._bf_lang()).name
+        if self.payment_term_id:
+            move_vals['invoice_payment_term_id'] = self.payment_term_id.id
         move = self.env['account.move'].with_company(company).create({
             'move_type': 'out_invoice',
             'partner_id': self.partner_id.id,
+            # La facture est liée à SA banque : elle ne crédite qu'elle, même
+            # si le client en a plusieurs.
+            'hour_bank_id': bank.id,
             **move_vals,
             'invoice_line_ids': [Command.create({
                 'sequence': line.sequence,

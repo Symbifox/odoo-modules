@@ -5,7 +5,14 @@
     # 18.0.1.17.3: le site et les liens légaux n'entrent dans les courriels que s'ils sont http(s), les couleurs que si elles sont hexadécimales.
     # 18.0.1.18.1: les courriels (gabarit « Hour bank: report », et l'enveloppe du rapport planifié, de l'assistant et de l'alerte de palier) ne dessinent plus leur propre coquille : bf_onboarding_base.bf_mail_layout les habille. La migration (end-) découpe le gabarit en base, toutes langues ; le catalogue suit.
     # 18.0.1.18.2: l'onglet « À facturer » du classeur liste les heures que les crédits ne couvrent pas encore, les plus anciennes couvertes d'abord (comme l'assistant de facture, brouillons en moins), et non plus celles d'avant la première facture. Le solde cumulatif de chaque ligne et le solde restant de l'en-tête (PDF, portail) sont arrondis à 2 décimales et n'affichent plus « −0,00 ».
-    'version': '18.0.1.18.2',
+    # 18.0.1.19.0: plusieurs banques par client : nom modifiable, et un lien facture → banque
+    #   (`account.move.hour_bank_id`) posé seul quand une seule banque du client la compterait, par « Générer la
+    #   facture », ou à la main ; une facture liée ne crédite que sa banque. Conditions de paiement
+    #   sur la banque, reprises par l'assistant. Liste : nom, mode de facturation, solde en couleur ;
+    #   filtres et regroupement par mode. Une note de crédit retire les heures de la facture qu'elle
+    #   extourne. Paliers « Heures non facturées » et « % du budget » mesurés sur le reste non couvert
+    #   (premier entré, premier couvert). Totaux des sommaires et solde arrondis, sans « −0,00 ».
+    'version': '18.0.1.19.0',
     'category': 'Services/Project',
     'summary': 'Suivi automatisé des banques d\'heures client',
     'description': """
@@ -50,6 +57,7 @@ Fonctionnalités:
         'views/hour_bank_threshold_views.xml',
         'views/hour_bank_portal_templates.xml',
         'views/menu_views.xml',
+        'views/account_move_views.xml',
     ],
     'installable': True,
     'application': True,

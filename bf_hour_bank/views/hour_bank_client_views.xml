@@ -34,6 +34,12 @@
                                 <span class="o_stat_text">Balance (h)</span>
                             </div>
                         </button>
+                        <button class="oe_stat_button" icon="fa-pencil-square-o"
+                                name="action_view_credited_invoices" type="object"
+                                groups="account.group_account_invoice"
+                                invisible="credited_invoice_count == 0">
+                            <field name="credited_invoice_count" widget="statinfo" string="Invoices"/>
+                        </button>
                         <button class="oe_stat_button" icon="fa-bell-o"
                                 name="action_view_threshold_events" type="object"
                                 invisible="threshold_event_count == 0">
@@ -41,14 +47,25 @@
                         </button>
                     </div>
                     <div class="oe_title">
+                        <label for="name"/>
                         <h1>
-                            <field name="partner_id" placeholder="Select a client"/>
+                            <field name="name" placeholder="e.g. Support bank"/>
                         </h1>
                     </div>
                     <group>
-                        <group string="Configuration">
+                        <group>
                             <field name="active" invisible="1"/>
                             <field name="company_id" invisible="1"/>
+                            <field name="name_is_custom" invisible="1"/>
+                            <field name="partner_id" placeholder="Select a client"/>
+                            <field name="invoice_mode" widget="radio"/>
+                            <field name="invoice_block_hours"
+                                   invisible="invoice_mode != 'prepaid'"/>
+                        </group>
+                        <group>
+                            <field name="invoice_payment_term_id"
+                                   placeholder="The client's"
+                                   options="{'no_create': True}"/>
                             <field name="last_report_date" readonly="1"/>
                         </group>
                     </group>
@@ -57,6 +74,24 @@
                             <field name="project_ids" widget="many2many_tags"/>
                         </page>
                         <page string="Billing" name="invoicing">
+                            <group string="Invoice generated from the bank" name="generated_invoice">
+                                <group>
+                                    <field name="invoice_product_id"
+                                           domain="[('id', 'in', filter_product_ids)] if product_filter_mode == 'include' and filter_product_ids else ([('id', 'not in', filter_product_ids)] if product_filter_mode == 'exclude' and filter_product_ids else [])"
+                                           options="{'no_create': True}"/>
+                                    <field name="invoice_hourly_rate"/>
+                                </group>
+                                <group>
+                                    <field name="invoice_split_by_project"
+                                           invisible="invoice_mode != 'postpaid'"/>
+                                </group>
+                            </group>
+                            <separator string="What credits the bank"/>
+                            <p class="text-muted">
+                                An invoice linked to this bank (field "Hour bank" of the
+                                invoice) only credits this bank. Without a link, the rules
+                                below apply, and only while the client has no other active bank.
+                            </p>
                             <group string="Company filter">
                                 <field name="company_filter_mode" widget="radio"/>
                                 <field name="filter_company_ids" widget="many2many_tags"
@@ -75,17 +110,6 @@
                             <separator string="Extra invoices"/>
                             <field name="extra_invoice_ids" widget="many2many_tags"
                                    options="{'no_create': True}"/>
-                            <group string="Invoice generated from the bank" name="generated_invoice">
-                                <field name="invoice_mode" widget="radio"/>
-                                <field name="invoice_block_hours"
-                                       invisible="invoice_mode != 'prepaid'"/>
-                                <field name="invoice_product_id"
-                                       domain="[('id', 'in', filter_product_ids)] if product_filter_mode == 'include' and filter_product_ids else ([('id', 'not in', filter_product_ids)] if product_filter_mode == 'exclude' and filter_product_ids else [])"
-                                       options="{'no_create': True}"/>
-                                <field name="invoice_hourly_rate"/>
-                                <field name="invoice_split_by_project"
-                                       invisible="invoice_mode != 'postpaid'"/>
-                            </group>
                         </page>
                         <page string="Adjustments" name="adjustments">
                             <field name="adjustment_ids">
@@ -159,10 +183,15 @@
         <field name="model">hour.bank.client</field>
         <field name="arch" type="xml">
             <list string="Hour banks">
+                <field name="name"/>
                 <field name="partner_id"/>
-                <field name="current_balance" string="Balance (h)" widget="float"/>
+                <field name="invoice_mode" string="Mode"/>
+                <field name="current_balance" string="Balance (h)" widget="float"
+                       decoration-danger="current_balance &lt; 0"
+                       decoration-success="current_balance &gt; 0"/>
                 <field name="auto_send" string="Auto"/>
                 <field name="send_frequency" optional="hide"/>
+                <field name="invoice_payment_term_id" optional="hide"/>
                 <field name="last_report_date"/>
             </list>
         </field>
@@ -174,9 +203,17 @@
         <field name="model">hour.bank.client</field>
         <field name="arch" type="xml">
             <search string="Hour banks">
+                <field name="name"/>
                 <field name="partner_id"/>
+                <filter name="prepaid" string="Prepaid" domain="[('invoice_mode', '=', 'prepaid')]"/>
+                <filter name="postpaid" string="Postpaid" domain="[('invoice_mode', '=', 'postpaid')]"/>
+                <separator/>
                 <filter name="active" string="Active" domain="[('active', '=', True)]"/>
                 <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_mode" string="Billing mode" context="{'group_by': 'invoice_mode'}"/>
+                    <filter name="group_client" string="Client" context="{'group_by': 'partner_id'}"/>
+                </group>
             </search>
         </field>
     </record>

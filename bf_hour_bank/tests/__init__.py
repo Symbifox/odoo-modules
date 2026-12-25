@@ -8,3 +8,4 @@ from . import test_deux_langues
 from . import test_enveloppe_echappee
 from . import test_mise_en_page_commune
 from . import test_onglet_a_facturer
+from . import test_banques_multiples

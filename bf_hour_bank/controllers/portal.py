@@ -96,7 +96,7 @@ class PortalHourBank(CustomerPortal):
         pdf_data = hour_bank._get_pdf_binary()
         filename = "%s_%s.pdf" % (
             request.env._("Hour_bank"),
-            _safe_filename(hour_bank.partner_id.name).replace(' ', '_'),
+            _safe_filename(hour_bank.display_label).replace(' ', '_'),
         )
         return request.make_response(
             pdf_data,
@@ -122,7 +122,7 @@ class PortalHourBank(CustomerPortal):
         xlsx_data = hour_bank._generate_xlsx_binary()
         filename = "%s_%s.xlsx" % (
             request.env._("Hour_bank"),
-            _safe_filename(hour_bank.partner_id.name).replace(' ', '_'),
+            _safe_filename(hour_bank.display_label).replace(' ', '_'),
         )
         return request.make_response(
             xlsx_data,

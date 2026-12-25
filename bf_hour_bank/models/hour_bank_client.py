@@ -8,6 +8,7 @@ from markupsafe import Markup
 
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError, ValidationError
+from odoo.osv import expression
 from odoo.tools.misc import formatLang, get_lang
 
 _logger = logging.getLogger(__name__)
@@ -27,9 +28,19 @@ class HourBankClient(models.Model):
     _inherit = ['mail.thread', 'mail.activity.mixin']
     _order = 'name'
 
+    # Modifiable : un client peut avoir plusieurs banques. Vide, ou
+    # égal au nom du client, il suit le client ; un nom choisi reste.
     name = fields.Char(
-        compute='_compute_name', store=True, string="Name",
+        compute='_compute_name', store=True, readonly=False, precompute=True,
+        string="Name", tracking=True,
+        help="Name of the bank, shown in the lists, and next to the client's "
+             "name on the report, the portal and the file names. Leave the "
+             "client's name, or name each bank when a client has several.",
     )
+    name_is_custom = fields.Boolean(string="Custom name")
+    # Le client, suivi du nom de la banque s'il en diffère : titre du PDF,
+    # portail, noms de fichier. Une banque au nom du client s'affiche comme avant.
+    display_label = fields.Char(compute='_compute_display_label', string="Label")
     partner_id = fields.Many2one(
         'res.partner', required=True, string="Client",
         tracking=True,
@@ -61,7 +72,7 @@ class HourBankClient(models.Model):
              "is included.",
     )
     extra_invoice_ids = fields.Many2many(
-        'account.move', string="Extra invoices",
+        'account.move', string="Extra invoices", copy=False,
         domain="[('move_type', '=', 'out_invoice'), ('state', '=', 'posted')]",
     )
     adjustment_ids = fields.One2many(
@@ -150,6 +161,15 @@ class HourBankClient(models.Model):
              "on the last invoice counted by the bank, never from the "
              "catalogue price.",
     )
+    invoice_payment_term_id = fields.Many2one(
+        'account.payment.term', string="Payment terms", tracking=True,
+        domain="[('company_id', 'in', [company_id, False])]",
+        help="Payment terms of the invoices generated from this bank. "
+             "Empty: the client's payment terms.",
+    )
+    credited_invoice_count = fields.Integer(
+        compute='_compute_credited_invoice_count', string="Invoices",
+    )
     invoice_split_by_project = fields.Boolean(
         string="Split per project",
         help="By default, one line per project. Otherwise a single line "
@@ -161,15 +181,112 @@ class HourBankClient(models.Model):
     # Computed
     # ------------------------------------------------------------------
 
-    @api.depends('partner_id')
+    @api.depends('partner_id', 'partner_id.name')
     def _compute_name(self):
+        # Un nom choisi reste quand le client change ; sinon il suit le client.
+        # Le drapeau se lit sur les faits après chaque écriture
+        # (_bf_sync_name_flag), et au formulaire dès qu'on tape le nom.
         for rec in self:
-            rec.name = rec.partner_id.name or _("New")
+            if not rec.name_is_custom or not rec.name or rec.name == _("New"):
+                rec.name = rec.partner_id.name or _("New")
+
+    @api.onchange('name')
+    def _onchange_name_custom(self):
+        for rec in self:
+            # « Nouveau » (fiche neuve sans client) n'est pas un nom choisi.
+            rec.name_is_custom = bool(rec.name) and rec.name not in (rec.partner_id.name, _("New"))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        Partner = self.env['res.partner']
+        self._bf_pin_sole_bank_history([
+            Partner.browse(v['partner_id']).commercial_partner_id.id
+            for v in vals_list if v.get('partner_id') and v.get('active', True)])
+        banks = super().create(vals_list)
+        banks._bf_sync_name_flag()
+        banks._bf_link_extra_invoices()
+        return banks
+
+    def write(self, vals):
+        avant = {}
+        if 'extra_invoice_ids' in vals:
+            avant = {rec.id: rec.extra_invoice_ids for rec in self}
+        # Un client qui passe d'une banque active à plusieurs (banque déplacée
+        # vers lui, ou désarchivée) : sa banque seule garde ce qu'elle comptait.
+        actives_apres = self.browse() if vals.get('active') is False \
+            else self if vals.get('active') else self.filtered('active')
+        if actives_apres and (vals.get('partner_id') or vals.get('active')):
+            clients = self.env['res.partner'].browse(vals['partner_id']) \
+                if vals.get('partner_id') else actives_apres.partner_id
+            self._bf_pin_sole_bank_history(clients.commercial_partner_id.ids, sauf=self.ids)
+        res = super().write(vals)
+        if 'name' in vals or 'partner_id' in vals:
+            self._bf_sync_name_flag()
+        if 'extra_invoice_ids' in vals:
+            self._bf_link_extra_invoices(avant)
+        return res
+
+    def _bf_sync_name_flag(self):
+        """Nom vide : celui du client. Drapeau « nom choisi » = le nom diffère
+        de celui du client."""
+        for rec in self:
+            if not rec.name:
+                rec.name = rec.partner_id.name or _("New")
+            choisi = rec.name != (rec.partner_id.name or _("New"))
+            if rec.name_is_custom != choisi:
+                rec.name_is_custom = choisi
+
+    @api.model
+    def _bf_pin_sole_bank_history(self, commercial_ids, sauf=()):
+        """Avant qu'un client passe d'une banque active à plusieurs : les factures
+        et notes de crédit sans lien que sa banque seule comptait (validées) ou
+        compterait (brouillons) lui sont liées. Sans cela, la règle de la banque
+        seule cesserait de s'appliquer et elle perdrait ces heures."""
+        Bank = self.sudo().with_context(active_test=True)
+        Line = self.env['account.move.line'].sudo()
+        for commercial_id in set(commercial_ids) - {False}:
+            seule = Bank.search([('active', '=', True),
+                                 ('partner_id.commercial_partner_id', '=', commercial_id)])
+            # `sauf` : les banques en cours d'écriture ; si la seule en fait partie,
+            # le client ne gagne pas de banque.
+            if len(seule) != 1 or seule.id in sauf:
+                continue
+            moves = self.env['account.move'].sudo()
+            for state in ('posted', 'draft'):
+                moves |= Line.search(seule._bf_credit_line_domain(state=state, refunds=True)).move_id
+            moves = moves.filtered(lambda m: not m.hour_bank_id)
+            if moves:
+                moves.write({'hour_bank_id': seule.id})
+
+    def _bf_link_extra_invoices(self, avant=None):
+        """Une facture ajoutée aux factures supplémentaires est liée à cette
+        banque (le choix explicite l'emporte) ; une facture retirée qui y était
+        liée reprend la règle commune."""
+        Move = self.env['account.move'].sudo()
+        for rec in self:
+            if avant and rec.id in avant:
+                retirees = (avant[rec.id] - rec.extra_invoice_ids).filtered(
+                    lambda m: m.hour_bank_id == rec)
+                if retirees:
+                    retirees.sudo().write({'hour_bank_id': False})
+                    retirees.sudo()._compute_hour_bank_id()
+            a_lier = rec.extra_invoice_ids.filtered(lambda m: m.hour_bank_id != rec)
+            if a_lier:
+                Move.browse(a_lier.ids).write({'hour_bank_id': rec.id})
+
+    @api.depends('name', 'name_is_custom', 'partner_id', 'partner_id.name')
+    def _compute_display_label(self):
+        for rec in self:
+            client = rec.partner_id.name or ''
+            choisi = rec.name_is_custom and rec.name and rec.name != client
+            rec.display_label = "%s — %s" % (client, rec.name) if choisi else client
 
     def _compute_balance(self):
         for rec in self:
             data = rec._get_report_data()
-            rec.current_balance = data['balance']
+            # Le solde affiché (listes, portail, tableaux de bord) : arrondi, sans
+            # « −0,00 ». Les paliers lisent le solde brut.
+            rec.current_balance = data['balance_display']
 
     # ------------------------------------------------------------------
     # Core: build report data
@@ -211,7 +328,7 @@ class HourBankClient(models.Model):
         self.ensure_one()
         return "%s_%s_%s" % (
             self.env._("Hour_bank"),
-            (self.partner_id.name or '').replace(' ', '_'),
+            (self.display_label or '').replace(' ', '_'),
             date_str or fields.Date.today().isoformat(),
         )
 
@@ -250,6 +367,11 @@ class HourBankClient(models.Model):
         # société décochée ou un produit d'une autre société vidait le filtre,
         # qui ne filtrait alors plus rien.
         cfg = self.sudo()
+        # Le SQL ci-dessous lit la base : ce que l'ORM garde encore en cache (un
+        # lien facture → banque posé dans la même transaction) doit y être.
+        for modele in ('account.move', 'account.move.line',
+                       'account.analytic.line', 'hour.bank.adjustment'):
+            self.env[modele].flush_model()
 
         if not projects:
             return {
@@ -258,11 +380,12 @@ class HourBankClient(models.Model):
                 'balance_display': 0.0,
                 'summary_by_project': {},
                 'summary_by_month': {},
+                'summary_total': 0.0,
+                'month_totals': {},
                 'last_update': fields.Datetime.now(),
             }
 
         project_ids = tuple(projects.ids)
-        partner_id = cfg.partner_id.commercial_partner_id.id or cfg.partner_id.id
 
         # ---- Debits: timesheets ----
         ts_clauses = ["aal.project_id IN %s"]
@@ -291,8 +414,10 @@ class HourBankClient(models.Model):
             WHERE """ + " AND ".join(ts_clauses)
 
         # ---- Credits: posted customer invoices ----
+        # Une note de crédit retire les heures de la facture qu'elle extourne
+        # : elle comptait comme si de rien n'était.
         inv_clauses = [
-            "am.move_type = 'out_invoice'",
+            "am.move_type IN ('out_invoice', 'out_refund')",
             "am.state = 'posted'",
         ]
         inv_params = []
@@ -305,23 +430,13 @@ class HourBankClient(models.Model):
             inv_clauses.append("am.company_id NOT IN %s")
             inv_params.append(tuple(cfg.filter_company_ids.ids))
 
-        # Partner filter: specific partners or commercial partner fallback
-        extra_ids = tuple(cfg.extra_invoice_ids.ids) if cfg.extra_invoice_ids else ()
-        if cfg.invoice_partner_ids:
-            partner_filter_ids = tuple(cfg.invoice_partner_ids.ids)
-            if extra_ids:
-                inv_clauses.append("(am.partner_id IN %s OR am.id IN %s)")
-                inv_params += [partner_filter_ids, extra_ids]
-            else:
-                inv_clauses.append("am.partner_id IN %s")
-                inv_params.append(partner_filter_ids)
-        else:
-            if extra_ids:
-                inv_clauses.append("(am.commercial_partner_id = %s OR am.id IN %s)")
-                inv_params += [partner_id, extra_ids]
-            else:
-                inv_clauses.append("am.commercial_partner_id = %s")
-                inv_params.append(partner_id)
+        # Quelle banque une facture crédite : celle qui y est liée ;
+        # sans lien, la règle d'avant (client, partenaires de facturation,
+        # factures supplémentaires), seulement si le client n'a pas d'autre
+        # banque active : sinon la même facture créditait les deux.
+        clause, clause_params = cfg._bf_attribution_sql()
+        inv_clauses.append(clause)
+        inv_params += clause_params
 
         if cfg.filter_product_ids and cfg.product_filter_mode == 'include':
             inv_clauses.append("aml.product_id IN %s")
@@ -342,12 +457,14 @@ class HourBankClient(models.Model):
         inv_sql = """
             SELECT
                 am.invoice_date AS entry_date,
-                aml.quantity AS hours,
+                CASE WHEN am.move_type = 'out_refund'
+                     THEN -aml.quantity ELSE aml.quantity END AS hours,
                 am.name AS description,
                 NULL AS project_name,
                 NULL AS task_name,
                 'credit' AS entry_type,
-                'invoice' AS source_kind,
+                CASE WHEN am.move_type = 'out_refund'
+                     THEN 'refund' ELSE 'invoice' END AS source_kind,
                 aml.id AS source_id,
                 NULL AS project_id
             FROM account_move_line aml
@@ -405,6 +522,7 @@ class HourBankClient(models.Model):
         # PDF, le classeur et le portail d'un client anglophone.
         kind_labels = {
             'invoice': self.env._("Billed hours"),
+            'refund': self.env._("Credit note"),
             'adjustment': self.env._("Adjustment"),
         }
         for row in rows:
@@ -434,14 +552,23 @@ class HourBankClient(models.Model):
         # Reverse for display (most recent first)
         entries.reverse()
 
+        def _net(valeur):
+            return round(valeur, 2) or 0.0
+
+        by_project = {k: _net(v) for k, v in summary_by_project.items()}
+        by_month = {k: {p: _net(h) for p, h in v.items()} for k, v in summary_by_month.items()}
         return {
             'entries': entries,
             'balance': balance,
             # Le solde tel qu'on l'AFFICHE (en-tête du PDF et du portail) :
             # arrondi, sans « −0,00 » rouge au-dessus d'une ligne à « 0,00 ».
             'balance_display': round(balance, 2) or 0.0,
-            'summary_by_project': dict(summary_by_project),
-            'summary_by_month': {k: dict(v) for k, v in summary_by_month.items()},
+            'summary_by_project': by_project,
+            'summary_by_month': by_month,
+            # Totaux calculés ici et arrondis : additionnés au gabarit, ils
+            # pouvaient retomber à −0,00.
+            'summary_total': _net(sum(summary_by_project.values())),
+            'month_totals': {k: _net(sum(v.values())) for k, v in summary_by_month.items()},
             'last_update': fields.Datetime.now(),
         }
 
@@ -587,13 +714,12 @@ class HourBankClient(models.Model):
         row = 2
         for (year, month), proj_hours in sorted(data['summary_by_month'].items()):
             ws3.cell(row=row, column=1, value=f"{year}-{month:02d}").border = thin_border
-            month_total = 0.0
             for col_idx, proj in enumerate(all_projects, 2):
                 val = proj_hours.get(proj, 0.0)
                 cell = ws3.cell(row=row, column=col_idx, value=val)
                 cell.number_format = number_fmt
                 cell.border = thin_border
-                month_total += val
+            month_total = data['month_totals'].get((year, month), 0.0)
             cell = ws3.cell(row=row, column=len(all_projects) + 2, value=month_total)
             cell.number_format = number_fmt
             cell.border = thin_border
@@ -731,15 +857,77 @@ class HourBankClient(models.Model):
             return company not in cfg.filter_company_ids
         return True
 
-    def _bf_credit_line_domain(self, state='posted'):
-        """Domaine des lignes de facture que la banque compte, miroir ORM du
-        côté crédit de _get_report_data. `state='draft'` donne les lignes qui
-        seront comptées une fois leur facture validée."""
+    def _bf_is_sole_bank(self):
+        """Vrai si aucune AUTRE banque active ne vise le même client (société
+        commerciale). Une facture sans lien ne crédite qu'une banque seule."""
         self.ensure_one()
         cfg = self.sudo()
-        partner_id = cfg.partner_id.commercial_partner_id.id or cfg.partner_id.id
+        commercial = cfg.partner_id.commercial_partner_id or cfg.partner_id
+        if not commercial:
+            return True
+        return not self.sudo().search_count([
+            ('active', '=', True),
+            ('id', '!=', cfg._origin.id or 0),
+            ('partner_id.commercial_partner_id', '=', commercial.id),
+        ])
+
+    def _bf_attribution_sql(self):
+        """Clause SQL (alias `am`) des factures que la banque compte, hors
+        produits et sociétés : liées à elle, ou sans lien et visées par la règle
+        du client (seulement si elle est seule) ou par ses factures
+        supplémentaires, et les notes de crédit qui les extournent."""
+        self.ensure_one()
+        cfg = self.sudo()
+        sans_lien, params = [], []
+        if cfg._bf_is_sole_bank():
+            if cfg.invoice_partner_ids:
+                sans_lien.append("am.partner_id IN %s")
+                params.append(tuple(cfg.invoice_partner_ids.ids))
+            else:
+                sans_lien.append("am.commercial_partner_id = %s")
+                params.append(cfg.partner_id.commercial_partner_id.id or cfg.partner_id.id)
+        if cfg.extra_invoice_ids:
+            extra = tuple(cfg.extra_invoice_ids.ids)
+            sans_lien.append("am.id IN %s OR am.reversed_entry_id IN %s")
+            params += [extra, extra]
+        sans_lien_sql = " OR ".join(sans_lien) or "FALSE"
+        if cfg._origin.id:
+            return ("(am.hour_bank_id = %s OR (am.hour_bank_id IS NULL AND (" + sans_lien_sql + ")))",
+                    [cfg._origin.id] + params)
+        return "(am.hour_bank_id IS NULL AND (" + sans_lien_sql + "))", params
+
+    def _bf_attribution_domain(self):
+        """Miroir ORM de _bf_attribution_sql, sur account.move.line."""
+        self.ensure_one()
+        cfg = self.sudo()
+        sans_lien = []
+        if cfg._bf_is_sole_bank():
+            if cfg.invoice_partner_ids:
+                sans_lien.append([('move_id.partner_id', 'in', cfg.invoice_partner_ids.ids)])
+            else:
+                partner_id = cfg.partner_id.commercial_partner_id.id or cfg.partner_id.id
+                sans_lien.append([('move_id.commercial_partner_id', '=', partner_id)])
+        if cfg.extra_invoice_ids:
+            sans_lien.append([('move_id', 'in', cfg.extra_invoice_ids.ids)])
+            sans_lien.append([('move_id.reversed_entry_id', 'in', cfg.extra_invoice_ids.ids)])
+        sans_lien = expression.AND([
+            [('move_id.hour_bank_id', '=', False)],
+            expression.OR(sans_lien) if sans_lien else expression.FALSE_DOMAIN,
+        ])
+        if cfg._origin.id:
+            return expression.OR([[('move_id.hour_bank_id', '=', cfg._origin.id)], sans_lien])
+        return sans_lien
+
+    def _bf_credit_line_domain(self, state='posted', refunds=False):
+        """Domaine des lignes de facture que la banque compte, miroir ORM du
+        côté crédit de _get_report_data. `state='draft'` donne les lignes qui
+        seront comptées une fois leur facture validée. `refunds` : avec les
+        notes de crédit, dont la quantité RETIRE des heures."""
+        self.ensure_one()
+        cfg = self.sudo()
+        types = ['out_invoice', 'out_refund'] if refunds else ['out_invoice']
         domain = [
-            ('move_id.move_type', '=', 'out_invoice'),
+            ('move_id.move_type', 'in', types),
             ('move_id.state', '=', state),
             ('display_type', '=', 'product'),
             ('quantity', '>', 0),
@@ -748,13 +936,7 @@ class HourBankClient(models.Model):
             domain.append(('move_id.company_id', 'in', cfg.filter_company_ids.ids))
         elif cfg.filter_company_ids and cfg.company_filter_mode == 'exclude':
             domain.append(('move_id.company_id', 'not in', cfg.filter_company_ids.ids))
-        if cfg.invoice_partner_ids:
-            partner_clause = [('move_id.partner_id', 'in', cfg.invoice_partner_ids.ids)]
-        else:
-            partner_clause = [('move_id.commercial_partner_id', '=', partner_id)]
-        if cfg.extra_invoice_ids:
-            partner_clause = ['|'] + partner_clause + [('move_id', 'in', cfg.extra_invoice_ids.ids)]
-        domain += partner_clause
+        domain += cfg._bf_attribution_domain()
         if cfg.filter_product_ids and cfg.product_filter_mode == 'include':
             domain.append(('product_id', 'in', cfg.filter_product_ids.ids))
         elif cfg.filter_product_ids and cfg.product_filter_mode == 'exclude':
@@ -822,6 +1004,27 @@ class HourBankClient(models.Model):
                     'task': entry['task'],
                 })
         return uncovered
+
+    def _bf_credited_moves(self):
+        self.ensure_one()
+        return self.env['account.move.line'].sudo().search(
+            self._bf_credit_line_domain(refunds=True)).move_id
+
+    def _compute_credited_invoice_count(self):
+        for rec in self:
+            rec.credited_invoice_count = len(rec._bf_credited_moves()) if rec._origin.id else 0
+
+    def action_view_credited_invoices(self):
+        """Les factures et notes de crédit validées que la banque compte."""
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _("Invoices counted by %(bank)s", bank=self.name),
+            'res_model': 'account.move',
+            'views': [[False, 'list'], [False, 'form']],
+            'domain': [('id', 'in', self._bf_credited_moves().ids)],
+            'context': {'create': False, 'default_move_type': 'out_invoice'},
+        }
 
     def action_open_invoice_wizard(self):
         self.ensure_one()
@@ -987,35 +1190,11 @@ class HourBankClient(models.Model):
         is posted, the key changes and thresholds re-arm.
         """
         self.ensure_one()
-        partner_id = self.partner_id.commercial_partner_id.id or self.partner_id.id
-        domain = [
-            ('move_type', '=', 'out_invoice'),
-            ('state', '=', 'posted'),
-        ]
-        if self.invoice_partner_ids:
-            domain.append(('partner_id', 'in', self.invoice_partner_ids.ids))
-        else:
-            domain.append(('commercial_partner_id', '=', partner_id))
-        if self.filter_company_ids and self.company_filter_mode == 'include':
-            domain.append(('company_id', 'in', self.filter_company_ids.ids))
-        elif self.filter_company_ids and self.company_filter_mode == 'exclude':
-            domain.append(('company_id', 'not in', self.filter_company_ids.ids))
-        inv = self.env['account.move'].sudo().search(
-            domain, order='invoice_date desc, id desc', limit=1,
-        )
-        # Also include extra_invoice_ids — if the most recent extra invoice
-        # is newer than the domain match, use that one.
-        if self.extra_invoice_ids:
-            latest_extra = self.extra_invoice_ids.sorted(
-                lambda m: (m.invoice_date or fields.Date.from_string('1900-01-01'), m.id),
-                reverse=True,
-            )[:1]
-            if latest_extra and (
-                not inv
-                or (latest_extra.invoice_date or fields.Date.from_string('1900-01-01'))
-                > (inv.invoice_date or fields.Date.from_string('1900-01-01'))
-            ):
-                inv = latest_extra
+        # Les mêmes factures que le solde : lien, filtres de produits
+        # et de sociétés, factures supplémentaires, notes de crédit.
+        moves = self._bf_credited_moves()
+        inv = moves.sorted(lambda m: (m.invoice_date or fields.Date.from_string('1900-01-01'), m.id),
+                           reverse=True)[:1]
         return inv.id if inv else 0
 
     def _current_period_key(self):
@@ -1043,16 +1222,14 @@ class HourBankClient(models.Model):
         data = report_data if report_data is not None else self._get_report_data()
         balance = data['balance']
 
-        # current_unbilled: sum of debit hours since the last credit entry.
-        # Entries are reversed (most recent first), so iterate until we hit a credit.
-        unbilled = 0.0
-        last_invoice_date = None
-        for entry in data['entries']:
-            if entry['entry_type'] == 'credit':
-                last_invoice_date = entry['date']
-                break
-            # debit hours are negative; "unbilled hours consumed" is the absolute value
-            unbilled += -entry['hours']
+        # current_unbilled : les heures que les crédits ne couvrent pas encore,
+        # les plus anciennes couvertes d'abord, comme l'onglet « À facturer » et
+        # l'assistant. « Depuis le dernier crédit » oubliait le reste d'une
+        # facture partielle.
+        unbilled = sum(d['hours'] for d in self._bf_uncovered_debits(None, data=data))
+        last_invoice_date = next(
+            (e['date'] for e in data['entries'] if e['entry_type'] == 'credit' and e['hours'] > 0),
+            None)
 
         budget = self.threshold_budget_hours or 0.0
         pct = (unbilled / budget * 100.0) if budget > 0 else 0.0

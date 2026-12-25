@@ -37,6 +37,7 @@
                                domain="[('id', 'in', filter_product_ids)] if product_filter_mode == 'include' and filter_product_ids else ([('id', 'not in', filter_product_ids)] if product_filter_mode == 'exclude' and filter_product_ids else [])"
                                options="{'no_create': True}"/>
                         <field name="price_unit" required="1"/>
+                        <field name="payment_term_id" options="{'no_create': True}"/>
                     </group>
                 </group>
                 <group invisible="invoice_mode != 'postpaid'">

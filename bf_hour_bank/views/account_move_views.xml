@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- La banque d'heures que la facture crédite. -->
+    <record id="view_move_form_hour_bank" model="ir.ui.view">
+        <field name="name">account.move.form.hour.bank</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/div[@name='button_box']" position="before">
+                <field name="hour_bank_choice_needed" invisible="1"/>
+                <div class="alert alert-warning mb-2" role="alert"
+                     invisible="not hour_bank_choice_needed">
+                    This client has several hour banks that would count this invoice:
+                    choose the one it credits (« Other info » tab, field « Hour bank »).
+                    Without it, no bank counts it.
+                </div>
+            </xpath>
+            <xpath expr="//group[@name='sale_info_group']/field[@name='payment_reference']" position="after">
+                <field name="hour_bank_id"
+                       invisible="move_type not in ('out_invoice', 'out_refund')"
+                       options="{'no_create': True, 'no_open': True}"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>
