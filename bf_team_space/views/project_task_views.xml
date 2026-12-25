@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Les tâches ouvertes d'un canal de département : elles viennent
+         de plusieurs projets. Groupées par projet et OUVERTES : la liste des tâches
+         d'Odoo se groupe par étape, et une liste replie ses groupes. -->
+    <record id="view_task_list_equipe" model="ir.ui.view">
+        <field name="name">project.task.list.bf_team_space</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.view_task_tree2"/>
+        <field name="mode">primary</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list position="attributes">
+                <attribute name="default_group_by">project_id</attribute>
+                <attribute name="expand">1</attribute>
+            </list>
+        </field>
+    </record>
+</odoo>

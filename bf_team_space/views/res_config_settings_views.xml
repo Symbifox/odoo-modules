@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.bf_team_space</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="mail.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@id='discuss']" position="inside">
+                <setting id="bf_equipe_canaux_departement" help="One members-only channel per department: its people, those of its sub-departments and their managers, kept up to date.">
+                    <field name="bf_equipe_canaux_departement"/>
+                </setting>
+                <setting id="bf_equipe_canaux_projet" help="One members-only channel per project: its manager, the people assigned to its open tasks and its internal followers. Each project can opt out.">
+                    <field name="bf_equipe_canaux_projet"/>
+                </setting>
+                <setting id="bf_equipe_seuil" string="Smallest team" help="A team channel is created once its team counts at least this many people."
+                         invisible="not bf_equipe_canaux_departement and not bf_equipe_canaux_projet">
+                    <field name="bf_equipe_seuil" class="o_light_label"/>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>

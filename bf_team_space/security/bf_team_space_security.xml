@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Un canal de type « channel » est lisible, dans Odoo 18, par tout usager du groupe
+        autorisé (`group_public_id`, les internes par défaut), toutes sociétés confondues :
+        n'importe quel interne verrait et rejoindrait le canal d'un département ou d'un
+        projet qui n'est pas le sien. Ces règles sont GLOBALES (sans groupe) : elles
+        s'ajoutent en ET aux règles d'Odoo, administrateurs compris. Seul le superusager
+        (sudo) les traverse, et la synchronisation passe par lui.
+    -->
+    <record id="rule_canal_equipe_membres_seulement" model="ir.rule">
+        <field name="name">bf_team_space: a members-only team channel is seen by its members only</field>
+        <field name="model_id" ref="mail.model_discuss_channel"/>
+        <!-- Un fil (sous-canal) naît sans le drapeau : il suit son canal parent, qu'Odoo
+             ouvre à tout le groupe autorisé. -->
+        <field name="domain_force">[
+            '|',
+                '&amp;', ('parent_channel_id', '=', False),
+                    '|', ('bf_equipe_privee', '=', False), ('is_member', '=', True),
+                '&amp;', ('parent_channel_id', '!=', False),
+                    '|', ('parent_channel_id.bf_equipe_privee', '=', False), ('parent_channel_id.is_member', '=', True),
+        ]</field>
+    </record>
+
+    <record id="rule_membre_canal_equipe_lecture" model="ir.rule">
+        <field name="name">bf_team_space: the members of a members-only team channel are seen by its members only</field>
+        <field name="model_id" ref="mail.model_discuss_channel_member"/>
+        <field name="domain_force">[
+            '|',
+                '&amp;', ('channel_id.parent_channel_id', '=', False),
+                    '|', ('channel_id.bf_equipe_privee', '=', False), ('channel_id.is_member', '=', True),
+                '&amp;', ('channel_id.parent_channel_id', '!=', False),
+                    '|', ('channel_id.parent_channel_id.bf_equipe_privee', '=', False), ('channel_id.parent_channel_id.is_member', '=', True),
+        ]</field>
+        <field name="perm_create" eval="False"/>
+    </record>
+
+    <!--
+        Une règle de création se lit APRÈS l'écriture : `channel_id.is_member` y serait vrai
+        pour qui vient de s'inscrire lui-même. On refuse donc l'inscription de soi-même ;
+        un membre peut toujours inviter quelqu'un (ajout à la main, voulu).
+        ⚠️ REDONDANTE en Odoo 18.0 (retirée, aucun essai ne tombe) :
+        créer le membre fait lire le canal, que la première règle refuse déjà. Gardée
+        comme assurance si le cœur cesse de lire le canal à l'inscription.
+    -->
+    <record id="rule_membre_canal_equipe_pas_d_auto_inscription" model="ir.rule">
+        <field name="name">bf_team_space: nobody joins a members-only team channel by themselves</field>
+        <field name="model_id" ref="mail.model_discuss_channel_member"/>
+        <!-- Un membre du canal parent rejoint un fil en y écrivant : permis. -->
+        <field name="domain_force">[
+            '|', ('is_self', '=', False),
+            '&amp;', ('channel_id.bf_equipe_privee', '=', False),
+                '|', ('channel_id.parent_channel_id', '=', False),
+                    '|', ('channel_id.parent_channel_id.bf_equipe_privee', '=', False),
+                        ('channel_id.parent_channel_id.is_member', '=', True),
+        ]</field>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <!--
+        18.0.1.1.1 : la case « Canal d'équipe » du formulaire de projet ne paraît que si
+        les canaux par projet sont allumés. Un `invisible` calculé laisserait le champ dans
+        la vue servie ; ce groupe, que le réglage accorde aux internes et leur retire,
+        l'en retire. Aucun accès n'y est attaché.
+    -->
+    <record id="group_canal_projet" model="res.groups">
+        <field name="name">Team spaces: team channel per project is on</field>
+        <field name="category_id" ref="base.module_category_hidden"/>
+    </record>
+</odoo>

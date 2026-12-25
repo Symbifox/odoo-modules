@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Filet de nuit : la synchronisation suit chaque geste, celle-ci rattrape ce qu'un
+         échec ou un chemin non prévu aurait laissé. Elle ne rallume aucun canal archivé. -->
+    <record id="cron_synchroniser_canaux_equipe" model="ir.cron">
+        <field name="name">Team spaces: keep the team channels up to date</field>
+        <field name="model_id" ref="mail.model_discuss_channel"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_bf_equipe_synchroniser()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="nextcall" eval="(DateTime.now().replace(hour=7, minute=40, second=0) + timedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')"/>
+    </record>
+</odoo>

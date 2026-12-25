@@ -1,0 +1,287 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0-20261124\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-24 23:35+0000\n"
+"PO-Revision-Date: 2026-12-24 23:35+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: bf_team_space
+#: model:ir.model.constraint,message:bf_team_space.constraint_discuss_channel_bf_department_unique
+msgid "A department has only one team channel."
+msgstr "Un département n'a qu'un canal d'équipe."
+
+#. module: bf_team_space
+#: model:ir.model.constraint,message:bf_team_space.constraint_discuss_channel_bf_project_unique
+msgid "A project has only one team channel."
+msgstr "Un projet n'a qu'un canal d'équipe."
+
+#. module: bf_team_space
+#: model:ir.model.fields,help:bf_team_space.field_res_config_settings__bf_equipe_seuil
+#: model_terms:ir.ui.view,arch_db:bf_team_space.res_config_settings_view_form
+msgid ""
+"A team channel is created once its team counts at least this many people."
+msgstr ""
+"Un canal d'équipe est créé dès que son équipe compte au moins ce nombre de "
+"personnes."
+
+#. module: bf_team_space
+#: model:ir.model.fields,help:bf_team_space.field_discuss_channel_member__bf_equipe_geree
+msgid ""
+"Added by Symbifox because this person belongs to the team; removed when they"
+" leave it. A member added by hand is never removed by Symbifox."
+msgstr ""
+"Ajouté par Symbifox parce que cette personne fait partie de l'équipe ; "
+"retiré quand elle la quitte. Un membre ajouté à la main n'est jamais retiré "
+"par Symbifox."
+
+#. module: bf_team_space
+#: model:ir.model,name:bf_team_space.model_discuss_channel_member
+msgid "Channel Member"
+msgstr "Membre du canal"
+
+#. module: bf_team_space
+#: model:ir.model,name:bf_team_space.model_res_config_settings
+msgid "Config Settings"
+msgstr "Paramètres de configuration"
+
+#. module: bf_team_space
+#: model:ir.model,name:bf_team_space.model_hr_department
+#: model:ir.model.fields.selection,name:bf_team_space.selection__discuss_channel__bf_equipe_source__department
+msgid "Department"
+msgstr "Département"
+
+#. module: bf_team_space
+#: model:ir.model,name:bf_team_space.model_discuss_channel
+msgid "Discussion Channel"
+msgstr "Canal de discussion"
+
+#. module: bf_team_space
+#: model:ir.model,name:bf_team_space.model_hr_employee
+msgid "Employee"
+msgstr "Employé"
+
+#. module: bf_team_space
+#: model:ir.model.fields,help:bf_team_space.field_project_project__bf_canal_equipe
+msgid ""
+"Keep a members-only discussion channel for this project's team: its manager,"
+" the people assigned to its open tasks and its internal followers. It is "
+"created once the team reaches the threshold set in the settings."
+msgstr ""
+"Tenir un canal de discussion réservé à l'équipe de ce projet : la personne "
+"responsable, les personnes assignées à ses tâches ouvertes et ses abonnés "
+"internes. Il est créé dès que l'équipe atteint le seuil fixé dans les "
+"paramètres."
+
+#. module: bf_team_space
+#: model:ir.model.fields,field_description:bf_team_space.field_discuss_channel_member__bf_equipe_geree
+msgid "Kept by the team"
+msgstr "Tenu par l'équipe"
+
+#. module: bf_team_space
+#. odoo-python
+#: code:addons/bf_team_space/models/discuss_channel.py:0
+msgid ""
+"Kept up to date by Symbifox: the people of this department and of its sub-"
+"departments, and their managers."
+msgstr ""
+"Tenu à jour par Symbifox : les personnes de ce département et de ses sous-"
+"départements, et leurs gestionnaires."
+
+#. module: bf_team_space
+#. odoo-python
+#: code:addons/bf_team_space/models/discuss_channel.py:0
+msgid ""
+"Kept up to date by Symbifox: the project manager, the people assigned to its"
+" open tasks and its internal followers."
+msgstr ""
+"Tenu à jour par Symbifox : la personne responsable du projet, les personnes "
+"assignées à ses tâches ouvertes et ses abonnés internes."
+
+#. module: bf_team_space
+#: model:ir.model.fields,field_description:bf_team_space.field_discuss_channel__bf_equipe_retrait_partner_ids
+msgid "Left the team channel"
+msgstr "Ont quitté le canal d'équipe"
+
+#. module: bf_team_space
+#: model:ir.model.fields,field_description:bf_team_space.field_discuss_channel__bf_equipe_privee
+msgid "Members only"
+msgstr "Membres seulement"
+
+#. module: bf_team_space
+#. odoo-python
+#: code:addons/bf_team_space/models/discuss_channel_espace.py:0
+msgid "Noticeboard · %s"
+msgstr "Babillard · %s"
+
+#. module: bf_team_space
+#: model_terms:ir.ui.view,arch_db:bf_team_space.res_config_settings_view_form
+msgid ""
+"One members-only channel per department: its people, those of its sub-"
+"departments and their managers, kept up to date."
+msgstr ""
+"Un canal réservé à ses membres par département : ses personnes, celles de "
+"ses sous-départements et leurs gestionnaires, tenus à jour.gestionnaire, "
+"tenus à jour."
+
+#. module: bf_team_space
+#: model_terms:ir.ui.view,arch_db:bf_team_space.res_config_settings_view_form
+msgid ""
+"One members-only channel per project: its manager, the people assigned to "
+"its open tasks and its internal followers. Each project can opt out."
+msgstr ""
+"Un canal réservé à ses membres par projet : la personne responsable, les "
+"personnes assignées à ses tâches ouvertes et ses abonnés internes. Chaque "
+"projet peut s'en retirer."
+
+#. module: bf_team_space
+#. odoo-python
+#: code:addons/bf_team_space/models/discuss_channel.py:0
+msgid "Only Symbifox keeps the source and the privacy of a team channel."
+msgstr ""
+"Seul Symbifox tient la source et la confidentialité d'un canal d'équipe."
+
+#. module: bf_team_space
+#. odoo-python
+#: code:addons/bf_team_space/models/discuss_channel_espace.py:0
+msgid "Only a department channel has a noticeboard."
+msgstr "Seul un canal de département a un babillard."
+
+#. module: bf_team_space
+#: model:ir.model.fields,help:bf_team_space.field_discuss_channel__bf_equipe_privee
+msgid "Only the members of this channel see it, its messages and its members."
+msgstr ""
+"Seuls les membres de ce canal le voient, lui, ses messages et ses membres."
+
+#. module: bf_team_space
+#. odoo-javascript
+#: code:addons/bf_team_space/static/src/thread_actions.js:0
+msgid "Open tasks"
+msgstr "Tâches ouvertes"
+
+#. module: bf_team_space
+#. odoo-javascript
+#: code:addons/bf_team_space/static/src/thread_actions.js:0
+msgid "Open tasks (%s)"
+msgstr "Tâches ouvertes (%s)"
+
+#. module: bf_team_space
+#. odoo-python
+#: code:addons/bf_team_space/models/discuss_channel_espace.py:0
+msgid "Open tasks · %s"
+msgstr "Tâches ouvertes · %s"
+
+#. module: bf_team_space
+#: model:ir.model.fields,help:bf_team_space.field_discuss_channel__bf_equipe_retrait_partner_ids
+msgid ""
+"People of the team who left this channel or were removed from it: the "
+"synchronisation does not add them back while they stay in the team."
+msgstr ""
+"Les personnes de l'équipe qui ont quitté ce canal ou en ont été retirées : "
+"la synchronisation ne les réinscrit pas tant qu'elles restent dans l'équipe."
+
+#. module: bf_team_space
+#: model:ir.model,name:bf_team_space.model_project_project
+#: model:ir.model.fields.selection,name:bf_team_space.selection__discuss_channel__bf_equipe_source__project
+msgid "Project"
+msgstr "Projet"
+
+#. module: bf_team_space
+#. odoo-python
+#: code:addons/bf_team_space/models/discuss_channel.py:0
+msgid "Project · %(name)s"
+msgstr "Projet · %(name)s"
+
+#. module: bf_team_space
+#: model:ir.model.fields,field_description:bf_team_space.field_res_config_settings__bf_equipe_seuil
+#: model_terms:ir.ui.view,arch_db:bf_team_space.res_config_settings_view_form
+msgid "Smallest team"
+msgstr "Plus petite équipe"
+
+#. module: bf_team_space
+#: model:ir.model,name:bf_team_space.model_project_task
+msgid "Task"
+msgstr "Tâche"
+
+#. module: bf_team_space
+#: model:ir.model.fields,field_description:bf_team_space.field_project_project__bf_canal_equipe
+msgid "Team channel"
+msgstr "Canal d'équipe"
+
+#. module: bf_team_space
+#: model:ir.model.fields,field_description:bf_team_space.field_discuss_channel__bf_equipe_source
+msgid "Team channel of"
+msgstr "Canal d'équipe de"
+
+#. module: bf_team_space
+#: model:ir.model.fields,field_description:bf_team_space.field_res_config_settings__bf_equipe_canaux_departement
+msgid "Team channel per department"
+msgstr "Canal d'équipe par département"
+
+#. module: bf_team_space
+#: model:ir.model.fields,field_description:bf_team_space.field_res_config_settings__bf_equipe_canaux_projet
+msgid "Team channel per project"
+msgstr "Canal d'équipe par projet"
+
+#. module: bf_team_space
+#: model:ir.model.fields,field_description:bf_team_space.field_discuss_channel__bf_department_id
+msgid "Team department"
+msgstr "Département de l'équipe"
+
+#. module: bf_team_space
+#. odoo-javascript
+#: code:addons/bf_team_space/static/src/thread_actions.js:0
+msgid "Team noticeboard"
+msgstr "Babillard de l'équipe"
+
+#. module: bf_team_space
+#: model:ir.model.fields,field_description:bf_team_space.field_discuss_channel__bf_project_id
+msgid "Team project"
+msgstr "Projet de l'équipe"
+
+#. module: bf_team_space
+#: model:ir.actions.server,name:bf_team_space.cron_synchroniser_canaux_equipe_ir_actions_server
+msgid "Team spaces: keep the team channels up to date"
+msgstr "Espaces d'équipe : tenir à jour les canaux d'équipe"
+
+#. module: bf_team_space
+#. odoo-python
+#: code:addons/bf_team_space/models/discuss_channel.py:0
+msgid "Team · %(name)s"
+msgstr "Équipe · %(name)s"
+
+#. module: bf_team_space
+#. odoo-python
+#: code:addons/bf_team_space/models/discuss_channel_espace.py:0
+msgid "The team of this channel no longer exists."
+msgstr "L'équipe de ce canal n'existe plus."
+
+#. module: bf_team_space
+#. odoo-python
+#: code:addons/bf_team_space/models/discuss_channel_espace.py:0
+msgid "This is not a team channel."
+msgstr "Ce n'est pas un canal d'équipe."
+
+#. module: bf_team_space
+#. odoo-python
+#: code:addons/bf_team_space/models/discuss_channel_espace.py:0
+msgid "This team channel is archived."
+msgstr "Ce canal d'équipe est archivé."
+
+#. module: bf_team_space
+#. odoo-python
+#: code:addons/bf_team_space/models/discuss_channel.py:0
+msgid "This team channel is open to its members only."
+msgstr "Ce canal d'équipe est réservé à ses membres."
+
+#. module: bf_team_space
+#: model:ir.model,name:bf_team_space.model_res_users
+msgid "User"
+msgstr "Utilisateur"
