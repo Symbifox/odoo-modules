@@ -1,0 +1,74 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_babillard_discuss
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0-20261124\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-24 20:27+0000\n"
+"PO-Revision-Date: 2026-12-24 20:27+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: bf_babillard_discuss
+#: model_terms:ir.ui.view,arch_db:bf_babillard_discuss.res_config_settings_view_form
+msgid "#general"
+msgstr ""
+
+#. module: bf_babillard_discuss
+#: model:ir.model.fields,field_description:bf_babillard_discuss.field_res_config_settings__bf_babillard_discuss_actif
+msgid "Announce noticeboard posts in Discuss"
+msgstr ""
+
+#. module: bf_babillard_discuss
+#: model:ir.model.fields,field_description:bf_babillard_discuss.field_bf_babillard_post__discuss_annonce_le
+msgid "Announced in Discuss on"
+msgstr ""
+
+#. module: bf_babillard_discuss
+#: model:ir.model,name:bf_babillard_discuss.model_res_config_settings
+msgid "Config Settings"
+msgstr ""
+
+#. module: bf_babillard_discuss
+#: model_terms:ir.ui.view,arch_db:bf_babillard_discuss.res_config_settings_view_form
+msgid ""
+"Each noticeboard post is announced once in a Discuss channel whose readers "
+"are all in its audience: #general, the chosen channel, or the department's "
+"team channel."
+msgstr ""
+
+#. module: bf_babillard_discuss
+#: model:ir.model.fields,help:bf_babillard_discuss.field_res_config_settings__bf_babillard_discuss_channel_id
+msgid ""
+"Empty: #general. A post is announced in a channel only if everyone who can "
+"read the channel is in the post's audience."
+msgstr ""
+
+#. module: bf_babillard_discuss
+#: model:ir.model.fields,field_description:bf_babillard_discuss.field_res_config_settings__bf_babillard_discuss_channel_id
+msgid "Noticeboard announcements channel"
+msgstr ""
+
+#. module: bf_babillard_discuss
+#: model:ir.model,name:bf_babillard_discuss.model_bf_babillard_post
+msgid "Noticeboard post"
+msgstr ""
+
+#. module: bf_babillard_discuss
+#. odoo-python
+#: code:addons/bf_babillard_discuss/models/babillard_post.py:0
+msgid "To read and confirm on the noticeboard."
+msgstr ""
+
+#. module: bf_babillard_discuss
+#: model:ir.model.fields,help:bf_babillard_discuss.field_bf_babillard_post__discuss_annonce_le
+msgid ""
+"When this publication was announced in Discuss. It is announced once: taken "
+"down then published again, it is not announced a second time."
+msgstr ""

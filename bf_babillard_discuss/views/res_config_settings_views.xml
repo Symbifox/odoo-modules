@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.bf_babillard_discuss</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="mail.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@id='discuss']" position="inside">
+                <setting id="bf_babillard_discuss" help="Each noticeboard post is announced once in a Discuss channel whose readers are all in its audience: #general, the chosen channel, or the department's team channel.">
+                    <field name="bf_babillard_discuss_actif"/>
+                    <div class="content-group" invisible="not bf_babillard_discuss_actif">
+                        <div class="row mt8">
+                            <label for="bf_babillard_discuss_channel_id" class="col-lg-4 o_light_label"/>
+                            <field name="bf_babillard_discuss_channel_id" placeholder="#general"/>
+                        </div>
+                    </div>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>

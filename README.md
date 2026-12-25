@@ -7,13 +7,13 @@ Custom Odoo 18 Community Edition modules developed by [Les services de consultat
 Every module in this repository ships its full source. What differs is what you
 may do with it, and there are three regimes.
 
-**125 modules are LGPL-3.** Use them, modify them, redistribute them, build a
+**126 modules are LGPL-3.** Use them, modify them, redistribute them, build a
 product on them. Nothing is asked in return. These are the single-purpose
 modules — the UI fixes, the shared helpers, the Nextcloud integrations, the
 productivity pack. They are free because they are more useful to us being
 widely used than being held.
 
-**355 modules are BUSL-1.1.** The source is published and auditable, and **you
+**359 modules are BUSL-1.1.** The source is published and auditable, and **you
 may run them in production for your own internal business operations** — as a
 company, as a freelancer, as one person on a laptop. What needs an agreement is
 using them to provide a product or service to someone else: hosting them for a
@@ -115,9 +115,10 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_avatar` | Symbifox Avatars | 18.0.1.1.0 | BUSL-1.1 | An avatar in your house style for anyone without a photo, and a builder to make your own |
 | `bf_avatar_gamification` | Symbifox Avatars pour Fox Quest | 18.0.1.0.1 | BUSL-1.1 | Unlock avatar parts with the XP earned in Fox Quest |
 | `bf_avatar_school` | Symbifox Avatars at School | 18.0.1.0.0 | BUSL-1.1 | A minor student's avatar, without a beard or a bald head |
-| `bf_babillard` | Babillard | 18.0.1.8.1 | BUSL-1.1 | Announcements with an audience, an expiry date and named read receipts, with a confidential reporting path |
+| `bf_babillard` | Babillard | 18.0.1.9.0 | BUSL-1.1 | Announcements with an audience, an expiry date and named read receipts, with a confidential reporting path |
 | `bf_babillard_appointment_poll` | Noticeboard: availability poll | 18.0.1.0.2 | BUSL-1.1 | An editor announces on the feed that a date poll is looking for answers |
 | `bf_babillard_celebrations` | Babillard : célébrations | 18.0.1.1.0 | BUSL-1.1 | A delivered group greeting card appears on the noticeboard |
+| `bf_babillard_discuss` | Noticeboard: Discuss Announcements | 18.0.1.0.0 | BUSL-1.1 | A noticeboard post is announced in the Discuss channel of its audience |
 | `bf_babillard_event` | Babillard : événements | 18.0.1.1.0 | BUSL-1.1 | Upcoming events appear on the noticeboard and follow their changes |
 | `bf_babillard_gamification` | Babillard : reconnaissance | 18.0.1.1.0 | BUSL-1.1 | A badge given by a colleague appears on the noticeboard |
 | `bf_babillard_home` | Babillard : accueil | 18.0.1.0.3 | BUSL-1.1 | What you still have to read, on the dashboard |
@@ -211,6 +212,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_default_all_companies` | BF Default All Companies | 18.0.1.0.0 | LGPL-3 | Pre-selects every allowed company in the multi-company switcher on first login |
 | `bf_desktop_pairing` | Symbifox Desktop Pairing | 18.0.1.0.0 | LGPL-3 | Device pairing for Blue Fox OS desktop widgets |
 | `bf_devices` | Symbifox Appareils | 18.0.1.3.0 | BUSL-1.1 | Every device paired to a person, across modules, on one portal page, and the gesture that revokes them all |
+| `bf_discuss_mobile` | Symbifox — Mobile Discussions | 18.0.1.3.0 | LGPL-3 | Colleague conversations (Discuss) in Symbifox Mobile, with push notifications to the phone |
 | `bf_document_approval` | Documents — Approbation à plusieurs | 18.0.1.3.2 | BUSL-1.1 | A policy is published only once everyone who had to weigh in has done so, and its distribution follows the RACI recorded in the knowledge matrix |
 | `bf_document_export` | Policies & Procedures Export | 18.0.1.1.5 | BUSL-1.1 | Reproduce the policy and procedure registry as a folder tree: ZIP export with best-practice templates, classification plans, master list and manifest |
 | `bf_document_export_nextcloud` | Policies & Procedures Export - Nextcloud | 18.0.1.2.2 | BUSL-1.1 | Deposit the exported registry in a Nextcloud folder (only what changed, never overwriting, never deleting) and read the Nextcloud files behind external documents |
@@ -265,7 +267,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_federation_timesheet` | Fédération : relevés des heures | 18.0.1.0.4 | BUSL-1.1 | Le relevé des heures d'une période, remis au partenaire comme un livrable, avec son accusé de réception |
 | `bf_floorplan` | Floor plans | 18.0.1.2.3 | BUSL-1.1 | Office and store floor plans drawn from records: rooms, desks, devices, cables and retail furniture, each shape backed by a form, with a built-in SVG editor, PDF and diagrams.net export |
 | `bf_floorplan_hosting` | Plans d'étage : hébergement | 18.0.1.1.2 | LGPL-3 | Hosting endpoints and servers placed on the floor plan, with attention colours and a jump from the device form to its spot |
-| `bf_flux` | Flux RSS | 18.0.1.4.3 | BUSL-1.1 | RSS and Atom feeds polled at their own pace, de-duplicated by stable id, sorted by rules per list, delivered by department, project or person in Discuss and a twice-daily, daily or weekly digest assembled per delivery category, with a card reader where opened items leave the to-read list, and watched topics (your company, brands, clients) searched in the news with namesakes set aside |
+| `bf_flux` | Flux RSS | 18.0.1.5.0 | BUSL-1.1 | RSS and Atom feeds polled at their own pace, de-duplicated by stable id, sorted by rules per list, delivered by department, project or person in Discuss and a twice-daily, daily or weekly digest assembled per delivery category, with a card reader where opened items leave the to-read list, and watched topics (your company, brands, clients) searched in the news with namesakes set aside |
 | `bf_flux_babillard` | Flux RSS : babillard | 18.0.1.0.1 | BUSL-1.1 | Turns a retained feed item into a draft noticeboard post addressed to the list's departments; editors only |
 | `bf_flux_branding` | Flux RSS : bandeau de la maison | 18.0.1.0.1 | BUSL-1.1 | Gives the RSS digest the house mail layout with its own banner title instead of the company name |
 | `bf_flux_hebergement` | Flux RSS : exposition à notre pile | 18.0.1.3.0 | BUSL-1.1 | Crosses each security advisory with the software tracked in Hosting and the services running: installed version against affected version, embedded components by their own version, an alert to Hosting managers when it affects you, a one-click update task, and a Threat Matrix, stack bulletin and per-client view |
@@ -521,6 +523,9 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_task_deadline_kanban` | BF Task Deadline Kanban | 18.0.1.0.0 | LGPL-3 | Drag a task to another date column of the kanban to move its deadline |
 | `bf_task_unblock_notify` | BF Notification de déblocage de tâche | 18.0.2.0.3 | LGPL-3 | Notifies assignees when their task becomes unblocked |
 | `bf_task_waiting_states` | Task Waiting States | 18.0.1.1.0 | LGPL-3 | Add Waiting on Client / Waiting on External task states (French: Attente - Client / Externe) |
+| `bf_team_space` | Symbifox — Team Spaces | 18.0.1.1.1 | BUSL-1.1 | Members-only Discuss channels kept up to date for every department and every project |
+| `bf_team_space_nextcloud` | Symbifox — Team Spaces: Nextcloud Folder | 18.0.1.0.0 | BUSL-1.1 | Team folder button in a team channel: the project's Nextcloud folder, or the one set on the department, opened in the file panel |
+| `bf_team_space_talk` | Symbifox — Team Spaces: Talk Call | 18.0.1.0.0 | BUSL-1.1 | Team call button in a team channel: a fresh Nextcloud Talk room, its link posted in the channel |
 | `bf_time_of_day` | BF Time of Day | 18.0.1.5.2 | LGPL-3 | Time-of-day slots (Morning / Noon / End of day / Off hours) for tasks and activities, with per-user overrides |
 | `bf_timesheet_timer` | BF Timer - Feuilles de temps | 18.0.1.15.0 | LGPL-3 | Global timesheet timer with multi-timer support and an OWL UI |
 | `bf_timesheet_timer_mobile` | Chronomètre : application Android | 18.0.1.3.2 | BUSL-1.1 | API for the Symbifox Chronomètre Android app: PKCE device pairing and timer gestures, stop and log in one request |
