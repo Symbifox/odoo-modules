@@ -119,6 +119,8 @@
                             <field name="source_fileid" invisible="not source_fileid" groups="base.group_no_one"/>
                             <field name="content_sha1" invisible="not content_sha1" groups="base.group_no_one"/>
                             <field name="enhance_setting" invisible="not enhance_setting"/>
+                            <field name="source_kind" invisible="not source_kind"/>
+                            <field name="source_reason" invisible="not source_kind" class="text-muted"/>
                             <field name="rating"/>
                             <field name="color"/>
                             <label for="latitude" string="Position" invisible="not located"/>

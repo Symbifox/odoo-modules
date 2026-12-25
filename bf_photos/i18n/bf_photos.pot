@@ -41,7 +41,7 @@ msgstr ""
 msgid ""
 "%(count)s photo(s) went to a platform. Outside Sent and Published, the "
 "register no longer says so: a RAW that is not filed under RAW/ yet can be "
-"purged again (48 hours after the photo is set aside)."
+"purged again (as soon as the photo is set aside)."
 msgstr ""
 
 #. module: bf_photos
@@ -5054,4 +5054,34 @@ msgstr ""
 #. odoo-python
 #: code:addons/bf_photos/models/bf_photo_page_theme.py:0
 msgid "A theme that comes with the module is archived, not deleted."
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__source_kind
+msgid "Retouched from"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__source_reason
+msgid "Why this source"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_contribution__source_kind
+msgid "What the last retouch started from: the photo itself, or its RAW when the RAW gave back detail the photo had lost in burnt-out whites. A photo adjusted by hand always starts from the photo, so that the result matches the preview."
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_contribution__source_reason
+msgid "The measure behind that choice, written by the retouch."
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_contribution__source_kind__jpg
+msgid "JPG"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_contribution__source_kind__raw
+msgid "RAW"
 msgstr ""

@@ -217,6 +217,16 @@ class BfPhotoContribution(models.Model):
         string="Setting Gen chose", readonly=True, copy=False,
         help="For Let Gen choose: the setting Gen chose last time, used again when only the image "
              "is redone.")
+    # RAW (18.0.16.0.0): the retouch starts from the photo's RAW when, measured on the
+    # photo, the RAW gives back detail its JPG lost in burnt-out whites. Written by the retouch.
+    source_kind = fields.Selection(
+        [("jpg", "JPG"), ("raw", "RAW")], string="Retouched from", readonly=True, copy=False,
+        help="What the last retouch started from: the photo itself, or its RAW when the RAW gave "
+             "back detail the photo had lost in burnt-out whites. A photo adjusted by hand always "
+             "starts from the photo, so that the result matches the preview.")
+    source_reason = fields.Char(
+        string="Why this source", readonly=True, copy=False,
+        help="The measure behind that choice, written by the retouch.")
     describe_requested = fields.Datetime(
         string="Texts asked again on", readonly=True, copy=False, index=True,
         help="Set by Ask Gen again: Gen looks at the photo as it is now and rewrites its alt text "
@@ -542,7 +552,7 @@ class BfPhotoContribution(models.Model):
             warnings.append(_(
                 "%(count)s photo(s) went to a platform. Outside Sent and Published, the register no "
                 "longer says so: a RAW that is not filed under RAW/ yet can be purged again "
-                "(48 hours after the photo is set aside).", count=len(leaving)))
+                "(as soon as the photo is set aside).", count=len(leaving)))
         if target == "kept" and self._retouch_service():
             redone = moving.filtered(lambda r: r.nc_path)
             if redone:

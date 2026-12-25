@@ -46,11 +46,11 @@ msgstr ""
 msgid ""
 "%(count)s photo(s) went to a platform. Outside Sent and Published, the "
 "register no longer says so: a RAW that is not filed under RAW/ yet can be "
-"purged again (48 hours after the photo is set aside)."
+"purged again (as soon as the photo is set aside)."
 msgstr ""
 "%(count)s photo(s) sont parties chez une plateforme. Hors d'Envoyée et de "
 "Publiée, le registre ne le dit plus : un RAW pas encore rangé dans RAW/ peut"
-" de nouveau être purgé (48 heures après la mise à l'écart de la photo)."
+" de nouveau être purgé (dès la mise à l'écart de la photo)."
 
 #. module: bf_photos
 #. odoo-javascript
@@ -5413,3 +5413,33 @@ msgstr "🪄 demandée le"
 #: code:addons/bf_photos/models/bf_photo_page_theme.py:0
 msgid "A theme that comes with the module is archived, not deleted."
 msgstr "Un thème livré avec le module s'archive, il ne se supprime pas."
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__source_kind
+msgid "Retouched from"
+msgstr "Retouché à partir de"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__source_reason
+msgid "Why this source"
+msgstr "Pourquoi cette source"
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_contribution__source_kind
+msgid "What the last retouch started from: the photo itself, or its RAW when the RAW gave back detail the photo had lost in burnt-out whites. A photo adjusted by hand always starts from the photo, so that the result matches the preview."
+msgstr "Ce dont la dernière retouche est partie : la photo elle-même, ou son RAW quand il a redonné du détail que la photo avait perdu dans le blanc brûlé. Une photo ajustée à la main part toujours de la photo, pour que le résultat égale l'aperçu."
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_contribution__source_reason
+msgid "The measure behind that choice, written by the retouch."
+msgstr "La mesure qui a décidé ce choix, écrite par la retouche."
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_contribution__source_kind__jpg
+msgid "JPG"
+msgstr "JPG"
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_contribution__source_kind__raw
+msgid "RAW"
+msgstr "RAW"

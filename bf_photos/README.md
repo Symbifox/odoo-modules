@@ -70,6 +70,13 @@ parameter `bf_photos.retouch_service` = `1` once such a service runs.
   reaches Ready to upload by itself once its file is made, and Ready to upload
   is refused by hand for a photo without that file.
 - An install upgraded from an earlier version keeps the service on.
+- **Retouched from** (18.0.16.0.0). The service may start from the photo's RAW
+  rather than its JPG when that gives a better result: where the JPG's whites
+  are burnt out and the RAW, lined up on it, brings their detail back. The
+  form shows what the last retouch started from (**JPG** or **RAW**) and why,
+  in the service's words. A photo adjusted by hand (Adjust, a crop, the
+  *Manual* setting) always starts from its JPG, so the result matches the
+  preview. Only the service writes these fields.
 
 ### The mosaic
 
@@ -145,7 +152,7 @@ first, and nothing moves on No:
 
 - **Out of Sent or Published** (to anything but the other one): the register no
   longer says the photo went to a platform, so its RAW, if it is not filed under
-  `RAW/` yet, can be purged again 48 hours after the photo is set aside.
+  `RAW/` yet, can be purged again as soon as the photo is set aside.
 - **Back to Kept** with a retouched file (with the retouch service): the retouch is redone from the
   original, over that file. Keeping a set-aside photo (**Keep**, **P**) or
   retouching it (🪄, Adjust) asks the same.
@@ -451,7 +458,18 @@ English, and French (Canada) in `i18n/fr_CA.po`.
 ## Licence
 
 Business Source License 1.1, see `LICENSE`. This version becomes available
-under LGPL-3.0-or-later on the Change Date the `LICENSE` sets (2028-12-21).
+under LGPL-3.0-or-later on the Change Date the `LICENSE` sets (2028-12-25).
+
+## 18.0.16.0.0: retouched from the RAW when it does better
+
+- With the retouch service, a photo may be retouched from its RAW rather than
+  its JPG, when the JPG's whites are burnt out and the RAW, lined up on it,
+  brings their detail back. Two read-only fields on the form, **Retouched
+  from** (JPG or RAW) and **Why this source**, say what the last retouch
+  started from and why. A photo adjusted by hand always starts from its JPG.
+- The warning shown when a photo leaves Sent or Published now says its RAW can
+  be purged again as soon as the photo is set aside (it said 48 hours).
+- French (Canada) labels for the two new fields.
 
 ## 18.0.15.1.0: global themes, and the author's own blocks
 
