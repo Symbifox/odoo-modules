@@ -76,38 +76,79 @@ patch(menuService, {
         /** The user's own choice for `appId`, valid or not. */
         menus.bfStartpageMine = (appId) => known.mine[String(appId)] || null;
 
+        // A menu whose action is a server action (Project's "My Tasks") opens the
+        // window action that server action returns, and nothing in that action
+        // leads back to the menu. Remember, for the session, which window action
+        // each such menu of an app returned: the gear menu then knows the page
+        // (in any view, back through the breadcrumbs too). A page that no such
+        // menu has opened yet is not offered.
+        const fromServerMenu = new Map();
+        const remember = (menu) => (action) => {
+            if (action && action.type === "ir.actions.act_window" && action.id
+                && action.target !== "new") {
+                fromServerMenu.set(`${menu.appID}:${action.id}`, menu.id);
+            }
+        };
+        /** The server-action menu of `appId` that returned window action `actionId`, or null. */
+        menus.bfServerMenuFor = (appId, actionId) => {
+            const menuId = fromServerMenu.get(`${appId}:${actionId}`);
+            return (menuId && menus.getMenu(menuId)) || null;
+        };
+
         const selectMenu = menus.selectMenu;
+        /** Odoo's own selectMenu; for a server-action menu, plus the note of what it returned. */
+        const openMenu = (menu, given = menu) => {
+            if (!(menu.actionModel === "ir.actions.server" && menu.actionID)) {
+                return selectMenu.call(menus, given);
+            }
+            const note = remember(menu);
+            return env.services.action.doAction(menu.actionID, {
+                clearBreadcrumbs: true,
+                onActionReady: (action) => {
+                    menus.setCurrentMenu(menu);
+                    note(action);
+                },
+            });
+        };
         menus.selectMenu = async function (menu) {
             const id = typeof menu === "number" ? menu : menu && menu.id;
             // The command palette passes a copy of the menu: read ours.
             const app = menus.getMenu(id);
             if (!app || app.id !== app.appID) {
-                return selectMenu.call(menus, menu);
+                return app ? openMenu(app, menu) : selectMenu.call(menus, menu);
             }
             // Files shared to the PWA (a receipt to Expenses) are taken by the
             // app's own page: never send them elsewhere.
             if (env.services.shareTarget?.hasSharedFiles?.()) {
-                return selectMenu.call(menus, app);
+                return openMenu(app);
             }
             await withinDelay(pending);
             const page = menus.bfStartpage(app.id);
             if (!page || (page.odooDefault && !page.viewType)) {
-                return selectMenu.call(menus, app);
+                return openMenu(app);
             }
             const actionID = page.odooDefault ? app.actionID : page.actionID;
             if (!actionID) {
-                return selectMenu.call(menus, app);
+                return openMenu(app);
             }
+            // The page's menu (the app itself for Odoo's own page): noted if it
+            // runs a server action, like any opening of that menu.
+            const pageMenu = page.odooDefault ? app : menus.getMenu(page.menuId);
+            const note = pageMenu && pageMenu.actionModel === "ir.actions.server"
+                ? remember(pageMenu) : () => {};
             try {
                 await env.services.action.doAction(actionID, {
                     clearBreadcrumbs: true,
                     viewType: page.viewType || undefined,
-                    onActionReady: () => menus.setCurrentMenu(app),
+                    onActionReady: (action) => {
+                        menus.setCurrentMenu(app);
+                        note(action);
+                    },
                 });
             } catch {
                 // The start page went away during the session (action deleted,
                 // rights changed): the app still opens, where Odoo opens it.
-                return selectMenu.call(menus, app);
+                return openMenu(app);
             }
         };
 

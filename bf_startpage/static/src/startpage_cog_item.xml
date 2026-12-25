@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
     <t t-name="bf_startpage.StartpageCogItem">
-        <DropdownItem class="'o_bf_startpage_item'" onSelected.bind="onSelected">
+        <DropdownItem t-if="candidate" class="'o_bf_startpage_item'" onSelected.bind="onSelected">
             <i class="fa fa-fw fa-home me-1"/><t t-esc="label"/>
         </DropdownItem>
     </t>

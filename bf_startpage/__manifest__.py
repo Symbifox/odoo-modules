@@ -2,7 +2,9 @@
     "name": "Symbifox — Page de départ des applications",
     # 18.0.1.0.0: each app can open on another menu than its first one, in a
     #   chosen view type. A default per company, each user's choice on top.
-    "version": "18.0.1.0.0",
+    # 18.0.1.0.1: the gear menu also offers the choice on a page opened by a
+    #   menu whose action is a server action (Project's "My Tasks").
+    "version": "18.0.1.0.1",
     "summary": (
         "Choose the page each app opens on: a default per company, "
         "and each user's own choice on top"

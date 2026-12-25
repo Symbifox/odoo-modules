@@ -22,6 +22,8 @@ Everywhere an app is entered by a click: the app menu, the top bar, the phone dr
 
 **On a phone, Odoo's mobile view wins.** An action that asks for kanban on small screens opens in kanban there, even if the start page says list. The chosen menu still applies. For the same reason, "Open here" picked on a phone stores the menu only, never the view.
 
+**Menus that run a server action** (Project's "My Tasks"): the page shown is the action the server action returns, and nothing in it leads back to the menu. The menu service therefore remembers, for the session, which window action each server-action menu of the app returned, and the gear menu offers "Open here" on that action's pages, in any view and back through the breadcrumbs. The same holds for an app whose icon itself runs a server action (To-do, CRM): its Odoo page is offered once the app has been opened from its icon. When several menus run the same action (CRM's "My Pipeline" and "Configuration"), they lead to the same page: the gear menu recognises the choice already made, otherwise it offers the app itself, otherwise a menu with no sub-menus. Until that menu has been used in the session (a direct address, a reload), the page does not offer it; pick it in "My start pages" instead. No view type is stored, since the server action decides its own views.
+
 ## How it works
 
 Odoo opens an app through `menuService.selectMenu(app)`, on the action of its first sub-menu. The module acts there and nowhere else.
@@ -61,6 +63,7 @@ Labels and messages are written in English in the source; the French ships in `i
 
 ## Changelog
 
+- **18.0.1.0.1**: the gear menu also offers "Open here" on a page opened by a menu that runs a server action, such as Project's "My Tasks", or by the icon of an app that runs one, such as To-do and CRM.
 - **18.0.1.0.0**: first release. A start page per app (menu and view type), a default per company, each user's choice on top, set from the gear menu and reviewed in My Preferences.
 
 ## Licence
