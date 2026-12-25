@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 18.0-20261124\n"
+"Project-Id-Version: bf_team_space 18.0.1.1.3\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-24 23:35+0000\n"
 "PO-Revision-Date: 2026-12-24 23:35+0000\n"
@@ -284,3 +284,17 @@ msgstr "Ce canal d'équipe est réservé à ses membres."
 #: model:ir.model,name:bf_team_space.model_res_users
 msgid "User"
 msgstr "Utilisateur"
+
+#. module: bf_team_space
+#: model:ir.module.module,shortdesc:base.module_bf_team_space
+msgid "Symbifox — Team Spaces"
+msgstr "Symbifox — Espaces d'équipe"
+
+#. module: bf_team_space
+#: model:ir.module.module,summary:base.module_bf_team_space
+msgid ""
+"Members-only Discuss channels kept up to date for every department and every"
+" project"
+msgstr ""
+"Canaux de discussion tenus à jour pour chaque département et chaque projet, "
+"réservés à leurs membres"

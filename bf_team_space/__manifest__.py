@@ -2,7 +2,9 @@
     "name": "Symbifox — Team Spaces",
     "summary": "Members-only Discuss channels kept up to date for every department "
                "and every project",
-    "version": "18.0.1.1.2",
+    # 18.0.1.1.3: fr_CA.po translates the module's name and summary in Apps
+    #   (ir.module.module, identifier base.module_bf_team_space).
+    "version": "18.0.1.1.3",
     "category": "Productivity/Discuss",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",

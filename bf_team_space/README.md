@@ -64,6 +64,7 @@ The module is written in English and ships a French (`fr_CA`) catalogue.
 
 ## Changelog
 
+* 18.0.1.1.3: the module's name and summary in Apps are translated in the French catalogue.
 * 18.0.1.1.2: the French help of *Team channel per department* repeated part of a
   sentence; the upgrade reloads the module's translations, overwriting the old ones.
 * 18.0.1.1.1: the project's *Team channel* box is shown only while *Team channel
