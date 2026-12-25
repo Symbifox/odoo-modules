@@ -233,7 +233,8 @@ class TestBlocNotesBureau(TransactionCase):
         et c'est le compte — rendu pour cela — qui la dénonce."""
         jetable = self.NoteA.create({"body": "<p>À jeter</p>"})
         depart = self.NoteA._mobile_stamp()
-        jetable.unlink()
+        # 4.6.7 : seule l'administration supprime une note.
+        jetable.sudo().unlink()
         apres = self.NoteA._mobile_stamp(since=depart["next_since"])
         self.assertNotEqual(depart["count"], apres["count"])
 
@@ -313,5 +314,6 @@ class TestBlocNotesBureau(TransactionCase):
     def test_une_note_supprimee_quitte_la_liste_d_identifiants(self):
         jetable = self.NoteA.create({"body": "<p>À jeter</p>"})
         self.assertIn(jetable.id, self.NoteA._mobile_visible_ids()["ids"])
-        jetable.unlink()
+        # 4.6.7 : seule l'administration supprime une note.
+        jetable.sudo().unlink()
         self.assertNotIn(jetable.id, self.NoteA._mobile_visible_ids()["ids"])

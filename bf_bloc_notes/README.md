@@ -67,7 +67,8 @@ One activity is created per linked record (e.g. a note linked to 3 tasks → 3 a
 - A recipient reads the note and its whole message thread (internal notes and their files included), and
   can post in it. With **Can edit** they also change the title and the content and attach files; they
   remove only the files they attached themselves. Pinning, color, tags, deadline, "Not for Gen",
-  archiving, deleting and sharing stay with the author (and with administrators, who keep what they had).
+  archiving and sharing stay with the author (and with administrators, who keep what they had).
+  Deleting a note is for administrators only (18.0.4.6.7, see Security).
   Changing the author stays refused to everyone but the superuser.
 - A recipient subscribes nobody to the note's thread, themselves included, and schedules no activity on
   it. "Convert to task" from a shared note keeps the back link, the title and the content; the note's
@@ -171,8 +172,9 @@ A note taken on a phone has to be written in a second, or it ends up in another 
 | Model enumeration via `Reference` | `_selection_target_model` only offers non-transient models carrying `mail.thread`, and skips orphan `ir.model` rows (uninstalled module). The `ir.config_parameter` `bf_bloc_notes.reference_models` remains available as an allowlist to narrow it further. The picker grants no access: the target record's ACLs and `ir.rule` fully apply on read (`_browse_if_allowed`, `_compute_res_name`). |
 | Unreachable reroute target | `bf.note.reroute._browse_if_allowed` requires the record to exist, to be in the selection **and** to pass `check_access("read")` — otherwise the quick link returns `None` rather than confirming a record exists. |
 | AccessError on the target record | `bf.note.link._compute_res_name` runs `check_access_rights("read")` + `check_access_rule("read")` as the calling user — no `sudo()` — and falls back to `False` on AccessError. `action_open` / `action_open_record` validate access before returning the `act_window`. |
-| Note visibility | `ir.rule` records combined in OR: read (author OR `is_shared`), read of a named share, write/create/unlink (author only), write of a named share (title, content, the two follow-up lists — guarded field by field in `write`), administration. The original rules were born `noupdate`, so named sharing ADDS two rules (read only, write only) instead of redefining them. |
+| Note visibility | `ir.rule` records combined in OR: read (author OR `is_shared`), read of a named share, write/create/unlink (author only), write of a named share (title, content, the two follow-up lists — guarded field by field in `write`), administration, and deletion by administration (`bf_note_rule_unlink_admin`, 18.0.4.6.7, outside `noupdate`). The original rules were born `noupdate`, so named sharing ADDS two rules (read only, write only) instead of redefining them. |
 | Shares of a note | `bf.note.share` lines are read by the note's author and by their own recipient only; a recipient does not learn who else reads the note, and the recipient count never crosses the read rule. |
+| Deleting a note (18.0.4.6.7) | A note is **archived**, not deleted. The `access_bf_note_user` ACL denies `unlink` to `base.group_user`, and `access_bf_note_system` grants it to `base.group_system` only (Administration: "Settings"; a manager without that group cannot delete), for a request to remove personal information: an administrator can delete anyone's note (`bf_note_rule_admin` and `bf_note_rule_unlink_admin`). The "Delete" entry of the card and of the Action menu disappears for a user, because Odoo sets `delete="False"` on the view when the ACL denies `unlink`. No path of the module (`/notes` page, mobile API, desktop widget, wizards) deletes a note. |
 | Smart-button N+1 | `bf.note.link.mixin` uses batched `read_group` — 1 query for 200 records. |
 
 ### Performance
@@ -216,6 +218,18 @@ odoo -d <db> -u bf_bloc_notes --test-enable --test-tags /bf_bloc_notes --stop-af
 More than 300 tests cover: auto-title, multi-link, batch count, RPC whitelist, private/shared visibility (read + write), per-link activity creation, unlinked-note guard, compatible-model selection (+ allowlist), rerouting (replace / add / bulk / idempotence / archived note), quick-link resolution (technical reference, shorthand, bare id, Odoo 18 URL, legacy `/web#` URL, incompatible target), the `target_ref` picker on the link row, and, since 18.0.4.6.0, named sharing (the three kinds of recipient, write per line, scope under a `base.group_system` account, attachments of a shared note, the screen's domains, files carried by a task, read-only list and form, the thread, service accounts, the Share… button, the received-note banner and card mention, the Sharing tab, the reroute refusal, the creation message and the formal French catalogue, and the `/notes` page's received notes: the payload's rights and author, the shared preference, the scope of the page's routes under an administrator account and the cleanup of notes that left your reach).
 
 ## Changelog
+
+### 18.0.4.6.7
+
+- A note is **archived**, no longer deleted. `unlink` moves from `base.group_user` to
+  `base.group_system` (new ACL `access_bf_note_system`): administrators keep it, on anyone's
+  note, for a request to remove personal information. New rule `bf_note_rule_unlink_admin`
+  (outside `noupdate`), on top of `bf_note_rule_admin`, which an upgrade does not restore if it
+  was changed in the database.
+- "Delete" disappears from the kanban card and from the Action menu (form, list) for a user;
+  administrators keep it. Archiving is unchanged: card, form, `/notes` page, Symbifox Mobile and
+  the desktop widget (`{"action": "archive"}`).
+- No migration: the access rights are reloaded on upgrade.
 
 ### 18.0.4.6.6
 

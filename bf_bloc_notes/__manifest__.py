@@ -200,7 +200,18 @@
     # 18.0.4.6.6 : le titre tiré du corps décode les entités HTML
     #   (« R&amp;D » devenait le titre d'une note « R&D »). Pas de
     #   migration : seul le titre calculé change.
-    "version": "18.0.4.6.6",
+    # 18.0.4.6.7 : une note s'ARCHIVE, elle ne se supprime plus.
+    #   `perm_unlink` quitte `base.group_user` et passe à `base.group_system`
+    #   (ACL neuve `access_bf_note_system`) : l'administration garde
+    #   l'effacement, pour une demande de retrait de renseignements
+    #   personnels, sur la note de n'importe qui (règle neuve
+    #   `bf_note_rule_unlink_admin`, hors `noupdate`, en plus de
+    #   `bf_note_rule_admin` qui l'est). Le « Delete » de la carte et celui du
+    #   menu Action (fiche, liste) disparaissent pour un usager : Odoo pose
+    #   `delete="False"` sur la vue quand l'ACL le refuse. L'archivage ne
+    #   change pas (carte, fiche, page /notes, Symbifox Mobile, widget de
+    #   bureau). Aucune migration : l'ACL se recharge à la montée.
+    "version": "18.0.4.6.7",
     "category": "Productivity",
     "summary": "Notes rapides riches, multi-liens, conversion en activité, raccourcis et systray",
     'author': 'Les services de consultation Blue Fox, Inc.',
@@ -212,6 +223,7 @@
         "security/bf_wizard_owner_rules.xml",
         "security/bf_note_security.xml",
         "security/bf_note_share_security.xml",
+        "security/bf_note_admin_unlink.xml",
         "data/bf_note_tag_data.xml",
         "data/bf_onboarding.xml",
         "views/bf_note_views.xml",

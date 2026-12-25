@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 18.0.4.6.7 : une note s'ARCHIVE, elle ne se supprime plus.
+         La suppression quitte les usagers
+         (`perm_unlink` retire de `access_bf_note_user`) et ne reste qu'a
+         l'administration (`access_bf_note_system`), pour le cas d'une demande
+         de retrait de renseignements personnels. L'administrateur doit alors
+         pouvoir effacer la note de N'IMPORTE QUI.
+         `bf_note_rule_admin` le lui laisse deja, mais elle est nee dans un
+         fichier `noupdate="1"` : sa ligne en base peut avoir ete changee a la
+         main sans qu'aucune montee ne la remette (mesure). Cette regle
+         de PLUS, hors `noupdate`, se combine en OU avec les autres regles de
+         groupe et ne porte QUE `perm_unlink` : la lecture et l'ecriture restent
+         ce qu'elles etaient. Une montee la remet si on la touche. -->
+    <record id="bf_note_rule_unlink_admin" model="ir.rule">
+        <field name="name">Notes : suppression (administration seule, toute note)</field>
+        <field name="model_id" ref="model_bf_note"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+</odoo>

@@ -291,7 +291,10 @@
                                     </a>
                                     <!-- `widget.deletable` ne lit que les
                                          droits du MODELE ; la regle de suppression reste a
-                                         l'auteur, donc un destinataire n'obtenait qu'un refus. -->
+                                         l'auteur, donc un destinataire n'obtenait qu'un refus.
+                                         4.6.7 : seule l'administration supprime
+                                         (`access_bf_note_system`) ; pour un usager, Odoo pose
+                                         `delete="False"` sur la vue et `widget.deletable` est faux. -->
                                     <a role="menuitem" type="delete" class="dropdown-item"
                                        t-if="widget.deletable and record.peut_gerer.raw_value">Delete</a>
                                     <!-- La meme condition que le bouton du
