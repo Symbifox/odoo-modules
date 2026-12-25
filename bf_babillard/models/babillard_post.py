@@ -7,6 +7,7 @@ from markupsafe import Markup
 from odoo import _, api, fields, models
 from odoo.tools.misc import get_lang
 from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.osv import expression
 from odoo.tools.misc import format_date
 
 _logger = logging.getLogger(__name__)
@@ -86,7 +87,13 @@ class BabillardPost(models.Model):
         string="Audience", required=True, default="tous", tracking=True)
     department_ids = fields.Many2many(
         "hr.department", string="Departments",
-        help="The audience follows the department on the employee record.")
+        help="The audience follows the department on the employee record, and "
+             "includes the sub-departments.")
+    lecteur_departement_ids = fields.Many2many(
+        "res.users", string="Readers through a department",
+        compute="_compute_lecteur_departement_ids", search="_search_lecteur_departement_ids",
+        help="Technical: the people reached through the departments, sub-departments "
+             "included. Searched at query time by the access rules.")
     group_ids = fields.Many2many("res.groups", string="Groups")
 
     lecture_requise = fields.Boolean(
@@ -791,12 +798,42 @@ class BabillardPost(models.Model):
         if self.audience == "groupes":
             return Users.search(base + [("groups_id", "in", self.group_ids.ids)])
         if self.audience == "departements":
+            # Sous-départements compris, comme les canaux d'équipe et bf_flux.
             employes = self.env["hr.employee"].sudo().search([
-                ("department_id", "in", self.department_ids.ids),
+                ("department_id", "child_of", self.department_ids.ids),
                 ("user_id", "!=", False),
             ])
             return Users.search(base + [("id", "in", employes.mapped("user_id").ids)])
         return Users.search(base)
+
+    @api.depends("department_ids")
+    def _compute_lecteur_departement_ids(self):
+        """🔴 La MÊME personne que `_search_lecteur_departement_ids` : Odoo applique la
+        règle par une recherche SQL (listes) ET par `filtered_domain` sur cette valeur
+        (`check_access`, en Python). Le cache est vidé quand un employé ou un département
+        bouge (`hr_employee.py`) : sans dépendance, une valeur calculée pendant le
+        `create` restait vide et l'audience se voyait refuser sa propre annonce."""
+        Employe = self.env["hr.employee"].sudo().with_context(active_test=True)
+        for post in self:
+            post.lecteur_departement_ids = Employe.search([
+                ("department_id", "child_of", post.department_ids.ids),
+                ("user_id", "!=", False),
+            ]).user_id if post.department_ids else False
+
+    def _search_lecteur_departement_ids(self, operator, value):
+        """🔴 Lu par les règles d'accès au moment de la REQUÊTE : le domaine de la règle
+        reste fixe (`('lecteur_departement_ids', '=', user.id)`), donc le cache des règles
+        par usager ne fige jamais une liste de départements (voir bf_babillard_rules.xml).
+        Une publication atteint une personne quand l'un de ses départements est son
+        département ou l'un de ses ancêtres (sous-départements compris)."""
+        if operator not in ("=", "in") or not value:
+            raise NotImplementedError(f"lecteur_departement_ids {operator} {value!r}")
+        ids = [value] if isinstance(value, int) else list(value)
+        departements = self.env["hr.employee"].sudo().with_context(active_test=True).search(
+            [("user_id", "in", ids)]).department_id
+        if not departements:
+            return expression.FALSE_DOMAIN
+        return [("department_ids", "parent_of", departements.ids)]
 
     def _est_destinataire(self, user):
         self.ensure_one()

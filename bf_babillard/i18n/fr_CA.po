@@ -1492,8 +1492,12 @@ msgstr "L'audience peut ajouter un choix"
 
 #. module: bf_babillard
 #: model:ir.model.fields,help:bf_babillard.field_bf_babillard_post__department_ids
-msgid "The audience follows the department on the employee record."
-msgstr "L'audience suit le département de la fiche d'employé."
+msgid ""
+"The audience follows the department on the employee record, and includes the"
+" sub-departments."
+msgstr ""
+"L'audience suit le département de la fiche d'employé, sous-départements "
+"compris."
 
 #. module: bf_babillard
 #: model:ir.model.fields,help:bf_babillard.field_bf_babillard_signalement__cible_partner_id
@@ -1964,3 +1968,32 @@ msgstr "aujourd'hui"
 #: code:addons/bf_babillard/models/babillard_post.py:0
 msgid "yesterday"
 msgstr "hier"
+
+#. module: bf_babillard
+#: model:ir.model,name:bf_babillard.model_hr_department
+msgid "Department"
+msgstr "Département"
+
+#. module: bf_babillard
+#: model:ir.model,name:bf_babillard.model_hr_employee
+msgid "Employee"
+msgstr "Employé"
+
+#. module: bf_babillard
+#: model:ir.model,name:bf_babillard.model_mail_message
+msgid "Message"
+msgstr "Message"
+
+#. module: bf_babillard
+#: model:ir.model.fields,field_description:bf_babillard.field_bf_babillard_post__lecteur_departement_ids
+msgid "Readers through a department"
+msgstr "Lecteurs par un département"
+
+#. module: bf_babillard
+#: model:ir.model.fields,help:bf_babillard.field_bf_babillard_post__lecteur_departement_ids
+msgid ""
+"Technical: the people reached through the departments, sub-departments "
+"included. Searched at query time by the access rules."
+msgstr ""
+"Technique : les personnes atteintes par les départements, sous-départements "
+"compris. Cherché au moment de la requête par les règles d'accès."

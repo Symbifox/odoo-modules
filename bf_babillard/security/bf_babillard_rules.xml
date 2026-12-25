@@ -3,7 +3,9 @@
     <!-- 🔴 L'audience est gardée ICI, pas à l'écran : une personne hors audience
          ne lit pas la publication, même en interrogeant le modèle par RPC.
 
-         🔴 Le domaine traverse les données (`department_ids.member_ids.user_id`)
+         🔴 Le domaine traverse les données (`lecteur_departement_ids`, cherché au
+         moment de la requête, sous-départements compris depuis 18.0.1.9.0 ;
+         auparavant `department_ids.member_ids.user_id`)
          au lieu d'y coller la liste des départements de la personne : Odoo met en
          cache le domaine calculé par utilisateur, et une fiche d'employé changée
          de département n'invalide pas ce cache. Avec la liste, la personne
@@ -22,7 +24,7 @@
                 '|', '|',
                     ('audience', '=', 'tous'),
                     '&amp;', ('audience', '=', 'departements'),
-                             ('department_ids.member_ids.user_id', '=', user.id),
+                             ('lecteur_departement_ids', '=', user.id),
                     '&amp;', ('audience', '=', 'groupes'),
                              ('group_ids', 'in', user.groups_id.ids)
         ]</field>
@@ -93,7 +95,7 @@
                 '|', '|',
                     ('post_id.audience', '=', 'tous'),
                     '&amp;', ('post_id.audience', '=', 'departements'),
-                             ('post_id.department_ids.member_ids.user_id', '=', user.id),
+                             ('post_id.lecteur_departement_ids', '=', user.id),
                     '&amp;', ('post_id.audience', '=', 'groupes'),
                              ('post_id.group_ids', 'in', user.groups_id.ids)
         ]</field>
@@ -148,7 +150,7 @@
                 '|', '|',
                     ('post_id.audience', '=', 'tous'),
                     '&amp;', ('post_id.audience', '=', 'departements'),
-                             ('post_id.department_ids.member_ids.user_id', '=', user.id),
+                             ('post_id.lecteur_departement_ids', '=', user.id),
                     '&amp;', ('post_id.audience', '=', 'groupes'),
                              ('post_id.group_ids', 'in', user.groups_id.ids)
         ]</field>
@@ -194,7 +196,7 @@
                 '|', '|',
                     ('post_id.audience', '=', 'tous'),
                     '&amp;', ('post_id.audience', '=', 'departements'),
-                             ('post_id.department_ids.member_ids.user_id', '=', user.id),
+                             ('post_id.lecteur_departement_ids', '=', user.id),
                     '&amp;', ('post_id.audience', '=', 'groupes'),
                              ('post_id.group_ids', 'in', user.groups_id.ids)
         ]</field>

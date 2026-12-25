@@ -8,3 +8,4 @@ from . import mail_message
 from . import hr_employee
 from . import babillard_option
 from . import babillard_vote
+from . import hr_lecteurs

@@ -16,7 +16,7 @@ When Odoo is installed, it creates a "general" channel and subscribes every inte
 
 ## What it does
 
-* **Each post carries its audience:** everyone, some departments, or some access groups. A record rule enforces it, not a screen filter. Someone outside the audience sees nothing by any route: search, export, direct link or RPC.
+* **Each post carries its audience:** everyone, some departments (their sub-departments included, since 18.0.1.9.0), or some access groups. A record rule enforces it, not a screen filter. Someone outside the audience sees nothing by any route: search, export, direct link or RPC.
 * **Required reading records a line per person.** A read receipt holds a name and a time, and it serves one purpose: proving the post went out. Editors can see who has not confirmed yet, so they can follow up in person.
 * **A required-reading announcement notifies its audience, once.**
   * Everyone gets an email with a link to confirm.
@@ -97,7 +97,7 @@ The module has two templates. Each holds only the email body. If `bluefox_brandi
 
 ## Bridges
 
-Seven optional bridges install themselves as soon as both of their modules are present.
+Eight optional bridges install themselves as soon as both of their modules are present.
 
 | Module | What it adds |
 |---|---|
@@ -108,6 +108,7 @@ Seven optional bridges install themselves as soon as both of their modules are p
 | `bf_babillard_home` | A dashboard tile counts what you still have to read |
 | `bf_babillard_survey` | An editor announces an open Odoo survey on the feed, with its link |
 | `bf_babillard_appointment_poll` | An editor announces that a date poll is looking for answers |
+| `bf_babillard_discuss` | A post reaching the feed is announced once in a Discuss channel all of whose readers belong to its audience (#general, or a `bf_team_space` team channel) |
 
 ## Known limitation
 
@@ -116,6 +117,16 @@ When comments are closed, the chatter composer is still shown on the post. If so
 Posts created by a bridge **before** version 18.0.1.3 keep the author they were given at the time and have neither a featured person nor an image: the fix applies from that version onwards, and there is no back-fill migration.
 
 An employee record that is **deleted** rather than archived is cleared from the posts that feature them, by a hook on `hr.employee`. `hr.employee.public` is a SQL view, so no foreign key can do it: a deletion that bypasses the ORM would leave a dangling reference.
+
+## Sub-departments (18.0.1.9.0)
+
+A post addressed to a department reaches the people of its sub-departments too,
+like `bf_team_space` channels and `bf_flux` lists. The record rule has two
+paths: a search goes through SQL (the `search=` method of
+`lecteur_departement_ids`), while `check_access` judges in Python on the
+field's computed value. Both must return the same audience, so the value is
+invalidated as soon as an employee or a department moves
+(`models/hr_lecteurs.py`).
 
 ## Dependencies
 

@@ -102,6 +102,76 @@ class TestBabillard(TransactionCase):
         self.assertIn(self.u_atelier, destinataires)
         self.assertNotIn(self.u_bureau, destinataires)
 
+    # --- sous-départements --------------------------------------
+
+    def _finition(self):
+        """Un sous-département de l'atelier, avec sa personne (le bureau, muté)."""
+        finition = self.env["hr.department"].create(
+            {"name": "Finition", "parent_id": self.dept_atelier.id})
+        self.e_bureau.department_id = finition
+        return finition
+
+    def test_une_annonce_au_departement_atteint_ses_sous_departements(self):
+        self._finition()
+        post = self._publication(audience="departements",
+                                 department_ids=[(6, 0, [self.dept_atelier.id])])
+        post.action_publier()
+        self.assertIn(self.u_bureau, post.sudo()._destinataires())
+        # La règle, par ses DEUX chemins : la recherche (SQL) et `check_access`
+        # (`filtered_domain`, en Python, sur la valeur calculée).
+        Post = self.env["bf.babillard.post"]
+        self.assertIn(post, Post.with_user(self.u_bureau).search([]))
+        post.with_user(self.u_bureau).check_access("read")
+        self.assertIn(self.u_bureau, post.lecteur_departement_ids)
+
+    def test_une_annonce_au_sous_departement_n_atteint_pas_le_parent(self):
+        finition = self._finition()
+        post = self._publication(audience="departements",
+                                 department_ids=[(6, 0, [finition.id])])
+        post.action_publier()
+        self.assertNotIn(self.u_atelier, post.sudo()._destinataires())
+        self.assertNotIn(post, self.env["bf.babillard.post"].with_user(self.u_atelier).search([]))
+        with self.assertRaises(AccessError):
+            post.with_user(self.u_atelier).check_access("read")
+
+    def _refuse_sans_vider_le_cache(self, post, user):
+        """🔴 `assertRaises(AccessError)` d'Odoo VIDE le cache avant de jouer
+        (`tests/common.py`) : un refus vérifié par lui ne verrait jamais une valeur
+        périmée. On contrôle donc à la main, cache intact."""
+        try:
+            post.with_user(user).check_access("read")
+        except AccessError:
+            return True
+        return False
+
+    def test_une_mutation_d_employe_change_l_acces_dans_la_meme_transaction(self):
+        """La valeur calculée est en cache : muter l'employé doit la vider, sinon
+        `check_access` jugerait sur l'équipe d'avant."""
+        self._finition()
+        post = self._publication(audience="departements",
+                                 department_ids=[(6, 0, [self.dept_atelier.id])])
+        post.action_publier()
+        post.with_user(self.u_bureau).check_access("read")  # remplit le cache
+        self.e_bureau.department_id = self.dept_bureau     # quitte l'atelier
+        self.assertTrue(self._refuse_sans_vider_le_cache(post, self.u_bureau))
+
+    def test_un_departement_deplace_change_l_acces_dans_la_meme_transaction(self):
+        finition = self._finition()
+        post = self._publication(audience="departements",
+                                 department_ids=[(6, 0, [self.dept_atelier.id])])
+        post.action_publier()
+        post.with_user(self.u_bureau).check_access("read")  # remplit le cache
+        finition.parent_id = False                          # quitte l'atelier
+        self.assertTrue(self._refuse_sans_vider_le_cache(post, self.u_bureau))
+
+    def test_une_valeur_calculee_au_create_ne_reste_pas_vide(self):
+        """Constaté à l'essai : calculée pendant le `create`, la valeur restait vide et
+        l'audience se voyait refuser sa propre annonce."""
+        post = self._publication(audience="departements",
+                                 department_ids=[(6, 0, [self.dept_atelier.id])])
+        post.action_publier()
+        post.with_user(self.u_atelier).check_access("read")
+
     def test_audience_par_groupe(self):
         post = self._publication(audience="groupes",
                                  group_ids=[(6, 0, [self.g_redaction.id])])
