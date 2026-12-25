@@ -125,14 +125,14 @@ class TestDeplacementBackoffice(TransactionCase):
 
     # -- Sans le rôle : refusé, mais pour la vraie raison ---------------------
 
-    def test_employe_refuse_avec_la_vraie_raison_en_francais(self):
+    def test_employe_refuse_avec_la_vraie_raison(self):
         resa = self._reservation()
         with self.assertRaises(ValidationError) as ctx:
             resa.with_user(self.employe).write({"start": self._jour(20)})
         message = str(ctx.exception)
         self.assertNotIn("Aucune ressource n'est attribuée", message)
-        self.assertIn("créneau non libre", message)
-        self.assertIn("Un gestionnaire des rendez-vous", message)
+        self.assertIn("slot not free", message)
+        self.assertIn("An appointment manager", message)
         self.assertIn("Cliente d'essai - Type d'essai", message)
         self.assertEqual(resa.combination_id, self.combination)
 
@@ -144,7 +144,7 @@ class TestDeplacementBackoffice(TransactionCase):
             })
         message = str(ctx.exception)
         self.assertNotIn("Aucune ressource n'est attribuée", message)
-        self.assertIn("créneau non libre", message)
+        self.assertIn("slot not free", message)
 
     # -- Ce qui ne doit PAS changer ----------------------------------------
 

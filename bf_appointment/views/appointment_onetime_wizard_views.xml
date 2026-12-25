@@ -4,7 +4,7 @@
         <field name="name">bf.appointment.onetime.wizard.form</field>
         <field name="model">bf.appointment.onetime.wizard</field>
         <field name="arch" type="xml">
-            <form string="Lien de réservation personnel">
+            <form string="Personal booking link">
                 <field name="state" invisible="1"/>
 
                 <!-- Écran 1 : réglage -->
@@ -18,24 +18,24 @@
                                options="{'no_create_edit': True}"/>
                         <field name="suggested_name" invisible="1"/>
                         <field name="custom_name"
-                               placeholder="Titre affiché dans les agendas"/>
+                               placeholder="Title shown in the calendars"/>
                     </group>
                     <group>
                         <field name="duration"/>
-                        <field name="location" placeholder="Laisser vide pour le lieu du type"/>
+                        <field name="location" placeholder="Leave empty for the type's location"/>
                         <field name="expires_in_days"/>
                         <field name="single_use"/>
                     </group>
                 </group>
                 <div class="alert alert-info" role="status" invisible="state != 'config'">
-                    Le lien vaut jeton d'accès&#160;: qui l'a peut réserver. Transmettez-le
-                    à la personne, pas à une liste.
+                    The link acts as an access token: whoever has it can book. Pass it on
+                    to the person, not to a list.
                 </div>
 
                 <!-- Écran 2 : le lien -->
                 <div invisible="state != 'done'">
                     <div class="alert alert-success" role="status">
-                        Lien prêt. Copiez-le et transmettez-le à votre destinataire.
+                        Link ready. Copy it and pass it on to your recipient.
                     </div>
                     <group>
                         <field name="url" widget="CopyClipboardURL" nolabel="1"
@@ -43,20 +43,20 @@
                     </group>
                     <group>
                         <field name="expires_display" string="Expiration"/>
-                        <field name="booking_id" string="Réservation créée"/>
+                        <field name="booking_id" string="Booking created"/>
                     </group>
                 </div>
 
                 <footer>
                     <button name="action_create_link" type="object" class="btn-primary"
-                            string="Créer le lien" invisible="state != 'config'"/>
-                    <button string="Annuler" class="btn-secondary" special="cancel"
+                            string="Create the link" invisible="state != 'config'"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"
                             invisible="state != 'config'"/>
                     <button name="action_new_link" type="object" class="btn-primary"
-                            string="Créer un autre lien" invisible="state != 'done'"/>
+                            string="Create another link" invisible="state != 'done'"/>
                     <button name="action_open_booking" type="object" class="btn-secondary"
-                            string="Ouvrir la réservation" invisible="state != 'done'"/>
-                    <button string="Fermer" class="btn-secondary" special="cancel"
+                            string="Open the booking" invisible="state != 'done'"/>
+                    <button string="Close" class="btn-secondary" special="cancel"
                             invisible="state != 'done'"/>
                 </footer>
             </form>
@@ -64,14 +64,14 @@
     </record>
 
     <record id="bf_appointment_onetime_wizard_action" model="ir.actions.act_window">
-        <field name="name">Créer un lien de réservation</field>
+        <field name="name">Create a booking link</field>
         <field name="res_model">bf.appointment.onetime.wizard</field>
         <field name="view_mode">form</field>
         <field name="target">new</field>
     </record>
 
     <menuitem id="menu_appointment_onetime"
-              name="Créer un lien de réservation"
+              name="Create a booking link"
               parent="bf_booking.resource_booking_main_menu"
               action="bf_appointment_onetime_wizard_action"
               sequence="12"/>

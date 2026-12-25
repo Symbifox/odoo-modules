@@ -4,16 +4,16 @@
         <field name="name">bf.appointment.cancel.form</field>
         <field name="model">bf.appointment.cancel</field>
         <field name="arch" type="xml">
-            <form string="Annuler le rendez-vous">
+            <form string="Cancel the appointment">
                 <group>
                     <field name="booking_ids" widget="many2many_tags" readonly="1"
                            options="{'no_create': True}"/>
                     <field name="notify"/>
-                    <field name="recipient_summary" string="Sera prévenu"
+                    <field name="recipient_summary" string="Will be notified"
                            readonly="1" invisible="not notify"/>
                     <field name="notify_organizer"/>
                     <field name="reason"
-                           placeholder="Facultative — p. ex. reporté par téléphone"/>
+                           placeholder="Optional — e.g. postponed by phone"/>
                 </group>
                 <!--
                   Dit à l'écran plutôt que laissé à deviner : le lot change ce
@@ -21,13 +21,13 @@
                   de l'ancien comportement doit pouvoir le lire ici.
                 -->
                 <div class="text-muted">
-                    La rencontre reste au calendrier, barrée, et son créneau
-                    redevient « Disponible ».
+                    The meeting stays on the calendar, struck through, and its slot
+                    goes back to "Available".
                 </div>
                 <footer>
-                    <button name="action_apply" type="object" string="Annuler le rendez-vous"
+                    <button name="action_apply" type="object" string="Cancel the appointment"
                             class="btn-primary"/>
-                    <button string="Fermer" class="btn-secondary" special="cancel"/>
+                    <button string="Close" class="btn-secondary" special="cancel"/>
                 </footer>
             </form>
         </field>
@@ -58,8 +58,8 @@
         <field name="inherit_id" ref="bf_booking.resource_booking_view_form"/>
         <field name="arch" type="xml">
             <xpath expr="//button[@name='action_cancel']" position="replace">
-                <button name="action_bf_cancel" string="Annuler" type="object"
-                        help="Annule ce rendez-vous. La rencontre reste au calendrier, barrée, et son créneau redevient « Disponible »."
+                <button name="action_bf_cancel" string="Cancel" type="object"
+                        help="Cancels this appointment. The meeting stays on the calendar, struck through, and its slot goes back to &quot;Available&quot;."
                         invisible="not is_modifiable or state == 'canceled'"/>
             </xpath>
             <xpath expr="//button[@name='action_cancel']" position="replace"/>

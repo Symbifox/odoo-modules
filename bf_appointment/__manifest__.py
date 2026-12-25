@@ -626,7 +626,12 @@
     # 18.0.3.3.5 : en K-of-N, seules les ressources retenues comptent pour retirer de
     #   l'événement la personne qui n'est plus engagée. Exige bf_booking 18.0.2.2.7 :
     #   poser les deux ensemble.
-    "version": "18.0.3.3.5",
+    # 18.0.3.4.0 : la source passe du français à l'anglais (libellés, aides, messages, menus,
+    #   gabarits de courriel) ; le français est livré dans i18n/fr_CA.po. Odoo ne traduit jamais
+    #   vers en_US : un usager réglé en anglais lisait le module en français. L'ancien en_CA.po
+    #   est retiré (ses clés étaient françaises). Migration end : catalogue rechargé, gabarits
+    #   noupdate basculés s'ils portent encore le texte livré.
+    "version": "18.0.3.4.0",
     "category": "Appointments",
     "summary": "Public self-service booking pages extending the Symbifox booking core",
     'author': 'Les services de consultation Blue Fox, Inc.',

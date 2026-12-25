@@ -35,13 +35,14 @@ class ResourceBooking(models.Model):
     _inherit = "resource.booking"
 
     video_fallback_active = fields.Boolean(
-        string="Salle visio en secours",
+        string="Fallback video room",
         default=False,
         copy=False,
-        help="Vrai quand la salle Nextcloud Talk dédiée n'a pas pu être créée "
-        "et que le lien de connexion pointe vers un shlink de secours. Le cron "
-        "« Réparation des salles visio en secours » retente la salle dédiée et "
-        "repointe le shlink vers celle-ci.",
+        help="True when the dedicated Nextcloud Talk room could not be "
+             "created and the join link points to a fallback short link. "
+             "The \"Repair the fallback video rooms\" scheduled job "
+             "retries the dedicated room and points the short link back "
+             "to it.",
     )
 
     # ------------------------------------------------------------------

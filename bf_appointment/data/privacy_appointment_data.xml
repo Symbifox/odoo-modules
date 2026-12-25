@@ -80,7 +80,7 @@
         </record>
 
         <record id="ir_cron_appointment_privacy_anonymize" model="ir.cron">
-            <field name="name">Rendez-vous : anonymisation des réservations échues (RDV-001)</field>
+            <field name="name">Appointment: anonymize the expired bookings (RDV-001)</field>
             <field name="model_id" ref="bf_booking.model_resource_booking"/>
             <field name="state">code</field>
             <field name="code">model._cron_bf_privacy_anonymize()</field>

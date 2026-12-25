@@ -9,39 +9,39 @@ class AppointmentIntakeField(models.Model):
 
     type_id = fields.Many2one(
         "resource.booking.type",
-        string="Type de rendez-vous",
+        string="Appointment type",
         required=True,
         ondelete="cascade",
     )
-    name = fields.Char(string="Libellé", required=True, translate=True)
+    name = fields.Char(string="Label", required=True, translate=True)
     field_type = fields.Selection(
         [
-            ("text", "Texte"),
-            ("textarea", "Texte (multiligne)"),
-            ("email", "Courriel"),
-            ("phone", "Téléphone"),
-            ("number", "Nombre"),
-            ("select", "Liste déroulante"),
+            ("text", "Text"),
+            ("textarea", "Text (multiline)"),
+            ("email", "Email"),
+            ("phone", "Phone"),
+            ("number", "Number"),
+            ("select", "Dropdown"),
         ],
-        string="Type de champ",
+        string="Field type",
         default="text",
         required=True,
     )
-    required = fields.Boolean(string="Obligatoire", default=False)
-    placeholder = fields.Char(string="Texte indicatif", translate=True)
+    required = fields.Boolean(string="Mandatory", default=False)
+    placeholder = fields.Char(string="Placeholder text", translate=True)
     select_options = fields.Text(
-        string="Options (une par ligne)",
-        help="Pour les listes déroulantes, saisir une option par ligne.",
+        string="Options (one per line)",
+        help="For dropdowns, enter one option per line.",
     )
     sequence = fields.Integer(default=10)
     # 18.0.3.2.0 : la réponse à ce champ devient le lien de visio de la
     # rencontre. Faux par défaut : aucun champ existant ne change de rôle.
     is_meeting_link = fields.Boolean(
-        string="Lien de visio du demandeur",
+        string="Requester's meeting link",
         default=False,
-        help="La réponse à ce champ, une adresse https, devient le lien de "
-             "visioconférence de la rencontre, à la place de celui du fournisseur "
-             "du type. Champ laissé vide : le lien habituel.",
+        help="The answer to this field, an https address, becomes the "
+             "meeting's video call link, in place of the one from the "
+             "type's provider. Field left empty: the usual link.",
     )
 
     @api.constrains("is_meeting_link", "field_type", "type_id")
@@ -49,8 +49,8 @@ class AppointmentIntakeField(models.Model):
         for field in self.filtered("is_meeting_link"):
             if field.field_type != "text":
                 raise ValidationError(_(
-                    "Le champ « %s » sert de lien de visio du demandeur : son "
-                    "type doit être « Texte ».", field.name))
+                    "Field \"%s\" serves as the requester's meeting link: "
+                    "its type must be \"Text\".", field.name))
             autres = self.search_count([
                 ("type_id", "=", field.type_id.id),
                 ("is_meeting_link", "=", True),
@@ -58,8 +58,8 @@ class AppointmentIntakeField(models.Model):
             ])
             if autres:
                 raise ValidationError(_(
-                    "Un seul champ par type de rendez-vous peut servir de lien "
-                    "de visio du demandeur."))
+                    "Only one field per appointment type can serve as the "
+                    "requester's meeting link."))
 
 
 class AppointmentIntakeAnswer(models.Model):
@@ -68,17 +68,17 @@ class AppointmentIntakeAnswer(models.Model):
 
     booking_id = fields.Many2one(
         "resource.booking",
-        string="Réservation",
+        string="Booking",
         required=True,
         ondelete="cascade",
     )
     field_id = fields.Many2one(
         "appointment.intake.field",
-        string="Champ",
+        string="Field",
         required=True,
         ondelete="cascade",
     )
-    value = fields.Text(string="Réponse")
+    value = fields.Text(string="Answer")
     field_name = fields.Char(related="field_id.name", string="Question")
 
     # La description de l'événement d'agenda est construite à partir de ces

@@ -291,6 +291,10 @@ class TestPrivacyAppointment(TransactionCase):
         self.assertEqual(booking.state, "confirmed")
 
     def test_anonymize_writes_a_partial_register_entry(self):
+        # Le registre s'écrit dans la langue de la société ; sans fr_CA posé, il sortait en
+        # en_US sur une base d'essai et l'essai était rouge partout, masquant ses autres assertions.
+        self.env["res.lang"]._activate_lang("fr_CA")
+        self.env.company.partner_id.lang = "fr_CA"
         self.q_nature.bf_pi_category = "medical"
         booking = self._booking()
         booking._bf_privacy_anonymize(reason="essai", rule=self.rule)
@@ -425,7 +429,7 @@ class TestPrivacyAppointment(TransactionCase):
         with patch.object(Event, "_push_caldav", autospec=True) as push:
             note = booking._bf_privacy_push_remote(meeting)
         push.assert_not_called()
-        self.assertIn("jamais", note)
+        self.assertIn("never", note)
         meeting.with_context(skip_nc_sync=True).write({"x_caldav_href": "/cal/x.ics"})
         with patch.object(Event, "_push_caldav", autospec=True) as push:
             booking._bf_privacy_push_remote(meeting)
@@ -515,9 +519,9 @@ class TestPrivacyAppointment(TransactionCase):
         with patch.object(Booking, "_decrypt_nc_talk_password", return_value="secret"), \
                 patch("requests.put") as put:
             put.return_value = MagicMock(status_code=404)
-            self.assertIn("absente", booking._bf_privacy_rename_talk_room("tok", "n"))
+            self.assertIn("already gone", booking._bf_privacy_rename_talk_room("tok", "n"))
             put.return_value = MagicMock(status_code=200)
-            self.assertIn("renommée", booking._bf_privacy_rename_talk_room("tok", "n"))
+            self.assertIn("renamed", booking._bf_privacy_rename_talk_room("tok", "n"))
             self.assertEqual(put.call_args.kwargs["data"]["roomName"], "n")
             failing = MagicMock(status_code=500)
             failing.raise_for_status.side_effect = RuntimeError("500")
@@ -536,6 +540,32 @@ class TestPrivacyAppointment(TransactionCase):
         self.assertTrue(due.bf_privacy_anonymized_at)
         self.assertFalse(recent.bf_privacy_anonymized_at)
         self.assertEqual(recent.partner_ids, self.requester)
+
+    def test_cron_writes_the_register_in_its_language_not_the_cron_s(self):
+        """Le compte du cron lit l'anglais, le locataire est francophone. Le
+        motif et le nom anonymisé entrent au registre SCELLÉ : en français, comme le reste."""
+        self.env["res.lang"]._activate_lang("fr_CA")
+        self.env.company.partner_id.lang = "fr_CA"
+        due = self._booking()
+        self._age(due, 3 * 365 + 1)
+        self.assertEqual(self.Booking.with_context(lang="en_US")._cron_bf_privacy_anonymize(), 1)
+        entry = self._registered(due)
+        self.assertEqual(len(entry), 1)
+        self.assertIn("règle de conservation RDV-001", entry.document_description)
+        self.assertNotIn("retention rule", entry.document_description)
+        self.assertIn("rendez-vous anonymisé n°", entry.res_name)
+        self.assertIn("rendez-vous anonymisé n°", due.name)
+
+    def test_anonymize_names_in_the_register_language(self):
+        """Hors du cron aussi : le nom anonymisé (registre, Talk, copies) suit la langue du
+        registre, pas celle de qui anonymise."""
+        self.env["res.lang"]._activate_lang("fr_CA")
+        self.env.company.partner_id.lang = "fr_CA"
+        booking = self._booking()
+        booking.with_context(lang="en_US")._bf_privacy_anonymize(reason="essai", rule=self.rule)
+        entry = self._registered(booking)
+        self.assertIn("rendez-vous anonymisé n°", entry.res_name)
+        self.assertNotIn("anonymized appointment", entry.res_name)
 
     def test_cron_counts_from_creation_when_never_scheduled(self):
         booking = self._booking()

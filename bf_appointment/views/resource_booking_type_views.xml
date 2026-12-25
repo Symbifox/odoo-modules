@@ -17,7 +17,7 @@
                 <field name="slot_capacity"/>
             </xpath>
             <xpath expr="//group[@name='main']" position="after">
-                <group string="Page publique de rendez-vous">
+                <group string="Public appointment page">
                     <group>
                         <field name="project_id"/>
                         <field name="is_public"/>
@@ -27,7 +27,7 @@
                         <field name="color_hex" invisible="not is_public"
                                widget="color"/>
                         <field name="form_title" invisible="not is_public"
-                               placeholder="Vos coordonnées"/>
+                               placeholder="Your details"/>
                         <field name="sequence"/>
                     </group>
                     <group>
@@ -36,7 +36,7 @@
                                placeholder="15,30,45,60"/>
                         <field name="default_duration"
                                placeholder="0.5"
-                               help="En heures (ex: 0.5 = 30 min, 1.0 = 1h)"/>
+                               help="In hours (e.g. 0.5 = 30 min, 1.0 = 1h)"/>
                         <field name="public_image" widget="image"
                                invisible="not is_public"/>
                     </group>
@@ -44,14 +44,14 @@
                            invisible="not is_public"
                            colspan="2"/>
                 </group>
-                <group string="Consentements (Loi 25 / LCAP)">
+                <group string="Consents (Law 25 / CASL)">
                     <group>
                         <field name="collect_company"/>
                         <field name="company_required" invisible="not collect_company"/>
                         <field name="company_before_name" invisible="not collect_company"/>
                         <field name="allow_guests"/>
                         <field name="guests_label" invisible="not allow_guests"
-                               placeholder="Autres invités (facultatif)"/>
+                               placeholder="Other guests (optional)"/>
                         <field name="max_guests" invisible="not allow_guests"/>
                         <field name="guests_see_intake" invisible="not allow_guests"/>
                         <field name="requires_recording_consent"/>
@@ -66,14 +66,14 @@
                                required="offers_newsletter_signup"/>
                     </group>
                 </group>
-                <group string="Confirmation de demande" invisible="not is_public">
+                <group string="Request acknowledgement" invisible="not is_public">
                     <field name="sends_intake_acknowledgement"/>
                 </group>
-                <group string="Lien public" invisible="not is_public">
+                <group string="Public link" invisible="not is_public">
                     <field name="public_url" widget="CopyClipboardChar" readonly="1"/>
                 </group>
                 <notebook invisible="not is_public">
-                    <page string="Champs du formulaire" name="intake_fields">
+                    <page string="Form fields" name="intake_fields">
                         <field name="intake_field_ids">
                             <list editable="bottom">
                                 <field name="sequence" widget="handle"/>
@@ -87,7 +87,7 @@
                             </list>
                         </field>
                     </page>
-                    <page string="Courriels planifiés" name="email_schedules">
+                    <page string="Scheduled emails" name="email_schedules">
                         <field name="email_schedule_ids">
                             <list editable="bottom">
                                 <field name="trigger"/>
@@ -96,7 +96,7 @@
                                 <field name="template_id"/>
                                 <field name="sms_body"
                                        invisible="channel == 'email'"
-                                       placeholder="Rappel : votre rendez-vous est le {{ object.start }}."/>
+                                       placeholder="Reminder: your appointment is on {{ object.start }}."/>
                                 <field name="bf_only_if_unconfirmed"
                                        optional="show"/>
                                 <field name="active"/>
@@ -115,7 +115,7 @@
         <field name="inherit_id" ref="bf_booking.resource_booking_type_view_tree"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='duration']" position="after">
-                <field name="is_public" string="Publié"/>
+                <field name="is_public" string="Published"/>
             </xpath>
         </field>
     </record>
@@ -128,8 +128,8 @@
         <field name="arch" type="xml">
             <xpath expr="//field[@name='name']" position="after">
                 <field name="is_public"/>
-                <filter name="filter_published" string="Publié" domain="[('is_public', '=', True)]"/>
-                <filter name="filter_not_published" string="Non publié" domain="[('is_public', '=', False)]"/>
+                <filter name="filter_published" string="Published" domain="[('is_public', '=', True)]"/>
+                <filter name="filter_not_published" string="Not published" domain="[('is_public', '=', False)]"/>
                 <separator/>
             </xpath>
         </field>
@@ -146,7 +146,7 @@
                 <button name="action_view_public_page" type="object"
                         class="oe_stat_button" icon="fa-globe"
                         invisible="not is_public">
-                    <span>Page publique</span>
+                    <span>Public page</span>
                 </button>
             </xpath>
         </field>

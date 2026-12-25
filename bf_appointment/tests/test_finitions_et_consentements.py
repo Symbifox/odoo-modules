@@ -135,6 +135,25 @@ class TestConsentementsDeLaRencontre(_Socle, TransactionCase):
         self.assertEqual(ligne["status_label"], "Retiré")
         self.assertEqual(ligne["action_label"], "Voir")
 
+    def test_un_refus_et_une_expiration_se_lisent_en_francais(self):
+        # Ces états vivent dans un dictionnaire bilingue, hors catalogue. La bascule
+        # vers la source anglaise avait traduit leur côté FRANÇAIS (« Refused », « Expired »).
+        consent = self._accorde()
+        consent.sudo().write({"status": "refused", "refused_at": fields.Datetime.now()})
+        resa = self._reservation().with_context(lang="fr_CA")
+        ligne = resa.bf_meeting_consents()[0]
+        self.assertEqual(ligne["status"], "refused")
+        self.assertEqual(ligne["status_label"], "Refusé")
+        self.assertIn("Refusé", str(resa._bf_consents_html()))
+        self.assertEqual(resa.with_context(lang="en_US").bf_meeting_consents()[0]["status_label"],
+                         "Refused")
+        consent.sudo().write({"status": "expired", "expires_at": fields.Datetime.now()})
+        ligne = resa.bf_meeting_consents()[0]
+        self.assertEqual(ligne["status"], "expired")
+        self.assertEqual(ligne["status_label"], "Expiré")
+        self.assertEqual(resa.with_context(lang="en_US").bf_meeting_consents()[0]["status_label"],
+                         "Expired")
+
     def test_le_plus_recent_fait_foi(self):
         ancien = self._accorde()
         ancien.sudo().write({"status": "withdrawn", "withdrawn_at": fields.Datetime.now()})

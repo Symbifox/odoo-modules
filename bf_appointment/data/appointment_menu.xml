@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Override the root menu: rename to "Rendez-vous" and use our icon -->
+    <!-- Override the root menu: rename to "Appointment" (French in i18n/fr_CA.po, entered by hand: the export files this term under bf_booking) and use our icon -->
     <menuitem
         id="bf_booking.resource_booking_main_menu"
-        name="Rendez-vous"
+        name="Appointment"
         web_icon="bf_appointment,static/description/icon.png"
     />
 

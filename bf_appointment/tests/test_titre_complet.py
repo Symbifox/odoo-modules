@@ -195,7 +195,7 @@ class TestTitreComplet(TransactionCase):
         booking = self._reservation()
         gabarit = self.env.ref("bf_appointment.mail_template_appointment_confirmation")
         corps = gabarit._render_field("body_html", booking.ids)[booking.id]
-        self.assertIn("Rencontre</td>", corps)
+        self.assertIn("Meeting</td>", corps)
         self.assertIn(TITRE, corps)
         self.assertNotIn(">Type</td>", corps)
         self.assertNotIn("Rencontre flexible essai", corps)

@@ -801,3 +801,30 @@ participant added, kept for as long as they remain a participant.
   leaves confirmed guests out: a guest whose name sorts first never becomes the booker.
 * The one-time link wizard and the composer's "insert / copy the booking link" actions
   address the booker (`partner_id`), no longer the first participant by name.
+
+## Languages
+
+The interface, the booking emails and the messages written in the code are in English; French
+(Canada) ships in `i18n/fr_CA.po` (and `fr.po`). Each person reads the module in their own
+language: users by their preference, bookers and guests by the language of their contact. The
+public booking pages keep their hand-written English and French branches. The privacy register
+data (`data/privacy_appointment_data.xml`: purpose, retention rule, plain-language summaries) stays
+in French until its English wording has had a legal review.
+
+## English source (18.0.3.4.0)
+
+Odoo never translates into its source language, `en_US`: while the source was French, a user set
+to English read this module in French, and an English-speaking booker received French emails.
+
+* Labels, help texts, menus, wizards, the booking email templates (name, subject and body) and the
+  messages written in the code are now English, with the French in the catalogue. The former
+  `en_CA.po` is gone: its keys were the French source.
+* The name of a scheduled email ("2 day(s) before (email + SMS)") and the SMS screening messages
+  are written in the language of whoever triggers them; the screening helper takes the caller's
+  `env`.
+* Migration (`end`): the catalogue is reloaded, overwriting, and each `noupdate` template and
+  scheduled action switches to English only while it still holds the delivered French text; a
+  template customised on a tenant keeps its wording.
+* Not in this version: `bf_booking`, the booking core, keeps its French source, so the labels it
+  declares on the booking form (combination, tags, default reminders…) still read in French in
+  English.

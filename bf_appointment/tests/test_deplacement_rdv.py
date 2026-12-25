@@ -171,4 +171,4 @@ class TestDeplacementRdv(TransactionCase):
         self.assertTrue(gabarit, "le gabarit de déplacement manque")
         rendu = gabarit._render_field("body_html", resa.ids)[resa.id]
         self.assertNotIn("NoneType", rendu)
-        self.assertIn("déplacé", rendu.lower())
+        self.assertIn("rescheduled", rendu.lower())

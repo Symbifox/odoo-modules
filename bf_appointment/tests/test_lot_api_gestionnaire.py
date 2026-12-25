@@ -165,6 +165,6 @@ class TestLotApiGestionnaire(TransactionCase):
         """
         forcee = self._forcee_par_la_fiche()
         forcee.message_subscribe(partner_ids=self.employe.partner_id.ids)
-        with self.assertRaisesRegex(ValidationError, "créneau non libre"):
+        with self.assertRaisesRegex(ValidationError, "slot not free"):
             forcee.with_user(self.employe).write(
                 {"partner_ids": [Command.link(self.invitee.id)]})

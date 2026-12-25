@@ -115,48 +115,48 @@ class ResourceBooking(models.Model):
     _inherit = "resource.booking"
 
     video_room_token = fields.Char(
-        string="Jeton de salle vidéo",
+        string="Video room token",
         copy=False,
-        help="Jeton unique pour l'URL de la salle de vidéoconférence.",
+        help="Unique token for the video room URL.",
     )
     video_room_host_id = fields.Many2one(
         "res.users",
-        string="Hôte de la salle vidéo",
+        string="Video room host",
         copy=False,
         readonly=True,
-        help="L'organisateur pour qui la salle Talk dédiée a été créée : ses "
-        "modérateurs sont ceux de cet hôte. Un déplacement qui change d'hôte "
-        "crée une salle neuve au lieu de garder celle-ci.",
+        help="The organizer for whom the dedicated Talk room was created: "
+             "its moderators are this host's. A reschedule that changes "
+             "the host creates a new room instead of keeping this one.",
     )
     reminder_sent = fields.Boolean(
-        string="Rappel envoyé",
+        string="Reminder sent",
         default=False,
         copy=False,
-        help="Indique si le courriel de rappel a été envoyé.",
+        help="Whether the reminder email has been sent.",
     )
     sent_schedule_ids = fields.Many2many(
         "appointment.email.schedule",
-        string="Courriels planifiés envoyés",
+        string="Scheduled emails sent",
         copy=False,
     )
     intake_answer_ids = fields.One2many(
         "appointment.intake.answer",
         "booking_id",
-        string="Réponses du formulaire d'accueil",
+        string="Intake form answers",
     )
     guest_ids = fields.One2many(
-        "resource.booking.guest", "booking_id", string="Invités additionnels",
+        "resource.booking.guest", "booking_id", string="Additional guests",
     )
     guest_state = fields.Selection(
         [
-            ("none", "Aucun"),
-            ("pending", "En attente de votre confirmation"),
-            ("confirmed", "Confirmés"),
-            ("declined", "Écartés"),
+            ("none", "None"),
+            ("pending", "Awaiting your confirmation"),
+            ("confirmed", "Guests confirmed"),
+            ("declined", "Guests dismissed"),
         ],
-        string="État des invités",
+        string="Guest status",
         compute="_compute_guest_state",
-        help="Tant que c'est « en attente », aucune invitation n'est partie.",
+        help="As long as it is pending, no invitation has gone out.",
     )
 
     # --- Présence du demandeur (2.69.0) ------------------------------------
@@ -165,54 +165,53 @@ class ResourceBooking(models.Model):
     # au backend avant de prendre la route.
     bf_attendance_state = fields.Selection(
         [
-            ("pending", "Sans réponse"),
-            ("confirmed", "Présence confirmée"),
-            ("declined", "Absence annoncée"),
+            ("pending", "Unanswered"),
+            ("confirmed", "Attendance confirmed"),
+            ("declined", "Attendance declined"),
         ],
-        string="Présence du demandeur",
+        string="Requester attendance",
         default="pending",
         copy=False,
         readonly=True,
         index=True,
-        help="Réponse donnée par le demandeur depuis le lien de son rappel. "
-             "« Sans réponse » ne veut pas dire absent : la plupart des gens "
-             "ne répondent pas.",
+        help="Answer given by the requester from the link in their "
+             "reminder. \"Unanswered\" does not mean absent: most people "
+             "do not reply.",
     )
     bf_attendance_confirmed_at = fields.Datetime(
-        string="Présence confirmée le", copy=False, readonly=True,
+        string="Attendance confirmed on", copy=False, readonly=True,
     )
     bf_attendance_declined_at = fields.Datetime(
-        string="Absence annoncée le",
+        string="Attendance declined on",
         copy=False,
         readonly=True,
-        help="Les deux horodatages coexistent quand la personne a confirmé "
-             "puis s'est désistée : c'est l'état qui tranche, pas la présence "
-             "d'une date.",
+        help="Both timestamps coexist when the person confirmed and then "
+             "withdrew: the status decides, not the presence of a date.",
     )
 
     cancellation_reason = fields.Text(
-        string="Raison de l'annulation",
+        string="Cancellation reason",
         copy=False,
-        help="Raison saisie par le client (ou l'organisateur) lors de "
-             "l'annulation du rendez-vous. Optionnel.",
+        help="The reason entered by the client (or the organizer) when "
+             "cancelling the appointment. Optional.",
     )
     cancelled_start = fields.Datetime(
-        string="Début avant annulation",
+        string="Start before cancellation",
         copy=False,
-        help="Date et heure prévues au moment de l'annulation. `action_cancel` "
-             "déprogramme la réservation et vide `start` : sans cette copie, le "
-             "courriel d'annulation ne peut plus dire QUEL rendez-vous vient "
-             "d'être annulé.",
+        help="The date and time scheduled at the moment of cancellation. "
+             "`action_cancel` unschedules the booking and clears `start`: "
+             "without this copy, the cancellation email can no longer say "
+             "WHICH appointment has just been cancelled.",
     )
     bf_ics_sequence = fields.Integer(
-        string="Révision du .ics",
+        string=".ics revision",
         copy=False,
         readonly=True,
-        help="Plancher du SEQUENCE (RFC 5545) des fichiers .ics envoyés pour "
-             "ce rendez-vous. Monte au déplacement et à l'annulation, pour "
-             "qu'un agenda reconnaisse le fichier suivant comme plus récent. "
-             "Le SEQUENCE envoyé est le plus grand de ce plancher et de celui "
-             "de l'événement d'agenda.",
+        help="Floor for the SEQUENCE (RFC 5545) of the .ics files sent "
+             "for this appointment. It goes up on reschedule and on "
+             "cancellation, so that a calendar recognizes the next file "
+             "as more recent. The SEQUENCE sent is the greater of this "
+             "floor and the calendar event's.",
     )
 
     # --- Provenance (lot d'ouverture 2.40.0) -------------------------------
@@ -226,19 +225,19 @@ class ResourceBooking(models.Model):
     # On stocke donc une référence textuelle « modele,id » et on la résout au
     # clic : une action `res_model` est une chaîne, elle ne crée pas de lien.
     bf_source = fields.Char(
-        string="Origine",
+        string="Origin",
         copy=False,
         index=True,
-        help="Module ou mécanisme à l'origine de cette réservation "
-             "(« poll », « onetime », « outreach »…). Vide pour une "
-             "réservation prise sur le formulaire public.",
+        help="The module or mechanism this booking came from (\"poll\", "
+             "\"onetime\", \"outreach\"…). Empty for a booking made on "
+             "the public form.",
     )
     bf_source_ref = fields.Char(
-        string="Référence d'origine",
+        string="Origin reference",
         copy=False,
-        help="Enregistrement d'origine, au format « modele,id ». Résolu à la "
-             "demande — ce n'est PAS un champ relationnel, pour que "
-             "bf_appointment reste installable sans ses satellites.",
+        help="The originating record, in \"model,id\" form. Resolved on "
+             "demand — this is NOT a relational field, so that "
+             "bf_appointment stays installable without its satellites.",
     )
 
     # --- Titre public (2.65.0) ----------------------------------------------
@@ -246,11 +245,12 @@ class ResourceBooking(models.Model):
     # prise au formulaire public : bâti sur ce que la personne a TAPÉ, jamais
     # sur la fiche que son adresse a retrouvée. Voir `bf_page_title()`.
     bf_public_title = fields.Char(
-        string="Titre public",
+        string="Public title",
         copy=False,
-        help="Titre affiché sur les pages publiques de la réservation et dans "
-             "le nom de la salle Talk, bâti au formulaire public sur la société "
-             "ou le nom tapé. Vide : le titre complet de la réservation.",
+        help="The title shown on the public pages of the booking and in "
+             "the Talk room name, built on the public form from the "
+             "company or the name typed. Empty: the full title of the "
+             "booking.",
     )
 
     # --- Fuseau du visiteur (2.56.0) ---------------------------------------
@@ -262,12 +262,12 @@ class ResourceBooking(models.Model):
     # `Europe/Paris` — un lot importé — et une page de créneaux à Montréal
     # proposait donc des heures de Paris (mesuré en production, 2026-09-10).
     bf_visitor_tz = fields.Char(
-        string="Fuseau horaire du visiteur",
+        string="Visitor time zone",
         copy=False,
-        help="Fuseau détecté dans le navigateur de la personne au moment où "
-             "elle réserve. Il pilote tout ce qu'elle voit : grille de "
-             "créneaux, page de confirmation, courriels, .ics. Vide, on "
-             "retombe sur la fenêtre d'affichage du type (Montréal).",
+        help="The time zone detected in the person's browser at the "
+             "moment they book. It drives everything they see: the slot "
+             "grid, the confirmation page, the emails, the .ics. Empty, "
+             "we fall back on the type's display time zone (Montreal).",
     )
 
     # --- Lien unique (2.42.0) ----------------------------------------------
@@ -276,42 +276,42 @@ class ResourceBooking(models.Model):
     # manquait n'était pas le mécanisme, c'était une durée de vie, un usage
     # unique, et de quoi le fabriquer sans passer par le shell.
     link_expires_at = fields.Datetime(
-        string="Le lien expire le",
+        string="The link expires on",
         copy=False,
-        help="Passé ce moment, le lien n'ouvre plus le choix de créneau. Vide "
-             "= pas d'expiration. Un lien personnel qui traîne des mois dans "
-             "une boîte de réception finit par être suivi au mauvais moment.",
+        help="Past this moment, the link no longer opens the slot picker. "
+             "Empty = no expiry. A personal link left sitting in an inbox "
+             "for months ends up being followed at the wrong moment.",
     )
     link_single_use = fields.Boolean(
-        string="Lien à usage unique",
+        string="Single-use link",
         default=False,
         copy=False,
-        help="Une fois le rendez-vous pris, le lien ne permet plus d'en "
-             "choisir un autre. La personne garde l'accès à sa page de "
-             "confirmation, donc elle peut toujours voir ou annuler.",
+        help="Once the appointment is booked, the link no longer allows "
+             "choosing another one. The person keeps access to their "
+             "confirmation page, so they can still view or cancel it.",
     )
     link_used_at = fields.Datetime(
-        string="Lien utilisé le",
+        string="Link used on",
         readonly=True,
         copy=False,
     )
     link_state = fields.Selection(
         [
-            ("none", "Pas un lien unique"),
-            ("active", "Actif"),
-            ("used", "Déjà utilisé"),
-            ("expired", "Expiré"),
+            ("none", "Not a personal link"),
+            ("active", "Active"),
+            ("used", "Already used"),
+            ("expired", "Expired"),
         ],
-        string="État du lien",
+        string="Link status",
         compute="_compute_link_state",
         search="_search_link_state",
-        help="Ce que verra la personne qui suit le lien.",
+        help="What the person who follows the link will see.",
     )
     one_time_url = fields.Char(
-        string="Lien de réservation",
+        string="Booking link",
         compute="_compute_one_time_url",
-        help="Adresse personnelle à transmettre. Elle vaut jeton d'accès : "
-             "qui l'a peut réserver.",
+        help="Personal address to pass on. It acts as an access token: "
+             "whoever has it can book.",
     )
 
     # --- Consentements (2.49.0) --------------------------------------------
@@ -330,18 +330,18 @@ class ResourceBooking(models.Model):
     # champ stocké afficherait « manquant » sur une rencontre déjà couverte.
     bf_consent_state = fields.Selection(
         [
-            ("none", "Sans objet"),
-            ("granted", "Au dossier"),
-            ("requested", "Demandé"),
-            ("refused", "Refusé"),
-            ("missing", "Manquant"),
+            ("none", "Not applicable"),
+            ("granted", "On file"),
+            ("requested", "Requested"),
+            ("refused", "Refused"),
+            ("missing", "Missing"),
         ],
-        string="Consentement à l'enregistrement",
+        string="Recording consent",
         compute="_compute_bf_consent_state",
         search="_search_bf_consent_state",
-        help="État du consentement à l'enregistrement et à la transcription "
-             "pour le demandeur. « Manquant » ne bloque pas le rendez-vous : "
-             "il dit que la rencontre ne doit pas être enregistrée.",
+        help="The status of consent to recording and transcription for "
+             "the requester. \"Missing\" does not block the appointment: "
+             "it says the meeting must not be recorded.",
     )
 
     # K-of-N support: actual subset of combination resources that took the slot.
@@ -356,7 +356,7 @@ class ResourceBooking(models.Model):
         "rb_attendee_resource_rel",
         "booking_id",
         "resource_id",
-        string="Ressources assignées",
+        string="Assigned resources",
         compute="_compute_attendee_resources",
         store=True,
         copy=False,
@@ -428,11 +428,11 @@ class ResourceBooking(models.Model):
     # timezone (defaults to America/Toronto).
     start_date_local = fields.Char(
         compute="_compute_start_local_strings",
-        string="Date de début (locale)",
+        string="Start date (local)",
     )
     start_time_local = fields.Char(
         compute="_compute_start_local_strings",
-        string="Heure de début (locale)",
+        string="Start time (local)",
     )
 
     @api.depends("start", "type_id.resource_calendar_id.tz",
@@ -897,9 +897,9 @@ class ResourceBooking(models.Model):
             combinaison = reservation.with_context(active_test=False).combination_id
             if not combinaison.resource_ids:
                 if reservation.combination_auto_assign:
-                    motif = _("aucune ressource libre à cet horaire")
+                    motif = _("no resource free at this time")
                 else:
-                    motif = _("aucune ressource attribuée")
+                    motif = _("no resource assigned")
                 problemes.append((reservation, motif))
                 continue
             if not reservation.start or (
@@ -910,7 +910,7 @@ class ResourceBooking(models.Model):
             fin = reservation._en_fuseau(reservation.stop or reservation.start)
             disponible = reservation._get_intervals(debut, fin)
             if not _availability_is_fitting(disponible, debut, fin):
-                problemes.append((reservation, _("créneau non libre")))
+                problemes.append((reservation, _("slot not free")))
         return problemes
 
     def _bf_scheduling_message(self):
@@ -921,14 +921,13 @@ class ResourceBooking(models.Model):
             f"{booking.display_name} : {motif}" for booking, motif in problemes
         )
         message = _(
-            "Horaire refusé pour :\n%s\n"
-            "Vérifiez l'horaire du type, celui de la ressource et ses autres "
-            "rendez-vous.",
+            "Time refused for:\n%s\nCheck the type's schedule, the "
+            "resource's schedule and its other appointments.",
             lignes,
         )
         if not self._bf_is_staff_user():
             message += "\n\n" + _(
-                "Un gestionnaire des rendez-vous peut les déplacer quand même."
+                "An appointment manager can move them anyway."
             )
         return message
 
@@ -1325,8 +1324,8 @@ class ResourceBooking(models.Model):
         # L'adresse en fin de phrase, sans ponctuation derrière : copiée du
         # fil, elle ne doit pas emporter un point.
         self._message_log(body=_(
-            "Lien de la rencontre fourni par le demandeur, aucune salle n'a "
-            "été créée de notre côté : %s", lien))
+            "Meeting link provided by the requester, no room was created "
+            "on our side: %s", lien))
 
     def _generate_video_url(self):
         """Generate video meeting URL based on the type's video provider."""
@@ -1830,7 +1829,7 @@ class ResourceBooking(models.Model):
         who = who or (booker_name or "").strip()
         company = booking_type.company_id or self.env.company
         brand = (company.appointment_brand_name or company.name or "").strip()
-        type_name = (booking_type.name or _("Rendez-vous")).strip()
+        type_name = (booking_type.name or _("Appointment")).strip()
         if who and brand:
             return f"{type_name} - {who} x {brand}"
         if who:
@@ -1985,7 +1984,7 @@ class ResourceBooking(models.Model):
         if not url:
             return []
         return [{
-            "label": _("Déplacer ce rendez-vous"),
+            "label": _("Reschedule this appointment"),
             "url": url,
             # 18.0.3.3.1 : porte le jeton du demandeur. Il ne sort que sur ses
             # surfaces à lui (page, courriels, son .ics), jamais dans la
@@ -1995,8 +1994,8 @@ class ResourceBooking(models.Model):
             # 18.0.3.3.0 : facultative, lue par la page du rendez-vous.
             # Les courriels et l'.ics ne l'affichent pas.
             "icon": "fa-calendar",
-            "help": _("Choisissez un autre créneau. L'ancien se libère et "
-                      "vous recevez une confirmation de la nouvelle heure."),
+            "help": _("Pick another slot. The old one is freed and you "
+                      "receive a confirmation of the new time."),
         }]
 
     # --- Présence du demandeur ---------------------------------------------
@@ -2048,8 +2047,8 @@ class ResourceBooking(models.Model):
         })
         qui = (self.partner_id and self.partner_id.name) or ""
         self.sudo().message_post(body=Markup("<p>%s</p>") % (
-            _("%s a confirmé sa présence.", qui) if confirme
-            else _("%s a annoncé son absence.", qui)
+            _("%s has confirmed they will attend.", qui) if confirme
+            else _("%s has said they will not attend.", qui)
         ))
         # Un désistement est le signal qui épargne le déplacement : il part
         # tout de suite, sans attendre l'avis planifié de la veille.
@@ -2576,7 +2575,7 @@ class ResourceBooking(models.Model):
             if who:
                 parts.append(
                     Markup("<p><strong>%s</strong> : %s</p>")
-                    % (record.env._("Demandeur"), who)
+                    % (record.env._("Requester"), who)
                 )
         return Markup("").join(parts) + liens
 
@@ -2652,28 +2651,28 @@ class ResourceBooking(models.Model):
         # date dans la langue du lecteur.
         from babel.dates import format_date as _babel_format_date
         desc_parts.append(
-            _("Date : %s")
+            _("Date: %s")
             % _babel_format_date(
                 start_local.date(), "EEEE d MMMM yyyy", locale=self._appt_locale()
             )
         )
         desc_parts.append(
-            _("Heure : %s") % start_local.strftime("%H:%M")
+            _("Time: %s") % start_local.strftime("%H:%M")
         )
         desc_parts.append(
-            _("Dur\u00e9e : %s") % self.get_duration_display()
+            _("Duration: %s") % self.get_duration_display()
         )
         if self.partner_id:
             desc_parts.append(
-                _("Participant : %s") % self.partner_id.name
+                _("Attendee: %s") % self.partner_id.name
             )
         if self.videocall_location:
             desc_parts.append("")
             desc_parts.append(
-                _("Vid\u00e9oconf\u00e9rence : %s") % self.videocall_location
+                _("Video call: %s") % self.videocall_location
             )
         if self.location:
-            desc_parts.append(_("Lieu : %s") % self.location)
+            desc_parts.append(_("Location: %s") % self.location)
         # Intake form answers
         pour_invite = audience != "booker"
         if self.intake_answer_ids and (not pour_invite or self.type_id.guests_see_intake):
@@ -2684,9 +2683,9 @@ class ResourceBooking(models.Model):
                 )
         if not pour_invite:
             desc_parts.append("")
-            desc_parts.append(_("Voir mon rendez-vous : %s") % booking_url)
-            desc_parts.append(_("Modifier l'horaire : %s") % schedule_url)
-            desc_parts.append(_("Annuler : %s") % cancel_url)
+            desc_parts.append(_("View my appointment: %s") % booking_url)
+            desc_parts.append(_("Change the time: %s") % schedule_url)
+            desc_parts.append(_("Cancel: %s") % cancel_url)
         # Les liens posés par un satellite (l'ordre du jour, par exemple).
         # ⚠️ Un .ics ne part qu'une fois : ce qui n'existe pas à cette
         # seconde-là n'apparaîtra jamais dans l'agenda du destinataire, et le
@@ -2890,7 +2889,7 @@ class ResourceBooking(models.Model):
         if not ics_data:
             return self.env["ir.attachment"]
         attachment = self.env["ir.attachment"].create({
-            "name": _("rendez-vous.ics"),
+            "name": _("appointment.ics"),
             "type": "binary",
             "datas": base64.b64encode(ics_data),
             "mimetype": "text/calendar",
@@ -2917,14 +2916,14 @@ class ResourceBooking(models.Model):
         servis = self._bf_resend_invitations()
         if not servis:
             raise UserError(_(
-                "Personne à qui renvoyer : ce rendez-vous n'a pas de "
-                "participant joignable."))
+                "No one to resend to: this appointment has no reachable "
+                "attendee."))
         return {
             "type": "ir.actions.client",
             "tag": "display_notification",
             "params": {
                 "type": "success",
-                "message": _("Invitation renvoyée à %(nb)s personne(s).",
+                "message": _("Invitation resent to %(nb)s person(s).",
                              nb=servis),
                 "next": {"type": "ir.actions.act_window_close"},
             },
@@ -3012,7 +3011,7 @@ class ResourceBooking(models.Model):
         """Open the cancellation dialog on these bookings."""
         return {
             "type": "ir.actions.act_window",
-            "name": _("Annuler le rendez-vous"),
+            "name": _("Cancel the appointment"),
             "res_model": "bf.appointment.cancel",
             "view_mode": "form",
             # 🔴 `views` et pas seulement `view_mode`. Le client web
@@ -3180,7 +3179,7 @@ class ResourceBooking(models.Model):
         rendered = (rendered or "").strip()
         if not rendered:
             return None
-        error = _sms_text.check(rendered)
+        error = _sms_text.check(rendered, self.env)
         if error:
             _logger.warning(
                 "bf_appointment: SMS non envoyable pour la réservation %d "
@@ -3596,9 +3595,9 @@ class ResourceBooking(models.Model):
         """
         if operator not in ("=", "!=", "in", "not in"):
             raise UserError(_(
-                "« État du lien » se filtre par égalité ou par appartenance "
-                "(est, n'est pas, fait partie de), pas par « %s ». C'est un "
-                "état calculé à l'heure qu'il est, pas un texte.", operator))
+                "\"Link status\" is filtered by equality or by membership "
+                "(is, is not, is in), not by \"%s\". It is a status "
+                "computed at the current time, not a text.", operator))
         cibles = set(value if isinstance(value, (list, tuple)) else [value])
         connues = cibles & set(self.ETATS_DU_LIEN)
         inconnues = {c for c in cibles - connues if c not in (False, None, "")}
@@ -3693,7 +3692,7 @@ class ResourceBooking(models.Model):
         })
         return {
             "type": "ir.actions.act_window",
-            "name": _("Lien de réservation"),
+            "name": _("Booking link"),
             "res_model": "bf.appointment.onetime.wizard",
             "res_id": assistant.id,
             "view_mode": "form",
@@ -3969,10 +3968,10 @@ class ResourceBooking(models.Model):
                 bf_force_consent_request=True)._bf_request_missing_consents()
             if not crees:
                 raise UserError(_(
-                    "Rien à demander pour « %s » : soit le consentement est "
-                    "déjà au dossier ou en attente, soit le demandeur n'a pas "
-                    "d'adresse courriel, soit le type n'a aucun modèle d'avis "
-                    "rattaché.", booking.display_name))
+                    "Nothing to ask for \"%s\": either the consent is "
+                    "already on file or pending, or the requester has no "
+                    "email address, or the type has no notice template "
+                    "attached.", booking.display_name))
         return True
 
     def _bf_consent_evidence_from_request(self):

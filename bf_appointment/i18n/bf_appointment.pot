@@ -1,127 +1,2855 @@
-# Translation of Blue Fox Appointment module.
-# Reconstruit depuis i18n/en_CA.po le 2026-08-22 : le .pot ne portait que
-# son en-tete, et polib.merge() rendait donc TOUTE entree obsolete a la
-# lecture — les traductions du module n'ont jamais ete chargees.
+# Translation template for Symbifox Appointment.
+# The module's source strings are written in English.
 msgid ""
 msgstr ""
-"Project-Id-Version: bf_appointment 18.0.2.48\n"
+"Project-Id-Version: bf_appointment 18.0.3.4.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-22 01:00+0000\n"
-"PO-Revision-Date: 2026-08-22 01:00+0000\n"
+"POT-Creation-Date: 2026-12-25 00:57+0000\n"
+"PO-Revision-Date: 2026-12-25 00:57+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: \n"
 
 #. module: bf_appointment
 #. odoo-python
-#: code:addons/bf_appointment/models/resource_booking.py:0
-msgid "Rendez-vous"
+#: code:addons/bf_appointment/models/privacy_appointment.py:0
+msgid ""
+"\n"
+"%s answer(s) came from questions with no PI category."
 msgstr ""
 
 #. module: bf_appointment
 #. odoo-python
-#: code:addons/bf_appointment/models/resource_booking.py:0
-msgid "Date : %s"
+#: code:addons/bf_appointment/models/privacy_appointment.py:0
+msgid ""
+"\n"
+"Also done: %s."
 msgstr ""
 
 #. module: bf_appointment
 #. odoo-python
-#: code:addons/bf_appointment/models/resource_booking.py:0
-msgid "Heure : %s"
-msgstr ""
-
-#. module: bf_appointment
-#. odoo-python
-#: code:addons/bf_appointment/models/resource_booking.py:0
-msgid "Participant : %s"
-msgstr ""
-
-#. module: bf_appointment
-#. odoo-python
-#: code:addons/bf_appointment/models/resource_booking.py:0
-msgid "Lieu : %s"
-msgstr ""
-
-#. module: bf_appointment
-#. odoo-python
-#: code:addons/bf_appointment/models/resource_booking.py:0
-msgid "Voir mon rendez-vous : %s"
-msgstr ""
-
-#. module: bf_appointment
-#. odoo-python
-#: code:addons/bf_appointment/models/resource_booking.py:0
-msgid "Modifier l'horaire : %s"
-msgstr ""
-
-#. module: bf_appointment
-#. odoo-python
-#: code:addons/bf_appointment/models/resource_booking.py:0
-msgid "Annuler : %s"
-msgstr ""
-
-#. module: bf_appointment
-#. odoo-python
-#: code:addons/bf_appointment/models/resource_booking.py:0
-msgid "rendez-vous.ics"
-msgstr ""
-
-#. module: bf_appointment
-#. odoo-python
-#: code:addons/bf_appointment/models/resource_booking.py:0
-msgid "RDV - %s"
-msgstr ""
-
-#. module: bf_appointment
-#. odoo-python
-#: code:addons/bf_appointment/models/resource_booking.py:0
-msgid "Durée : %s"
-msgstr ""
-
-#. module: bf_appointment
-#. odoo-python
-#: code:addons/bf_appointment/models/resource_booking.py:0
-msgid "Vidéoconférence : %s"
-msgstr ""
-
-#. module: bf_appointment
-#. odoo-python
-#: code:addons/bf_appointment/models/resource_booking.py:0
-msgid "Demandeur"
-msgstr ""
-
-#. module: bf_appointment
-#. odoo-python
-#: code:addons/bf_appointment/models/resource_booking.py:0
-msgid "Choisir un moment qui vous convient"
-msgstr ""
-
-#. module: bf_appointment
-#. odoo-python
-#: code:addons/bf_appointment/models/resource_booking.py:0
-msgid "Lien de réservation"
-msgstr ""
-
-#. module: bf_appointment
-#. odoo-python
-#: code:addons/bf_appointment/models/resource_booking.py:0
-msgid "aucune expiration"
-msgstr ""
-
-#. module: bf_appointment
-#. odoo-python
-#: code:addons/bf_appointment/models/resource_booking.py:0
-msgid "Déplacer ce rendez-vous"
+#: code:addons/bf_appointment/models/privacy_appointment.py:0
+msgid ""
+"\n"
+"Reason: %s"
 msgstr ""
 
 #. module: bf_appointment
 #. odoo-python
 #: code:addons/bf_appointment/models/resource_booking.py:0
 msgid ""
-"Choisissez un autre créneau. L'ancien se libère et vous recevez une "
-"confirmation de la nouvelle heure."
+"\"Link status\" is filtered by equality or by membership (is, is not, is "
+"in), not by \"%s\". It is a status computed at the current time, not a text."
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/resource_booking_type.py:0
+msgid "\"People per slot\" is at least 1."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_appointment_email_schedule__channel
+msgid ""
+"\"SMS\" requires a known number for the requester; failing that, email "
+"automatically takes over, so a reminder is never lost. \"Email + SMS\" sends"
+" both."
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
+msgid "#{'one email per line' if _en else 'un courriel par ligne'}"
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/privacy_appointment.py:0
+msgid "%(type)s — anonymized appointment no. %(id)s"
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/appointment_email_schedule.py:0
+msgid "%s (SMS)"
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/appointment_email_schedule.py:0
+msgid "%s (email + SMS)"
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/appointment_email_schedule.py:0
+msgid "%s day(s) after"
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/appointment_email_schedule.py:0
+msgid "%s day(s) before"
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/resource_booking.py:0
+msgid "%s has confirmed they will attend."
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/mail_compose_message.py:0
+#: code:addons/bf_appointment/models/res_partner.py:0
+msgid ""
+"%s has no email address. The link would be tied to them with no way to write"
+" to them."
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/resource_booking.py:0
+msgid "%s has said they will not attend."
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/appointment_email_schedule.py:0
+msgid "%sh after"
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/appointment_email_schedule.py:0
+msgid "%sh before"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_scheduling_calendar
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
+msgid ""
+"'s servers in Montreal (your voice never leaves our infrastructure). The "
+"transcript is then analyzed by AI to produce the meeting report, with no use"
+" of your data for training. Retention: 24 months after the end of the "
+"engagement."
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
+msgid ""
+"(≈ 1 envoi par mois : articles, mises à jour, événements). Désabonnement en "
+"un clic dans chaque envoi."
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_scheduling_calendar
+msgid ""
+".\n"
+"                                            <span class=\"text-muted d-block mt-1\">Laisser la case décochée n’annule pas la rencontre. Elle ne sera simplement pas enregistrée.</span>"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_scheduling_calendar
+msgid ""
+".\n"
+"                                            <span class=\"text-muted d-block mt-1\">Leaving this unticked does not cancel the meeting. It simply will not be recorded.</span>"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking__bf_ics_sequence
+msgid ".ics revision"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking_combination__min_required
+msgid ""
+"0 (the default) means every resource of the combination is required. A value"
+" K lower than the number of resources makes the combination available "
+"wherever any K of its resources are free at the same time."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_bf_appointment_onetime_wizard__expires_in_days
+msgid ""
+"0 = no expiry. A personal link left sitting in an inbox for months ends up "
+"being followed at the wrong moment."
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
+msgid "<option value=\"\">--</option>"
+msgstr ""
+
+#. module: bf_appointment
+#: model:mail.template,body_html:bf_appointment.mail_template_organizer_attendance
+msgid ""
+"<p style=\"margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;\">Attendance</p>\n"
+"<p style=\"font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;\">Hello <t t-out=\"object.user_id.name or ''\"/>,</p>\n"
+"<t t-if=\"object.bf_attendance_state == 'declined'\">\n"
+"    <p style=\"font-size:16px; line-height:26px; color:#374151; margin:0 0 20px 0;\"><strong><t t-out=\"object.partner_id.name or ''\"/></strong> has just said they will not attend. Do not head out for this appointment.</p>\n"
+"</t>\n"
+"<t t-else=\"\">\n"
+"    <p style=\"font-size:16px; line-height:26px; color:#374151; margin:0 0 20px 0;\">Nobody has confirmed their attendance at this appointment. That is not a refusal: most people do not reply. It is up to you to judge whether it is worth a call before you leave.</p>\n"
+"</t>\n"
+"<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"100%\" style=\"margin:16px 0 20px 0; border:1px solid #e5e7eb; border-radius:8px; border-collapse:separate;\"><tbody>\n"
+"    <tr><td style=\"padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; font-size:14px; color:#6B7280;\">Requester</td><td style=\"padding:12px 16px; border-bottom:1px solid #e5e7eb; font-size:14px;\"><t t-out=\"object.partner_id.name or ''\"/></td></tr>\n"
+"    <tr><td style=\"padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; font-size:14px; color:#6B7280;\">Date</td><td style=\"padding:12px 16px; border-bottom:1px solid #e5e7eb; font-size:14px;\"><t t-out=\"object.start_date_local or ''\"/> <t t-out=\"object.start_time_local or ''\"/></td></tr>\n"
+"    <tr t-if=\"object.location\"><td style=\"padding:12px 16px; background-color:#f9fafb; font-size:14px; color:#6B7280;\">Location</td><td style=\"padding:12px 16px; font-size:14px;\"><t t-out=\"object.location\"/></td></tr>\n"
+"</tbody></table>"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.res_partner_bf_booking_link
+msgid ""
+"<span class=\"o_stat_text\">Appointment</span>\n"
+"                        <span class=\"o_stat_text\">link</span>"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
+msgid "<span class=\"text-danger\">*</span>"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_type_form_button
+msgid "<span>Public page</span>"
+msgstr ""
+
+#. module: bf_appointment
+#: model:mail.template,body_html:bf_appointment.mail_template_guest_cancellation
+msgid ""
+"<t t-set=\"company\" t-value=\"(object.booking_id.type_id.company_id) or user.company_id\"/>\n"
+"<t t-set=\"brand_primary\" t-value=\"(company and company.report_brand_primary) or '#714B67'\"/>\n"
+"<t t-set=\"brand_dark\" t-value=\"(company and company.report_brand_dark) or '#212529'\"/>\n"
+"<p style=\"margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;\">Cancellation</p>\n"
+"<p style=\"font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;\"><t t-set=\"nom\" t-value=\"object.bf_salutation_name()\"/>Hello<t t-if=\"nom\"> <t t-out=\"nom\"/></t>,</p>\n"
+"        <p style=\"font-size:16px; line-height:26px; color:#374151; margin:0 0 8px 0;\">\n"
+"          The meeting <strong><t t-out=\"object.booking_id.bf_page_title()\"/></strong>, to which <strong><t t-out=\"object.booking_id.partner_id.name or ''\"/></strong> had invited you, has been cancelled.\n"
+"        </p>\n"
+"        <t t-set=\"was\" t-value=\"object.booking_id.get_cancelled_start_display()\"/>\n"
+"        <table t-if=\"was and was[0]\" role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"100%\" style=\"margin:16px 0 4px 0; border:1px solid #e5e7eb; border-radius:8px; border-collapse:separate;\"><tbody>\n"
+"         <tr><td style=\"padding:12px 16px; color:#6B7280; font-size:14px; width:38%;\">Scheduled date</td><td style=\"padding:12px 16px; font-size:14px; font-weight:600; color:#374151;\"><t t-out=\"was[0]\"/> <t t-out=\"was[1]\"/><t t-if=\"object.booking_id.get_timezone_label()\"><span style=\"font-weight:400; color:#6B7280;\"> (<t t-out=\"object.booking_id.get_timezone_label()\"/>)</span></t></td></tr>\n"
+"        </tbody></table>\n"
+"        <p style=\"font-size:13px; line-height:22px; color:#6B7280; margin:16px 0 0 0;\">\n"
+"          The attached file removes the meeting from your calendar.\n"
+"        </p>\n"
+"<p style=\"font-family:'Lexend','Segoe UI',Arial,sans-serif; font-size:12px; color:#6B7280; margin:24px 0 0 0;\">\n"
+"      Notice sent through <t t-out=\"company.name\"/>.\n"
+"     </p>"
+msgstr ""
+
+#. module: bf_appointment
+#: model:mail.template,body_html:bf_appointment.mail_template_guest_invitation
+msgid ""
+"<t t-set=\"company\" t-value=\"(object.booking_id.type_id.company_id) or user.company_id\"/>\n"
+"<t t-set=\"brand_primary\" t-value=\"(company and company.report_brand_primary) or '#714B67'\"/>\n"
+"<t t-set=\"brand_dark\" t-value=\"(company and company.report_brand_dark) or '#212529'\"/>\n"
+"<p style=\"margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;\">Invitation</p>\n"
+"<p style=\"font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;\"><t t-set=\"nom\" t-value=\"object.bf_salutation_name()\"/>Hello<t t-if=\"nom\"> <t t-out=\"nom\"/></t>,</p>\n"
+"        <p style=\"font-size:16px; line-height:26px; color:#374151; margin:0 0 8px 0;\">\n"
+"          <strong><t t-out=\"object.booking_id.partner_id.name or ''\"/></strong> invites you to a meeting:\n"
+"          <strong><t t-out=\"object.booking_id.bf_page_title()\"/></strong>.\n"
+"        </p>\n"
+"        <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"100%\" style=\"margin:16px 0 4px 0; border:1px solid #e5e7eb; border-radius:8px; border-collapse:separate;\"><tbody>\n"
+"         <tr><td style=\"padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px; width:38%;\">Date</td><td style=\"padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; font-size:14px; font-weight:600; color:#374151;\"><t t-out=\"object.booking_id.start_date_local\"/> <t t-out=\"object.booking_id.start_time_local\"/><t t-if=\"object.booking_id.get_timezone_label()\"><span style=\"font-weight:400; color:#6B7280;\"> (<t t-out=\"object.booking_id.get_timezone_label()\"/>)</span></t></td></tr>\n"
+"         <tr><td style=\"padding:12px 16px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px;\">Duration</td><td style=\"padding:12px 16px; border-bottom:1px solid #e5e7eb; font-size:14px; color:#374151;\"><t t-out=\"object.booking_id.get_duration_display()\"/></td></tr>\n"
+"         <t t-if=\"object.booking_id.videocall_location\"><tr><td style=\"padding:12px 16px; color:#6B7280; font-size:14px;\">Video</td><td style=\"padding:12px 16px; font-size:14px;\"><a t-att-href=\"object.booking_id.videocall_location\" t-attf-style=\"color:{{ brand_primary }}; text-decoration:none; font-weight:600;\">Join the meeting</a></td></tr></t>\n"
+"        </tbody></table>\n"
+"        <p style=\"font-size:13px; line-height:22px; color:#6B7280; margin:16px 0 0 0;\">\n"
+"          You are receiving this message because <t t-out=\"object.booking_id.partner_id.name or ''\"/> named you as an attendee and confirmed it. If you will not attend, reply to them directly.\n"
+"        </p>\n"
+"<p style=\"font-family:'Lexend','Segoe UI',Arial,sans-serif; font-size:12px; color:#6B7280; margin:24px 0 0 0;\">\n"
+"      Invitation sent through <t t-out=\"company.name\"/>.\n"
+"     </p>"
+msgstr ""
+
+#. module: bf_appointment
+#: model:mail.template,body_html:bf_appointment.mail_template_organizer_cancellation
+msgid ""
+"<t t-set=\"company\" t-value=\"(object.type_id.company_id) or user.company_id\"/>\n"
+"<t t-set=\"brand_primary\" t-value=\"(company and company.report_brand_primary) or '#714B67'\"/>\n"
+"<t t-set=\"brand_dark\" t-value=\"(company and company.report_brand_dark) or '#212529'\"/>\n"
+"<p style=\"margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;\">Cancellation</p>\n"
+"<p style=\"color:#374151; font-size:14px; line-height:22px; margin:0 0 12px 0;\">\n"
+"        The following appointment was cancelled by the client (or through the public cancellation link):\n"
+"    </p>\n"
+"    <table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"100%\" style=\"margin:12px 0; border:1px solid #e5e7eb; border-radius:8px; border-collapse:separate;\">\n"
+"        <tr><td style=\"padding:10px 14px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:13px; width:30%;\">Client</td>\n"
+"            <td style=\"padding:10px 14px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; font-size:13px; color:#374151;\"><t t-out=\"object.partner_id.name or ''\"/> (<t t-out=\"object.partner_id.email or ''\"/>)</td></tr>\n"
+"        <tr><td style=\"padding:10px 14px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:13px;\">Meeting</td>\n"
+"            <td style=\"padding:10px 14px; border-bottom:1px solid #e5e7eb; font-size:13px; color:#374151;\"><t t-out=\"object.bf_title()\"/></td></tr>\n"
+"        <t t-set=\"was\" t-value=\"object.get_cancelled_start_display()\"/>\n"
+"        <t t-if=\"was and was[0]\">\n"
+"            <tr><td style=\"padding:10px 14px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:13px;\">Scheduled date</td>\n"
+"                <td style=\"padding:10px 14px; border-bottom:1px solid #e5e7eb; font-size:13px; color:#374151;\"><t t-out=\"(was[0] + ' ' + was[1])\"/><t t-if=\"object.get_timezone_label()\"><span style=\"color:#6B7280;\"> (<t t-out=\"object.get_timezone_label()\"/>)</span></t></td></tr>\n"
+"        </t>\n"
+"        <tr><td style=\"padding:10px 14px; color:#6B7280; font-size:13px; border-bottom:1px solid #e5e7eb;\">Duration</td>\n"
+"            <td style=\"padding:10px 14px; font-size:13px; color:#374151; border-bottom:1px solid #e5e7eb;\"><t t-out=\"object.get_duration_display()\"/></td></tr>\n"
+"        <t t-if=\"object.cancellation_reason\">\n"
+"            <tr><td style=\"padding:10px 14px; color:#6B7280; font-size:13px; vertical-align:top;\">Reason</td>\n"
+"                <td style=\"padding:10px 14px; font-size:13px; color:#374151; white-space:pre-wrap;\"><t t-out=\"object.cancellation_reason\"/></td></tr>\n"
+"        </t>\n"
+"    </table>\n"
+"    <p style=\"color:#6B7280; font-size:12px; margin-top:16px;\">\n"
+"        The slot is free again in your calendar.\n"
+"    </p>\n"
+"<p style=\"font-size:12px; line-height:18px; color:#6B7280; margin:24px 0 0 0;\"><strong t-attf-style=\"color:{{ brand_dark }};\">Internal notification <t t-out=\"company.name\"/></strong></p>"
+msgstr ""
+
+#. module: bf_appointment
+#: model:mail.template,body_html:bf_appointment.mail_template_organizer_new_booking
+msgid ""
+"<t t-set=\"company\" t-value=\"(object.type_id.company_id) or user.company_id\"/>\n"
+"<t t-set=\"brand_primary\" t-value=\"(company and company.report_brand_primary) or '#714B67'\"/>\n"
+"<t t-set=\"brand_dark\" t-value=\"(company and company.report_brand_dark) or '#212529'\"/>\n"
+"<p style=\"margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;\">New booking</p>\n"
+"<p style=\"font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;\">Hello <t t-out=\"object.user_id.name or ''\"/>,</p>\n"
+"                        <p style=\"font-size:16px; line-height:26px; color:#374151; margin:0 0 20px 0;\">A new appointment has been booked by <strong><t t-out=\"object.partner_id.name or ''\"/></strong>.</p>\n"
+"                        <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"100%\" style=\"margin:16px 0 20px 0; border:1px solid #e5e7eb; border-radius:8px; border-collapse:separate;\"><tbody>\n"
+"                            <tr><td style=\"padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px; width:35%;\">Meeting</td><td style=\"padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; font-size:14px; font-weight:600; color:#374151;\"><t t-out=\"object.bf_title()\"/></td></tr>\n"
+"                            <tr><td style=\"padding:12px 16px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px;\">Client</td><td style=\"padding:12px 16px; border-bottom:1px solid #e5e7eb; font-size:14px; color:#374151;\"><t t-out=\"object.partner_id.name or ''\"/> (<t t-out=\"object.partner_id.email or ''\"/>)</td></tr>\n"
+"                            <t t-if=\"object.partner_id.phone\"><tr><td style=\"padding:12px 16px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px;\">Phone</td><td style=\"padding:12px 16px; border-bottom:1px solid #e5e7eb; font-size:14px; color:#374151;\"><t t-out=\"object.partner_id.phone or ''\"/></td></tr></t>\n"
+"                            <tr><td style=\"padding:12px 16px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px;\">Date</td><td style=\"padding:12px 16px; border-bottom:1px solid #e5e7eb; font-size:14px; font-weight:600; color:#374151;\"><t t-out=\"object.start_date_local\"/></td></tr>\n"
+"                            <tr><td style=\"padding:12px 16px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px;\">Time</td><td style=\"padding:12px 16px; border-bottom:1px solid #e5e7eb; font-size:14px; font-weight:600; color:#374151;\"><t t-out=\"object.start_time_local\"/><t t-if=\"object.get_timezone_label()\"><span style=\"font-weight:400; color:#6B7280;\"> (<t t-out=\"object.get_timezone_label()\"/>)</span></t></td></tr>\n"
+"                            <tr><td style=\"padding:12px 16px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px;\">Duration</td><td style=\"padding:12px 16px; border-bottom:1px solid #e5e7eb; font-size:14px; color:#374151;\"><t t-out=\"object.get_duration_display()\"/></td></tr>\n"
+"                            <t t-if=\"object.videocall_location\"><tr><td style=\"padding:12px 16px; color:#6B7280; font-size:14px;\">Video</td><td style=\"padding:12px 16px; font-size:14px;\"><a t-att-href=\"object.videocall_location\" t-attf-style=\"color:{{ brand_primary }}; text-decoration:none; font-weight:600;\">Join the meeting</a></td></tr></t>\n"
+"                        </tbody></table>\n"
+"                        <t t-if=\"object.intake_answer_ids\">\n"
+"                        <p t-attf-style=\"font-size:14px; color:{{ brand_dark }}; font-weight:600; margin:24px 0 8px 0;\">Form answers</p>\n"
+"                        <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"100%\" style=\"margin:0 0 20px 0; border:1px solid #e5e7eb; border-radius:8px; border-collapse:separate;\"><tbody>\n"
+"                            <t t-foreach=\"object.intake_answer_ids\" t-as=\"ans\">\n"
+"                                <tr><td style=\"padding:10px 16px; color:#6B7280; font-size:13px; width:35%; border-bottom:1px solid #e5e7eb;\"><t t-out=\"ans.field_name or ''\"/></td><td style=\"padding:10px 16px; color:#374151; font-size:13px; border-bottom:1px solid #e5e7eb;\"><t t-out=\"ans.value or ''\"/></td></tr>\n"
+"                            </t>\n"
+"                        </tbody></table>\n"
+"                        </t>\n"
+"                        <p style=\"text-align:center; margin:24px 0 16px 0;\">\n"
+"                            <a t-attf-href=\"{{ object.get_base_url() }}/odoo/all-bookings/{{ object.id }}\" t-attf-style=\"background-color:{{ brand_primary }}; color:#ffffff; padding:12px 32px; text-decoration:none; border-radius:6px; font-weight:600; font-size:14px; display:inline-block;\">Open in Odoo</a>\n"
+"                        </p>\n"
+"<p style=\"font-size:12px; line-height:18px; color:#6B7280; margin:24px 0 0 0;\"><strong t-attf-style=\"color:{{ brand_dark }};\">Internal notification <t t-out=\"company.name\"/></strong></p>"
+msgstr ""
+
+#. module: bf_appointment
+#: model:mail.template,body_html:bf_appointment.mail_template_reminder_1h
+msgid ""
+"<t t-set=\"company\" t-value=\"(object.type_id.company_id) or user.company_id\"/>\n"
+"<t t-set=\"brand_primary\" t-value=\"(company and company.report_brand_primary) or '#714B67'\"/>\n"
+"<t t-set=\"brand_dark\" t-value=\"(company and company.report_brand_dark) or '#212529'\"/>\n"
+"<p style=\"margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;\">Reminder</p>\n"
+"<p style=\"font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;\">Hello <t t-out=\"object.partner_id.name or ''\">Customer</t>,</p>\n"
+"                        <p style=\"font-size:16px; line-height:26px; color:#374151; margin:0 0 20px 0;\">Your appointment starts <strong>in 1 hour</strong>.</p>\n"
+"                        <t t-if=\"object.videocall_location\">\n"
+"                            <p style=\"text-align:center; margin:20px 0;\">\n"
+"                                <a t-att-href=\"object.videocall_location\" t-attf-style=\"background-color:{{ brand_primary }}; color:#ffffff; padding:14px 40px; text-decoration:none; border-radius:6px; font-weight:600; font-size:16px; display:inline-block;\">Join the video call</a>\n"
+"                            </p>\n"
+"                        </t>\n"
+"                        <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"100%\" style=\"margin:16px 0 20px 0; border:1px solid #e5e7eb; border-radius:8px; border-collapse:separate;\"><tbody>\n"
+"                            <tr><td style=\"padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px; width:35%;\">Time</td><td style=\"padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; font-size:14px; font-weight:600; color:#374151;\"><t t-out=\"object.start_time_local\"/><t t-if=\"object.get_timezone_label()\"><span style=\"font-weight:400; color:#6B7280;\"> (<t t-out=\"object.get_timezone_label()\"/>)</span></t></td></tr>\n"
+"                            <tr><td style=\"padding:12px 16px; color:#6B7280; font-size:14px;\">Meeting</td><td style=\"padding:12px 16px; font-size:14px; font-weight:600; color:#374151;\"><t t-out=\"object.bf_title()\"/></td></tr>\n"
+"                        </tbody></table>\n"
+"                        <t t-out=\"object.bf_extra_cta_html()\"/>"
+msgstr ""
+
+#. module: bf_appointment
+#: model:mail.template,body_html:bf_appointment.mail_template_reminder_2h
+msgid ""
+"<t t-set=\"company\" t-value=\"(object.type_id.company_id) or user.company_id\"/>\n"
+"<t t-set=\"brand_primary\" t-value=\"(company and company.report_brand_primary) or '#714B67'\"/>\n"
+"<t t-set=\"brand_dark\" t-value=\"(company and company.report_brand_dark) or '#212529'\"/>\n"
+"<p style=\"margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;\">Reminder</p>\n"
+"<p style=\"font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;\">Hello <t t-out=\"object.partner_id.name or ''\">Customer</t>,</p>\n"
+"                        <p style=\"font-size:16px; line-height:26px; color:#374151; margin:0 0 20px 0;\">Your appointment starts <strong>in 2 hours</strong>.</p>\n"
+"                        <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"100%\" style=\"margin:16px 0 20px 0; border:1px solid #e5e7eb; border-radius:8px; border-collapse:separate;\"><tbody>\n"
+"                            <tr><td style=\"padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px; width:35%;\">Time</td><td style=\"padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; font-size:14px; font-weight:600; color:#374151;\"><t t-out=\"object.start_time_local\"/><t t-if=\"object.get_timezone_label()\"><span style=\"font-weight:400; color:#6B7280;\"> (<t t-out=\"object.get_timezone_label()\"/>)</span></t></td></tr>\n"
+"                            <t t-if=\"object.videocall_location\"><tr><td style=\"padding:12px 16px; color:#6B7280; font-size:14px;\">Video</td><td style=\"padding:12px 16px; font-size:14px;\"><a t-att-href=\"object.videocall_location\" t-attf-style=\"color:{{ brand_primary }}; text-decoration:none; font-weight:600;\">Join the meeting</a></td></tr></t>\n"
+"                        </tbody></table>\n"
+"                        <t t-out=\"object.bf_extra_cta_html()\"/>\n"
+"                        <t t-if=\"object.access_token\"><p style=\"text-align:center; margin:24px 0 16px 0;\"><a t-attf-href=\"{{ object.get_base_url() }}/appointment/b/{{ object.id }}/{{ object.access_token }}\" style=\"background-color:#dc3545; color:#ffffff; padding:12px 32px; text-decoration:none; border-radius:6px; font-weight:600; font-size:14px; display:inline-block;\">Cancel my appointment</a></p></t>"
+msgstr ""
+
+#. module: bf_appointment
+#: model:mail.template,body_html:bf_appointment.mail_template_organizer_reschedule
+msgid ""
+"<t t-set=\"company\" t-value=\"(object.type_id.company_id) or user.company_id\"/>\n"
+"<t t-set=\"brand_primary\" t-value=\"(company and company.report_brand_primary) or '#714B67'\"/>\n"
+"<t t-set=\"brand_dark\" t-value=\"(company and company.report_brand_dark) or '#212529'\"/>\n"
+"<p style=\"margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;\">Rescheduled</p>\n"
+"<p style=\"color:#374151; font-size:14px; line-height:22px; margin:0 0 12px 0;\">\n"
+"        The following appointment was rescheduled by the client, from their personal link:\n"
+"    </p>\n"
+"    <table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"100%\" style=\"margin:12px 0; border:1px solid #e5e7eb; border-radius:8px; border-collapse:separate;\">\n"
+"        <tr><td style=\"padding:10px 14px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:13px; width:30%;\">Client</td>\n"
+"            <td style=\"padding:10px 14px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; font-size:13px; color:#374151;\"><t t-out=\"object.partner_id.name or ''\"/> (<t t-out=\"object.partner_id.email or ''\"/>)</td></tr>\n"
+"        <tr><td style=\"padding:10px 14px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:13px;\">Meeting</td>\n"
+"            <td style=\"padding:10px 14px; border-bottom:1px solid #e5e7eb; font-size:13px; color:#374151;\"><t t-out=\"object.bf_title()\"/></td></tr>\n"
+"        <t t-set=\"was\" t-value=\"object.bf_previous_start_display()\"/>\n"
+"        <t t-if=\"was and was[0]\">\n"
+"            <tr><td style=\"padding:10px 14px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:13px;\">Scheduled date</td>\n"
+"                <td style=\"padding:10px 14px; border-bottom:1px solid #e5e7eb; font-size:13px; color:#374151;\"><t t-out=\"(was[0] + ' ' + was[1])\"/><t t-if=\"object.get_timezone_label()\"><span style=\"color:#6B7280;\"> (<t t-out=\"object.get_timezone_label()\"/>)</span></t></td></tr>\n"
+"        </t>\n"
+"        <tr><td style=\"padding:10px 14px; color:#6B7280; font-size:13px; border-bottom:1px solid #e5e7eb;\">Duration</td>\n"
+"            <td style=\"padding:10px 14px; font-size:13px; color:#374151; border-bottom:1px solid #e5e7eb;\"><t t-out=\"object.get_duration_display()\"/></td></tr>\n"
+"        <t t-if=\"object.cancellation_reason\">\n"
+"            <tr><td style=\"padding:10px 14px; color:#6B7280; font-size:13px; vertical-align:top;\">Reason</td>\n"
+"                <td style=\"padding:10px 14px; font-size:13px; color:#374151; white-space:pre-wrap;\"><t t-out=\"object.cancellation_reason\"/></td></tr>\n"
+"        </t>\n"
+"    </table>\n"
+"    <p style=\"color:#6B7280; font-size:12px; margin-top:16px;\">\n"
+"        The slot is free again in your calendar.\n"
+"    </p>\n"
+"<p style=\"font-size:12px; line-height:18px; color:#6B7280; margin:24px 0 0 0;\"><strong t-attf-style=\"color:{{ brand_dark }};\">Internal notification <t t-out=\"company.name\"/></strong></p>"
+msgstr ""
+
+#. module: bf_appointment
+#: model:mail.template,body_html:bf_appointment.mail_template_guest_confirmation_request
+msgid ""
+"<t t-set=\"company\" t-value=\"(object.type_id.company_id) or user.company_id\"/>\n"
+"<t t-set=\"brand_primary\" t-value=\"(company and company.report_brand_primary) or '#714B67'\"/>\n"
+"<t t-set=\"brand_dark\" t-value=\"(company and company.report_brand_dark) or '#212529'\"/>\n"
+"<p style=\"margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;\">Your guests</p>\n"
+"<p style=\"font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;\">Hello <t t-out=\"object.partner_id.name or ''\"/>,</p>\n"
+"        <p style=\"font-size:16px; line-height:26px; color:#374151; margin:0 0 8px 0;\">\n"
+"          Your appointment is confirmed. You also asked to invite other people: <strong>nothing has been sent to them yet</strong>.\n"
+"        </p>\n"
+"        <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"100%\" style=\"margin:16px 0 4px 0; border:1px solid #e5e7eb; border-radius:8px; border-collapse:separate;\"><tbody>\n"
+"         <t t-foreach=\"object.guest_ids.filtered(lambda g: g.state == 'pending')\" t-as=\"g\">\n"
+"          <tr><td style=\"padding:10px 16px; border-bottom:1px solid #e5e7eb; font-size:14px; color:#374151;\"><t t-out=\"g.email\"/></td></tr>\n"
+"         </t>\n"
+"        </tbody></table>\n"
+"        <p style=\"font-size:15px; line-height:24px; color:#374151; margin:18px 0 8px 0;\">\n"
+"          Do you confirm that these people should receive the invitation?\n"
+"        </p>\n"
+"        <p style=\"text-align:center; margin:20px 0 8px 0;\">\n"
+"         <a t-attf-href=\"{{ object.get_base_url() }}/appointment/b/{{ object.id }}/{{ object.access_token }}/guests/confirm?key={{ object.bf_guest_key() }}\" t-attf-style=\"background-color:{{ brand_primary }}; color:#ffffff; padding:14px 34px; text-decoration:none; border-radius:6px; font-weight:600; font-size:15px; display:inline-block;\">Yes, invite them</a>\n"
+"        </p>\n"
+"        <p style=\"text-align:center; margin:0 0 4px 0;\">\n"
+"         <a t-attf-href=\"{{ object.get_base_url() }}/appointment/b/{{ object.id }}/{{ object.access_token }}/guests/decline?key={{ object.bf_guest_key() }}\" style=\"color:#6B7280; font-size:13px;\">No, do not contact them</a>\n"
+"        </p>\n"
+"        <p style=\"font-size:12px; line-height:20px; color:#9CA3AF; margin:16px 0 0 0;\">\n"
+"          These links open a page that will ask you to confirm again: nothing goes out on a single click.\n"
+"        </p>"
+msgstr ""
+
+#. module: bf_appointment
+#: model:mail.template,body_html:bf_appointment.mail_template_appointment_reminder
+msgid ""
+"<t t-set=\"company\" t-value=\"(object.type_id.company_id) or user.company_id\"/>\n"
+"<t t-set=\"brand_primary\" t-value=\"(company and company.report_brand_primary) or '#714B67'\"/>\n"
+"<t t-set=\"brand_dark\" t-value=\"(company and company.report_brand_dark) or '#212529'\"/>\n"
+"<p>This template is replaced by the scheduled reminders. See Appointments &gt; Configuration &gt; Email templates.</p>"
+msgstr ""
+
+#. module: bf_appointment
+#: model:mail.template,body_html:bf_appointment.mail_template_appointment_confirmation
+msgid ""
+"<t t-set=\"company\" t-value=\"(object.type_id.company_id) or user.company_id\"/>\n"
+"<t t-set=\"contact\" t-value=\"company.bf_appointment_contact()\"/>\n"
+"<t t-set=\"brand_primary\" t-value=\"(company and company.report_brand_primary) or '#714B67'\"/>\n"
+"<t t-set=\"brand_dark\" t-value=\"(company and company.report_brand_dark) or '#212529'\"/>\n"
+"<p style=\"margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;\">Appointment</p>\n"
+"<p style=\"font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;\">\n"
+"                                                    Hello <t t-out=\"object.partner_id.name or ''\">Customer</t>,\n"
+"                                                </p>\n"
+"                                                <p style=\"font-size:16px; line-height:26px; color:#374151; margin:0 0 20px 0;\">\n"
+"                                                    Your appointment has been confirmed.\n"
+"                                                </p>\n"
+"                                                <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"100%\" style=\"margin:16px 0 20px 0; border:1px solid #e5e7eb; border-radius:8px; border-collapse:separate;\">\n"
+"                                                    <tbody>\n"
+"                                                        <tr>\n"
+"                                                            <td style=\"padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px; width:35%;\">Meeting</td>\n"
+"                                                            <td style=\"padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; font-size:14px; font-weight:600; color:#374151;\"><t t-out=\"object.bf_title()\">Consultation</t></td>\n"
+"                                                        </tr>\n"
+"                                                        <tr>\n"
+"                                                            <td style=\"padding:12px 16px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px;\">Date</td>\n"
+"                                                            <td style=\"padding:12px 16px; border-bottom:1px solid #e5e7eb; font-size:14px; font-weight:600; color:#374151;\"><t t-out=\"object.start_date_local\"/></td>\n"
+"                                                        </tr>\n"
+"                                                        <tr>\n"
+"                                                            <td style=\"padding:12px 16px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px;\">Time</td>\n"
+"                                                            <td style=\"padding:12px 16px; border-bottom:1px solid #e5e7eb; font-size:14px; font-weight:600; color:#374151;\"><t t-out=\"object.start_time_local\"/><t t-if=\"object.get_timezone_label()\"><span style=\"font-weight:400; color:#6B7280;\"> (<t t-out=\"object.get_timezone_label()\"/>)</span></t></td>\n"
+"                                                        </tr>\n"
+"                                                        <t t-if=\"object.videocall_location\">\n"
+"                                                            <tr>\n"
+"                                                                <td style=\"padding:12px 16px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px;\">Video call</td>\n"
+"                                                                <td style=\"padding:12px 16px; border-bottom:1px solid #e5e7eb; font-size:14px;\">\n"
+"                                                                    <a t-att-href=\"object.videocall_location\" t-attf-style=\"color:{{ brand_primary }}; text-decoration:none; font-weight:600;\">Join the meeting</a>\n"
+"                                                                </td>\n"
+"                                                            </tr>\n"
+"                                                        </t>\n"
+"                                                        <t t-if=\"object.location\">\n"
+"                                                            <tr>\n"
+"                                                                <td style=\"padding:12px 16px; color:#6B7280; font-size:14px;\">Location</td>\n"
+"                                                                <td style=\"padding:12px 16px; font-size:14px; color:#374151;\"><t t-out=\"object.location or ''\">Office</t></td>\n"
+"                                                            </tr>\n"
+"                                                        </t>\n"
+"                                                    </tbody>\n"
+"                                                </table>\n"
+"                                                <t t-out=\"object.bf_extra_cta_html()\"/>\n"
+"                                                <t t-if=\"object.access_token\">\n"
+"                                                <p style=\"text-align:center; margin:24px 0 16px 0;\">\n"
+"                                                    <a t-attf-href=\"{{ object.get_base_url() }}/appointment/b/{{ object.id }}/{{ object.access_token }}\" t-attf-style=\"background-color:{{ brand_primary }}; color:#ffffff; padding:12px 32px; text-decoration:none; border-radius:6px; font-weight:600; font-size:14px; display:inline-block;\">\n"
+"                                                        View my appointment\n"
+"                                                    </a>\n"
+"                                                </p>\n"
+"                                                </t>\n"
+"                                                <p t-if=\"contact['email'] and contact['phone_display']\" style=\"font-size:13px; line-height:20px; color:#6B7280; margin:16px 0 0 0;\">\n"
+"                                                    If you have any questions, contact us at\n"
+"                                                    <a t-attf-href=\"mailto:{{ contact['email'] }}\" t-attf-style=\"color:{{ brand_primary }}; text-decoration:none;\"><t t-out=\"contact['email']\"/></a>\n"
+"                                                    or call\n"
+"                                                    <a t-attf-href=\"tel:{{ contact['phone'] }}\" t-attf-style=\"color:{{ brand_primary }}; text-decoration:none;\"><t t-out=\"contact['phone_display']\"/></a>.\n"
+"                                                </p>"
+msgstr ""
+
+#. module: bf_appointment
+#: model:mail.template,body_html:bf_appointment.mail_template_appointment_cancellation
+msgid ""
+"<t t-set=\"company\" t-value=\"(object.type_id.company_id) or user.company_id\"/>\n"
+"<t t-set=\"contact\" t-value=\"company.bf_appointment_contact()\"/>\n"
+"<t t-set=\"brand_primary\" t-value=\"(company and company.report_brand_primary) or '#714B67'\"/>\n"
+"<t t-set=\"brand_dark\" t-value=\"(company and company.report_brand_dark) or '#212529'\"/>\n"
+"<p style=\"margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;\">Cancellation</p>\n"
+"<p style=\"font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;\">\n"
+"                        Hello <t t-out=\"object.partner_id.name or ''\">Customer</t>,\n"
+"                    </p>\n"
+"                    <p style=\"font-size:16px; line-height:26px; color:#374151; margin:0 0 20px 0;\">\n"
+"                        Your appointment has been cancelled.\n"
+"                    </p>\n"
+"                    <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"100%\" style=\"margin:16px 0 20px 0; border:1px solid #e5e7eb; border-radius:8px; border-collapse:separate;\">\n"
+"                        <tbody>\n"
+"                            <tr>\n"
+"                                <td style=\"padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px; width:35%;\">Meeting</td>\n"
+"                                <td style=\"padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; font-size:14px; font-weight:600; color:#374151;\"><t t-out=\"object.bf_title()\"/></td>\n"
+"                            </tr>\n"
+"                            <t t-set=\"was\" t-value=\"object.get_cancelled_start_display()\"/>\n"
+"                            <t t-if=\"was and was[0]\">\n"
+"                                <tr>\n"
+"                                    <td style=\"padding:12px 16px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px;\">Scheduled date</td>\n"
+"                                    <td style=\"padding:12px 16px; border-bottom:1px solid #e5e7eb; font-size:14px; font-weight:600; color:#374151;\"><t t-out=\"was[0]\"/></td>\n"
+"                                </tr>\n"
+"                                <tr>\n"
+"                                    <td style=\"padding:12px 16px; color:#6B7280; font-size:14px; border-bottom:1px solid #e5e7eb;\">Scheduled time</td>\n"
+"                                    <td style=\"padding:12px 16px; font-size:14px; font-weight:600; color:#374151; border-bottom:1px solid #e5e7eb;\"><t t-out=\"was[1]\"/><t t-if=\"object.get_timezone_label()\"><span style=\"font-weight:400; color:#6B7280;\"> (<t t-out=\"object.get_timezone_label()\"/>)</span></t></td>\n"
+"                                </tr>\n"
+"                            </t>\n"
+"                            <t t-if=\"object.cancellation_reason\">\n"
+"                                <tr>\n"
+"                                    <td style=\"padding:12px 16px; color:#6B7280; font-size:14px; vertical-align:top;\">Reason</td>\n"
+"                                    <td style=\"padding:12px 16px; font-size:14px; color:#374151; white-space:pre-wrap;\"><t t-out=\"object.cancellation_reason\"/></td>\n"
+"                                </tr>\n"
+"                            </t>\n"
+"                        </tbody>\n"
+"                    </table>\n"
+"                    <p style=\"text-align:center; margin:24px 0 16px 0;\">\n"
+"                        <a t-attf-href=\"{{ object.get_base_url() }}/appointment\" t-attf-style=\"background-color:{{ brand_primary }}; color:#ffffff; padding:12px 32px; text-decoration:none; border-radius:6px; font-weight:600; font-size:14px; display:inline-block;\">\n"
+"                            Book a new appointment\n"
+"                        </a>\n"
+"                    </p>\n"
+"                    <p t-if=\"contact['email'] and contact['phone_display']\" style=\"font-size:13px; line-height:20px; color:#6B7280; margin:16px 0 0 0;\">\n"
+"                        If you have any questions, contact us at\n"
+"                        <a t-attf-href=\"mailto:{{ contact['email'] }}\" t-attf-style=\"color:{{ brand_primary }}; text-decoration:none;\"><t t-out=\"contact['email']\"/></a>\n"
+"                        or call\n"
+"                        <a t-attf-href=\"tel:{{ contact['phone'] }}\" t-attf-style=\"color:{{ brand_primary }}; text-decoration:none;\"><t t-out=\"contact['phone_display']\"/></a>.\n"
+"                    </p>"
+msgstr ""
+
+#. module: bf_appointment
+#: model:mail.template,body_html:bf_appointment.mail_template_followup_2h
+msgid ""
+"<t t-set=\"company\" t-value=\"(object.type_id.company_id) or user.company_id\"/>\n"
+"<t t-set=\"contact\" t-value=\"company.bf_appointment_contact()\"/>\n"
+"<t t-set=\"brand_primary\" t-value=\"(company and company.report_brand_primary) or '#714B67'\"/>\n"
+"<t t-set=\"brand_dark\" t-value=\"(company and company.report_brand_dark) or '#212529'\"/>\n"
+"<p style=\"margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;\">Follow-up</p>\n"
+"<p style=\"font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;\">Hello <t t-out=\"object.partner_id.name or ''\">Customer</t>,</p>\n"
+"                        <p style=\"font-size:16px; line-height:26px; color:#374151; margin:0 0 20px 0;\">\n"
+"                            Following your appointment <strong><t t-out=\"object.bf_title()\"/></strong>, thank you for your trust.\n"
+"                        </p>\n"
+"                        <p style=\"font-size:16px; line-height:26px; color:#374151; margin:0 0 20px 0;\">\n"
+"                            If next steps were agreed on, we will send you the details shortly. You can also book a new appointment at any time.\n"
+"                        </p>\n"
+"                        <p style=\"text-align:center; margin:24px 0 16px 0;\">\n"
+"                            <a t-attf-href=\"{{ object.get_base_url() }}/appointment\" t-attf-style=\"background-color:{{ brand_primary }}; color:#ffffff; padding:12px 32px; text-decoration:none; border-radius:6px; font-weight:600; font-size:14px; display:inline-block;\">Book another appointment</a>\n"
+"                        </p>\n"
+"                        <p t-if=\"contact['email'] and contact['phone_display']\" style=\"font-size:13px; line-height:20px; color:#6B7280; margin:16px 0 0 0;\">Any questions: <a t-attf-href=\"mailto:{{ contact['email'] }}\" t-attf-style=\"color:{{ brand_primary }}; text-decoration:none;\"><t t-out=\"contact['email']\"/></a> | <a t-attf-href=\"tel:{{ contact['phone'] }}\" t-attf-style=\"color:{{ brand_primary }}; text-decoration:none;\"><t t-out=\"contact['phone_display']\"/></a></p>"
+msgstr ""
+
+#. module: bf_appointment
+#: model:mail.template,body_html:bf_appointment.mail_template_followup_1h
+msgid ""
+"<t t-set=\"company\" t-value=\"(object.type_id.company_id) or user.company_id\"/>\n"
+"<t t-set=\"contact\" t-value=\"company.bf_appointment_contact()\"/>\n"
+"<t t-set=\"brand_primary\" t-value=\"(company and company.report_brand_primary) or '#714B67'\"/>\n"
+"<t t-set=\"brand_dark\" t-value=\"(company and company.report_brand_dark) or '#212529'\"/>\n"
+"<p style=\"margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;\">Follow-up</p>\n"
+"<p style=\"font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;\">Hello <t t-out=\"object.partner_id.name or ''\">Customer</t>,</p>\n"
+"                        <p style=\"font-size:16px; line-height:26px; color:#374151; margin:0 0 20px 0;\">\n"
+"                            We hope your appointment went well. Feel free to share your comments or questions with us.\n"
+"                        </p>\n"
+"                        <p style=\"text-align:center; margin:24px 0 16px 0;\">\n"
+"                            <a t-attf-href=\"{{ object.get_base_url() }}/appointment\" t-attf-style=\"background-color:{{ brand_primary }}; color:#ffffff; padding:12px 32px; text-decoration:none; border-radius:6px; font-weight:600; font-size:14px; display:inline-block;\">Book another appointment</a>\n"
+"                        </p>\n"
+"                        <p t-if=\"contact['email'] and contact['phone_display']\" style=\"font-size:13px; line-height:20px; color:#6B7280; margin:16px 0 0 0;\">Any questions: <a t-attf-href=\"mailto:{{ contact['email'] }}\" t-attf-style=\"color:{{ brand_primary }}; text-decoration:none;\"><t t-out=\"contact['email']\"/></a> | <a t-attf-href=\"tel:{{ contact['phone'] }}\" t-attf-style=\"color:{{ brand_primary }}; text-decoration:none;\"><t t-out=\"contact['phone_display']\"/></a></p>"
+msgstr ""
+
+#. module: bf_appointment
+#: model:mail.template,body_html:bf_appointment.mail_template_reminder_2d
+msgid ""
+"<t t-set=\"company\" t-value=\"(object.type_id.company_id) or user.company_id\"/>\n"
+"<t t-set=\"contact\" t-value=\"company.bf_appointment_contact()\"/>\n"
+"<t t-set=\"brand_primary\" t-value=\"(company and company.report_brand_primary) or '#714B67'\"/>\n"
+"<t t-set=\"brand_dark\" t-value=\"(company and company.report_brand_dark) or '#212529'\"/>\n"
+"<p style=\"margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;\">Reminder</p>\n"
+"<p style=\"font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;\">Hello <t t-out=\"object.partner_id.name or ''\">Customer</t>,</p>\n"
+"                                                <p style=\"font-size:16px; line-height:26px; color:#374151; margin:0 0 20px 0;\">\n"
+"                                                    This is a reminder of your appointment <strong>in 2 days</strong>.\n"
+"                                                </p>\n"
+"                                                <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"100%\" style=\"margin:16px 0 20px 0; border:1px solid #e5e7eb; border-radius:8px; border-collapse:separate;\">\n"
+"                                                    <tbody>\n"
+"                                                        <tr><td style=\"padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px; width:35%;\">Meeting</td><td style=\"padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; font-size:14px; font-weight:600; color:#374151;\"><t t-out=\"object.bf_title()\"/></td></tr>\n"
+"                                                        <tr><td style=\"padding:12px 16px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px;\">Date</td><td style=\"padding:12px 16px; border-bottom:1px solid #e5e7eb; font-size:14px; font-weight:600; color:#374151;\"><t t-out=\"object.start_date_local\"/></td></tr>\n"
+"                                                        <tr><td style=\"padding:12px 16px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px;\">Time</td><td style=\"padding:12px 16px; border-bottom:1px solid #e5e7eb; font-size:14px; font-weight:600; color:#374151;\"><t t-out=\"object.start_time_local\"/><t t-if=\"object.get_timezone_label()\"><span style=\"font-weight:400; color:#6B7280;\"> (<t t-out=\"object.get_timezone_label()\"/>)</span></t></td></tr>\n"
+"                                                        <t t-if=\"object.videocall_location\"><tr><td style=\"padding:12px 16px; color:#6B7280; font-size:14px;\">Video</td><td style=\"padding:12px 16px; font-size:14px;\"><a t-att-href=\"object.videocall_location\" t-attf-style=\"color:{{ brand_primary }}; text-decoration:none; font-weight:600;\">Join</a></td></tr></t>\n"
+"                                                    </tbody>\n"
+"                                                </table>\n"
+"                                                <t t-out=\"object.bf_extra_cta_html()\"/><t t-out=\"object.bf_attendance_cta_html()\"/>\n"
+"                                                <t t-if=\"object.access_token\">\n"
+"                                                <p style=\"text-align:center; margin:24px 0 16px 0;\">\n"
+"                                                    <a t-attf-href=\"{{ object.get_base_url() }}/appointment/b/{{ object.id }}/{{ object.access_token }}\" style=\"background-color:#dc3545; color:#ffffff; padding:12px 32px; text-decoration:none; border-radius:6px; font-weight:600; font-size:14px; display:inline-block;\">Cancel my appointment</a>\n"
+"                                                </p>\n"
+"                                                </t>\n"
+"                                                <p t-if=\"contact['email'] and contact['phone_display']\" style=\"font-size:13px; line-height:20px; color:#6B7280; margin:16px 0 0 0;\">Any questions: <a t-attf-href=\"mailto:{{ contact['email'] }}\" t-attf-style=\"color:{{ brand_primary }}; text-decoration:none;\"><t t-out=\"contact['email']\"/></a> | <a t-attf-href=\"tel:{{ contact['phone'] }}\" t-attf-style=\"color:{{ brand_primary }}; text-decoration:none;\"><t t-out=\"contact['phone_display']\"/></a></p>"
+msgstr ""
+
+#. module: bf_appointment
+#: model:mail.template,body_html:bf_appointment.mail_template_reminder_1d
+msgid ""
+"<t t-set=\"company\" t-value=\"(object.type_id.company_id) or user.company_id\"/>\n"
+"<t t-set=\"contact\" t-value=\"company.bf_appointment_contact()\"/>\n"
+"<t t-set=\"brand_primary\" t-value=\"(company and company.report_brand_primary) or '#714B67'\"/>\n"
+"<t t-set=\"brand_dark\" t-value=\"(company and company.report_brand_dark) or '#212529'\"/>\n"
+"<p style=\"margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;\">Reminder</p>\n"
+"<p style=\"font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;\">Hello <t t-out=\"object.partner_id.name or ''\">Customer</t>,</p>\n"
+"                        <p style=\"font-size:16px; line-height:26px; color:#374151; margin:0 0 20px 0;\">Your appointment is <strong>tomorrow</strong>.</p>\n"
+"                        <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"100%\" style=\"margin:16px 0 20px 0; border:1px solid #e5e7eb; border-radius:8px; border-collapse:separate;\"><tbody>\n"
+"                            <tr><td style=\"padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px; width:35%;\">Meeting</td><td style=\"padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; font-size:14px; font-weight:600; color:#374151;\"><t t-out=\"object.bf_title()\"/></td></tr>\n"
+"                            <tr><td style=\"padding:12px 16px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px;\">Date</td><td style=\"padding:12px 16px; border-bottom:1px solid #e5e7eb; font-size:14px; font-weight:600; color:#374151;\"><t t-out=\"object.start_date_local\"/></td></tr>\n"
+"                            <tr><td style=\"padding:12px 16px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px;\">Time</td><td style=\"padding:12px 16px; border-bottom:1px solid #e5e7eb; font-size:14px; font-weight:600; color:#374151;\"><t t-out=\"object.start_time_local\"/><t t-if=\"object.get_timezone_label()\"><span style=\"font-weight:400; color:#6B7280;\"> (<t t-out=\"object.get_timezone_label()\"/>)</span></t></td></tr>\n"
+"                            <t t-if=\"object.videocall_location\"><tr><td style=\"padding:12px 16px; color:#6B7280; font-size:14px;\">Video</td><td style=\"padding:12px 16px; font-size:14px;\"><a t-att-href=\"object.videocall_location\" t-attf-style=\"color:{{ brand_primary }}; text-decoration:none; font-weight:600;\">Join</a></td></tr></t>\n"
+"                        </tbody></table>\n"
+"                        <t t-out=\"object.bf_extra_cta_html()\"/><t t-out=\"object.bf_attendance_cta_html()\"/>\n"
+"                        <t t-if=\"object.access_token\"><p style=\"text-align:center; margin:24px 0 16px 0;\"><a t-attf-href=\"{{ object.get_base_url() }}/appointment/b/{{ object.id }}/{{ object.access_token }}\" style=\"background-color:#dc3545; color:#ffffff; padding:12px 32px; text-decoration:none; border-radius:6px; font-weight:600; font-size:14px; display:inline-block;\">Cancel my appointment</a></p></t>\n"
+"                        <p t-if=\"contact['email'] and contact['phone_display']\" style=\"font-size:13px; line-height:20px; color:#6B7280; margin:16px 0 0 0;\">Any questions: <a t-attf-href=\"mailto:{{ contact['email'] }}\" t-attf-style=\"color:{{ brand_primary }}; text-decoration:none;\"><t t-out=\"contact['email']\"/></a> | <a t-attf-href=\"tel:{{ contact['phone'] }}\" t-attf-style=\"color:{{ brand_primary }}; text-decoration:none;\"><t t-out=\"contact['phone_display']\"/></a></p>"
+msgstr ""
+
+#. module: bf_appointment
+#: model:mail.template,body_html:bf_appointment.mail_template_intake_acknowledgement
+msgid ""
+"<t t-set=\"company\" t-value=\"(object.type_id.company_id) or user.company_id\"/>\n"
+"<t t-set=\"contact\" t-value=\"company.bf_appointment_contact()\"/>\n"
+"<t t-set=\"brand_primary\" t-value=\"(company and company.report_brand_primary) or '#714B67'\"/>\n"
+"<t t-set=\"brand_dark\" t-value=\"(company and company.report_brand_dark) or '#212529'\"/>\n"
+"<p style=\"margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;\">Request received</p>\n"
+"<p style=\"font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;\">\n"
+"                        Hello <t t-out=\"object.partner_id.name or ''\">Customer</t>,\n"
+"                    </p>\n"
+"                    <p style=\"font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;\">\n"
+"                        We have received your appointment request. Only one step remains: choosing the slot that suits you best.\n"
+"                    </p>\n"
+"                    <p style=\"text-align:center; margin:24px 0 16px 0;\">\n"
+"                        <a t-attf-href=\"{{ object.get_base_url() }}/appointment/b/{{ object.id }}/{{ object.access_token }}/schedule\" t-attf-style=\"background-color:{{ brand_primary }}; color:#ffffff; padding:14px 40px; text-decoration:none; border-radius:6px; font-weight:600; font-size:15px; display:inline-block;\">\n"
+"                            Choose a slot\n"
+"                        </a>\n"
+"                    </p>\n"
+"                    <p style=\"font-size:13px; line-height:20px; color:#6B7280; text-align:center; margin:0 0 24px 0;\">\n"
+"                        This link stays valid. You can open it again later if you close this page.\n"
+"                    </p>\n"
+"                    <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"100%\" style=\"margin:16px 0 8px 0; border:1px solid #e5e7eb; border-radius:8px; border-collapse:separate;\">\n"
+"                        <tbody>\n"
+"                            <tr>\n"
+"                                <td style=\"padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px; width:35%;\">Meeting</td>\n"
+"                                <td style=\"padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; font-size:14px; font-weight:600; color:#374151;\"><t t-out=\"object.bf_title()\"/></td>\n"
+"                            </tr>\n"
+"                            <tr>\n"
+"                                <td style=\"padding:12px 16px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px;\">Expected duration</td>\n"
+"                                <td style=\"padding:12px 16px; border-bottom:1px solid #e5e7eb; font-size:14px; font-weight:600; color:#374151;\"><t t-out=\"object.get_duration_display()\"/></td>\n"
+"                            </tr>\n"
+"                            <t t-if=\"object.intake_answer_ids\">\n"
+"                                <tr>\n"
+"                                    <td colspan=\"2\" style=\"padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:13px; font-weight:600;\">Your answers</td>\n"
+"                                </tr>\n"
+"                                <t t-foreach=\"object.intake_answer_ids\" t-as=\"answer\">\n"
+"                                    <tr>\n"
+"                                        <td style=\"padding:8px 16px; border-bottom:1px solid #f3f4f6; color:#6B7280; font-size:13px; vertical-align:top;\"><t t-out=\"answer.field_name or ''\"/></td>\n"
+"                                        <td style=\"padding:8px 16px; border-bottom:1px solid #f3f4f6; font-size:13px; color:#374151; white-space:pre-wrap;\"><t t-out=\"answer.value or ''\"/></td>\n"
+"                                    </tr>\n"
+"                                </t>\n"
+"                            </t>\n"
+"                        </tbody>\n"
+"                    </table>\n"
+"                    <p style=\"font-size:12px; line-height:18px; color:#9CA3AF; margin:24px 0 0 0;\">\n"
+"                        Internal reference: RDV-<t t-out=\"object.id\"/>. Keep this email as proof of your request and of your consents (Law 25).\n"
+"                    </p>\n"
+"                    <p t-if=\"contact['email'] and contact['phone_display']\" style=\"font-size:13px; line-height:20px; color:#6B7280; margin:16px 0 0 0;\">\n"
+"                        Any questions:\n"
+"                        <a t-attf-href=\"mailto:{{ contact['email'] }}\" t-attf-style=\"color:{{ brand_primary }}; text-decoration:none;\"><t t-out=\"contact['email']\"/></a>\n"
+"                        | <a t-attf-href=\"tel:{{ contact['phone'] }}\" t-attf-style=\"color:{{ brand_primary }}; text-decoration:none;\"><t t-out=\"contact['phone_display']\"/></a>.\n"
+"                    </p>"
+msgstr ""
+
+#. module: bf_appointment
+#: model:mail.template,body_html:bf_appointment.mail_template_followup_immediate
+msgid ""
+"<t t-set=\"company\" t-value=\"(object.type_id.company_id) or user.company_id\"/>\n"
+"<t t-set=\"contact\" t-value=\"company.bf_appointment_contact()\"/>\n"
+"<t t-set=\"brand_primary\" t-value=\"(company and company.report_brand_primary) or '#714B67'\"/>\n"
+"<t t-set=\"brand_dark\" t-value=\"(company and company.report_brand_dark) or '#212529'\"/>\n"
+"<p style=\"margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;\">Thank you!</p>\n"
+"<p style=\"font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;\">Hello <t t-out=\"object.partner_id.name or ''\">Customer</t>,</p>\n"
+"                        <p style=\"font-size:16px; line-height:26px; color:#374151; margin:0 0 20px 0;\">\n"
+"                            Thank you for taking the time to meet with us for <strong><t t-out=\"object.bf_title()\"/></strong>.\n"
+"                        </p>\n"
+"                        <p style=\"font-size:16px; line-height:26px; color:#374151; margin:0 0 20px 0;\">\n"
+"                            If you have any questions or would like to plan a follow-up, feel free to contact us.\n"
+"                        </p>\n"
+"                        <p style=\"text-align:center; margin:24px 0 16px 0;\">\n"
+"                            <a t-attf-href=\"{{ object.get_base_url() }}/appointment\" t-attf-style=\"background-color:{{ brand_primary }}; color:#ffffff; padding:12px 32px; text-decoration:none; border-radius:6px; font-weight:600; font-size:14px; display:inline-block;\">Book another appointment</a>\n"
+"                        </p>\n"
+"                        <p t-if=\"contact['email'] and contact['phone_display']\" style=\"font-size:13px; line-height:20px; color:#6B7280; margin:16px 0 0 0;\">Any questions: <a t-attf-href=\"mailto:{{ contact['email'] }}\" t-attf-style=\"color:{{ brand_primary }}; text-decoration:none;\"><t t-out=\"contact['email']\"/></a> | <a t-attf-href=\"tel:{{ contact['phone'] }}\" t-attf-style=\"color:{{ brand_primary }}; text-decoration:none;\"><t t-out=\"contact['phone_display']\"/></a></p>"
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/privacy_appointment.py:0
+msgid ""
+"A campaign does not know how to record the anonymization of an appointment: it would write an \"Entire record\" destruction to the immutable register under the old title, therefore under the person's name.\n"
+"\n"
+"Anonymization goes through the scheduled job \"Appointment: anonymize the expired bookings (RDV-001)\", which writes an exact entry. To delete the booking, choose the \"Delete\" method."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking_type__duration_options
+msgid ""
+"A comma-separated list of selectable durations in minutes, e.g. "
+"\"15,30,45,60\". Leave empty to use the fixed duration."
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/privacy_appointment.py:0
+msgid ""
+"A destruction request does not know how to anonymize an appointment: it "
+"would archive it without removing anything, then write \"anonymization\" to "
+"the register. Anonymization goes through the scheduled job of rule RDV-001; "
+"to remove the booking right away, choose \"Delete\"."
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.actions.act_window,help:bf_appointment.resource_booking_action_onetime
+msgid ""
+"A link is made with \"Create a booking link\": it is a pending booking "
+"carrying its token, and the person chooses their own slot."
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_view_search_onetime
+msgid ""
+"A link that is not single-use stays clickable after the appointment: a "
+"second click would produce another one."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_type__color_hex
+msgid "Accent colour"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_appointment_email_schedule__active
+#: model:ir.model.fields.selection,name:bf_appointment.selection__resource_booking__link_state__active
+msgid "Active"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_view_search_onetime
+msgid "Active link"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model,name:bf_appointment.model_resource_booking_guest
+msgid "Additional guest of an appointment"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking__guest_ids
+msgid "Additional guests"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_view_list_onetime
+msgid "Address to pass on"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking_type__allow_guests
+msgid ""
+"Adds an \"Other guests\" field to the public form. Nothing is sent to those "
+"people until the requester has confirmed it through the link in the email "
+"received at their own address: the booking link alone is not enough."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields.selection,name:bf_appointment.selection__appointment_email_schedule__trigger__after
+msgid "After the appointment"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_type__allow_guests
+msgid "Allow inviting other people"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields.selection,name:bf_appointment.selection__resource_booking__link_state__used
+msgid "Already used"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_bf_appointment_cancel__notify_organizer
+msgid "Also notify the organizer"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_appointment_email_schedule__template_id
+msgid ""
+"Always required, including on an SMS channel: it is the safety net when the "
+"SMS cannot go out."
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/appointment_email_schedule.py:0
+msgid "An SMS channel requires an SMS message."
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/resource_booking.py:0
+msgid "An appointment manager can move them anyway."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking__bf_privacy_anonymized_at
+msgid "Anonymized on"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_appointment_intake_answer__value
+msgid "Answer"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking__bf_attendance_state
+msgid ""
+"Answer given by the requester from the link in their reminder. "
+"\"Unanswered\" does not mean absent: most people do not reply."
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/calendar_event.py:0
+#: code:addons/bf_appointment/models/privacy_appointment.py:0
+#: code:addons/bf_appointment/models/resource_booking.py:0
+#: model:ir.model.fields,field_description:bf_appointment.field_bf_appointment_cancel__booking_ids
+#: model:ir.model.fields,field_description:bf_appointment.field_calendar_event__bf_booking_count
+#: model_terms:ir.ui.view,arch_db:bf_appointment.res_config_settings_view_form_inherit
+#: model_terms:ir.ui.view,arch_db:bf_appointment.view_calendar_event_form_booking
+#: model:ir.ui.menu,name:bf_booking.resource_booking_main_menu
+msgid "Appointment"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model,name:bf_appointment.model_appointment_email_schedule
+msgid "Appointment Email Schedule"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model,name:bf_appointment.model_appointment_intake_answer
+msgid "Appointment Intake Form Answer"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model,name:bf_appointment.model_appointment_intake_field
+msgid "Appointment Intake Form Field"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_view_search_onetime
+msgid "Appointment already booked, link still open"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_mail_compose_message__bf_booking_id
+msgid "Appointment link created"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.res_config_settings_view_form_inherit
+msgid "Appointment links"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_appointment_email_schedule__type_id
+#: model:ir.model.fields,field_description:bf_appointment.field_appointment_intake_field__type_id
+#: model:ir.model.fields,field_description:bf_appointment.field_bf_appointment_onetime_wizard__type_id
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_view_search_onetime
+msgid "Appointment type"
+msgstr ""
+
+#. module: bf_appointment
+#: model:mail.template,name:bf_appointment.mail_template_intake_acknowledgement
+msgid "Appointment: Acknowledgement"
+msgstr ""
+
+#. module: bf_appointment
+#: model:mail.template,name:bf_appointment.mail_template_guest_cancellation
+msgid "Appointment: Cancellation (additional attendee)"
+msgstr ""
+
+#. module: bf_appointment
+#: model:mail.template,name:bf_appointment.mail_template_appointment_cancellation
+msgid "Appointment: Cancellation (client)"
+msgstr ""
+
+#. module: bf_appointment
+#: model:mail.template,name:bf_appointment.mail_template_organizer_cancellation
+msgid "Appointment: Cancellation (organizer)"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.actions.server,name:bf_appointment.ir_cron_appointment_orphan_cleanup_ir_actions_server
+msgid "Appointment: Clean up the orphaned calendar.event records"
+msgstr ""
+
+#. module: bf_appointment
+#: model:mail.template,name:bf_appointment.mail_template_guest_confirmation_request
+msgid "Appointment: Confirm the additional guests"
+msgstr ""
+
+#. module: bf_appointment
+#: model:mail.template,name:bf_appointment.mail_template_appointment_confirmation
+msgid "Appointment: Confirmation"
+msgstr ""
+
+#. module: bf_appointment
+#: model:mail.template,name:bf_appointment.mail_template_followup_1h
+msgid "Appointment: Follow-up 1 hour after"
+msgstr ""
+
+#. module: bf_appointment
+#: model:mail.template,name:bf_appointment.mail_template_followup_2h
+msgid "Appointment: Follow-up 2 hours after"
+msgstr ""
+
+#. module: bf_appointment
+#: model:mail.template,name:bf_appointment.mail_template_followup_immediate
+msgid "Appointment: Immediate follow-up"
+msgstr ""
+
+#. module: bf_appointment
+#: model:mail.template,name:bf_appointment.mail_template_guest_invitation
+msgid "Appointment: Invitation to an additional attendee"
+msgstr ""
+
+#. module: bf_appointment
+#: model:mail.template,name:bf_appointment.mail_template_organizer_new_booking
+msgid "Appointment: Organizer notification"
+msgstr ""
+
+#. module: bf_appointment
+#: model:mail.template,name:bf_appointment.mail_template_appointment_reminder
+msgid "Appointment: Reminder (old)"
+msgstr ""
+
+#. module: bf_appointment
+#: model:mail.template,name:bf_appointment.mail_template_reminder_1d
+msgid "Appointment: Reminder 1 day"
+msgstr ""
+
+#. module: bf_appointment
+#: model:mail.template,name:bf_appointment.mail_template_reminder_1h
+msgid "Appointment: Reminder 1 hour"
+msgstr ""
+
+#. module: bf_appointment
+#: model:mail.template,name:bf_appointment.mail_template_reminder_2d
+msgid "Appointment: Reminder 2 days"
+msgstr ""
+
+#. module: bf_appointment
+#: model:mail.template,name:bf_appointment.mail_template_reminder_2h
+msgid "Appointment: Reminder 2 hours"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.actions.server,name:bf_appointment.ir_cron_appointment_repair_video_ir_actions_server
+msgid "Appointment: Repair the fallback video rooms"
+msgstr ""
+
+#. module: bf_appointment
+#: model:mail.template,name:bf_appointment.mail_template_organizer_attendance
+msgid "Appointment: Requester attendance (organizer)"
+msgstr ""
+
+#. module: bf_appointment
+#: model:mail.template,name:bf_appointment.mail_template_organizer_reschedule
+msgid "Appointment: Rescheduled (organizer)"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.actions.server,name:bf_appointment.ir_cron_appointment_emails_ir_actions_server
+msgid "Appointment: Send the scheduled emails"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.actions.server,name:bf_appointment.ir_cron_appointment_privacy_anonymize_ir_actions_server
+msgid "Appointment: anonymize the expired bookings (RDV-001)"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking__guest_state
+msgid "As long as it is pending, no invitation has gone out."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_type__requires_recording_consent
+msgid "Ask for recording consent"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_type__collect_company
+msgid "Ask for the organization name"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking__attendee_resource_ids
+msgid "Assigned resources"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields.selection,name:bf_appointment.selection__resource_booking__bf_attendance_state__confirmed
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_search_inherit_bf_attendance
+msgid "Attendance confirmed"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking__bf_attendance_confirmed_at
+msgid "Attendance confirmed on"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields.selection,name:bf_appointment.selection__resource_booking__bf_attendance_state__declined
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_search_inherit_bf_attendance
+msgid "Attendance declined"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking__bf_attendance_declined_at
+msgid "Attendance declined on"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_search_inherit_bf_attendance
+msgid "Attendance unanswered"
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/resource_booking.py:0
+msgid "Attendee: %s"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.res_config_settings_view_form_inherit
+msgid "Automatic creation of Nextcloud Talk rooms."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields.selection,name:bf_appointment.selection__resource_booking_guest__state__pending
+msgid "Awaiting confirmation"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields.selection,name:bf_appointment.selection__resource_booking__guest_state__pending
+msgid "Awaiting your confirmation"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_res_config_settings__bf_appointment_nc_talk_base_url
+msgid "Base URL of the Nextcloud instance (e.g. https://cloud.example.com)."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields.selection,name:bf_appointment.selection__appointment_email_schedule__trigger__before
+msgid "Before the appointment"
+msgstr ""
+
+#. module: bf_appointment
+#: model:onboarding.onboarding,name:bf_appointment.bf_onboarding_panel
+msgid "Blue Fox Appointment"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_appointment_intake_answer__booking_id
+#: model:ir.model.fields,field_description:bf_appointment.field_bf_appointment_onetime_wizard__booking_id
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_guest__booking_id
+msgid "Booking"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_form_privacy
+msgid "Booking anonymized on"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.bf_appointment_onetime_wizard_form
+msgid "Booking created"
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/resource_booking.py:0
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking__one_time_url
+msgid "Booking link"
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/privacy_appointment.py:0
+msgid ""
+"Booking no. %(id)s (%(type)s, %(date)s) anonymized. Removed: attendees (replaced by \"Personne anonymisée\"), title, description, video link, tokens, origin, %(answers)s intake form answer(s), %(guests)s guest(s) and their email addresses, %(messages)s thread message(s); on the calendar event, external attendees, description, locations and thread.\n"
+"Kept: type, organizer, resources, date, duration, status.\n"
+"Not covered: the contact records of the requester, of the confirmed guests and of the participants of a poll, and their consents (own regimes; a consent names the booking number); the meeting record and the agenda of the meeting (rule RENC-001), except what the satellites remove below; the linked visits and outreach touches (satellite modules); the Talk conversation, its messages and its guests (the room is only renamed); the video short link; the event tags; the Nextcloud and Google trash and history; the backups, until they rotate; the copies of the emails in mailboxes; the SMS sending logs at the provider."
+msgstr ""
+
+#. module: bf_appointment
+#: model:onboarding.onboarding.step,done_text:bf_appointment.bf_onb_step_first_type
+msgid "Booking page is live"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_view_search_onetime
+msgid "Booking status"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking__bf_attendance_declined_at
+msgid ""
+"Both timestamps coexist when the person confirmed and then withdrew: the "
+"status decides, not the presence of a date."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_res_company__appointment_brand_dark
+#: model:ir.model.fields,field_description:bf_appointment.field_res_config_settings__appointment_brand_dark
+msgid "Brand dark colour (appointments)"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_res_company__appointment_brand_name
+#: model:ir.model.fields,field_description:bf_appointment.field_res_config_settings__appointment_brand_name
+msgid "Brand name (appointments)"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_res_company__appointment_brand_primary
+#: model:ir.model.fields,field_description:bf_appointment.field_res_config_settings__appointment_brand_primary
+msgid "Brand primary colour (appointments)"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_res_company__appointment_brand_tagline
+#: model:ir.model.fields,field_description:bf_appointment.field_res_config_settings__appointment_brand_tagline
+msgid "Brand tagline (appointments)"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_res_company__appointment_brand_website_url
+#: model:ir.model.fields,field_description:bf_appointment.field_res_config_settings__appointment_brand_website_url
+msgid "Brand website (appointments)"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.res_config_settings_view_form_inherit
+msgid "Branding"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking_type__newsletter_notice_id
+msgid "CASL/Law 25 notice used when the newsletter signup is offered."
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.bf_appointment_onetime_wizard_form
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_form_inherit_bf_cancel
+msgid "Cancel"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model,name:bf_appointment.model_bf_appointment_cancel
+msgid "Cancel an appointment"
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/resource_booking.py:0
+#: model_terms:ir.ui.view,arch_db:bf_appointment.bf_appointment_cancel_view_form
+msgid "Cancel the appointment"
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/resource_booking.py:0
+msgid "Cancel: %s"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking__cancellation_reason
+msgid "Cancellation reason"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_view_search_onetime
+msgid "Cancelled links"
+msgstr ""
+
+#. module: bf_appointment
+#: model:mail.template,subject:bf_appointment.mail_template_guest_cancellation
+msgid "Cancelled: {{ object.booking_id.bf_page_title() }}"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_form_inherit_bf_cancel
+msgid ""
+"Cancels this appointment. The meeting stays on the calendar, struck through,"
+" and its slot goes back to \"Available\"."
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/resource_resource.py:0
+msgid ""
+"Change refused: appointments already booked would no longer fit in the resource's free hours.\n"
+"Ask an appointment manager to move them first."
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/resource_booking.py:0
+msgid "Change the time: %s"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_appointment_email_schedule__channel
+msgid "Channel"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_schedule
+#: model_terms:ir.ui.view,arch_db:bf_appointment.bf_appointment_cancel_view_form
+#: model_terms:ir.ui.view,arch_db:bf_appointment.bf_appointment_onetime_wizard_form
+msgid "Close"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking_type__color_hex
+msgid ""
+"Colour (hex) of the accent on this type's public page. Empty: the "
+"organization's primary colour (Settings → General → Brand identity)."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_res_company__appointment_brand_primary
+#: model:ir.model.fields,help:bf_appointment.field_res_config_settings__appointment_brand_primary
+msgid ""
+"Colour (hex) of the accents (buttons, links) on the appointment pages and "
+"emails."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_res_company__appointment_brand_dark
+#: model:ir.model.fields,help:bf_appointment.field_res_config_settings__appointment_brand_dark
+msgid "Colour (hex) of the dark headers/footers of the appointment emails."
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.res_config_settings_view_form_inherit
+msgid "Compliance links"
+msgstr ""
+
+#. module: bf_appointment
+#: model:onboarding.onboarding.step,title:bf_appointment.bf_onb_step_settings
+msgid "Configure booking pages"
+msgstr ""
+
+#. module: bf_appointment
+#: model:mail.template,subject:bf_appointment.mail_template_guest_confirmation_request
+msgid "Confirm your guests: {{ object.bf_title() }}"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_guest__bf_confirm_by_token
+msgid "Confirmable with the pre-2.65.0 link"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields.selection,name:bf_appointment.selection__resource_booking_guest__state__confirmed
+msgid "Confirmed"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_guest__confirmed_at
+msgid "Confirmed At"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_search_inherit_bf_consent
+msgid "Consent missing"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_search_inherit_bf_consent
+msgid "Consent refused"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
+msgid ""
+"Consentement à l'enregistrement déjà au dossier (reçu le <span data-bf-"
+"date=\"recording\"/>)."
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_type_form_inherit
+msgid "Consents (Law 25 / CASL)"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_guest__partner_id
+msgid "Contact"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_res_company__appointment_brand_support_email
+#: model:ir.model.fields,help:bf_appointment.field_res_config_settings__appointment_brand_support_email
+msgid "Contact email shown in the appointment emails for client questions."
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.mail_compose_message_bf_booking_link
+msgid "Copy an appointment link"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.actions.act_window,name:bf_appointment.bf_appointment_onetime_wizard_action
+#: model:ir.ui.menu,name:bf_appointment.menu_appointment_onetime
+msgid "Create a booking link"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model,name:bf_appointment.model_bf_appointment_onetime_wizard
+msgid "Create a personal booking link"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.bf_appointment_onetime_wizard_form
+msgid "Create another link"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.bf_appointment_onetime_wizard_form
+msgid "Create the link"
+msgstr ""
+
+#. module: bf_appointment
+#: model:onboarding.onboarding.step,title:bf_appointment.bf_onb_step_first_type
+msgid "Create your first appointment type"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_appointment_email_schedule__create_uid
+#: model:ir.model.fields,field_description:bf_appointment.field_appointment_intake_answer__create_uid
+#: model:ir.model.fields,field_description:bf_appointment.field_appointment_intake_field__create_uid
+#: model:ir.model.fields,field_description:bf_appointment.field_bf_appointment_cancel__create_uid
+#: model:ir.model.fields,field_description:bf_appointment.field_bf_appointment_onetime_wizard__create_uid
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_guest__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_appointment_email_schedule__create_date
+#: model:ir.model.fields,field_description:bf_appointment.field_appointment_intake_answer__create_date
+#: model:ir.model.fields,field_description:bf_appointment.field_appointment_intake_field__create_date
+#: model:ir.model.fields,field_description:bf_appointment.field_bf_appointment_cancel__create_date
+#: model:ir.model.fields,field_description:bf_appointment.field_bf_appointment_onetime_wizard__create_date
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_guest__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking_guest__partner_id
+msgid ""
+"Created only on confirmation. An unconfirmed address must never enter the "
+"address book."
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.mail_compose_message_bf_booking_link
+msgid ""
+"Creates a personal booking link for the                                   "
+"recipient and inserts it before your signature."
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.mail_compose_message_bf_booking_link
+msgid ""
+"Creates the link and shows it just below, ready"
+"                                   to be copied, without touching the "
+"message."
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/resource_booking.py:0
+msgid "Date: %s"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_type__modification_lock_hours
+msgid "Deadline for changes/cancellation (hours)"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_guest__declined_at
+msgid "Declined At"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_type__default_duration
+msgid "Default duration (hours)"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.res_config_settings_view_form_inherit
+msgid "Default type"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_appointment_email_schedule__hours
+msgid "Delay (hours)"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_scheduling_calendar
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
+msgid "Details"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields.selection,name:bf_appointment.selection__resource_booking_guest__state__declined
+msgid "Dismissed"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_appointment_email_schedule__display_name
+#: model:ir.model.fields,field_description:bf_appointment.field_appointment_intake_answer__display_name
+#: model:ir.model.fields,field_description:bf_appointment.field_appointment_intake_field__display_name
+#: model:ir.model.fields,field_description:bf_appointment.field_bf_appointment_cancel__display_name
+#: model:ir.model.fields,field_description:bf_appointment.field_bf_appointment_onetime_wizard__display_name
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_guest__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_res_config_settings__bf_appointment_jitsi_domain
+msgid ""
+"Domain of the Jitsi Meet server (e.g. meet.jit.si or your self-hosted "
+"instance)."
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.res_config_settings_view_form_inherit
+msgid "Domain of the Jitsi Meet server for video calls."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields.selection,name:bf_appointment.selection__appointment_intake_field__field_type__select
+msgid "Dropdown"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_bf_appointment_onetime_wizard__duration
+msgid "Duration (hours)"
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/resource_booking.py:0
+msgid "Duration: %s"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_type__duration_options
+msgid "Durations offered (minutes)"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_scheduling_calendar
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
+msgid "Détails"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_guest__email
+#: model:ir.model.fields.selection,name:bf_appointment.selection__appointment_email_schedule__channel__email
+#: model:ir.model.fields.selection,name:bf_appointment.selection__appointment_intake_field__field_type__email
+msgid "Email"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields.selection,name:bf_appointment.selection__appointment_email_schedule__channel__both
+msgid "Email + SMS"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_appointment_email_schedule__template_id
+msgid "Email template"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_bf_appointment_onetime_wizard__duration
+msgid "Empty = the type's duration."
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_form_inherit_cancellation_reason
+msgid "Entered by the client when cancelling"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.res_config_settings_view_form_inherit
+msgid "Ethical, sovereign solutions for your data."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_mail_compose_message__bf_booking_link_expires
+#: model_terms:ir.ui.view,arch_db:bf_appointment.bf_appointment_onetime_wizard_form
+msgid "Expiration"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields.selection,name:bf_appointment.selection__resource_booking__link_state__expired
+msgid "Expired"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_view_search_onetime
+msgid "Expired link"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_bf_appointment_onetime_wizard__expires_display
+msgid "Expires Display"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_bf_appointment_onetime_wizard__expires_in_days
+msgid "Expires in (days)"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_view_search_onetime
+msgid "Expires within 7 days"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking__video_fallback_active
+msgid "Fallback video room"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_appointment_intake_answer__field_id
+msgid "Field"
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/appointment_intake.py:0
+msgid ""
+"Field \"%s\" serves as the requester's meeting link: its type must be "
+"\"Text\"."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_appointment_intake_field__field_type
+msgid "Field type"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.res_config_settings_view_form_inherit
+msgid "First listed public type"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking__bf_ics_sequence
+msgid ""
+"Floor for the SEQUENCE (RFC 5545) of the .ics files sent for this "
+"appointment. It goes up on reschedule and on cancellation, so that a "
+"calendar recognizes the next file as more recent. The SEQUENCE sent is the "
+"greater of this floor and the calendar event's."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_appointment_intake_field__select_options
+msgid "For dropdowns, enter one option per line."
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_type_form_inherit
+msgid "Form fields"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_type__form_title
+msgid "Form title"
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/privacy_appointment.py:0
+msgid "Google copy of the event updated, attendees included"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_view_search_onetime
+msgid "Group By"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking__guest_state
+msgid "Guest status"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields.selection,name:bf_appointment.selection__resource_booking__guest_state__confirmed
+msgid "Guests confirmed"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields.selection,name:bf_appointment.selection__resource_booking__guest_state__declined
+msgid "Guests dismissed"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_type__guests_label
+msgid "Guests field label"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_type__guests_see_intake
+msgid "Guests see the form answers"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
+msgid "Gérer"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_scheduling_calendar
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
+msgid ""
+"I agree the meeting may be <strong>recorded (audio and video)</strong> and "
+"<strong>transcribed locally</strong> on"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_appointment_email_schedule__id
+#: model:ir.model.fields,field_description:bf_appointment.field_appointment_intake_answer__id
+#: model:ir.model.fields,field_description:bf_appointment.field_appointment_intake_field__id
+#: model:ir.model.fields,field_description:bf_appointment.field_bf_appointment_cancel__id
+#: model:ir.model.fields,field_description:bf_appointment.field_bf_appointment_onetime_wizard__id
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_guest__id
+msgid "ID"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_type_form_inherit
+msgid "In hours (e.g. 0.5 = 30 min, 1.0 = 1h)"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_type__is_in_person
+msgid "In-person appointment possible"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.mail_compose_message_bf_booking_link
+msgid "Insert an appointment link"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking__intake_answer_ids
+msgid "Intake form answers"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_type__intake_field_ids
+msgid "Intake form fields"
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/resource_booking.py:0
+msgid "Invitation resent to %(nb)s person(s)."
+msgstr ""
+
+#. module: bf_appointment
+#: model:mail.template,subject:bf_appointment.mail_template_guest_invitation
+msgid "Invitation: {{ object.booking_id.bf_page_title() }}"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
+msgid "Jean Tremblay"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields.selection,name:bf_appointment.selection__resource_booking_type__video_provider__jitsi
+#: model_terms:ir.ui.view,arch_db:bf_appointment.res_config_settings_view_form_inherit
+msgid "Jitsi Meet"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_res_config_settings__bf_appointment_jitsi_domain
+msgid "Jitsi domain"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_scheduling_calendar
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
+msgid ""
+"J’accepte que la rencontre soit <strong>enregistrée (audio et "
+"vidéo)</strong> et <strong>transcrite localement</strong> sur les serveurs "
+"de"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_appointment_intake_field__name
+msgid "Label"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking_type__guests_label
+msgid ""
+"Label of the guests field on the public form. Empty: \"Other guests "
+"(optional)\". Filled in, it replaces the whole label, \"(optional)\" "
+"included."
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_scheduling_calendar
+msgid ""
+"Laisser la case décochée n’annule pas la rencontre. Elle ne sera simplement "
+"pas enregistrée."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_appointment_email_schedule__write_uid
+#: model:ir.model.fields,field_description:bf_appointment.field_appointment_intake_answer__write_uid
+#: model:ir.model.fields,field_description:bf_appointment.field_appointment_intake_field__write_uid
+#: model:ir.model.fields,field_description:bf_appointment.field_bf_appointment_cancel__write_uid
+#: model:ir.model.fields,field_description:bf_appointment.field_bf_appointment_onetime_wizard__write_uid
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_guest__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_appointment_email_schedule__write_date
+#: model:ir.model.fields,field_description:bf_appointment.field_appointment_intake_answer__write_date
+#: model:ir.model.fields,field_description:bf_appointment.field_appointment_intake_field__write_date
+#: model:ir.model.fields,field_description:bf_appointment.field_bf_appointment_cancel__write_date
+#: model:ir.model.fields,field_description:bf_appointment.field_bf_appointment_onetime_wizard__write_date
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_guest__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking_type__recording_notice_id
+msgid "Law 25 notice used when recording consent is asked for."
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
+msgid ""
+"Le compte rendu fait partie du service offert pour ce type de rencontre. Si "
+"vous préférez une rencontre sans enregistrement, écrivez-nous à"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.bf_appointment_onetime_wizard_form
+msgid "Leave empty for the type's location"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_scheduling_calendar
+msgid ""
+"Leaving this unticked does not cancel the meeting. It simply will not be "
+"recorded."
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_view_search_onetime
+msgid "Link already used"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_view_list_onetime
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_view_search_onetime
+msgid "Link created on"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_view_search_onetime
+msgid "Link passed on, no slot chosen so far."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields.selection,name:bf_appointment.selection__bf_appointment_onetime_wizard__state__done
+msgid "Link ready"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.bf_appointment_onetime_wizard_form
+msgid "Link ready. Copy it and pass it on to your recipient."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking__link_state
+msgid "Link status"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_bf_appointment_onetime_wizard__url
+#: model:ir.model.fields,field_description:bf_appointment.field_mail_compose_message__bf_booking_link_url
+msgid "Link to pass on"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking__link_used_at
+msgid "Link used on"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_type__project_id
+msgid "Linked project"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_type__listed_on_landing
+msgid "List on the landing page"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_bf_appointment_onetime_wizard__location
+msgid "Location"
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/resource_booking.py:0
+msgid "Location: %s"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_res_company__appointment_brand_logo_url
+#: model:ir.model.fields,field_description:bf_appointment.field_res_config_settings__appointment_brand_logo_url
+msgid "Logo URL (appointments)"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.res_config_settings_view_form_inherit
+msgid ""
+"Logo, colours and URLs used in the appointment emails and on the public "
+"page. Set per company to allow multi-tenancy."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking_type__company_required
+msgid ""
+"Makes the \"Organization\" field mandatory on the public form. No effect if "
+"the organization name is not asked for."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking_type__is_public
+msgid ""
+"Makes this type reachable through its public URL (/appointment/{slug}). "
+"Independent of visibility on the landing page — see \"List on the landing "
+"page\"."
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
+msgid "Manage"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_appointment_intake_field__required
+msgid "Mandatory"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_type__max_guests
+msgid "Maximum additional guests"
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/resource_booking.py:0
+msgid ""
+"Meeting link provided by the requester, no room was created on our side: %s"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_bf_appointment_onetime_wizard__custom_name
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_view_list_onetime
+msgid "Meeting title"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_combination__min_required
+msgid "Minimum Required Resources"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_type__modifications_deadline
+msgid "Minimum notice before booking (hours)"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields.selection,name:bf_appointment.selection__resource_booking__bf_consent_state__missing
+msgid "Missing"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
+msgid "M’inscrire à l’infolettre"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_appointment_email_schedule__name
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_guest__name
+msgid "Name"
+msgstr ""
+
+#. module: bf_appointment
+#: model:onboarding.onboarding.step,button_text:bf_appointment.bf_onb_step_first_type
+msgid "New appointment type"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_type__newsletter_notice_id
+msgid "Newsletter consent notice"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields.selection,name:bf_appointment.selection__resource_booking_type__video_provider__nextcloud_talk
+#: model_terms:ir.ui.view,arch_db:bf_appointment.res_config_settings_view_form_inherit
+msgid "Nextcloud Talk"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_res_config_settings__bf_appointment_nc_talk_base_url
+msgid "Nextcloud Talk base URL"
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/privacy_appointment.py:0
+msgid "Nextcloud Talk is no longer configured: room %s cannot be renamed."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_res_config_settings__bf_appointment_nc_talk_password
+msgid "Nextcloud Talk password"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_res_config_settings__bf_appointment_nc_talk_user
+msgid "Nextcloud Talk user"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_res_config_settings__bf_appointment_nc_talk_moderators
+msgid ""
+"Nextcloud accounts promoted to moderators of every appointment room. "
+"Separated by commas. An \"account\" entry applies to every room; an "
+"\"odoo_login=account\" entry applies only to the appointments that login "
+"organizes. Left empty, the room has only the bot as a participant and the "
+"host joins it as a guest."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_res_config_settings__bf_appointment_nc_talk_password
+msgid "Nextcloud app password for the Talk API. Stored encrypted."
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/privacy_appointment.py:0
+msgid ""
+"Nextcloud calendar \"%s\" has no credentials: the copy of the event cannot "
+"receive the anonymization."
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/privacy_appointment.py:0
+msgid "Nextcloud copy of the event updated"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.actions.act_window,help:bf_appointment.resource_booking_action_onetime
+msgid "No link matches this filter"
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/resource_booking.py:0
+msgid "No one to resend to: this appointment has no reachable attendee."
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/wizard/appointment_cancel_wizard.py:0
+msgid ""
+"No one will be notified: none of the requesters of these appointments has an"
+" email address."
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/mail_compose_message.py:0
+#: code:addons/bf_appointment/models/res_partner.py:0
+msgid ""
+"No public appointment type is configured. Pick one in Configuration, under "
+"\"Type for quick links\"."
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/mail_compose_message.py:0
+msgid ""
+"No recipient has been chosen yet. Add the person in \"To\", then try again: "
+"the link is personal, it will be tied to them."
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/resource_booking_type.py:0
+msgid ""
+"No resource is available on %(quand)s for \"%(type)s\". Go through "
+"_bf_candidate_slots() to get a time that is really bookable."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields.selection,name:bf_appointment.selection__resource_booking__guest_state__none
+#: model:ir.model.fields.selection,name:bf_appointment.selection__resource_booking_type__video_provider__none
+msgid "None"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields.selection,name:bf_appointment.selection__resource_booking__link_state__none
+msgid "Not a personal link"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields.selection,name:bf_appointment.selection__resource_booking__bf_consent_state__none
+msgid "Not applicable"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_type_search_inherit
+msgid "Not published"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_search_inherit_bf_consent
+msgid "Not recordable"
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/resource_booking.py:0
+msgid ""
+"Nothing to ask for \"%s\": either the consent is already on file or pending,"
+" or the requester has no email address, or the type has no notice template "
+"attached."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields.selection,name:bf_appointment.selection__appointment_intake_field__field_type__number
+msgid "Number"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_type__offers_newsletter_signup
+msgid "Offer the newsletter signup"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields.selection,name:bf_appointment.selection__resource_booking__bf_consent_state__granted
+msgid "On file"
+msgstr ""
+
+#. module: bf_appointment
+#: model:onboarding.onboarding.step,step_image_alt:bf_appointment.bf_onb_step_first_type
+#: model:onboarding.onboarding.step,step_image_alt:bf_appointment.bf_onb_step_settings
+msgid "Onboarding Step Image"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_bf_appointment_onetime_wizard__single_use
+msgid ""
+"Once the appointment is booked, the link no longer allows choosing another "
+"one. The person keeps access to their confirmation page to view or cancel "
+"it."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking__link_single_use
+msgid ""
+"Once the appointment is booked, the link no longer allows choosing another "
+"one. The person keeps access to their confirmation page, so they can still "
+"view or cancel it."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_appointment_email_schedule__sms_body
+msgid ""
+"One segment only, 150 characters max, GSM-7 alphabet. The appointment fields"
+" are inserted with {{ object.… }}, e.g. {{ object.type_id.name }}."
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/appointment_intake.py:0
+msgid ""
+"Only one field per appointment type can serve as the requester's meeting "
+"link."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_appointment_email_schedule__bf_only_if_unconfirmed
+msgid "Only without attendance confirmation"
+msgstr ""
+
+#. module: bf_appointment
+#: model:onboarding.onboarding.step,button_text:bf_appointment.bf_onb_step_settings
+msgid "Open Settings"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.bf_appointment_onetime_wizard_form
+msgid "Open the booking"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.bf_appointment_cancel_view_form
+msgid "Optional — e.g. postponed by phone"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_bf_appointment_cancel__reason
+msgid ""
+"Optional. Kept on the appointment, and repeated in the notice when one goes "
+"out."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_appointment_intake_field__select_options
+msgid "Options (one per line)"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_type__company_before_name
+msgid "Organization above the name"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_type__company_required
+msgid "Organization required"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_view_search_onetime
+msgid "Organizer"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking__bf_source
+msgid "Origin"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking__bf_source_ref
+msgid "Origin reference"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_bf_appointment_onetime_wizard__guest_partner_ids
+msgid "Other attendees"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_type_form_inherit
+msgid "Other guests (optional)"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_appointment_intake_field__bf_pi_category
+msgid "PI category"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking_type__modification_lock_hours
+msgid ""
+"Past this deadline before the appointment, the client can no longer change "
+"or cancel it themselves (only a manager can); a booking that is not "
+"confirmed is cancelled automatically."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_mail_compose_message__bf_booking_link_expires
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking__link_expires_at
+msgid ""
+"Past this moment, the link no longer opens the slot picker. Empty = no "
+"expiry. A personal link left sitting in an inbox for months ends up being "
+"followed at the wrong moment."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_type__slot_capacity
+msgid "People per slot"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_bf_appointment_onetime_wizard__guest_partner_ids
+msgid ""
+"People to invite in addition to the recipient. They receive the calendar "
+"invitation once the slot is chosen, but they do not choose the date."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking__one_time_url
+msgid ""
+"Personal address to pass on. It acts as an access token: whoever has it can "
+"book."
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.bf_appointment_onetime_wizard_form
+msgid "Personal booking link"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.actions.act_window,name:bf_appointment.resource_booking_action_onetime
+#: model:ir.ui.menu,name:bf_appointment.menu_appointment_onetime_links
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_view_list_onetime
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_view_search_onetime
+msgid "Personal booking links"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.mail_compose_message_bf_booking_link
+msgid "Personal to the recipient, usable once, until"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields.selection,name:bf_appointment.selection__appointment_intake_field__field_type__phone
+msgid "Phone"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_res_company__appointment_brand_support_phone
+#: model:ir.model.fields,help:bf_appointment.field_res_config_settings__appointment_brand_support_phone
+msgid "Phone in E.164 format (e.g. +15145551212), used in tel: links."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_res_company__appointment_brand_support_phone_display
+#: model:ir.model.fields,help:bf_appointment.field_res_config_settings__appointment_brand_support_phone_display
+msgid "Phone in readable format (e.g. 514-555-1212) shown to readers."
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/mail_compose_message.py:0
+msgid "Pick a time that suits you"
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/resource_booking.py:0
+msgid ""
+"Pick another slot. The old one is freed and you receive a confirmation of "
+"the new time."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_appointment_intake_field__placeholder
+msgid "Placeholder text"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking_type__company_before_name
+msgid ""
+"Places the \"Organization\" field above the full name, rather than after the"
+" form fields."
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
+msgid "Politique de confidentialité"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking_type__modifications_deadline
+msgid ""
+"Prevents booking a slot that is too close: no slot is offered within this "
+"number of hours from now. E.g. 2 = no availability in the next 2 hours."
+msgstr ""
+
+#. module: bf_appointment
+#: model:privacy.purpose,name:bf_appointment.purpose_appointment_booking
+msgid "Prise de rendez-vous"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
+msgid "Privacy policy"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_res_company__appointment_brand_privacy_url
+#: model:ir.model.fields,field_description:bf_appointment.field_res_config_settings__appointment_brand_privacy_url
+msgid "Privacy policy URL (appointments)"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_type__public_url
+msgid "Public URL"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_type_form_inherit
+msgid "Public appointment page"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_type__public_description
+msgid "Public description"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_type__public_image
+msgid "Public image"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_type_form_inherit
+msgid "Public link"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_type__is_public
+msgid "Public page reachable"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking__bf_public_title
+msgid "Public title"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_type_search_inherit
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_type_tree_inherit
+msgid "Published"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:privacy.purpose,plain_language_summary:bf_appointment.purpose_appointment_booking
+msgid ""
+"Quand vous réservez un rendez-vous, nous recueillons votre\n"
+"                nom, votre adresse courriel, votre numéro de téléphone s'il est\n"
+"                demandé, vos réponses aux questions du formulaire et le nom des\n"
+"                personnes que vous invitez. Ces renseignements servent à\n"
+"                organiser la rencontre : vous confirmer le créneau, vous\n"
+"                rappeler la rencontre, la préparer et vous joindre en cas de\n"
+"                changement."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_appointment_intake_answer__field_name
+msgid "Question"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_type__bf_intake_unclassified_count
+msgid "Questions with no PI category"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_bf_appointment_cancel__reason
+msgid "Reason"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_bf_appointment_onetime_wizard__partner_id
+msgid "Recipient"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_bf_appointment_cancel__recipient_summary
+msgid "Recipient Summary"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_view_list_onetime
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_view_search_onetime
+msgid "Recipients"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.res_config_settings_view_form_inherit
+msgid "Recording checkbox"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_res_company__appointment_recording_consent_en
+#: model:ir.model.fields,field_description:bf_appointment.field_res_config_settings__appointment_recording_consent_en
+msgid "Recording checkbox (English)"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_res_company__appointment_recording_consent_fr
+#: model:ir.model.fields,field_description:bf_appointment.field_res_config_settings__appointment_recording_consent_fr
+msgid "Recording checkbox (French)"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking__bf_consent_state
+msgid "Recording consent"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
+msgid ""
+"Recording consent already on file (received on <span data-bf-"
+"date=\"recording\"/>)."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_type__recording_notice_id
+msgid "Recording consent notice"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields.selection,name:bf_appointment.selection__resource_booking__bf_consent_state__refused
+msgid "Refused"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_type__reminder_hours
+msgid "Reminder before the appointment (hours)"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking__reminder_sent
+msgid "Reminder sent"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_type_form_inherit
+msgid "Reminder: your appointment is on {{ object.start }}."
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_type_form_inherit
+msgid "Request acknowledgement"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_form_inherit_bf_source
+msgid "Request consent"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields.selection,name:bf_appointment.selection__resource_booking__bf_consent_state__requested
+msgid "Requested"
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/resource_booking.py:0
+msgid "Requester"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking__bf_attendance_state
+msgid "Requester attendance"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_appointment_intake_field__is_meeting_link
+msgid "Requester's meeting link"
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/resource_booking.py:0
+msgid "Reschedule this appointment"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_form_inherit_resend
+msgid "Resend the invitations"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_form_inherit_resend
+msgid ""
+"Resends the branded confirmation, with the calendar file, in each "
+"recipient's language and time zone."
+msgstr ""
+
+#. module: bf_appointment
+#: model:onboarding.onboarding.step,description:bf_appointment.bf_onb_step_settings
+msgid ""
+"Review Blue Fox Appointment settings — public slug, timezone, branding, and "
+"notification templates."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields.selection,name:bf_appointment.selection__appointment_email_schedule__channel__sms
+msgid "SMS"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_appointment_email_schedule__sms_body
+msgid "SMS message"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_res_company__appointment_recording_consent_en
+#: model:ir.model.fields,help:bf_appointment.field_res_config_settings__appointment_recording_consent_en
+msgid ""
+"Same text, for the pages in English. Empty: the French text above if it is "
+"filled in, otherwise the default text."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_type__email_schedule_ids
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_type_form_inherit
+msgid "Scheduled emails"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking__sent_schedule_ids
+msgid "Scheduled emails sent"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_bf_appointment_cancel__notify
+msgid "Send a cancellation notice"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_type__sends_intake_acknowledgement
+msgid "Send an acknowledgement"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking_type__sends_intake_acknowledgement
+msgid ""
+"Sends an email as soon as the form is submitted (before the slot is chosen)."
+" Gives the requester a written trace + a link to resume the selection if "
+"they closed the tab, and provides time-stamped proof of consent for audit "
+"purposes. Off by default, to be turned on by hand type by type when the "
+"acknowledgement is useful."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_bf_appointment_cancel__notify_organizer
+msgid ""
+"Sends its copy to the organizer, as the public cancellation route does. "
+"Unticked here by default: from the back office, it is usually the organizer "
+"who cancels."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_appointment_intake_field__bf_pi_sensitive
+msgid "Sensitive information"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_type__bf_intake_sensitive_count
+msgid "Sensitive questions"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_appointment_intake_field__sequence
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_type__sequence
+msgid "Sequence"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_bf_appointment_onetime_wizard__type_id
+msgid ""
+"Sets the availability, the default duration, the video room and the emails. "
+"For a meeting that looks like no existing type, take an unlisted type and "
+"change the duration and the location below."
+msgstr ""
+
+#. module: bf_appointment
+#: model:onboarding.onboarding.step,done_text:bf_appointment.bf_onb_step_settings
+msgid "Settings reviewed"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields.selection,name:bf_appointment.selection__bf_appointment_onetime_wizard__state__config
+msgid "Setup"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_res_company__appointment_brand_tagline
+#: model:ir.model.fields,help:bf_appointment.field_res_config_settings__appointment_brand_tagline
+msgid "Short tagline shown under the brand name in the email footers."
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.res_config_settings_view_form_inherit
+msgid ""
+"Shown in the appointment emails and on the public page. Lets guests reach "
+"your team if they have a question."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking_type__requires_recording_consent
+msgid ""
+"Shows a separate checkbox for consent to recording and AI transcription. "
+"Required for meetings processed by the Meeting Processor (automatic meeting "
+"report). Turn it off for short technical appointments (Synchro 2FA, support)"
+" where nothing is recorded."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking_type__offers_newsletter_signup
+msgid ""
+"Shows an OPTIONAL checkbox (not pre-ticked) to subscribe to the Blue Fox "
+"newsletter. Turn it off on support appointments where it would be tacky "
+"(Synchro 2FA, etc.)."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking_type__collect_company
+msgid ""
+"Shows an optional \"Organization\" field on the public form and keeps it on "
+"the requester's contact record (the organization name). Useful when the "
+"organizer has to know which organization the person represents, and not only"
+" their name."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking_type__listed_on_landing
+msgid ""
+"Shows this type in the list on the /appointment page. Turn it off for an "
+"\"unlisted\" type: reachable only through a direct link."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_bf_appointment_onetime_wizard__single_use
+msgid "Single use"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking__link_single_use
+msgid "Single-use link"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_view_list_onetime
+msgid "Slot chosen"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking__cancelled_start
+msgid "Start before cancellation"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking__start_date_local
+msgid "Start date (local)"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking__start_time_local
+msgid "Start time (local)"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_bf_appointment_onetime_wizard__state
+msgid "State"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking_type__is_in_person
+msgid "States that this appointment type can take place in person."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_guest__state
+msgid "Status"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_view_search_onetime
+msgid "Still open"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_view_search_onetime
+msgid "Still open and still valid"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
+msgid "Subscribe me to the"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking__attendee_resource_ids
+msgid ""
+"Subset of the combination's resources actually assigned to this booking "
+"(relevant for K-of-N combinations)."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_bf_appointment_onetime_wizard__suggested_name
+msgid "Suggested Name"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.res_config_settings_view_form_inherit
+msgid "Support contact details"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_res_company__appointment_brand_support_email
+#: model:ir.model.fields,field_description:bf_appointment.field_res_config_settings__appointment_brand_support_email
+msgid "Support email (appointments)"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_res_company__appointment_brand_support_phone
+#: model:ir.model.fields,field_description:bf_appointment.field_res_config_settings__appointment_brand_support_phone
+msgid "Support phone (E.164 format)"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_res_company__appointment_brand_support_phone_display
+#: model:ir.model.fields,field_description:bf_appointment.field_res_config_settings__appointment_brand_support_phone_display
+msgid "Support phone (display)"
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/privacy_appointment.py:0
+msgid "Talk room already gone"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_res_config_settings__bf_appointment_nc_talk_moderators
+msgid "Talk room moderators"
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/privacy_appointment.py:0
+msgid "Talk room renamed"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_res_company__appointment_brand_terms_url
+#: model:ir.model.fields,field_description:bf_appointment.field_res_config_settings__appointment_brand_terms_url
+msgid "Terms of use URL (appointments)"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields.selection,name:bf_appointment.selection__appointment_intake_field__field_type__text
+msgid "Text"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields.selection,name:bf_appointment.selection__appointment_intake_field__field_type__textarea
+msgid "Text (multiline)"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_res_company__appointment_recording_consent_fr
+#: model:ir.model.fields,help:bf_appointment.field_res_config_settings__appointment_recording_consent_fr
+msgid ""
+"Text of the \"I agree the meeting may be recorded\" checkbox on the booking "
+"pages. Empty: default text (local transcription). The \"Details\" link to "
+"the privacy policy is added after it."
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.res_config_settings_view_form_inherit
+msgid ""
+"Text of the recording consent checkbox on the booking pages. Empty: default "
+"text (local transcription). It must describe your actual processing chain."
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/privacy_appointment.py:0
+msgid ""
+"The \"Personne anonymisée\" contact carries the anonymized appointments: it "
+"cannot be archived."
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/privacy_appointment.py:0
+msgid ""
+"The \"Personne anonymisée\" contact carries the anonymized appointments: it "
+"cannot be deleted."
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/privacy_appointment.py:0
+msgid ""
+"The \"Personne anonymisée\" contact carries the anonymized appointments: it "
+"does not merge with any other contact."
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/privacy_appointment.py:0
+msgid ""
+"The \"Personne anonymisée\" contact of bf_appointment cannot be found or is "
+"archived: the anonymization cannot replace the attendees."
 msgstr ""
 
 #. module: bf_appointment
@@ -133,81 +2861,733 @@ msgid ""
 msgstr ""
 
 #. module: bf_appointment
-#: model:mail.template,subject:bf_appointment.mail_template_guest_invitation
-msgid "Invitation : {{ object.booking_id.bf_page_title() }}"
+#: model:ir.model.fields,help:bf_appointment.field_res_config_settings__bf_appointment_nc_talk_user
+msgid "The Nextcloud user for authenticating to the Talk API."
 msgstr ""
 
 #. module: bf_appointment
-#: model:mail.template,body_html:bf_appointment.mail_template_guest_invitation
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking_type__project_id
 msgid ""
-"\n"
-"<t t-set=\"company\" t-value=\"(object.booking_id.type_id.company_id) or user.company_id\"/>\n"
-"<t t-set=\"brand_primary\" t-value=\"(company and company.report_brand_primary) or '#714B67'\"/>\n"
-"<t t-set=\"brand_dark\" t-value=\"(company and company.report_brand_dark) or '#212529'\"/>\n"
-"<p style=\"margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;\">Invitation</p>\n"
-"<p style=\"font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;\"><t t-set=\"nom\" t-value=\"object.bf_salutation_name()\"/>Bonjour<t t-if=\"nom\"> <t t-out=\"nom\"/></t>,</p>\n"
-"        <p style=\"font-size:16px; line-height:26px; color:#374151; margin:0 0 8px 0;\">\n"
-"          <strong><t t-out=\"object.booking_id.partner_id.name or ''\"/></strong> vous convie &#224; une rencontre&#160;:\n"
-"          <strong><t t-out=\"object.booking_id.bf_page_title()\"/></strong>.\n"
-"        </p>\n"
-"        <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"100%\" style=\"margin:16px 0 4px 0; border:1px solid #e5e7eb; border-radius:8px; border-collapse:separate;\"><tbody>\n"
-"         <tr><td style=\"padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px; width:38%;\">Date</td><td style=\"padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; font-size:14px; font-weight:600; color:#374151;\"><t t-out=\"object.booking_id.start_date_local\"/> <t t-out=\"object.booking_id.start_time_local\"/><t t-if=\"object.booking_id.get_timezone_label()\"><span style=\"font-weight:400; color:#6B7280;\"> (<t t-out=\"object.booking_id.get_timezone_label()\"/>)</span></t></td></tr>\n"
-"         <tr><td style=\"padding:12px 16px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px;\">Dur&#233;e</td><td style=\"padding:12px 16px; border-bottom:1px solid #e5e7eb; font-size:14px; color:#374151;\"><t t-out=\"object.booking_id.get_duration_display()\"/></td></tr>\n"
-"         <t t-if=\"object.booking_id.videocall_location\"><tr><td style=\"padding:12px 16px; color:#6B7280; font-size:14px;\">Vid&#233;o</td><td style=\"padding:12px 16px; font-size:14px;\"><a t-att-href=\"object.booking_id.videocall_location\" t-attf-style=\"color:{{ brand_primary }}; text-decoration:none; font-weight:600;\">Rejoindre la r&#233;union</a></td></tr></t>\n"
-"        </tbody></table>\n"
-"        <p style=\"font-size:13px; line-height:22px; color:#6B7280; margin:16px 0 0 0;\">\n"
-"          Vous recevez ce message parce que <t t-out=\"object.booking_id.partner_id.name or ''\"/> vous a nomm&#233;\n"
-"          comme participant et l'a confirm&#233;. Pour ne pas y assister, r&#233;pondez-lui directement.\n"
-"        </p>\n"
-"<p style=\"font-family:'Lexend','Segoe UI',Arial,sans-serif; font-size:12px; color:#6B7280; margin:24px 0 0 0;\">\n"
-"      Invitation transmise via <t t-out=\"company.name\"/>.\n"
-"     </p>\n"
+"The Odoo project where the tasks coming from the Meeting Processor will be "
+"created."
 msgstr ""
 
 #. module: bf_appointment
-#: model:mail.template,subject:bf_appointment.mail_template_guest_cancellation
-msgid "Annulation : {{ object.booking_id.bf_page_title() }}"
+#: model:ir.model.constraint,message:bf_appointment.constraint_resource_booking_type_slug_unique
+msgid "The URL slug must be unique."
 msgstr ""
 
 #. module: bf_appointment
-#: model:mail.template,body_html:bf_appointment.mail_template_guest_cancellation
+#: model:ir.model.fields,help:bf_appointment.field_res_company__appointment_brand_website_url
+#: model:ir.model.fields,help:bf_appointment.field_res_config_settings__appointment_brand_website_url
+msgid "The address the email logo points to."
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/privacy_appointment.py:0
 msgid ""
-"\n"
-"<t t-set=\"company\" t-value=\"(object.booking_id.type_id.company_id) or user.company_id\"/>\n"
-"<t t-set=\"brand_primary\" t-value=\"(company and company.report_brand_primary) or '#714B67'\"/>\n"
-"<t t-set=\"brand_dark\" t-value=\"(company and company.report_brand_dark) or '#212529'\"/>\n"
-"<p style=\"margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;\">Annulation</p>\n"
-"<p style=\"font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;\"><t t-set=\"nom\" t-value=\"object.bf_salutation_name()\"/>Bonjour<t t-if=\"nom\"> <t t-out=\"nom\"/></t>,</p>\n"
-"        <p style=\"font-size:16px; line-height:26px; color:#374151; margin:0 0 8px 0;\">\n"
-"          La rencontre <strong><t t-out=\"object.booking_id.bf_page_title()\"/></strong>,\n"
-"          &#224; laquelle <strong><t t-out=\"object.booking_id.partner_id.name or ''\"/></strong> vous avait convi&#233;, est annul&#233;e.\n"
-"        </p>\n"
-"        <t t-set=\"was\" t-value=\"object.booking_id.get_cancelled_start_display()\"/>\n"
-"        <table t-if=\"was and was[0]\" role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"100%\" style=\"margin:16px 0 4px 0; border:1px solid #e5e7eb; border-radius:8px; border-collapse:separate;\"><tbody>\n"
-"         <tr><td style=\"padding:12px 16px; color:#6B7280; font-size:14px; width:38%;\">Date pr&#233;vue</td><td style=\"padding:12px 16px; font-size:14px; font-weight:600; color:#374151;\"><t t-out=\"was[0]\"/> <t t-out=\"was[1]\"/><t t-if=\"object.booking_id.get_timezone_label()\"><span style=\"font-weight:400; color:#6B7280;\"> (<t t-out=\"object.booking_id.get_timezone_label()\"/>)</span></t></td></tr>\n"
-"        </tbody></table>\n"
-"        <p style=\"font-size:13px; line-height:22px; color:#6B7280; margin:16px 0 0 0;\">\n"
-"          Le fichier joint retire la rencontre de votre agenda.\n"
-"        </p>\n"
-"<p style=\"font-family:'Lexend','Segoe UI',Arial,sans-serif; font-size:12px; color:#6B7280; margin:24px 0 0 0;\">\n"
-"      Avis transmis via <t t-out=\"company.name\"/>.\n"
-"     </p>\n"
+"The anonymization date of an appointment cannot be changed: only retention "
+"rule RDV-001 sets it."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_appointment_intake_field__is_meeting_link
+msgid ""
+"The answer to this field, an https address, becomes the meeting's video call"
+" link, in place of the one from the type's provider. Field left empty: the "
+"usual link."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_mail_compose_message__bf_booking_id
+msgid ""
+"The booking made by the \"Copy\" button, kept for the length of the drafting"
+" so that it does not create one per click."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking_type__guests_see_intake
+msgid ""
+"The calendar event description repeats the requester's answers, and that "
+"description goes out in the invitation received by ALL the attendees. "
+"Unticked, the answers are removed from the description as soon as an "
+"additional guest is confirmed: what the requester wrote is not necessarily "
+"the others' business."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking_type__max_guests
+msgid ""
+"The cap on what a requester can enter. Without a cap, the form becomes a way"
+" of writing to a lot of people at once — even with the confirmation, we do "
+"not want that."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_appointment_intake_field__bf_pi_category
+msgid ""
+"The category of personal information the question collects, chosen when the "
+"question is configured. A question left empty is flagged on the appointment "
+"type: nothing declares it."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking_guest__bf_confirm_by_token
+msgid ""
+"The confirmation request for this guest went out before version 2.65.0, with"
+" a link that carries no key: that link stays valid until the end of the "
+"meeting."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking__cancelled_start
+msgid ""
+"The date and time scheduled at the moment of cancellation. `action_cancel` "
+"unschedules the booking and clears `start`: without this copy, the "
+"cancellation email can no longer say WHICH appointment has just been "
+"cancelled."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking__bf_privacy_anonymized_at
+msgid ""
+"The date on which retention rule RDV-001 removed from this booking what "
+"identified people. What remains is the type, the organizer, the resources, "
+"the date, the duration and the status."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking_type__public_description
+msgid "The description shown to visitors on the public appointment page."
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_view_search_onetime
+msgid ""
+"The dormant links that the person can still follow: the ones where a "
+"reminder makes sense."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking_type__default_duration
+msgid ""
+"The duration pre-selected on the public page. It has to match one of the "
+"durations offered (in hours, e.g. 0.5 = 30 min)."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking_type__public_url
+msgid "The full link to share. Active only when the type is published."
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.bf_appointment_onetime_wizard_form
+msgid ""
+"The link acts as an access token: whoever has it can book. Pass it on\n"
+"                    to the person, not to a list."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking__link_expires_at
+msgid "The link expires on"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
+msgid ""
+"The meeting report is part of the service for this type of booking. If you'd"
+" rather meet without recording, email us at"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.bf_appointment_cancel_view_form
+msgid ""
+"The meeting stays on the calendar, struck through, and its slot\n"
+"                    goes back to \"Available\"."
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/_sms_text.py:0
+msgid ""
+"The message is %(length)d characters long (counted in septets). VoIP.ms "
+"refuses more than %(max)d in practice, even though the theoretical limit is "
+"160."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking__bf_source
+msgid ""
+"The module or mechanism this booking came from (\"poll\", \"onetime\", "
+"\"outreach\"…). Empty for a booking made on the public form."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_res_company__appointment_brand_name
+#: model:ir.model.fields,help:bf_appointment.field_res_config_settings__appointment_brand_name
+msgid "The name shown in the appointment emails (subject, signatures)."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking_type__slot_capacity
+msgid ""
+"The number of bookings accepted on the same slot. 1 (the default) gives the "
+"usual behaviour: a booked slot disappears. Above that, the slot stays on "
+"offer until the cap is reached, which is what an open house or a group "
+"welcome session needs."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking_type__reminder_hours
+msgid ""
+"The number of hours before the appointment for sending a reminder email."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_appointment_email_schedule__hours
+msgid "The number of hours before/after the appointment."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking__video_room_host_id
+msgid ""
+"The organizer for whom the dedicated Talk room was created: its moderators "
+"are this host's. A reschedule that changes the host creates a new room "
+"instead of keeping this one."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking__bf_source_ref
+msgid ""
+"The originating record, in \"model,id\" form. Resolved on demand — this is "
+"NOT a relational field, so that bf_appointment stays installable without its"
+" satellites."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_bf_appointment_onetime_wizard__partner_id
+msgid ""
+"The person you pass the link on to. They are the one who will choose the "
+"slot, and their name is used to title the meeting."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_res_company__appointment_brand_privacy_url
+#: model:ir.model.fields,help:bf_appointment.field_res_config_settings__appointment_brand_privacy_url
+msgid ""
+"The privacy policy URL shown in the email footers and on the public form."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_res_company__appointment_brand_logo_url
+#: model:ir.model.fields,help:bf_appointment.field_res_config_settings__appointment_brand_logo_url
+msgid ""
+"The public URL of the logo embedded in the appointment emails. It has to be "
+"reachable without authentication."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking_type__slug
+msgid ""
+"The readable identifier used in the public URL of the appointment page."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking__cancellation_reason
+msgid ""
+"The reason entered by the client (or the organizer) when cancelling the "
+"appointment. Optional."
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.actions.act_window,help:bf_appointment.resource_booking_action_onetime
+msgid ""
+"The screen opens on the dormant links. Remove the \"Still open\" facet to "
+"also see the links that are used, expired or cancelled."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking__bf_consent_state
+msgid ""
+"The status of consent to recording and transcription for the requester. "
+"\"Missing\" does not block the appointment: it says the meeting must not be "
+"recorded."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_res_company__appointment_brand_terms_url
+#: model:ir.model.fields,help:bf_appointment.field_res_config_settings__appointment_brand_terms_url
+msgid "The terms of use URL shown in the email footers."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking__bf_visitor_tz
+msgid ""
+"The time zone detected in the person's browser at the moment they book. It "
+"drives everything they see: the slot grid, the confirmation page, the "
+"emails, the .ics. Empty, we fall back on the type's display time zone "
+"(Montreal)."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking__bf_public_title
+msgid ""
+"The title shown on the public pages of the booking and in the Talk room "
+"name, built on the public form from the company or the name typed. Empty: "
+"the full title of the booking."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_res_company__appointment_quick_link_type_id
+#: model:ir.model.fields,help:bf_appointment.field_res_config_settings__appointment_quick_link_type_id
+msgid ""
+"The type used by the \"Appointment link\" button of the email composer and "
+"of the contact record. Without this setting, the button takes the first "
+"listed public type — which works, but choosing explicitly avoids surprises."
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.res_config_settings_view_form_inherit
+msgid ""
+"The type used by the \"Appointment link\" buttons of the email composer and "
+"of the contact record. Left empty, the first listed public type is used."
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/wizard/appointment_cancel_wizard.py:0
+msgid "There is no appointment to cancel."
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/_sms_text.py:0
+msgid ""
+"These characters are not in the SMS alphabet (GSM-7) and would switch the "
+"message to UCS-2, whose limit drops to 70 characters: %s. Note that é è à Ç "
+"É go through, but not ç ê â î ô û ë ï, nor « » … —."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.constraint,message:bf_appointment.constraint_resource_booking_guest_email_unique_per_booking
+msgid "This address is already among the guests of this appointment."
 msgstr ""
 
 #. module: bf_appointment
 #. odoo-python
 #: code:addons/bf_appointment/models/resource_booking.py:0
-msgid "Lien de la rencontre fourni par le demandeur, aucune salle n'a été créée de notre côté : %s"
+msgid ""
+"Time refused for:\n"
+"%s\n"
+"Check the type's schedule, the resource's schedule and its other appointments."
 msgstr ""
 
 #. module: bf_appointment
 #. odoo-python
-#: code:addons/bf_appointment/models/appointment_intake.py:0
-msgid "Le champ « %s » sert de lien de visio du demandeur : son type doit être « Texte »."
+#: code:addons/bf_appointment/models/resource_booking.py:0
+msgid "Time: %s"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_view_search_onetime
+msgid "Title"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking_type__form_title
+msgid "Title of the public form header. Empty: \"Your details\"."
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.bf_appointment_onetime_wizard_form
+msgid "Title shown in the calendars"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_appointment_email_schedule__trigger
+msgid "Trigger"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:privacy.purpose,plain_language_summary:bf_appointment.purpose_appointment_booking
+msgid ""
+"Trois ans après la rencontre, la réservation est anonymisée :\n"
+"                votre nom, vos coordonnées, vos réponses et vos invités sont\n"
+"                retirés. Seuls restent le type de rendez-vous, la date et la\n"
+"                durée, qui servent aux statistiques."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_appointment_intake_field__bf_pi_sensitive
+msgid ""
+"True for a category with a high reasonable expectation of privacy (health, "
+"biometrics, background, opinions, origin, minor, finances, location)."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking__video_fallback_active
+msgid ""
+"True when the dedicated Nextcloud Talk room could not be created and the "
+"join link points to a fallback short link. The \"Repair the fallback video "
+"rooms\" scheduled job retries the dedicated room and points the short link "
+"back to it."
 msgstr ""
 
 #. module: bf_appointment
 #. odoo-python
-#: code:addons/bf_appointment/models/appointment_intake.py:0
-msgid "Un seul champ par type de rendez-vous peut servir de lien de visio du demandeur."
+#: code:addons/bf_appointment/models/resource_booking_type.py:0
+msgid ""
+"Type \"%s\" is not publicly reachable: the slot-picking page would refuse "
+"the link. Tick \"Public page reachable\" on the type, and leave \"List on "
+"the landing page\" unticked so that it stays reserved for this link."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_res_company__appointment_quick_link_type_id
+#: model:ir.model.fields,field_description:bf_appointment.field_res_config_settings__appointment_quick_link_type_id
+msgid "Type for quick links"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
+msgid "URL"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_type__slug
+msgid "URL identifier (slug)"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.res_config_settings_view_form_inherit
+msgid ""
+"URLs to the privacy policy and the terms of use, inserted into the emails "
+"and forms."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields.selection,name:bf_appointment.selection__resource_booking__bf_attendance_state__pending
+msgid "Unanswered"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking__video_room_token
+msgid "Unique token for the video room URL."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_type__video_provider
+msgid "Video call provider"
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/calendar_event.py:0
+#: code:addons/bf_appointment/models/resource_booking.py:0
+msgid "Video call: %s"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.res_config_settings_view_form_inherit
+msgid "Video conferencing"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking__video_room_host_id
+msgid "Video room host"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking__video_room_token
+msgid "Video room token"
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/resource_booking.py:0
+msgid "View my appointment: %s"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_form_inherit_bf_source
+msgid "View the origin"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking__bf_visitor_tz
+msgid "Visitor time zone"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.res_config_settings_view_form_inherit
+msgid "Visual identity"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
+msgid ""
+"Vous êtes déjà abonné(e) à l'infolettre (depuis le <span data-bf-"
+"date=\"marketing\"/>)."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking__link_state
+msgid "What the person who follows the link will see."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_bf_appointment_onetime_wizard__custom_name
+msgid ""
+"What will show in both calendars and in the invitation. Pre-filled with the "
+"computed title (\"Type - Organization x Brand\"): you can replace it with "
+"the real subject when the meeting is more than its type."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_appointment_email_schedule__bf_only_if_unconfirmed
+msgid ""
+"When ticked, this send is skipped once the requester has already confirmed "
+"their attendance. Meant for notices to the organizer: being told that nobody"
+" has answered, without receiving an email for every appointment already "
+"confirmed."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking__reminder_sent
+msgid "Whether the reminder email has been sent."
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.bf_appointment_cancel_view_form
+msgid "Will be notified"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_bf_appointment_cancel__notify
+msgid ""
+"Writes to the person who booked, with the branded cancellation message this "
+"module already sends when a client cancels from the confirmation page."
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
+msgid ""
+"You're already subscribed to the newsletter (since <span data-bf-"
+"date=\"marketing\"/>)."
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_type_form_inherit
+msgid "Your details"
+msgstr ""
+
+#. module: bf_appointment
+#: model:onboarding.onboarding.step,description:bf_appointment.bf_onb_step_first_type
+msgid ""
+"[action:bf_booking.resource_booking_type_action] Define a bookable resource "
+"type so visitors can self-serve a slot."
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/resource_booking.py:0
+msgid "appointment.ics"
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/privacy_appointment.py:0
+msgid "calendar event with no Nextcloud or Google copy"
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/privacy_appointment.py:0
+msgid "event never pushed to Google"
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/privacy_appointment.py:0
+msgid "event never pushed to Nextcloud"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_landing
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
+msgid "h"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.res_config_settings_view_form_inherit
+msgid "https://cloud.example.com"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.res_config_settings_view_form_inherit
+msgid "https://example.com"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.res_config_settings_view_form_inherit
+msgid "https://example.com/logo.png"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.res_config_settings_view_form_inherit
+msgid "jdoe, info@example.com=NC account"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.res_config_settings_view_form_inherit
+msgid "meet.jit.si"
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/resource_booking_combination.py:0
+msgid "min_required (%(k)s) cannot exceed number of resources (%(n)s)."
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/resource_booking_combination.py:0
+msgid "min_required cannot be negative."
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/privacy_appointment.py:0
+msgid "never placed on the calendar"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
+msgid ""
+"newsletter (≈ 1 email per month: articles, updates, events). One-click "
+"unsubscribe in every email."
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/wizard/appointment_onetime_wizard.py:0
+msgid "no expiry"
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/resource_booking.py:0
+msgid "no resource assigned"
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/resource_booking.py:0
+msgid "no resource free at this time"
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/privacy_appointment.py:0
+msgid "no type"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_type_form_privacy
+msgid ""
+"question(s) collect sensitive information. Ask yourself\n"
+"                    whether the meeting really needs it: information that is not\n"
+"                    collected does not have to be protected."
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_type_form_privacy
+msgid ""
+"question(s) with no personal information category. Choose\n"
+"                    what each question collects: nothing declares a question\n"
+"                    left empty."
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/privacy_appointment.py:0
+msgid "retention rule RDV-001 (%s days)"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.res_config_settings_view_form_inherit
+msgid "service@example.com"
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/resource_booking.py:0
+msgid "slot not free"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_form_privacy
+msgid ""
+"under retention rule RDV-001: attendees,\n"
+"                    answers, guests and the message thread have been removed."
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
+msgid ""
+"uses your name, your email and the information in this form only to schedule"
+" and follow up on this meeting."
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
+msgid ""
+"utilise votre nom, votre courriel et les informations de ce formulaire "
+"uniquement pour planifier et faire le suivi de cette rencontre."
+msgstr ""
+
+#. module: bf_appointment
+#: model:mail.template,subject:bf_appointment.mail_template_organizer_attendance
+msgid ""
+"{{ 'Attendance declined' if object.bf_attendance_state == 'declined' else "
+"'No confirmation' }} | {{ object.bf_title() }}"
+msgstr ""
+
+#. module: bf_appointment
+#: model:mail.template,subject:bf_appointment.mail_template_appointment_cancellation
+#: model:mail.template,subject:bf_appointment.mail_template_appointment_confirmation
+#: model:mail.template,subject:bf_appointment.mail_template_appointment_reminder
+#: model:mail.template,subject:bf_appointment.mail_template_followup_1h
+#: model:mail.template,subject:bf_appointment.mail_template_followup_2h
+#: model:mail.template,subject:bf_appointment.mail_template_followup_immediate
+#: model:mail.template,subject:bf_appointment.mail_template_intake_acknowledgement
+#: model:mail.template,subject:bf_appointment.mail_template_organizer_cancellation
+#: model:mail.template,subject:bf_appointment.mail_template_organizer_new_booking
+#: model:mail.template,subject:bf_appointment.mail_template_organizer_reschedule
+#: model:mail.template,subject:bf_appointment.mail_template_reminder_1d
+#: model:mail.template,subject:bf_appointment.mail_template_reminder_1h
+#: model:mail.template,subject:bf_appointment.mail_template_reminder_2d
+#: model:mail.template,subject:bf_appointment.mail_template_reminder_2h
+msgid "{{ object.bf_title() }}"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_scheduling_calendar
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
+msgid ""
+"à Montréal (votre voix ne quitte pas notre infrastructure). Le texte "
+"transcrit est ensuite analysé par IA pour produire le compte rendu, sans "
+"utilisation de vos données pour entraînement. Conservation : 24 mois après "
+"la fin du mandat."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.module.module,shortdesc:base.module_bf_appointment
+msgid "Symbifox Appointment"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.module.module,summary:base.module_bf_appointment
+msgid "Public self-service booking pages extending the Symbifox booking core"
 msgstr ""

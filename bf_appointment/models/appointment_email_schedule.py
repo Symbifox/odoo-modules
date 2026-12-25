@@ -11,71 +11,74 @@ class AppointmentEmailSchedule(models.Model):
 
     type_id = fields.Many2one(
         "resource.booking.type",
-        string="Type de rendez-vous",
+        string="Appointment type",
         required=True,
         ondelete="cascade",
     )
     trigger = fields.Selection(
-        [("before", "Avant le rendez-vous"), ("after", "Après le rendez-vous")],
-        string="Déclencheur",
+        [("before", "Before the appointment"), ("after", "After the appointment")],
+        string="Trigger",
         required=True,
     )
     hours = fields.Float(
-        string="Délai (heures)",
+        string="Delay (hours)",
         required=True,
-        help="Nombre d'heures avant/après le rendez-vous.",
+        help="The number of hours before/after the appointment.",
     )
     channel = fields.Selection(
         [
-            ("email", "Courriel"),
+            ("email", "Email"),
             ("sms", "SMS"),
-            ("both", "Courriel + SMS"),
+            ("both", "Email + SMS"),
         ],
-        string="Canal",
+        string="Channel",
         required=True,
         default="email",
-        help="« SMS » exige un numéro connu pour le demandeur ; à défaut, "
-             "le courriel prend le relais automatiquement, de sorte qu'un "
-             "rappel n'est jamais perdu. « Courriel + SMS » envoie les deux.",
+        help="\"SMS\" requires a known number for the requester; failing "
+             "that, email automatically takes over, so a reminder is "
+             "never lost. \"Email + SMS\" sends both.",
     )
     template_id = fields.Many2one(
         "mail.template",
-        string="Modèle de courriel",
+        string="Email template",
         required=True,
         domain="[('model_id.model', '=', 'resource.booking')]",
-        help="Toujours requis, y compris sur un canal SMS : c'est le filet "
-             "quand le SMS ne peut pas partir.",
+        help="Always required, including on an SMS channel: it is the "
+             "safety net when the SMS cannot go out.",
     )
     sms_body = fields.Char(
-        string="Message SMS",
-        help="Un seul segment, 150 caractères max, alphabet GSM-7. "
-             "Les champs du rendez-vous s'insèrent avec {{ object.… }}, "
-             "p. ex. {{ object.type_id.name }}.",
+        string="SMS message",
+        help="One segment only, 150 characters max, GSM-7 alphabet. The "
+             "appointment fields are inserted with {{ object.… }}, e.g. "
+             "{{ object.type_id.name }}.",
     )
     bf_only_if_unconfirmed = fields.Boolean(
-        string="Seulement sans confirmation de présence",
+        string="Only without attendance confirmation",
         default=False,
-        help="Coché, cet envoi est sauté quand le demandeur a déjà confirmé "
-             "sa présence. Sert aux avis adressés à l'organisateur : être "
-             "prévenu que personne n'a répondu, sans recevoir un courriel "
-             "pour chaque rendez-vous déjà confirmé.",
+        help="When ticked, this send is skipped once the requester has "
+             "already confirmed their attendance. Meant for notices to "
+             "the organizer: being told that nobody has answered, without "
+             "receiving an email for every appointment already confirmed.",
     )
-    active = fields.Boolean(string="Actif", default=True)
+    active = fields.Boolean(string="Active", default=True)
     name = fields.Char(compute="_compute_name", store=True)
 
     @api.depends("trigger", "hours", "channel")
     def _compute_name(self):
         for rec in self:
-            direction = "avant" if rec.trigger == "before" else "après"
+            # 18.0.3.4.0 : nom écrit dans la langue de qui le calcule (la source est anglaise).
+            avant = rec.trigger == "before"
             if rec.hours >= 24:
-                days = rec.hours / 24
-                time_str = f"{days:g} jour(s)"
+                quand = f"{rec.hours / 24:g}"
+                nom = _("%s day(s) before", quand) if avant else _("%s day(s) after", quand)
             else:
-                time_str = f"{rec.hours:g}h"
-            suffix = {"sms": " (SMS)", "both": " (courriel + SMS)"}.get(
-                rec.channel, ""
-            )
-            rec.name = f"{time_str} {direction}{suffix}"
+                quand = f"{rec.hours:g}"
+                nom = _("%sh before", quand) if avant else _("%sh after", quand)
+            if rec.channel == "sms":
+                nom = _("%s (SMS)", nom)
+            elif rec.channel == "both":
+                nom = _("%s (email + SMS)", nom)
+            rec.name = nom
 
     @api.constrains("channel", "sms_body")
     def _check_sms_body(self):
@@ -88,8 +91,8 @@ class AppointmentEmailSchedule(models.Model):
             if rec.channel in ("sms", "both"):
                 if not (rec.sms_body or "").strip():
                     raise ValidationError(_(
-                        "Un canal SMS exige un message SMS."
+                        "An SMS channel requires an SMS message."
                     ))
-                error = _sms_text.check(rec.sms_body)
+                error = _sms_text.check(rec.sms_body, rec.env)
                 if error:
                     raise ValidationError(error)

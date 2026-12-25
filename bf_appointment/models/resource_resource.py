@@ -49,9 +49,9 @@ def check_bookings_as_sudo(records, check, bookings_domain):
         if bookings.with_env(records.env).has_access("read"):
             raise
         raise ValidationError(records.env._(
-            "Modification refusée : des rendez-vous déjà réservés ne tiendraient "
-            "plus dans les heures libres de la ressource.\n"
-            "Demandez à un gestionnaire des rendez-vous de les déplacer d'abord."
+            "Change refused: appointments already booked would no longer "
+            "fit in the resource's free hours.\nAsk an appointment "
+            "manager to move them first."
         )) from None
 
 

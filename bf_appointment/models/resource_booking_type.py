@@ -14,119 +14,122 @@ class ResourceBookingType(models.Model):
 
     project_id = fields.Many2one(
         "project.project",
-        string="Projet associé",
-        help="Projet Odoo dans lequel les tâches issues du Meeting Processor seront "
-             "créées.",
+        string="Linked project",
+        help="The Odoo project where the tasks coming from the Meeting "
+             "Processor will be created.",
     )
     is_public = fields.Boolean(
-        string="Page publique accessible",
+        string="Public page reachable",
         default=False,
-        help="Rend ce type accessible via son URL publique (/appointment/{slug}). "
-             "Indépendant de la visibilité sur la page d'accueil — voir « Lister sur "
-             "la page d'accueil ».",
+        help="Makes this type reachable through its public URL "
+             "(/appointment/{slug}). Independent of visibility on the "
+             "landing page — see \"List on the landing page\".",
     )
     listed_on_landing = fields.Boolean(
-        string="Lister sur la page d'accueil",
+        string="List on the landing page",
         default=True,
-        help="Affiche ce type dans la liste de la page /appointment. "
-             "Désactivez pour un type « unlisted » : accessible seulement par lien "
-             "direct.",
+        help="Shows this type in the list on the /appointment page. Turn "
+             "it off for an \"unlisted\" type: reachable only through a "
+             "direct link.",
     )
     slug = fields.Char(
-        string="Identifiant URL (slug)",
+        string="URL identifier (slug)",
         index=True,
         copy=False,
-        help="Identifiant lisible utilisé dans l'URL publique de la page de "
-             "rendez-vous.",
+        help="The readable identifier used in the public URL of the "
+             "appointment page.",
     )
     public_description = fields.Html(
-        string="Description publique",
+        string="Public description",
         translate=True,
         sanitize=True,
-        help="Description présentée aux visiteurs sur la page publique de rendez-vous.",
+        help="The description shown to visitors on the public appointment "
+             "page.",
     )
     public_image = fields.Image(
-        string="Image publique",
+        string="Public image",
         max_width=512,
         max_height=512,
     )
     sequence = fields.Integer(default=10)
     video_provider = fields.Selection(
         [
-            ("none", "Aucun"),
+            ("none", "None"),
             ("jitsi", "Jitsi Meet"),
             ("nextcloud_talk", "Nextcloud Talk"),
         ],
-        string="Fournisseur de vidéoconférence",
+        string="Video call provider",
         default="nextcloud_talk",
     )
     is_in_person = fields.Boolean(
-        string="Rendez-vous en personne possible",
+        string="In-person appointment possible",
         default=False,
-        help="Indique que ce type de rendez-vous peut avoir lieu en personne.",
+        help="States that this appointment type can take place in person.",
     )
     collect_company = fields.Boolean(
-        string="Demander le nom de l'organisation",
+        string="Ask for the organization name",
         # Faux par défaut À DESSEIN. Les locataires qui collectaient déjà
         # l'organisation portent la colonne et gardent leurs valeurs : un
         # déploiement n'y touche pas. Un défaut à vrai ferait, lui,
         # apparaître un champ sur des formulaires publics en service.
         default=False,
-        help="Affiche un champ « Société » facultatif sur le formulaire public "
-             "et le conserve sur la fiche du demandeur (nom de l'organisation). "
-             "Utile quand l'organisateur doit savoir quelle organisation la "
-             "personne représente, et pas seulement son nom.",
+        help="Shows an optional \"Organization\" field on the public form "
+             "and keeps it on the requester's contact record (the "
+             "organization name). Useful when the organizer has to know "
+             "which organization the person represents, and not only "
+             "their name.",
     )
     # 18.0.3.2.0 : quatre réglages du formulaire public, PAR TYPE. Chacun
     # est inerte à son défaut : un type qui n'y touche pas sert la même page qu'avant.
     company_required = fields.Boolean(
-        string="Organisation obligatoire",
+        string="Organization required",
         default=False,
-        help="Rend le champ « Société » obligatoire sur le formulaire public. "
-             "Sans effet si le nom de l'organisation n'est pas demandé.",
+        help="Makes the \"Organization\" field mandatory on the public "
+             "form. No effect if the organization name is not asked for.",
     )
     company_before_name = fields.Boolean(
-        string="Organisation au-dessus du nom",
+        string="Organization above the name",
         default=False,
-        help="Place le champ « Société » au-dessus du nom complet, plutôt qu'à "
-             "la suite des champs du formulaire.",
+        help="Places the \"Organization\" field above the full name, "
+             "rather than after the form fields.",
     )
     form_title = fields.Char(
-        string="Titre du formulaire",
+        string="Form title",
         translate=True,
-        help="Titre de l'en-tête du formulaire public. Vide : « Vos coordonnées ».",
+        help="Title of the public form header. Empty: \"Your details\".",
     )
     guests_label = fields.Char(
-        string="Libellé du champ des invités",
+        string="Guests field label",
         translate=True,
-        help="Libellé du champ des invités sur le formulaire public. Vide : "
-             "« Autres invités (facultatif) ». Rempli, il remplace tout le "
-             "libellé, mention « (facultatif) » comprise.",
+        help="Label of the guests field on the public form. Empty: "
+             "\"Other guests (optional)\". Filled in, it replaces the "
+             "whole label, \"(optional)\" included.",
     )
     reminder_hours = fields.Float(
-        string="Rappel avant le rendez-vous (heures)",
+        string="Reminder before the appointment (hours)",
         default=24.0,
-        help="Nombre d'heures avant le rendez-vous pour l'envoi d'un courriel de "
-             "rappel.",
+        help="The number of hours before the appointment for sending a "
+             "reminder email.",
     )
     # Pas de défaut : vide, la page publique prend la couleur principale de
     # l'organisation (Identité de marque). Le défaut « #714B67 » passait devant
     # elle, et chaque nouveau type sortait au mauve d'Odoo.
     color_hex = fields.Char(
-        string="Couleur d'accent",
-        help="Couleur (hex) de l'accent sur la page publique de ce type. Vide : la "
-             "couleur principale de l'organisation (Paramètres → Général → Identité "
-             "de marque).",
+        string="Accent colour",
+        help="Colour (hex) of the accent on this type's public page. "
+             "Empty: the organization's primary colour (Settings → "
+             "General → Brand identity).",
     )
     duration_options = fields.Char(
-        string="Durées proposées (minutes)",
-        help="Liste de durées sélectionnables en minutes, séparées par des virgules, "
-        "ex. « 15,30,45,60 ». Laisser vide pour utiliser la durée fixe.",
+        string="Durations offered (minutes)",
+        help="A comma-separated list of selectable durations in minutes, "
+             "e.g. \"15,30,45,60\". Leave empty to use the fixed duration.",
     )
     default_duration = fields.Float(
-        string="Durée par défaut (heures)",
-        help="Durée pré-sélectionnée sur la page publique. "
-        "Doit correspondre à l'une des durées proposées (en heures, ex. 0,5 = 30 min).",
+        string="Default duration (hours)",
+        help="The duration pre-selected on the public page. It has to "
+             "match one of the durations offered (in hours, e.g. 0.5 = 30 "
+             "min).",
     )
 
     def get_duration_choices(self):
@@ -153,13 +156,13 @@ class ResourceBookingType(models.Model):
             choices.append((hours, label))
         return choices
     slot_capacity = fields.Integer(
-        string="Personnes par créneau",
+        string="People per slot",
         default=1,
-        help="Nombre de réservations acceptées sur un même créneau. 1 (le "
-             "défaut) donne le comportement habituel : un créneau réservé "
-             "disparaît. Au-delà, le créneau reste offert jusqu'à ce que le "
-             "plafond soit atteint, ce qui est ce qu'il faut pour une visite "
-             "libre ou un accueil de groupe.",
+        help="The number of bookings accepted on the same slot. 1 (the "
+             "default) gives the usual behaviour: a booked slot "
+             "disappears. Above that, the slot stays on offer until the "
+             "cap is reached, which is what an open house or a group "
+             "welcome session needs.",
     )
 
     @api.constrains("slot_capacity")
@@ -167,91 +170,87 @@ class ResourceBookingType(models.Model):
         for rec in self:
             if rec.slot_capacity < 1:
                 raise ValidationError(
-                    _("« Personnes par créneau » vaut au moins 1.")
+                    _("\"People per slot\" is at least 1.")
                 )
 
     allow_guests = fields.Boolean(
-        string="Permettre d'inviter d'autres personnes",
+        string="Allow inviting other people",
         default=False,
-        help="Ajoute un champ « Autres invités » au formulaire public. Rien "
-             "n'est envoyé à ces personnes tant que le demandeur ne l'a pas "
-             "confirmé par le lien du courriel reçu à son adresse : le lien de "
-             "la réservation seul ne suffit pas.",
+        help="Adds an \"Other guests\" field to the public form. Nothing "
+             "is sent to those people until the requester has confirmed "
+             "it through the link in the email received at their own "
+             "address: the booking link alone is not enough.",
     )
     max_guests = fields.Integer(
-        string="Invités additionnels au maximum",
+        string="Maximum additional guests",
         default=5,
-        help="Plafond de ce qu'un demandeur peut saisir. Sans plafond, le "
-             "formulaire devient un moyen d'écrire à beaucoup de monde d'un "
-             "coup — même avec la confirmation, on ne veut pas de ça.",
+        help="The cap on what a requester can enter. Without a cap, the "
+             "form becomes a way of writing to a lot of people at once — "
+             "even with the confirmation, we do not want that.",
     )
     guests_see_intake = fields.Boolean(
-        string="Les invités voient les réponses du formulaire",
+        string="Guests see the form answers",
         default=False,
-        help="La description de l'événement d'agenda reprend les réponses du "
-             "demandeur, et cette description part dans l'invitation reçue par "
-             "TOUS les participants. Décoché, les réponses sont retirées de la "
-             "description dès qu'un invité additionnel est confirmé : ce que "
-             "le demandeur a écrit ne regarde pas forcément les autres.",
+        help="The calendar event description repeats the requester's "
+             "answers, and that description goes out in the invitation "
+             "received by ALL the attendees. Unticked, the answers are "
+             "removed from the description as soon as an additional guest "
+             "is confirmed: what the requester wrote is not necessarily "
+             "the others' business.",
     )
 
     intake_field_ids = fields.One2many(
         "appointment.intake.field",
         "type_id",
-        string="Champs du formulaire d'accueil",
+        string="Intake form fields",
     )
     email_schedule_ids = fields.One2many(
         "appointment.email.schedule",
         "type_id",
-        string="Courriels planifiés",
+        string="Scheduled emails",
     )
     requires_recording_consent = fields.Boolean(
-        string="Demander le consentement d'enregistrement",
+        string="Ask for recording consent",
         default=True,
-        help="Affiche une case à cocher distincte pour le consentement à "
-             "l'enregistrement "
-             "et à la transcription par IA. Obligatoire pour les rencontres traitées "
-             "par "
-             "le Meeting Processor (compte rendu auto). Désactivez pour les "
-             "rendez-vous "
-             "techniques courts (Synchro 2FA, support) où aucun enregistrement n'est "
-             "fait.",
+        help="Shows a separate checkbox for consent to recording and AI "
+             "transcription. Required for meetings processed by the "
+             "Meeting Processor (automatic meeting report). Turn it off "
+             "for short technical appointments (Synchro 2FA, support) "
+             "where nothing is recorded.",
     )
     recording_notice_id = fields.Many2one(
         "privacy.notice",
-        string="Modèle de consentement d'enregistrement",
+        string="Recording consent notice",
         domain="[('purpose_id.code', 'in', ['recording', 'recording_audio'])]",
-        help="Notice Loi 25 utilisée quand le consentement d'enregistrement est "
-             "demandé.",
+        help="Law 25 notice used when recording consent is asked for.",
     )
     offers_newsletter_signup = fields.Boolean(
-        string="Offrir l'inscription à l'infolettre",
+        string="Offer the newsletter signup",
         default=True,
-        help="Affiche une case à cocher OPTIONNELLE (non pré-cochée) pour s'inscrire à "
-             "l'infolettre Blue Fox. Désactivez sur les rendez-vous de support où ce "
-             "serait "
-             "tacky (Synchro 2FA, etc.).",
+        help="Shows an OPTIONAL checkbox (not pre-ticked) to subscribe to "
+             "the Blue Fox newsletter. Turn it off on support "
+             "appointments where it would be tacky (Synchro 2FA, etc.).",
     )
     newsletter_notice_id = fields.Many2one(
         "privacy.notice",
-        string="Modèle de consentement infolettre",
+        string="Newsletter consent notice",
         domain="[('purpose_id.code', '=', 'marketing')]",
-        help="Notice LCAP/Loi 25 utilisée quand l'inscription à l'infolettre est "
-             "offerte.",
+        help="CASL/Law 25 notice used when the newsletter signup is offered.",
     )
     sends_intake_acknowledgement = fields.Boolean(
-        string="Envoyer un accusé de réception",
+        string="Send an acknowledgement",
         default=False,
-        help="Envoie un courriel dès la soumission du formulaire (avant le choix "
-             "du créneau). Donne au booker une trace écrite + un lien pour reprendre "
-             "la sélection s'il a fermé l'onglet, et fournit une preuve horodatée "
-             "du consentement aux fins d'audit. Off par défaut, à activer manuellement "
-             "type par type quand l'accusé est utile.",
+        help="Sends an email as soon as the form is submitted (before the "
+             "slot is chosen). Gives the requester a written trace + a "
+             "link to resume the selection if they closed the tab, and "
+             "provides time-stamped proof of consent for audit purposes. "
+             "Off by default, to be turned on by hand type by type when "
+             "the acknowledgement is useful.",
     )
     public_url = fields.Char(
-        string="URL publique",
+        string="Public URL",
         compute="_compute_public_url",
-        help="Lien complet à partager. Actif uniquement quand le type est publié.",
+        help="The full link to share. Active only when the type is published.",
     )
 
     # --- Ventilation du délai de modification du cœur (champ surchargé) ---
@@ -263,19 +262,20 @@ class ResourceBookingType(models.Model):
     # (voir ResourceBooking._compute_is_overdue, surchargé). On garde
     # required/default du cœur sur le champ existant pour ne rien casser.
     modifications_deadline = fields.Float(
-        string="Préavis minimum avant réservation (heures)",
+        string="Minimum notice before booking (hours)",
         required=True,
         default=24,
-        help="Empêche la réservation d'un créneau trop rapproché : aucun créneau "
-             "n'est proposé à moins de ce nombre d'heures de maintenant. "
-             "Ex. : 2 = aucune disponibilité dans les 2 prochaines heures.",
+        help="Prevents booking a slot that is too close: no slot is "
+             "offered within this number of hours from now. E.g. 2 = no "
+             "availability in the next 2 hours.",
     )
     modification_lock_hours = fields.Float(
-        string="Délai limite de modification/annulation (heures)",
+        string="Deadline for changes/cancellation (hours)",
         default=2.0,
-        help="Passé ce délai avant le rendez-vous, le client ne peut plus le "
-             "modifier ni l'annuler lui-même (seul un gestionnaire le peut); une "
-             "réservation non confirmée est annulée automatiquement.",
+        help="Past this deadline before the appointment, the client can "
+             "no longer change or cancel it themselves (only a manager "
+             "can); a booking that is not confirmed is cancelled "
+             "automatically.",
     )
 
     @api.depends("slug")
@@ -531,9 +531,9 @@ class ResourceBookingType(models.Model):
         nu = start.replace(tzinfo=None) if start.tzinfo else start
         if nu not in offerts:
             raise UserError(_(
-                "Aucune ressource n'est disponible le %(quand)s pour "
-                "« %(type)s ». Passer par _bf_candidate_slots() pour obtenir "
-                "une heure réellement réservable.",
+                "No resource is available on %(quand)s for \"%(type)s\". "
+                "Go through _bf_candidate_slots() to get a time that is "
+                "really bookable.",
                 quand=nu, type=self.display_name,
             ))
 
@@ -552,10 +552,10 @@ class ResourceBookingType(models.Model):
         self.ensure_one()
         if not self.is_public:
             raise UserError(_(
-                "Le type « %s » n'est pas accessible publiquement : la page de "
-                "choix de créneau refuserait le lien. Cochez « Page publique "
-                "accessible » sur le type, et laissez « Lister sur la page "
-                "d'accueil » décoché pour qu'il reste réservé à ce lien.",
+                "Type \"%s\" is not publicly reachable: the slot-picking "
+                "page would refuse the link. Tick \"Public page "
+                "reachable\" on the type, and leave \"List on the landing "
+                "page\" unticked so that it stays reserved for this link.",
                 self.display_name,
             ))
         Booking = self.env["resource.booking"].with_context(

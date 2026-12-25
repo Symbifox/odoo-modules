@@ -336,4 +336,4 @@ class TestAnnulationBackend(TransactionCase):
         wizard = self.env["bf.appointment.cancel"].create({
             "booking_ids": [Command.set([booking.id])],
         })
-        self.assertIn("Personne ne sera prévenu", wizard.recipient_summary)
+        self.assertIn("No one will be notified", wizard.recipient_summary)

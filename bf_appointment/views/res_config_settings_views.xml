@@ -6,29 +6,29 @@
         <field name="inherit_id" ref="base.res_config_settings_view_form"/>
         <field name="arch" type="xml">
             <xpath expr="//form" position="inside">
-                <app data-string="Rendez-vous" string="Rendez-vous"
+                <app data-string="Appointment" string="Appointment"
                      name="bf_appointment"
                      groups="bf_booking.group_manager">
-                    <block title="Liens de rendez-vous" id="bf_appointment_quick_link">
-                        <setting string="Type par défaut"
-                                 help="Type employé par les boutons « Lien de rendez-vous » du compositeur de courriel et de la fiche de contact. Laissé vide, c’est le premier type public listé qui sert.">
+                    <block title="Appointment links" id="bf_appointment_quick_link">
+                        <setting string="Default type"
+                                 help="The type used by the &quot;Appointment link&quot; buttons of the email composer and of the contact record. Left empty, the first listed public type is used.">
                             <div class="content-group mt16">
                                 <field name="appointment_quick_link_type_id"
                                        options="{'no_create': True}"
-                                       placeholder="Premier type public listé"/>
+                                       placeholder="First listed public type"/>
                             </div>
                         </setting>
                     </block>
-                    <block title="Vid&#233;oconf&#233;rence">
+                    <block title="Video conferencing">
                         <setting string="Jitsi Meet"
-                                 help="Domaine du serveur Jitsi Meet pour les vid&#233;oconf&#233;rences.">
+                                 help="Domain of the Jitsi Meet server for video calls.">
                             <div class="content-group mt16">
                                 <field name="bf_appointment_jitsi_domain"
                                        placeholder="meet.jit.si"/>
                             </div>
                         </setting>
                         <setting string="Nextcloud Talk"
-                                 help="Cr&#233;ation automatique de salles Nextcloud Talk.">
+                                 help="Automatic creation of Nextcloud Talk rooms.">
                             <div class="content-group mt16">
                                 <div class="row">
                                     <label for="bf_appointment_nc_talk_base_url"
@@ -47,7 +47,7 @@
                                     <label for="bf_appointment_nc_talk_moderators"
                                            class="col-3 col-lg-4"/>
                                     <field name="bf_appointment_nc_talk_moderators"
-                                           placeholder="jdoe, info@exemple.com=Compte NC"
+                                           placeholder="jdoe, info@example.com=NC account"
                                            class="col-9 col-lg-8"/>
                                 </div>
                                 <div class="row mt8">
@@ -60,9 +60,9 @@
                             </div>
                         </setting>
                     </block>
-                    <block title="Image de marque" id="bf_appointment_brand">
-                        <setting string="Identit&#233; visuelle"
-                                 help="Logo, couleurs et URLs utilis&#233;s dans les courriels de rendez-vous et sur la page publique. Param&#233;tr&#233; par soci&#233;t&#233; pour permettre le multi-tenant.">
+                    <block title="Branding" id="bf_appointment_brand">
+                        <setting string="Visual identity"
+                                 help="Logo, colours and URLs used in the appointment emails and on the public page. Set per company to allow multi-tenancy.">
                             <div class="content-group mt16">
                                 <div class="row">
                                     <label for="appointment_brand_name" class="col-3 col-lg-4"/>
@@ -81,7 +81,7 @@
                                 <div class="row mt8">
                                     <label for="appointment_brand_tagline" class="col-3 col-lg-4"/>
                                     <field name="appointment_brand_tagline" class="col-9 col-lg-8"
-                                           placeholder="Solutions éthiques et souveraines pour vos données."/>
+                                           placeholder="Ethical, sovereign solutions for your data."/>
                                 </div>
                                 <div class="row mt8">
                                     <label for="appointment_brand_primary" class="col-3 col-lg-4"/>
@@ -95,8 +95,8 @@
                                 </div>
                             </div>
                         </setting>
-                        <setting string="Coordonn&#233;es de soutien"
-                                 help="Affich&#233;es dans les courriels de rendez-vous et la page publique. Permet aux invit&#233;s de joindre votre &#233;quipe en cas de question.">
+                        <setting string="Support contact details"
+                                 help="Shown in the appointment emails and on the public page. Lets guests reach your team if they have a question.">
                             <div class="content-group mt16">
                                 <div class="row">
                                     <label for="appointment_brand_support_email" class="col-3 col-lg-4"/>
@@ -118,8 +118,8 @@
                                 </div>
                             </div>
                         </setting>
-                        <setting string="Liens conformit&#233;"
-                                 help="URLs vers la politique de confidentialit&#233; et les conditions d&#8217;utilisation, ins&#233;r&#233;es dans les courriels et formulaires.">
+                        <setting string="Compliance links"
+                                 help="URLs to the privacy policy and the terms of use, inserted into the emails and forms.">
                             <div class="content-group mt16">
                                 <div class="row">
                                     <label for="appointment_brand_privacy_url" class="col-3 col-lg-4"/>
@@ -133,8 +133,8 @@
                                 </div>
                             </div>
                         </setting>
-                        <setting string="Case d&#8217;enregistrement"
-                                 help="Texte de la case de consentement &#224; l&#8217;enregistrement des pages de r&#233;servation. Vide : texte par d&#233;faut (transcription locale). Il doit d&#233;crire votre cha&#238;ne r&#233;elle.">
+                        <setting string="Recording checkbox"
+                                 help="Text of the recording consent checkbox on the booking pages. Empty: default text (local transcription). It must describe your actual processing chain.">
                             <div class="content-group mt16">
                                 <div class="row">
                                     <label for="appointment_recording_consent_fr" class="col-3 col-lg-4"/>

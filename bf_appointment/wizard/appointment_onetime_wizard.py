@@ -19,43 +19,44 @@ from odoo.exceptions import UserError
 
 class AppointmentOnetimeWizard(models.TransientModel):
     _name = "bf.appointment.onetime.wizard"
-    _description = "Créer un lien de réservation personnel"
+    _description = "Create a personal booking link"
 
     state = fields.Selection(
-        [("config", "Réglage"), ("done", "Lien prêt")],
+        [("config", "Setup"), ("done", "Link ready")],
         default="config",
     )
 
     type_id = fields.Many2one(
         "resource.booking.type",
-        string="Type de rendez-vous",
+        string="Appointment type",
         required=True,
-        help="Détermine les disponibilités, la durée par défaut, la salle "
-             "visio et les courriels. Pour une rencontre qui ne ressemble à "
-             "aucun type existant, prenez un type non listé et changez la "
-             "durée et le lieu ci-dessous.",
+        help="Sets the availability, the default duration, the video room "
+             "and the emails. For a meeting that looks like no existing "
+             "type, take an unlisted type and change the duration and the "
+             "location below.",
     )
     partner_id = fields.Many2one(
         "res.partner",
-        string="Destinataire",
+        string="Recipient",
         required=True,
-        help="La personne à qui vous transmettez le lien. C'est elle qui "
-             "choisira le créneau, et son nom sert à titrer la rencontre.",
+        help="The person you pass the link on to. They are the one who "
+             "will choose the slot, and their name is used to title the "
+             "meeting.",
     )
     guest_partner_ids = fields.Many2many(
         "res.partner",
-        string="Autres participants",
-        help="Personnes à inviter en plus du destinataire. Elles reçoivent "
-             "l'invitation d'agenda une fois le créneau choisi, mais ne "
-             "choisissent pas la date.",
+        string="Other attendees",
+        help="People to invite in addition to the recipient. They receive "
+             "the calendar invitation once the slot is chosen, but they "
+             "do not choose the date.",
     )
 
     custom_name = fields.Char(
-        string="Titre de la rencontre",
-        help="Ce qui s'affichera dans les deux agendas et dans l'invitation. "
-             "Pré-rempli avec le titre calculé (« Type - Organisation x "
-             "Marque ») : on peut le remplacer par le vrai sujet quand la "
-             "rencontre ne se résume pas à son type.",
+        string="Meeting title",
+        help="What will show in both calendars and in the invitation. "
+             "Pre-filled with the computed title (\"Type - Organization x "
+             "Brand\"): you can replace it with the real subject when the "
+             "meeting is more than its type.",
     )
     # Mémoire de la dernière suggestion, pour distinguer « l'usager n'a rien
     # écrit » de « l'usager a écrit exactement ça ». Sans elle, changer le
@@ -63,24 +64,23 @@ class AppointmentOnetimeWizard(models.TransientModel):
     suggested_name = fields.Char(readonly=True)
 
     duration = fields.Float(
-        string="Durée (heures)",
-        help="Vide = la durée du type.",
+        string="Duration (hours)",
+        help="Empty = the type's duration.",
     )
-    location = fields.Char(string="Lieu")
+    location = fields.Char(string="Location")
 
     expires_in_days = fields.Integer(
-        string="Expire dans (jours)",
+        string="Expires in (days)",
         default=14,
-        help="0 = pas d'expiration. Un lien personnel qui traîne des mois "
-             "dans une boîte de réception finit par être suivi au mauvais "
-             "moment.",
+        help="0 = no expiry. A personal link left sitting in an inbox for "
+             "months ends up being followed at the wrong moment.",
     )
     single_use = fields.Boolean(
-        string="Usage unique",
+        string="Single use",
         default=True,
-        help="Une fois le rendez-vous pris, le lien ne permet plus d'en "
-             "choisir un autre. La personne garde l'accès à sa page de "
-             "confirmation pour voir ou annuler.",
+        help="Once the appointment is booked, the link no longer allows "
+             "choosing another one. The person keeps access to their "
+             "confirmation page to view or cancel it.",
     )
 
     booking_id = fields.Many2one("resource.booking", readonly=True)
@@ -97,7 +97,7 @@ class AppointmentOnetimeWizard(models.TransientModel):
     # écrivain. Au passage il se rend maintenant dans la langue de qui lit,
     # au lieu d'être figé dans celle de qui a créé le lien.
     url = fields.Char(
-        string="Lien à transmettre", compute="_compute_link_display", readonly=True)
+        string="Link to pass on", compute="_compute_link_display", readonly=True)
     expires_display = fields.Char(compute="_compute_link_display", readonly=True)
 
     @api.depends("booking_id")
@@ -107,7 +107,7 @@ class AppointmentOnetimeWizard(models.TransientModel):
             assistant.url = reservation.one_time_url or ""
             assistant.expires_display = (
                 fields.Datetime.to_string(reservation.link_expires_at)
-                if reservation.link_expires_at else _("aucune expiration")
+                if reservation.link_expires_at else _("no expiry")
             ) if reservation else ""
 
     @api.onchange("type_id")

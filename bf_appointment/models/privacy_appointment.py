@@ -117,22 +117,23 @@ class AppointmentIntakeField(models.Model):
 
     bf_pi_category = fields.Selection(
         selection=_pi_category_selection,
-        string="Catégorie de RP",
+        string="PI category",
         compute="_compute_bf_pi_category",
         store=True,
         readonly=False,
         copy=True,
-        help="Catégorie de renseignement personnel que la question recueille, "
-             "choisie à la configuration. Une question laissée vide est "
-             "signalée sur le type de rendez-vous : rien ne la déclare.",
+        help="The category of personal information the question collects, "
+             "chosen when the question is configured. A question left "
+             "empty is flagged on the appointment type: nothing declares "
+             "it.",
     )
     bf_pi_sensitive = fields.Boolean(
-        string="Renseignement sensible",
+        string="Sensitive information",
         compute="_compute_bf_pi_sensitive",
         store=True,
-        help="Vrai pour une catégorie à haut degré d'attente raisonnable en "
-             "matière de vie privée (santé, biométrie, antécédents, opinions, "
-             "origine, mineur, finances, localisation).",
+        help="True for a category with a high reasonable expectation of "
+             "privacy (health, biometrics, background, opinions, origin, "
+             "minor, finances, location).",
     )
 
     @api.depends("field_type")
@@ -161,11 +162,11 @@ class ResourceBookingType(models.Model):
     _inherit = "resource.booking.type"
 
     bf_intake_unclassified_count = fields.Integer(
-        string="Questions sans catégorie de RP",
+        string="Questions with no PI category",
         compute="_compute_bf_intake_privacy",
     )
     bf_intake_sensitive_count = fields.Integer(
-        string="Questions sensibles",
+        string="Sensitive questions",
         compute="_compute_bf_intake_privacy",
     )
 
@@ -203,15 +204,15 @@ class ResPartner(models.Model):
     def _bf_unlink_except_appointment_placeholder(self):
         if self._bf_is_appointment_placeholder():
             raise UserError(_(
-                "Le contact « Personne anonymisée » porte les rendez-vous "
-                "anonymisés : il ne peut pas être supprimé."
+                "The \"Personne anonymisée\" contact carries the "
+                "anonymized appointments: it cannot be deleted."
             ))
 
     def write(self, vals):
         if "active" in vals and not vals["active"] and self._bf_is_appointment_placeholder():
             raise UserError(_(
-                "Le contact « Personne anonymisée » porte les rendez-vous "
-                "anonymisés : il ne peut pas être archivé."
+                "The \"Personne anonymisée\" contact carries the "
+                "anonymized appointments: it cannot be archived."
             ))
         return super().write(vals)
 
@@ -223,8 +224,9 @@ class BasePartnerMergeAutomaticWizard(models.TransientModel):
         partners = self.env["res.partner"].browse(partner_ids)
         if (partners | (dst_partner or self.env["res.partner"]))._bf_is_appointment_placeholder():
             raise UserError(_(
-                "Le contact « Personne anonymisée » porte les rendez-vous "
-                "anonymisés : il ne se fusionne avec aucun autre contact."
+                "The \"Personne anonymisée\" contact carries the "
+                "anonymized appointments: it does not merge with any "
+                "other contact."
             ))
         return super()._merge(partner_ids, dst_partner=dst_partner, extra_checks=extra_checks)
 
@@ -233,13 +235,14 @@ class ResourceBooking(models.Model):
     _inherit = "resource.booking"
 
     bf_privacy_anonymized_at = fields.Datetime(
-        string="Anonymisée le",
+        string="Anonymized on",
         readonly=True,
         copy=False,
         index=True,
-        help="Date à laquelle la règle RDV-001 a retiré de cette réservation "
-             "ce qui identifiait les personnes. Restent le type, l'organisateur, "
-             "les ressources, la date, la durée et l'état.",
+        help="The date on which retention rule RDV-001 removed from this "
+             "booking what identified people. What remains is the type, "
+             "the organizer, the resources, the date, the duration and "
+             "the status.",
     )
 
     def _bf_privacy_guard_anonymized_at(self, vals_list):
@@ -263,18 +266,19 @@ class ResourceBooking(models.Model):
             return
         if any("bf_privacy_anonymized_at" in vals for vals in vals_list):
             raise UserError(_(
-                "La date d'anonymisation d'un rendez-vous ne se modifie pas : "
-                "seule la règle de conservation RDV-001 la pose."
+                "The anonymization date of an appointment cannot be "
+                "changed: only retention rule RDV-001 sets it."
             ))
         if self.env.context.get("bf_appointment_refuse_generic_anonymize") and any(
             vals.get("active") is False for vals in vals_list
         ):
             raise UserError(_(
-                "Une demande de destruction ne sait pas anonymiser un "
-                "rendez-vous : elle l'archiverait sans rien retirer, puis "
-                "inscrirait « anonymisation » au registre. L'anonymisation "
-                "passe par le cron de la règle RDV-001 ; pour retirer la "
-                "réservation tout de suite, choisissez « Supprimer »."
+                "A destruction request does not know how to anonymize an "
+                "appointment: it would archive it without removing "
+                "anything, then write \"anonymization\" to the register. "
+                "Anonymization goes through the scheduled job of rule "
+                "RDV-001; to remove the booking right away, choose "
+                "\"Delete\"."
             ))
 
     @api.model_create_multi
@@ -313,7 +317,15 @@ class ResourceBooking(models.Model):
         de temps du cron n'annule pas ce qui est déjà fait (les poussées, elles,
         ne s'annulent pas). Une réservation en échec reste intacte, est
         journalisée, et repasse la nuit suivante sans bloquer les autres.
+
+        🔴 Tout tourne dans la langue du registre (`_langue_du_registre`), pas
+        dans celle du compte du cron : le motif, les notes et le nom anonymisé
+        entrent au registre scellé, et le nom devient aussi celui de la
+        réservation, de la salle Talk et des copies Nextcloud et Google.
         """
+        langue = self.env["privacy.destruction.register"]._langue_du_registre()
+        if self.env.lang != langue:
+            return self.with_context(lang=langue)._cron_bf_privacy_anonymize(limit=limit)
         rule = self._bf_privacy_retention_rule()
         if not rule or not rule.active:
             _logger.warning(
@@ -339,7 +351,7 @@ class ResourceBooking(models.Model):
             limit=limit,
             order="stop asc, id asc",
         )
-        reason = _("règle de conservation RDV-001 (%s jours)", days)
+        reason = _("retention rule RDV-001 (%s days)", days)
         done = failed = 0
         for booking in due:
             try:
@@ -409,7 +421,10 @@ class ResourceBooking(models.Model):
         if self.bf_privacy_anonymized_at:
             return False
         rule = rule or self._bf_privacy_retention_rule()
+        # Nom anonymisé et notes des satellites entrent au registre scellé : dans
+        # sa langue, pas dans celle de qui anonymise.
         booking = self.sudo().with_context(
+            lang=self.env["privacy.destruction.register"]._langue_du_registre(),
             tracking_disable=True,
             mail_notrack=True,
             mail_create_nolog=True,
@@ -535,8 +550,8 @@ class ResourceBooking(models.Model):
         """Nom sans personne : le type et le numéro, rien d'autre."""
         self.ensure_one()
         return _(
-            "%(type)s — rendez-vous anonymisé n° %(id)s",
-            type=self.type_id.name or _("Rendez-vous"),
+            "%(type)s — anonymized appointment no. %(id)s",
+            type=self.type_id.name or _("Appointment"),
             id=self.id,
         )
 
@@ -548,9 +563,9 @@ class ResourceBooking(models.Model):
         )
         if not partner or not partner.active:
             raise UserError(_(
-                "Le contact « Personne anonymisée » de bf_appointment est "
-                "introuvable ou archivé : l'anonymisation ne peut pas "
-                "remplacer les participants."
+                "The \"Personne anonymisée\" contact of bf_appointment "
+                "cannot be found or is archived: the anonymization cannot "
+                "replace the attendees."
             ))
         return partner.sudo()
 
@@ -621,11 +636,11 @@ class ResourceBooking(models.Model):
         """
         self.ensure_one()
         if "x_nc_calendar_id" not in meeting._fields or not meeting.x_nc_calendar_id:
-            return _("événement d'agenda sans copie Nextcloud ni Google")
+            return _("calendar event with no Nextcloud or Google copy")
         config = meeting.x_nc_calendar_id.sudo()
         if config.backend_type == "google":
             if not meeting.x_nc_uid:
-                return _("événement jamais poussé vers Google")
+                return _("event never pushed to Google")
             # 🔴 Le corps standard omet `attendees` quand la liste est vide, et
             # un PATCH sans la clé laisse la liste Google telle quelle : le
             # courriel du demandeur y resterait. On l'envoie explicitement.
@@ -643,17 +658,17 @@ class ResourceBooking(models.Model):
                 "x_caldav_etag": resp.get("etag"),
                 "x_last_sync": fields.Datetime.now(),
             })
-            return _("copie Google de l'événement mise à jour, participants compris")
+            return _("Google copy of the event updated, attendees included")
         if not meeting.x_caldav_href:
-            return _("événement jamais poussé vers Nextcloud")
+            return _("event never pushed to Nextcloud")
         if not config.nextcloud_app_password_encrypted:
             raise UserError(_(
-                "Agenda Nextcloud « %s » sans identifiants : la copie de "
-                "l'événement ne peut pas recevoir l'anonymisation.",
+                "Nextcloud calendar \"%s\" has no credentials: the copy "
+                "of the event cannot receive the anonymization.",
                 config.display_name,
             ))
         meeting._push_caldav("update", meeting, config)
-        return _("copie Nextcloud de l'événement mise à jour")
+        return _("Nextcloud copy of the event updated")
 
     def _bf_privacy_talk_token(self):
         """Le jeton de la salle Talk PROPRE à cette réservation, lu dans le
@@ -697,8 +712,8 @@ class ResourceBooking(models.Model):
         password = password_enc and self._decrypt_nc_talk_password(password_enc)
         if not (base and talk_login and password):
             raise UserError(_(
-                "Nextcloud Talk n'est plus configuré : la salle %s ne peut pas "
-                "être renommée.", token,
+                "Nextcloud Talk is no longer configured: room %s cannot "
+                "be renamed.", token,
             ))
         response = requests.put(
             "%s/ocs/v2.php/apps/spreed/api/v4/room/%s" % (base, token),
@@ -708,9 +723,9 @@ class ResourceBooking(models.Model):
             timeout=20,
         )
         if response.status_code == 404:
-            return _("salle Talk déjà absente")
+            return _("Talk room already gone")
         response.raise_for_status()
-        return _("salle Talk renommée")
+        return _("Talk room renamed")
 
     # ------------------------------------------------------------------
     # Le registre
@@ -731,42 +746,40 @@ class ResourceBooking(models.Model):
             return self.with_context(lang=langue)._bf_privacy_register(
                 snapshot, rule=rule, reason=reason, notes=notes)
         description = _(
-            "Réservation n° %(id)s (%(type)s, %(date)s) anonymisée. "
-            "Retirés : participants (remplacés par « Personne anonymisée »), "
-            "titre, description, lien de visio, jetons, provenance, "
-            "%(answers)s réponse(s) au questionnaire d'accueil, %(guests)s "
-            "invité(s) et leurs courriels, %(messages)s message(s) du fil ; "
-            "sur l'événement d'agenda, participants externes, description, "
-            "lieux et fil.\n"
-            "Conservés : type, organisateur, ressources, date, durée, état.\n"
-            "Non visés : les fiches de contact du demandeur, des invités "
-            "confirmés et des participants d'un sondage, et leurs consentements "
-            "(régimes propres ; un consentement nomme le numéro de la "
-            "réservation) ; le compte rendu et l'ordre du jour de la rencontre "
-            "(règle RENC-001), hors ce que les satellites retirent ci-dessous ; "
-            "les visites et les touches de prospection liées (modules "
-            "satellites) ; la conversation Talk, ses messages et ses invités "
-            "(la salle est seulement renommée) ; le lien court de visio ; les "
-            "étiquettes de l'événement ; les corbeilles et historiques de "
-            "Nextcloud et de Google ; les sauvegardes, jusqu'à leur rotation ; "
-            "les copies des courriels dans les boîtes de messagerie ; les "
-            "journaux d'envoi de SMS chez le fournisseur.",
+            "Booking no. %(id)s (%(type)s, %(date)s) anonymized. Removed: "
+            "attendees (replaced by \"Personne anonymisée\"), title, "
+            "description, video link, tokens, origin, %(answers)s intake "
+            "form answer(s), %(guests)s guest(s) and their email "
+            "addresses, %(messages)s thread message(s); on the calendar "
+            "event, external attendees, description, locations and "
+            "thread.\nKept: type, organizer, resources, date, duration, "
+            "status.\nNot covered: the contact records of the requester, "
+            "of the confirmed guests and of the participants of a poll, "
+            "and their consents (own regimes; a consent names the booking "
+            "number); the meeting record and the agenda of the meeting "
+            "(rule RENC-001), except what the satellites remove below; "
+            "the linked visits and outreach touches (satellite modules); "
+            "the Talk conversation, its messages and its guests (the room "
+            "is only renamed); the video short link; the event tags; the "
+            "Nextcloud and Google trash and history; the backups, until "
+            "they rotate; the copies of the emails in mailboxes; the SMS "
+            "sending logs at the provider.",
             id=self.id,
-            type=snapshot["type"] or _("sans type"),
-            date=snapshot["date"] or _("jamais placée à l'agenda"),
+            type=snapshot["type"] or _("no type"),
+            date=snapshot["date"] or _("never placed on the calendar"),
             answers=snapshot["answers"],
             guests=snapshot["guests"],
             messages=snapshot["messages"],
         )
         if notes:
-            description += _("\nFait aussi : %s.", " ; ".join(n for n in notes if n))
+            description += _("\nAlso done: %s.", " ; ".join(n for n in notes if n))
         if snapshot["answers_unclassified"]:
             description += _(
-                "\n%s réponse(s) venaient de questions sans catégorie de RP.",
+                "\n%s answer(s) came from questions with no PI category.",
                 snapshot["answers_unclassified"],
             )
         if reason:
-            description += _("\nMotif : %s", reason)
+            description += _("\nReason: %s", reason)
         # Catégories écrites dans la langue du registre, pas dans celle de qui anonymise.
         langue = self.env["privacy.destruction.register"]._langue_du_registre()
         labels = dict(_pi_category_selection(self.with_context(lang=langue)))
@@ -834,12 +847,11 @@ class PrivacyDestructionCampaignLine(models.Model):
         if self.res_model != "resource.booking" or self.destruction_method != "anonymize":
             return super()._execute_destruction()
         raise UserError(_(
-            "Une campagne ne sait pas consigner l'anonymisation d'un "
-            "rendez-vous : elle inscrirait au registre immuable une "
-            "destruction « entière » sous l'ancien titre, donc sous le nom de "
-            "la personne.\n\n"
-            "L'anonymisation passe par le cron « Rendez-vous : anonymisation "
-            "des réservations échues (RDV-001) », qui écrit une entrée exacte. "
-            "Pour supprimer la réservation, choisissez la méthode "
-            "« Supprimer »."
+            "A campaign does not know how to record the anonymization of "
+            "an appointment: it would write an \"Entire record\" "
+            "destruction to the immutable register under the old title, "
+            "therefore under the person's name.\n\nAnonymization goes "
+            "through the scheduled job \"Appointment: anonymize the "
+            "expired bookings (RDV-001)\", which writes an exact entry. "
+            "To delete the booking, choose the \"Delete\" method."
         ))

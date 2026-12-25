@@ -52,6 +52,16 @@ def _migration_titre():
     return module
 
 
+def _livres_avant_bascule():
+    """Le français LIVRÉ jusqu'à 18.0.3.3.5, que la migration 18.0.3.4.0 (source anglaise) garde pour
+    reconnaître un corps non retouché."""
+    chemin = RACINE / "migrations" / "18.0.3.4.0" / "end-migrate.py"
+    spec = importlib.util.spec_from_file_location("bf_appointment_migration_3_4_0", chemin)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.LIVRES_FR
+
+
 def _norme(corps):
     corps = re.sub(r"<!--.*?-->", "", html.unescape(corps or "").replace("\xa0", " "), flags=re.S)
     return re.sub(r"\s+", " ", re.sub(r">\s+<", "><", corps)).strip()
@@ -149,7 +159,7 @@ class TestMiseEnPage(TransactionCase):
 
     def test_les_mentions_du_pied_restent_dans_le_contenu(self):
         corps = self._envoi("mail_template_organizer_new_booking", self._booking())
-        self.assertIn("Notification interne", corps)
+        self.assertIn("Internal notification", corps)
         self.assertEqual(corps.count(CARTE), 1)
 
     def test_le_contact_ecarte_les_valeurs_factices(self):
@@ -190,11 +200,12 @@ class TestMiseEnPage(TransactionCase):
         avant = (RACINE / "tests" / "data" / "confirmation_avant.html").read_text(encoding="utf-8")
         nouveau, ok = migration.retirer_coquille(avant)
         self.assertTrue(ok)
-        # La source, pas la base : les corps stockés d'un locataire peuvent replier
-        # sur une autre couleur que la source.
-        xml = (RACINE / "data" / "appointment_mail_templates.xml").read_text(encoding="utf-8")
-        source = re.search(r'<record id="mail_template_appointment_confirmation".*?<!\[CDATA\[(.*?)\]\]>',
-                           xml, re.S).group(1)
+        # La source livrée, pas la base : les corps stockés d'un locataire peuvent replier
+        # sur une autre couleur que la source. Depuis 18.0.3.4.0 la source est anglaise :
+        # ces deux migrations rendent le français livré jusqu'à 18.0.3.3.5, celui que la
+        # migration de la bascule reconnaît pour le remplacer par l'anglais.
+        source = _livres_avant_bascule()[
+            ("data/appointment_mail_templates.xml", "mail_template_appointment_confirmation", "body_html")]
         # 2.65.0 nomme ensuite la rencontre par son titre complet : la chaîne
         # des deux migrations rend la source.
         nouveau = _migration_titre().remplacer_corps(nouveau)[0]

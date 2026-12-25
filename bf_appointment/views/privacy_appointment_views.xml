@@ -14,16 +14,16 @@
                 <div class="alert alert-warning" role="alert"
                      invisible="not bf_intake_unclassified_count">
                     <field name="bf_intake_unclassified_count" readonly="1" class="fw-bold"/>
-                    question(s) sans catégorie de renseignement personnel. Choisissez
-                    ce que chaque question recueille : rien ne déclare une question
-                    laissée vide.
+                    question(s) with no personal information category. Choose
+                    what each question collects: nothing declares a question
+                    left empty.
                 </div>
                 <div class="alert alert-info" role="status"
                      invisible="not bf_intake_sensitive_count">
                     <field name="bf_intake_sensitive_count" readonly="1" class="fw-bold"/>
-                    question(s) recueillent un renseignement sensible. Demandez-vous
-                    si la rencontre en a vraiment besoin : un renseignement qu'on ne
-                    recueille pas n'a pas à être protégé.
+                    question(s) collect sensitive information. Ask yourself
+                    whether the meeting really needs it: information that is not
+                    collected does not have to be protected.
                 </div>
             </xpath>
             <xpath expr="//page[@name='intake_fields']//list/field[@name='required']" position="after">
@@ -42,10 +42,10 @@
             <xpath expr="//sheet" position="before">
                 <div class="alert alert-secondary mb-0" role="status"
                      invisible="not bf_privacy_anonymized_at">
-                    Réservation anonymisée le
+                    Booking anonymized on
                     <field name="bf_privacy_anonymized_at" readonly="1"/>
-                    selon la règle de conservation RDV-001 : participants,
-                    réponses, invités et fil de discussion ont été retirés.
+                    under retention rule RDV-001: attendees,
+                    answers, guests and the message thread have been removed.
                 </div>
             </xpath>
         </field>

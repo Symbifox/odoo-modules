@@ -10,7 +10,7 @@ class CalendarEvent(models.Model):
     _inherit = "calendar.event"
 
     bf_booking_count = fields.Integer(
-        string="Rendez-vous",
+        string="Appointment",
         compute="_compute_bf_booking_count",
     )
 
@@ -121,7 +121,7 @@ class CalendarEvent(models.Model):
         ).search([("meeting_id", "=", self.id)])
         action = {
             "type": "ir.actions.act_window",
-            "name": _("Rendez-vous"),
+            "name": _("Appointment"),
             "res_model": "resource.booking",
             "context": {"active_test": False},
         }
@@ -330,10 +330,7 @@ class CalendarEvent(models.Model):
                         else ""
                     ) or ""
                     if event.videocall_location not in desc:
-                        video_line = (
-                            f"\n\nVidéoconférence : "
-                            f"{event.videocall_location}"
-                        )
+                        video_line = "\n\n" + _("Video call: %s", event.videocall_location)
                         desc = desc.rstrip() + video_line
                         if hasattr(vevent, "description"):
                             vevent.description.value = desc

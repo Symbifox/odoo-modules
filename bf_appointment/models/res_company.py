@@ -18,79 +18,81 @@ class ResCompany(models.Model):
 
     appointment_quick_link_type_id = fields.Many2one(
         "resource.booking.type",
-        string="Type pour les liens rapides",
+        string="Type for quick links",
         domain="[('is_public', '=', True)]",
-        help="Type employé par le bouton « Lien de rendez-vous » du "
-             "compositeur de courriel et de la fiche de contact. Sans ce "
-             "réglage, le bouton prend le premier type public listé — ce qui "
-             "marche, mais choisir explicitement évite les surprises.",
+        help="The type used by the \"Appointment link\" button of the "
+             "email composer and of the contact record. Without this "
+             "setting, the button takes the first listed public type — "
+             "which works, but choosing explicitly avoids surprises.",
     )
 
     appointment_brand_name = fields.Char(
-        string="Nom de marque (rendez-vous)",
-        help="Nom affiché dans les courriels de rendez-vous (objet, signatures).",
+        string="Brand name (appointments)",
+        help="The name shown in the appointment emails (subject, signatures).",
     )
     appointment_brand_logo_url = fields.Char(
-        string="URL du logo (rendez-vous)",
-        help="URL publique du logo intégré aux courriels de rendez-vous. "
-             "Doit être accessible sans authentification.",
+        string="Logo URL (appointments)",
+        help="The public URL of the logo embedded in the appointment "
+             "emails. It has to be reachable without authentication.",
     )
     appointment_brand_website_url = fields.Char(
-        string="Site web de marque (rendez-vous)",
-        help="Adresse vers laquelle pointe le logo des courriels.",
+        string="Brand website (appointments)",
+        help="The address the email logo points to.",
     )
     appointment_brand_primary = fields.Char(
-        string="Couleur principale de marque (rendez-vous)",
+        string="Brand primary colour (appointments)",
         default=_BF_DEFAULT_PRIMARY,
-        help="Couleur (hex) des accents (boutons, liens) sur les pages et "
-             "courriels de rendez-vous.",
+        help="Colour (hex) of the accents (buttons, links) on the "
+             "appointment pages and emails.",
     )
     appointment_brand_dark = fields.Char(
-        string="Couleur foncée de marque (rendez-vous)",
+        string="Brand dark colour (appointments)",
         default=_BF_DEFAULT_DARK,
-        help="Couleur (hex) des en-têtes/pieds foncés des courriels de rendez-vous.",
+        help="Colour (hex) of the dark headers/footers of the appointment "
+             "emails.",
     )
     appointment_brand_support_email = fields.Char(
-        string="Courriel de soutien (rendez-vous)",
+        string="Support email (appointments)",
         default=_BF_DEFAULT_SUPPORT_EMAIL,
-        help="Courriel de contact affiché dans les courriels de rendez-vous "
-             "pour les questions des clients.",
+        help="Contact email shown in the appointment emails for client "
+             "questions.",
     )
     appointment_brand_support_phone = fields.Char(
-        string="Téléphone de soutien (format E.164)",
+        string="Support phone (E.164 format)",
         default=_BF_DEFAULT_SUPPORT_PHONE,
-        help="Téléphone au format E.164 (ex. +15145551212), utilisé dans les liens tel:.",
+        help="Phone in E.164 format (e.g. +15145551212), used in tel: links.",
     )
     appointment_brand_support_phone_display = fields.Char(
-        string="Téléphone de soutien (affichage)",
+        string="Support phone (display)",
         default=_BF_DEFAULT_SUPPORT_PHONE_DISPLAY,
-        help="Téléphone en format lisible (ex. 514-555-1212) montré aux lecteurs.",
+        help="Phone in readable format (e.g. 514-555-1212) shown to readers.",
     )
     appointment_brand_privacy_url = fields.Char(
-        string="URL de la politique de confidentialité (rendez-vous)",
-        help="URL de la politique de confidentialité affichée dans les pieds de "
-             "courriel et le formulaire public.",
+        string="Privacy policy URL (appointments)",
+        help="The privacy policy URL shown in the email footers and on "
+             "the public form.",
     )
     appointment_brand_terms_url = fields.Char(
-        string="URL des conditions d'utilisation (rendez-vous)",
-        help="URL des conditions d'utilisation affichée dans les pieds de courriel.",
+        string="Terms of use URL (appointments)",
+        help="The terms of use URL shown in the email footers.",
     )
     appointment_brand_tagline = fields.Char(
-        string="Slogan de marque (rendez-vous)",
-        help="Court slogan affiché sous le nom de marque dans les pieds de courriel.",
+        string="Brand tagline (appointments)",
+        help="Short tagline shown under the brand name in the email footers.",
     )
     # 18.0.3.1.0 : la case d'enregistrement décrivait en dur une chaîne précise
     # (« transcrite localement à Montréal, votre voix ne quitte pas notre
     # infrastructure »), fausse chez une organisation qui enregistre autrement.
     # Vide, le texte d'origine reste; rempli, il le remplace mot pour mot.
     appointment_recording_consent_fr = fields.Text(
-        string="Case d'enregistrement (français)",
-        help="Texte de la case « J'accepte que la rencontre soit enregistrée » des pages "
-             "de réservation. Vide : texte par défaut (transcription locale). Le lien "
-             "« Détails » vers la politique de confidentialité est ajouté à la suite.",
+        string="Recording checkbox (French)",
+        help="Text of the \"I agree the meeting may be recorded\" "
+             "checkbox on the booking pages. Empty: default text (local "
+             "transcription). The \"Details\" link to the privacy policy "
+             "is added after it.",
     )
     appointment_recording_consent_en = fields.Text(
-        string="Case d'enregistrement (anglais)",
-        help="Même texte, pour les pages en anglais. Vide : le texte français ci-dessus "
-             "s'il est rempli, sinon le texte par défaut.",
+        string="Recording checkbox (English)",
+        help="Same text, for the pages in English. Empty: the French text "
+             "above if it is filled in, otherwise the default text.",
     )

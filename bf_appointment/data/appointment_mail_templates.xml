@@ -7,7 +7,7 @@
         <!-- before the booker picks a slot)                              -->
         <!-- ============================================================ -->
         <record id="mail_template_intake_acknowledgement" model="mail.template">
-            <field name="name">Rendez-vous : Accusé de réception</field>
+            <field name="name">Appointment: Acknowledgement</field>
             <field name="model_id" ref="bf_booking.model_resource_booking"/>
             <field name="subject">{{ object.bf_title() }}</field>
             <field name="email_from">{{ (object.user_id.email_formatted or object.type_id.company_id.email_formatted or '') }}</field>
@@ -18,35 +18,35 @@
 <t t-set="contact" t-value="company.bf_appointment_contact()"/>
 <t t-set="brand_primary" t-value="(company and company.report_brand_primary) or '#714B67'"/>
 <t t-set="brand_dark" t-value="(company and company.report_brand_dark) or '#212529'"/>
-<p style="margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;">Demande reçue</p>
+<p style="margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;">Request received</p>
 <p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;">
-                        Bonjour <t t-out="object.partner_id.name or ''">Client</t>,
+                        Hello <t t-out="object.partner_id.name or ''">Customer</t>,
                     </p>
                     <p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;">
-                        Nous avons bien reçu votre demande de rendez-vous. Il ne reste qu'une étape : choisir le créneau qui vous convient le mieux.
+                        We have received your appointment request. Only one step remains: choosing the slot that suits you best.
                     </p>
                     <p style="text-align:center; margin:24px 0 16px 0;">
                         <a t-attf-href="{{ object.get_base_url() }}/appointment/b/{{ object.id }}/{{ object.access_token }}/schedule"
                            t-attf-style="background-color:{{ brand_primary }}; color:#ffffff; padding:14px 40px; text-decoration:none; border-radius:6px; font-weight:600; font-size:15px; display:inline-block;">
-                            Choisir un créneau
+                            Choose a slot
                         </a>
                     </p>
                     <p style="font-size:13px; line-height:20px; color:#6B7280; text-align:center; margin:0 0 24px 0;">
-                        Ce lien reste valide. Vous pouvez le rouvrir plus tard si vous fermez cette page.
+                        This link stays valid. You can open it again later if you close this page.
                     </p>
                     <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:16px 0 8px 0; border:1px solid #e5e7eb; border-radius:8px; border-collapse:separate;">
                         <tbody>
                             <tr>
-                                <td style="padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px; width:35%;">Rencontre</td>
+                                <td style="padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px; width:35%;">Meeting</td>
                                 <td style="padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; font-size:14px; font-weight:600; color:#374151;"><t t-out="object.bf_title()"/></td>
                             </tr>
                             <tr>
-                                <td style="padding:12px 16px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px;">Durée prévue</td>
+                                <td style="padding:12px 16px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px;">Expected duration</td>
                                 <td style="padding:12px 16px; border-bottom:1px solid #e5e7eb; font-size:14px; font-weight:600; color:#374151;"><t t-out="object.get_duration_display()"/></td>
                             </tr>
                             <t t-if="object.intake_answer_ids">
                                 <tr>
-                                    <td colspan="2" style="padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:13px; font-weight:600;">Vos réponses</td>
+                                    <td colspan="2" style="padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:13px; font-weight:600;">Your answers</td>
                                 </tr>
                                 <t t-foreach="object.intake_answer_ids" t-as="answer">
                                     <tr>
@@ -58,10 +58,10 @@
                         </tbody>
                     </table>
                     <p style="font-size:12px; line-height:18px; color:#9CA3AF; margin:24px 0 0 0;">
-                        Référence interne : RDV-<t t-out="object.id"/>. Conservez ce courriel comme preuve de votre demande et de vos consentements (Loi 25).
+                        Internal reference: RDV-<t t-out="object.id"/>. Keep this email as proof of your request and of your consents (Law 25).
                     </p>
                     <p t-if="contact['email'] and contact['phone_display']" style="font-size:13px; line-height:20px; color:#6B7280; margin:16px 0 0 0;">
-                        Pour toute question :
+                        Any questions:
                         <a t-attf-href="mailto:{{ contact['email'] }}" t-attf-style="color:{{ brand_primary }}; text-decoration:none;"><t t-out="contact['email']"/></a>
                         | <a t-attf-href="tel:{{ contact['phone'] }}" t-attf-style="color:{{ brand_primary }}; text-decoration:none;"><t t-out="contact['phone_display']"/></a>.
                     </p>
@@ -73,7 +73,7 @@
         <!-- CONFIRMATION EMAIL (sent immediately on booking)             -->
         <!-- ============================================================ -->
         <record id="mail_template_appointment_confirmation" model="mail.template">
-            <field name="name">Rendez-vous : Confirmation</field>
+            <field name="name">Appointment: Confirmation</field>
             <field name="model_id" ref="bf_booking.model_resource_booking"/>
             <field name="subject">{{ object.bf_title() }}</field>
             <field name="email_from">{{ (object.user_id.email_formatted or object.type_id.company_id.email_formatted or '') }}</field>
@@ -84,17 +84,17 @@
 <t t-set="contact" t-value="company.bf_appointment_contact()"/>
 <t t-set="brand_primary" t-value="(company and company.report_brand_primary) or '#714B67'"/>
 <t t-set="brand_dark" t-value="(company and company.report_brand_dark) or '#212529'"/>
-<p style="margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;">Rendez-vous</p>
+<p style="margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;">Appointment</p>
 <p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;">
-                                                    Bonjour <t t-out="object.partner_id.name or ''">Client</t>,
+                                                    Hello <t t-out="object.partner_id.name or ''">Customer</t>,
                                                 </p>
                                                 <p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 20px 0;">
-                                                    Votre rendez-vous a &#233;t&#233; confirm&#233; avec succ&#232;s.
+                                                    Your appointment has been confirmed.
                                                 </p>
                                                 <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:16px 0 20px 0; border:1px solid #e5e7eb; border-radius:8px; border-collapse:separate;">
                                                     <tbody>
                                                         <tr>
-                                                            <td style="padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px; width:35%;">Rencontre</td>
+                                                            <td style="padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px; width:35%;">Meeting</td>
                                                             <td style="padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; font-size:14px; font-weight:600; color:#374151;"><t t-out="object.bf_title()">Consultation</t></td>
                                                         </tr>
                                                         <tr>
@@ -102,21 +102,21 @@
                                                             <td style="padding:12px 16px; border-bottom:1px solid #e5e7eb; font-size:14px; font-weight:600; color:#374151;"><t t-out="object.start_date_local"/></td>
                                                         </tr>
                                                         <tr>
-                                                            <td style="padding:12px 16px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px;">Heure</td>
+                                                            <td style="padding:12px 16px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px;">Time</td>
                                                             <td style="padding:12px 16px; border-bottom:1px solid #e5e7eb; font-size:14px; font-weight:600; color:#374151;"><t t-out="object.start_time_local"/><t t-if="object.get_timezone_label()"><span style="font-weight:400; color:#6B7280;"> (<t t-out="object.get_timezone_label()"/>)</span></t></td>
                                                         </tr>
                                                         <t t-if="object.videocall_location">
                                                             <tr>
-                                                                <td style="padding:12px 16px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px;">Vid&#233;oconf&#233;rence</td>
+                                                                <td style="padding:12px 16px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px;">Video call</td>
                                                                 <td style="padding:12px 16px; border-bottom:1px solid #e5e7eb; font-size:14px;">
-                                                                    <a t-att-href="object.videocall_location" t-attf-style="color:{{ brand_primary }}; text-decoration:none; font-weight:600;">Rejoindre la r&#233;union</a>
+                                                                    <a t-att-href="object.videocall_location" t-attf-style="color:{{ brand_primary }}; text-decoration:none; font-weight:600;">Join the meeting</a>
                                                                 </td>
                                                             </tr>
                                                         </t>
                                                         <t t-if="object.location">
                                                             <tr>
-                                                                <td style="padding:12px 16px; color:#6B7280; font-size:14px;">Lieu</td>
-                                                                <td style="padding:12px 16px; font-size:14px; color:#374151;"><t t-out="object.location or ''">Bureau</t></td>
+                                                                <td style="padding:12px 16px; color:#6B7280; font-size:14px;">Location</td>
+                                                                <td style="padding:12px 16px; font-size:14px; color:#374151;"><t t-out="object.location or ''">Office</t></td>
                                                             </tr>
                                                         </t>
                                                     </tbody>
@@ -126,14 +126,14 @@
                                                 <p style="text-align:center; margin:24px 0 16px 0;">
                                                     <a t-attf-href="{{ object.get_base_url() }}/appointment/b/{{ object.id }}/{{ object.access_token }}"
                                                        t-attf-style="background-color:{{ brand_primary }}; color:#ffffff; padding:12px 32px; text-decoration:none; border-radius:6px; font-weight:600; font-size:14px; display:inline-block;">
-                                                        Voir mon rendez-vous
+                                                        View my appointment
                                                     </a>
                                                 </p>
                                                 </t>
                                                 <p t-if="contact['email'] and contact['phone_display']" style="font-size:13px; line-height:20px; color:#6B7280; margin:16px 0 0 0;">
-                                                    Pour toute question, contactez-nous &#224;
+                                                    If you have any questions, contact us at
                                                     <a t-attf-href="mailto:{{ contact['email'] }}" t-attf-style="color:{{ brand_primary }}; text-decoration:none;"><t t-out="contact['email']"/></a>
-                                                    ou appelez le
+                                                    or call
                                                     <a t-attf-href="tel:{{ contact['phone'] }}" t-attf-style="color:{{ brand_primary }}; text-decoration:none;"><t t-out="contact['phone_display']"/></a>.
                                                 </p>
 ]]></field>
@@ -144,7 +144,7 @@
         <!-- REMINDER: 2 DAYS BEFORE                                      -->
         <!-- ============================================================ -->
         <record id="mail_template_reminder_2d" model="mail.template">
-            <field name="name">Rendez-vous : Rappel 2 jours</field>
+            <field name="name">Appointment: Reminder 2 days</field>
             <field name="model_id" ref="bf_booking.model_resource_booking"/>
             <field name="subject">{{ object.bf_title() }}</field>
             <field name="email_from">{{ (object.user_id.email_formatted or object.type_id.company_id.email_formatted or '') }}</field>
@@ -155,26 +155,26 @@
 <t t-set="contact" t-value="company.bf_appointment_contact()"/>
 <t t-set="brand_primary" t-value="(company and company.report_brand_primary) or '#714B67'"/>
 <t t-set="brand_dark" t-value="(company and company.report_brand_dark) or '#212529'"/>
-<p style="margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;">Rappel</p>
-<p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;">Bonjour <t t-out="object.partner_id.name or ''">Client</t>,</p>
+<p style="margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;">Reminder</p>
+<p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;">Hello <t t-out="object.partner_id.name or ''">Customer</t>,</p>
                                                 <p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 20px 0;">
-                                                    Ceci est un rappel pour votre rendez-vous <strong>dans 2 jours</strong>.
+                                                    This is a reminder of your appointment <strong>in 2 days</strong>.
                                                 </p>
                                                 <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:16px 0 20px 0; border:1px solid #e5e7eb; border-radius:8px; border-collapse:separate;">
                                                     <tbody>
-                                                        <tr><td style="padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px; width:35%;">Rencontre</td><td style="padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; font-size:14px; font-weight:600; color:#374151;"><t t-out="object.bf_title()"/></td></tr>
+                                                        <tr><td style="padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px; width:35%;">Meeting</td><td style="padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; font-size:14px; font-weight:600; color:#374151;"><t t-out="object.bf_title()"/></td></tr>
                                                         <tr><td style="padding:12px 16px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px;">Date</td><td style="padding:12px 16px; border-bottom:1px solid #e5e7eb; font-size:14px; font-weight:600; color:#374151;"><t t-out="object.start_date_local"/></td></tr>
-                                                        <tr><td style="padding:12px 16px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px;">Heure</td><td style="padding:12px 16px; border-bottom:1px solid #e5e7eb; font-size:14px; font-weight:600; color:#374151;"><t t-out="object.start_time_local"/><t t-if="object.get_timezone_label()"><span style="font-weight:400; color:#6B7280;"> (<t t-out="object.get_timezone_label()"/>)</span></t></td></tr>
-                                                        <t t-if="object.videocall_location"><tr><td style="padding:12px 16px; color:#6B7280; font-size:14px;">Vid&#233;o</td><td style="padding:12px 16px; font-size:14px;"><a t-att-href="object.videocall_location" t-attf-style="color:{{ brand_primary }}; text-decoration:none; font-weight:600;">Rejoindre</a></td></tr></t>
+                                                        <tr><td style="padding:12px 16px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px;">Time</td><td style="padding:12px 16px; border-bottom:1px solid #e5e7eb; font-size:14px; font-weight:600; color:#374151;"><t t-out="object.start_time_local"/><t t-if="object.get_timezone_label()"><span style="font-weight:400; color:#6B7280;"> (<t t-out="object.get_timezone_label()"/>)</span></t></td></tr>
+                                                        <t t-if="object.videocall_location"><tr><td style="padding:12px 16px; color:#6B7280; font-size:14px;">Video</td><td style="padding:12px 16px; font-size:14px;"><a t-att-href="object.videocall_location" t-attf-style="color:{{ brand_primary }}; text-decoration:none; font-weight:600;">Join</a></td></tr></t>
                                                     </tbody>
                                                 </table>
                                                 <t t-out="object.bf_extra_cta_html()"/><t t-out="object.bf_attendance_cta_html()"/>
                                                 <t t-if="object.access_token">
                                                 <p style="text-align:center; margin:24px 0 16px 0;">
-                                                    <a t-attf-href="{{ object.get_base_url() }}/appointment/b/{{ object.id }}/{{ object.access_token }}" style="background-color:#dc3545; color:#ffffff; padding:12px 32px; text-decoration:none; border-radius:6px; font-weight:600; font-size:14px; display:inline-block;">Annuler mon rendez-vous</a>
+                                                    <a t-attf-href="{{ object.get_base_url() }}/appointment/b/{{ object.id }}/{{ object.access_token }}" style="background-color:#dc3545; color:#ffffff; padding:12px 32px; text-decoration:none; border-radius:6px; font-weight:600; font-size:14px; display:inline-block;">Cancel my appointment</a>
                                                 </p>
                                                 </t>
-                                                <p t-if="contact['email'] and contact['phone_display']" style="font-size:13px; line-height:20px; color:#6B7280; margin:16px 0 0 0;">Pour toute question : <a t-attf-href="mailto:{{ contact['email'] }}" t-attf-style="color:{{ brand_primary }}; text-decoration:none;"><t t-out="contact['email']"/></a> | <a t-attf-href="tel:{{ contact['phone'] }}" t-attf-style="color:{{ brand_primary }}; text-decoration:none;"><t t-out="contact['phone_display']"/></a></p>
+                                                <p t-if="contact['email'] and contact['phone_display']" style="font-size:13px; line-height:20px; color:#6B7280; margin:16px 0 0 0;">Any questions: <a t-attf-href="mailto:{{ contact['email'] }}" t-attf-style="color:{{ brand_primary }}; text-decoration:none;"><t t-out="contact['email']"/></a> | <a t-attf-href="tel:{{ contact['phone'] }}" t-attf-style="color:{{ brand_primary }}; text-decoration:none;"><t t-out="contact['phone_display']"/></a></p>
 ]]></field>
             <field name="email_layout_xmlid">bf_onboarding_base.bf_mail_layout</field>
         </record>
@@ -183,7 +183,7 @@
         <!-- REMINDER: 1 DAY BEFORE                                       -->
         <!-- ============================================================ -->
         <record id="mail_template_reminder_1d" model="mail.template">
-            <field name="name">Rendez-vous : Rappel 1 jour</field>
+            <field name="name">Appointment: Reminder 1 day</field>
             <field name="model_id" ref="bf_booking.model_resource_booking"/>
             <field name="subject">{{ object.bf_title() }}</field>
             <field name="email_from">{{ (object.user_id.email_formatted or object.type_id.company_id.email_formatted or '') }}</field>
@@ -194,18 +194,18 @@
 <t t-set="contact" t-value="company.bf_appointment_contact()"/>
 <t t-set="brand_primary" t-value="(company and company.report_brand_primary) or '#714B67'"/>
 <t t-set="brand_dark" t-value="(company and company.report_brand_dark) or '#212529'"/>
-<p style="margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;">Rappel</p>
-<p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;">Bonjour <t t-out="object.partner_id.name or ''">Client</t>,</p>
-                        <p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 20px 0;">Votre rendez-vous est <strong>demain</strong>.</p>
+<p style="margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;">Reminder</p>
+<p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;">Hello <t t-out="object.partner_id.name or ''">Customer</t>,</p>
+                        <p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 20px 0;">Your appointment is <strong>tomorrow</strong>.</p>
                         <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:16px 0 20px 0; border:1px solid #e5e7eb; border-radius:8px; border-collapse:separate;"><tbody>
-                            <tr><td style="padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px; width:35%;">Rencontre</td><td style="padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; font-size:14px; font-weight:600; color:#374151;"><t t-out="object.bf_title()"/></td></tr>
+                            <tr><td style="padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px; width:35%;">Meeting</td><td style="padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; font-size:14px; font-weight:600; color:#374151;"><t t-out="object.bf_title()"/></td></tr>
                             <tr><td style="padding:12px 16px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px;">Date</td><td style="padding:12px 16px; border-bottom:1px solid #e5e7eb; font-size:14px; font-weight:600; color:#374151;"><t t-out="object.start_date_local"/></td></tr>
-                            <tr><td style="padding:12px 16px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px;">Heure</td><td style="padding:12px 16px; border-bottom:1px solid #e5e7eb; font-size:14px; font-weight:600; color:#374151;"><t t-out="object.start_time_local"/><t t-if="object.get_timezone_label()"><span style="font-weight:400; color:#6B7280;"> (<t t-out="object.get_timezone_label()"/>)</span></t></td></tr>
-                            <t t-if="object.videocall_location"><tr><td style="padding:12px 16px; color:#6B7280; font-size:14px;">Vid&#233;o</td><td style="padding:12px 16px; font-size:14px;"><a t-att-href="object.videocall_location" t-attf-style="color:{{ brand_primary }}; text-decoration:none; font-weight:600;">Rejoindre</a></td></tr></t>
+                            <tr><td style="padding:12px 16px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px;">Time</td><td style="padding:12px 16px; border-bottom:1px solid #e5e7eb; font-size:14px; font-weight:600; color:#374151;"><t t-out="object.start_time_local"/><t t-if="object.get_timezone_label()"><span style="font-weight:400; color:#6B7280;"> (<t t-out="object.get_timezone_label()"/>)</span></t></td></tr>
+                            <t t-if="object.videocall_location"><tr><td style="padding:12px 16px; color:#6B7280; font-size:14px;">Video</td><td style="padding:12px 16px; font-size:14px;"><a t-att-href="object.videocall_location" t-attf-style="color:{{ brand_primary }}; text-decoration:none; font-weight:600;">Join</a></td></tr></t>
                         </tbody></table>
                         <t t-out="object.bf_extra_cta_html()"/><t t-out="object.bf_attendance_cta_html()"/>
-                        <t t-if="object.access_token"><p style="text-align:center; margin:24px 0 16px 0;"><a t-attf-href="{{ object.get_base_url() }}/appointment/b/{{ object.id }}/{{ object.access_token }}" style="background-color:#dc3545; color:#ffffff; padding:12px 32px; text-decoration:none; border-radius:6px; font-weight:600; font-size:14px; display:inline-block;">Annuler mon rendez-vous</a></p></t>
-                        <p t-if="contact['email'] and contact['phone_display']" style="font-size:13px; line-height:20px; color:#6B7280; margin:16px 0 0 0;">Pour toute question : <a t-attf-href="mailto:{{ contact['email'] }}" t-attf-style="color:{{ brand_primary }}; text-decoration:none;"><t t-out="contact['email']"/></a> | <a t-attf-href="tel:{{ contact['phone'] }}" t-attf-style="color:{{ brand_primary }}; text-decoration:none;"><t t-out="contact['phone_display']"/></a></p>
+                        <t t-if="object.access_token"><p style="text-align:center; margin:24px 0 16px 0;"><a t-attf-href="{{ object.get_base_url() }}/appointment/b/{{ object.id }}/{{ object.access_token }}" style="background-color:#dc3545; color:#ffffff; padding:12px 32px; text-decoration:none; border-radius:6px; font-weight:600; font-size:14px; display:inline-block;">Cancel my appointment</a></p></t>
+                        <p t-if="contact['email'] and contact['phone_display']" style="font-size:13px; line-height:20px; color:#6B7280; margin:16px 0 0 0;">Any questions: <a t-attf-href="mailto:{{ contact['email'] }}" t-attf-style="color:{{ brand_primary }}; text-decoration:none;"><t t-out="contact['email']"/></a> | <a t-attf-href="tel:{{ contact['phone'] }}" t-attf-style="color:{{ brand_primary }}; text-decoration:none;"><t t-out="contact['phone_display']"/></a></p>
 ]]></field>
             <field name="email_layout_xmlid">bf_onboarding_base.bf_mail_layout</field>
         </record>
@@ -214,7 +214,7 @@
         <!-- REMINDER: 2 HOURS BEFORE                                     -->
         <!-- ============================================================ -->
         <record id="mail_template_reminder_2h" model="mail.template">
-            <field name="name">Rendez-vous : Rappel 2 heures</field>
+            <field name="name">Appointment: Reminder 2 hours</field>
             <field name="model_id" ref="bf_booking.model_resource_booking"/>
             <field name="subject">{{ object.bf_title() }}</field>
             <field name="email_from">{{ (object.user_id.email_formatted or object.type_id.company_id.email_formatted or '') }}</field>
@@ -224,15 +224,15 @@
 <t t-set="company" t-value="(object.type_id.company_id) or user.company_id"/>
 <t t-set="brand_primary" t-value="(company and company.report_brand_primary) or '#714B67'"/>
 <t t-set="brand_dark" t-value="(company and company.report_brand_dark) or '#212529'"/>
-<p style="margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;">Rappel</p>
-<p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;">Bonjour <t t-out="object.partner_id.name or ''">Client</t>,</p>
-                        <p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 20px 0;">Votre rendez-vous commence <strong>dans 2 heures</strong>.</p>
+<p style="margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;">Reminder</p>
+<p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;">Hello <t t-out="object.partner_id.name or ''">Customer</t>,</p>
+                        <p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 20px 0;">Your appointment starts <strong>in 2 hours</strong>.</p>
                         <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:16px 0 20px 0; border:1px solid #e5e7eb; border-radius:8px; border-collapse:separate;"><tbody>
-                            <tr><td style="padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px; width:35%;">Heure</td><td style="padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; font-size:14px; font-weight:600; color:#374151;"><t t-out="object.start_time_local"/><t t-if="object.get_timezone_label()"><span style="font-weight:400; color:#6B7280;"> (<t t-out="object.get_timezone_label()"/>)</span></t></td></tr>
-                            <t t-if="object.videocall_location"><tr><td style="padding:12px 16px; color:#6B7280; font-size:14px;">Vid&#233;o</td><td style="padding:12px 16px; font-size:14px;"><a t-att-href="object.videocall_location" t-attf-style="color:{{ brand_primary }}; text-decoration:none; font-weight:600;">Rejoindre la r&#233;union</a></td></tr></t>
+                            <tr><td style="padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px; width:35%;">Time</td><td style="padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; font-size:14px; font-weight:600; color:#374151;"><t t-out="object.start_time_local"/><t t-if="object.get_timezone_label()"><span style="font-weight:400; color:#6B7280;"> (<t t-out="object.get_timezone_label()"/>)</span></t></td></tr>
+                            <t t-if="object.videocall_location"><tr><td style="padding:12px 16px; color:#6B7280; font-size:14px;">Video</td><td style="padding:12px 16px; font-size:14px;"><a t-att-href="object.videocall_location" t-attf-style="color:{{ brand_primary }}; text-decoration:none; font-weight:600;">Join the meeting</a></td></tr></t>
                         </tbody></table>
                         <t t-out="object.bf_extra_cta_html()"/>
-                        <t t-if="object.access_token"><p style="text-align:center; margin:24px 0 16px 0;"><a t-attf-href="{{ object.get_base_url() }}/appointment/b/{{ object.id }}/{{ object.access_token }}" style="background-color:#dc3545; color:#ffffff; padding:12px 32px; text-decoration:none; border-radius:6px; font-weight:600; font-size:14px; display:inline-block;">Annuler mon rendez-vous</a></p></t>
+                        <t t-if="object.access_token"><p style="text-align:center; margin:24px 0 16px 0;"><a t-attf-href="{{ object.get_base_url() }}/appointment/b/{{ object.id }}/{{ object.access_token }}" style="background-color:#dc3545; color:#ffffff; padding:12px 32px; text-decoration:none; border-radius:6px; font-weight:600; font-size:14px; display:inline-block;">Cancel my appointment</a></p></t>
 ]]></field>
             <field name="email_layout_xmlid">bf_onboarding_base.bf_mail_layout</field>
         </record>
@@ -241,7 +241,7 @@
         <!-- REMINDER: 1 HOUR BEFORE                                      -->
         <!-- ============================================================ -->
         <record id="mail_template_reminder_1h" model="mail.template">
-            <field name="name">Rendez-vous : Rappel 1 heure</field>
+            <field name="name">Appointment: Reminder 1 hour</field>
             <field name="model_id" ref="bf_booking.model_resource_booking"/>
             <field name="subject">{{ object.bf_title() }}</field>
             <field name="email_from">{{ (object.user_id.email_formatted or object.type_id.company_id.email_formatted or '') }}</field>
@@ -251,17 +251,17 @@
 <t t-set="company" t-value="(object.type_id.company_id) or user.company_id"/>
 <t t-set="brand_primary" t-value="(company and company.report_brand_primary) or '#714B67'"/>
 <t t-set="brand_dark" t-value="(company and company.report_brand_dark) or '#212529'"/>
-<p style="margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;">Rappel</p>
-<p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;">Bonjour <t t-out="object.partner_id.name or ''">Client</t>,</p>
-                        <p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 20px 0;">Votre rendez-vous commence <strong>dans 1 heure</strong>.</p>
+<p style="margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;">Reminder</p>
+<p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;">Hello <t t-out="object.partner_id.name or ''">Customer</t>,</p>
+                        <p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 20px 0;">Your appointment starts <strong>in 1 hour</strong>.</p>
                         <t t-if="object.videocall_location">
                             <p style="text-align:center; margin:20px 0;">
-                                <a t-att-href="object.videocall_location" t-attf-style="background-color:{{ brand_primary }}; color:#ffffff; padding:14px 40px; text-decoration:none; border-radius:6px; font-weight:600; font-size:16px; display:inline-block;">Rejoindre la vid&#233;oconf&#233;rence</a>
+                                <a t-att-href="object.videocall_location" t-attf-style="background-color:{{ brand_primary }}; color:#ffffff; padding:14px 40px; text-decoration:none; border-radius:6px; font-weight:600; font-size:16px; display:inline-block;">Join the video call</a>
                             </p>
                         </t>
                         <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:16px 0 20px 0; border:1px solid #e5e7eb; border-radius:8px; border-collapse:separate;"><tbody>
-                            <tr><td style="padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px; width:35%;">Heure</td><td style="padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; font-size:14px; font-weight:600; color:#374151;"><t t-out="object.start_time_local"/><t t-if="object.get_timezone_label()"><span style="font-weight:400; color:#6B7280;"> (<t t-out="object.get_timezone_label()"/>)</span></t></td></tr>
-                            <tr><td style="padding:12px 16px; color:#6B7280; font-size:14px;">Rencontre</td><td style="padding:12px 16px; font-size:14px; font-weight:600; color:#374151;"><t t-out="object.bf_title()"/></td></tr>
+                            <tr><td style="padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px; width:35%;">Time</td><td style="padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; font-size:14px; font-weight:600; color:#374151;"><t t-out="object.start_time_local"/><t t-if="object.get_timezone_label()"><span style="font-weight:400; color:#6B7280;"> (<t t-out="object.get_timezone_label()"/>)</span></t></td></tr>
+                            <tr><td style="padding:12px 16px; color:#6B7280; font-size:14px;">Meeting</td><td style="padding:12px 16px; font-size:14px; font-weight:600; color:#374151;"><t t-out="object.bf_title()"/></td></tr>
                         </tbody></table>
                         <t t-out="object.bf_extra_cta_html()"/>
 ]]></field>
@@ -272,7 +272,7 @@
         <!-- FOLLOW-UP: IMMEDIATELY AFTER                                 -->
         <!-- ============================================================ -->
         <record id="mail_template_followup_immediate" model="mail.template">
-            <field name="name">Rendez-vous : Suivi imm&#233;diat</field>
+            <field name="name">Appointment: Immediate follow-up</field>
             <field name="model_id" ref="bf_booking.model_resource_booking"/>
             <field name="subject">{{ object.bf_title() }}</field>
             <field name="email_from">{{ (object.user_id.email_formatted or object.type_id.company_id.email_formatted or '') }}</field>
@@ -283,18 +283,18 @@
 <t t-set="contact" t-value="company.bf_appointment_contact()"/>
 <t t-set="brand_primary" t-value="(company and company.report_brand_primary) or '#714B67'"/>
 <t t-set="brand_dark" t-value="(company and company.report_brand_dark) or '#212529'"/>
-<p style="margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;">Merci!</p>
-<p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;">Bonjour <t t-out="object.partner_id.name or ''">Client</t>,</p>
+<p style="margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;">Thank you!</p>
+<p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;">Hello <t t-out="object.partner_id.name or ''">Customer</t>,</p>
                         <p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 20px 0;">
-                            Merci d'avoir pris le temps de nous rencontrer pour <strong><t t-out="object.bf_title()"/></strong>.
+                            Thank you for taking the time to meet with us for <strong><t t-out="object.bf_title()"/></strong>.
                         </p>
                         <p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 20px 0;">
-                            Si vous avez des questions ou si vous souhaitez planifier un suivi, n'h&#233;sitez pas &#224; nous contacter.
+                            If you have any questions or would like to plan a follow-up, feel free to contact us.
                         </p>
                         <p style="text-align:center; margin:24px 0 16px 0;">
-                            <a t-attf-href="{{ object.get_base_url() }}/appointment" t-attf-style="background-color:{{ brand_primary }}; color:#ffffff; padding:12px 32px; text-decoration:none; border-radius:6px; font-weight:600; font-size:14px; display:inline-block;">Prendre un autre rendez-vous</a>
+                            <a t-attf-href="{{ object.get_base_url() }}/appointment" t-attf-style="background-color:{{ brand_primary }}; color:#ffffff; padding:12px 32px; text-decoration:none; border-radius:6px; font-weight:600; font-size:14px; display:inline-block;">Book another appointment</a>
                         </p>
-                        <p t-if="contact['email'] and contact['phone_display']" style="font-size:13px; line-height:20px; color:#6B7280; margin:16px 0 0 0;">Pour toute question : <a t-attf-href="mailto:{{ contact['email'] }}" t-attf-style="color:{{ brand_primary }}; text-decoration:none;"><t t-out="contact['email']"/></a> | <a t-attf-href="tel:{{ contact['phone'] }}" t-attf-style="color:{{ brand_primary }}; text-decoration:none;"><t t-out="contact['phone_display']"/></a></p>
+                        <p t-if="contact['email'] and contact['phone_display']" style="font-size:13px; line-height:20px; color:#6B7280; margin:16px 0 0 0;">Any questions: <a t-attf-href="mailto:{{ contact['email'] }}" t-attf-style="color:{{ brand_primary }}; text-decoration:none;"><t t-out="contact['email']"/></a> | <a t-attf-href="tel:{{ contact['phone'] }}" t-attf-style="color:{{ brand_primary }}; text-decoration:none;"><t t-out="contact['phone_display']"/></a></p>
 ]]></field>
             <field name="email_layout_xmlid">bf_onboarding_base.bf_mail_layout</field>
         </record>
@@ -303,7 +303,7 @@
         <!-- FOLLOW-UP: 1 HOUR AFTER                                      -->
         <!-- ============================================================ -->
         <record id="mail_template_followup_1h" model="mail.template">
-            <field name="name">Rendez-vous : Suivi 1 heure apr&#232;s</field>
+            <field name="name">Appointment: Follow-up 1 hour after</field>
             <field name="model_id" ref="bf_booking.model_resource_booking"/>
             <field name="subject">{{ object.bf_title() }}</field>
             <field name="email_from">{{ (object.user_id.email_formatted or object.type_id.company_id.email_formatted or '') }}</field>
@@ -314,16 +314,15 @@
 <t t-set="contact" t-value="company.bf_appointment_contact()"/>
 <t t-set="brand_primary" t-value="(company and company.report_brand_primary) or '#714B67'"/>
 <t t-set="brand_dark" t-value="(company and company.report_brand_dark) or '#212529'"/>
-<p style="margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;">Suivi</p>
-<p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;">Bonjour <t t-out="object.partner_id.name or ''">Client</t>,</p>
+<p style="margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;">Follow-up</p>
+<p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;">Hello <t t-out="object.partner_id.name or ''">Customer</t>,</p>
                         <p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 20px 0;">
-                            Nous esp&#233;rons que votre rendez-vous s'est bien d&#233;roul&#233;.
-                            N'h&#233;sitez pas &#224; nous faire part de vos commentaires ou questions.
+                            We hope your appointment went well. Feel free to share your comments or questions with us.
                         </p>
                         <p style="text-align:center; margin:24px 0 16px 0;">
-                            <a t-attf-href="{{ object.get_base_url() }}/appointment" t-attf-style="background-color:{{ brand_primary }}; color:#ffffff; padding:12px 32px; text-decoration:none; border-radius:6px; font-weight:600; font-size:14px; display:inline-block;">Prendre un autre rendez-vous</a>
+                            <a t-attf-href="{{ object.get_base_url() }}/appointment" t-attf-style="background-color:{{ brand_primary }}; color:#ffffff; padding:12px 32px; text-decoration:none; border-radius:6px; font-weight:600; font-size:14px; display:inline-block;">Book another appointment</a>
                         </p>
-                        <p t-if="contact['email'] and contact['phone_display']" style="font-size:13px; line-height:20px; color:#6B7280; margin:16px 0 0 0;">Pour toute question : <a t-attf-href="mailto:{{ contact['email'] }}" t-attf-style="color:{{ brand_primary }}; text-decoration:none;"><t t-out="contact['email']"/></a> | <a t-attf-href="tel:{{ contact['phone'] }}" t-attf-style="color:{{ brand_primary }}; text-decoration:none;"><t t-out="contact['phone_display']"/></a></p>
+                        <p t-if="contact['email'] and contact['phone_display']" style="font-size:13px; line-height:20px; color:#6B7280; margin:16px 0 0 0;">Any questions: <a t-attf-href="mailto:{{ contact['email'] }}" t-attf-style="color:{{ brand_primary }}; text-decoration:none;"><t t-out="contact['email']"/></a> | <a t-attf-href="tel:{{ contact['phone'] }}" t-attf-style="color:{{ brand_primary }}; text-decoration:none;"><t t-out="contact['phone_display']"/></a></p>
 ]]></field>
             <field name="email_layout_xmlid">bf_onboarding_base.bf_mail_layout</field>
         </record>
@@ -332,7 +331,7 @@
         <!-- FOLLOW-UP: 2 HOURS AFTER                                     -->
         <!-- ============================================================ -->
         <record id="mail_template_followup_2h" model="mail.template">
-            <field name="name">Rendez-vous : Suivi 2 heures apr&#232;s</field>
+            <field name="name">Appointment: Follow-up 2 hours after</field>
             <field name="model_id" ref="bf_booking.model_resource_booking"/>
             <field name="subject">{{ object.bf_title() }}</field>
             <field name="email_from">{{ (object.user_id.email_formatted or object.type_id.company_id.email_formatted or '') }}</field>
@@ -343,20 +342,18 @@
 <t t-set="contact" t-value="company.bf_appointment_contact()"/>
 <t t-set="brand_primary" t-value="(company and company.report_brand_primary) or '#714B67'"/>
 <t t-set="brand_dark" t-value="(company and company.report_brand_dark) or '#212529'"/>
-<p style="margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;">Suivi</p>
-<p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;">Bonjour <t t-out="object.partner_id.name or ''">Client</t>,</p>
+<p style="margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;">Follow-up</p>
+<p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;">Hello <t t-out="object.partner_id.name or ''">Customer</t>,</p>
                         <p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 20px 0;">
-                            Suite &#224; votre rendez-vous <strong><t t-out="object.bf_title()"/></strong>,
-                            nous vous remercions de votre confiance.
+                            Following your appointment <strong><t t-out="object.bf_title()"/></strong>, thank you for your trust.
                         </p>
                         <p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 20px 0;">
-                            Si des &#233;tapes suivantes ont &#233;t&#233; convenues, nous vous enverrons les d&#233;tails sous peu.
-                            Vous pouvez &#233;galement r&#233;server un nouveau rendez-vous en tout temps.
+                            If next steps were agreed on, we will send you the details shortly. You can also book a new appointment at any time.
                         </p>
                         <p style="text-align:center; margin:24px 0 16px 0;">
-                            <a t-attf-href="{{ object.get_base_url() }}/appointment" t-attf-style="background-color:{{ brand_primary }}; color:#ffffff; padding:12px 32px; text-decoration:none; border-radius:6px; font-weight:600; font-size:14px; display:inline-block;">Prendre un autre rendez-vous</a>
+                            <a t-attf-href="{{ object.get_base_url() }}/appointment" t-attf-style="background-color:{{ brand_primary }}; color:#ffffff; padding:12px 32px; text-decoration:none; border-radius:6px; font-weight:600; font-size:14px; display:inline-block;">Book another appointment</a>
                         </p>
-                        <p t-if="contact['email'] and contact['phone_display']" style="font-size:13px; line-height:20px; color:#6B7280; margin:16px 0 0 0;">Pour toute question : <a t-attf-href="mailto:{{ contact['email'] }}" t-attf-style="color:{{ brand_primary }}; text-decoration:none;"><t t-out="contact['email']"/></a> | <a t-attf-href="tel:{{ contact['phone'] }}" t-attf-style="color:{{ brand_primary }}; text-decoration:none;"><t t-out="contact['phone_display']"/></a></p>
+                        <p t-if="contact['email'] and contact['phone_display']" style="font-size:13px; line-height:20px; color:#6B7280; margin:16px 0 0 0;">Any questions: <a t-attf-href="mailto:{{ contact['email'] }}" t-attf-style="color:{{ brand_primary }}; text-decoration:none;"><t t-out="contact['email']"/></a> | <a t-attf-href="tel:{{ contact['phone'] }}" t-attf-style="color:{{ brand_primary }}; text-decoration:none;"><t t-out="contact['phone_display']"/></a></p>
 ]]></field>
             <field name="email_layout_xmlid">bf_onboarding_base.bf_mail_layout</field>
         </record>
@@ -365,7 +362,7 @@
         <!-- ORGANIZER NOTIFICATION -sent to the BF employee on confirm  -->
         <!-- ============================================================ -->
         <record id="mail_template_organizer_new_booking" model="mail.template">
-            <field name="name">Rendez-vous : Notification organisateur</field>
+            <field name="name">Appointment: Organizer notification</field>
             <field name="model_id" ref="bf_booking.model_resource_booking"/>
             <field name="subject">{{ object.bf_title() }}</field>
             <field name="email_from">{{ (object.type_id.company_id.email_formatted or '') }}</field>
@@ -375,20 +372,20 @@
 <t t-set="company" t-value="(object.type_id.company_id) or user.company_id"/>
 <t t-set="brand_primary" t-value="(company and company.report_brand_primary) or '#714B67'"/>
 <t t-set="brand_dark" t-value="(company and company.report_brand_dark) or '#212529'"/>
-<p style="margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;">Nouveau RDV</p>
-<p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;">Bonjour <t t-out="object.user_id.name or ''"/>,</p>
-                        <p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 20px 0;">Un nouveau rendez-vous a &#233;t&#233; pris par <strong><t t-out="object.partner_id.name or ''"/></strong>.</p>
+<p style="margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;">New booking</p>
+<p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;">Hello <t t-out="object.user_id.name or ''"/>,</p>
+                        <p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 20px 0;">A new appointment has been booked by <strong><t t-out="object.partner_id.name or ''"/></strong>.</p>
                         <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:16px 0 20px 0; border:1px solid #e5e7eb; border-radius:8px; border-collapse:separate;"><tbody>
-                            <tr><td style="padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px; width:35%;">Rencontre</td><td style="padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; font-size:14px; font-weight:600; color:#374151;"><t t-out="object.bf_title()"/></td></tr>
+                            <tr><td style="padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px; width:35%;">Meeting</td><td style="padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; font-size:14px; font-weight:600; color:#374151;"><t t-out="object.bf_title()"/></td></tr>
                             <tr><td style="padding:12px 16px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px;">Client</td><td style="padding:12px 16px; border-bottom:1px solid #e5e7eb; font-size:14px; color:#374151;"><t t-out="object.partner_id.name or ''"/> (<t t-out="object.partner_id.email or ''"/>)</td></tr>
-                            <t t-if="object.partner_id.phone"><tr><td style="padding:12px 16px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px;">T&#233;l&#233;phone</td><td style="padding:12px 16px; border-bottom:1px solid #e5e7eb; font-size:14px; color:#374151;"><t t-out="object.partner_id.phone or ''"/></td></tr></t>
+                            <t t-if="object.partner_id.phone"><tr><td style="padding:12px 16px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px;">Phone</td><td style="padding:12px 16px; border-bottom:1px solid #e5e7eb; font-size:14px; color:#374151;"><t t-out="object.partner_id.phone or ''"/></td></tr></t>
                             <tr><td style="padding:12px 16px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px;">Date</td><td style="padding:12px 16px; border-bottom:1px solid #e5e7eb; font-size:14px; font-weight:600; color:#374151;"><t t-out="object.start_date_local"/></td></tr>
-                            <tr><td style="padding:12px 16px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px;">Heure</td><td style="padding:12px 16px; border-bottom:1px solid #e5e7eb; font-size:14px; font-weight:600; color:#374151;"><t t-out="object.start_time_local"/><t t-if="object.get_timezone_label()"><span style="font-weight:400; color:#6B7280;"> (<t t-out="object.get_timezone_label()"/>)</span></t></td></tr>
-                            <tr><td style="padding:12px 16px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px;">Dur&#233;e</td><td style="padding:12px 16px; border-bottom:1px solid #e5e7eb; font-size:14px; color:#374151;"><t t-out="object.get_duration_display()"/></td></tr>
-                            <t t-if="object.videocall_location"><tr><td style="padding:12px 16px; color:#6B7280; font-size:14px;">Vid&#233;o</td><td style="padding:12px 16px; font-size:14px;"><a t-att-href="object.videocall_location" t-attf-style="color:{{ brand_primary }}; text-decoration:none; font-weight:600;">Rejoindre la r&#233;union</a></td></tr></t>
+                            <tr><td style="padding:12px 16px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px;">Time</td><td style="padding:12px 16px; border-bottom:1px solid #e5e7eb; font-size:14px; font-weight:600; color:#374151;"><t t-out="object.start_time_local"/><t t-if="object.get_timezone_label()"><span style="font-weight:400; color:#6B7280;"> (<t t-out="object.get_timezone_label()"/>)</span></t></td></tr>
+                            <tr><td style="padding:12px 16px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px;">Duration</td><td style="padding:12px 16px; border-bottom:1px solid #e5e7eb; font-size:14px; color:#374151;"><t t-out="object.get_duration_display()"/></td></tr>
+                            <t t-if="object.videocall_location"><tr><td style="padding:12px 16px; color:#6B7280; font-size:14px;">Video</td><td style="padding:12px 16px; font-size:14px;"><a t-att-href="object.videocall_location" t-attf-style="color:{{ brand_primary }}; text-decoration:none; font-weight:600;">Join the meeting</a></td></tr></t>
                         </tbody></table>
                         <t t-if="object.intake_answer_ids">
-                        <p t-attf-style="font-size:14px; color:{{ brand_dark }}; font-weight:600; margin:24px 0 8px 0;">R&#233;ponses au formulaire</p>
+                        <p t-attf-style="font-size:14px; color:{{ brand_dark }}; font-weight:600; margin:24px 0 8px 0;">Form answers</p>
                         <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:0 0 20px 0; border:1px solid #e5e7eb; border-radius:8px; border-collapse:separate;"><tbody>
                             <t t-foreach="object.intake_answer_ids" t-as="ans">
                                 <tr><td style="padding:10px 16px; color:#6B7280; font-size:13px; width:35%; border-bottom:1px solid #e5e7eb;"><t t-out="ans.field_name or ''"/></td><td style="padding:10px 16px; color:#374151; font-size:13px; border-bottom:1px solid #e5e7eb;"><t t-out="ans.value or ''"/></td></tr>
@@ -396,16 +393,16 @@
                         </tbody></table>
                         </t>
                         <p style="text-align:center; margin:24px 0 16px 0;">
-                            <a t-attf-href="{{ object.get_base_url() }}/odoo/all-bookings/{{ object.id }}" t-attf-style="background-color:{{ brand_primary }}; color:#ffffff; padding:12px 32px; text-decoration:none; border-radius:6px; font-weight:600; font-size:14px; display:inline-block;">Ouvrir dans Odoo</a>
+                            <a t-attf-href="{{ object.get_base_url() }}/odoo/all-bookings/{{ object.id }}" t-attf-style="background-color:{{ brand_primary }}; color:#ffffff; padding:12px 32px; text-decoration:none; border-radius:6px; font-weight:600; font-size:14px; display:inline-block;">Open in Odoo</a>
                         </p>
-<p style="font-size:12px; line-height:18px; color:#6B7280; margin:24px 0 0 0;"><strong t-attf-style="color:{{ brand_dark }};">Notification interne <t t-out="company.name"/></strong></p>
+<p style="font-size:12px; line-height:18px; color:#6B7280; margin:24px 0 0 0;"><strong t-attf-style="color:{{ brand_dark }};">Internal notification <t t-out="company.name"/></strong></p>
 ]]></field>
             <field name="email_layout_xmlid">bf_onboarding_base.bf_mail_layout</field>
         </record>
 
         <!-- Keep old reminder template as alias -->
         <record id="mail_template_appointment_reminder" model="mail.template">
-            <field name="name">Rendez-vous : Rappel (ancien)</field>
+            <field name="name">Appointment: Reminder (old)</field>
             <field name="model_id" ref="bf_booking.model_resource_booking"/>
             <field name="subject">{{ object.bf_title() }}</field>
             <field name="email_from">{{ (object.user_id.email_formatted or object.type_id.company_id.email_formatted or '') }}</field>
@@ -415,14 +412,14 @@
 <t t-set="company" t-value="(object.type_id.company_id) or user.company_id"/>
 <t t-set="brand_primary" t-value="(company and company.report_brand_primary) or '#714B67'"/>
 <t t-set="brand_dark" t-value="(company and company.report_brand_dark) or '#212529'"/>
-<p>Ce mod&#232;le est remplac&#233; par les rappels planifi&#233;s. Voir Rendez-vous &gt; Configuration &gt; Mod&#232;les de courriel.</p>]]></field>
+<p>This template is replaced by the scheduled reminders. See Appointments &gt; Configuration &gt; Email templates.</p>]]></field>
         </record>
 
         <!-- ============================================================ -->
         <!-- CANCELLATION -to client                                     -->
         <!-- ============================================================ -->
         <record id="mail_template_appointment_cancellation" model="mail.template">
-            <field name="name">Rendez-vous : Annulation (client)</field>
+            <field name="name">Appointment: Cancellation (client)</field>
             <field name="model_id" ref="bf_booking.model_resource_booking"/>
             <field name="subject">{{ object.bf_title() }}</field>
             <field name="email_from">{{ (object.user_id.email_formatted or object.type_id.company_id.email_formatted or '') }}</field>
@@ -433,33 +430,33 @@
 <t t-set="contact" t-value="company.bf_appointment_contact()"/>
 <t t-set="brand_primary" t-value="(company and company.report_brand_primary) or '#714B67'"/>
 <t t-set="brand_dark" t-value="(company and company.report_brand_dark) or '#212529'"/>
-<p style="margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;">Annulation</p>
+<p style="margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;">Cancellation</p>
 <p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;">
-                        Bonjour <t t-out="object.partner_id.name or ''">Client</t>,
+                        Hello <t t-out="object.partner_id.name or ''">Customer</t>,
                     </p>
                     <p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 20px 0;">
-                        Votre rendez-vous a &#233;t&#233; annul&#233;.
+                        Your appointment has been cancelled.
                     </p>
                     <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:16px 0 20px 0; border:1px solid #e5e7eb; border-radius:8px; border-collapse:separate;">
                         <tbody>
                             <tr>
-                                <td style="padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px; width:35%;">Rencontre</td>
+                                <td style="padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px; width:35%;">Meeting</td>
                                 <td style="padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; font-size:14px; font-weight:600; color:#374151;"><t t-out="object.bf_title()"/></td>
                             </tr>
                             <t t-set="was" t-value="object.get_cancelled_start_display()"/>
                             <t t-if="was and was[0]">
                                 <tr>
-                                    <td style="padding:12px 16px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px;">Date pr&#233;vue</td>
+                                    <td style="padding:12px 16px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px;">Scheduled date</td>
                                     <td style="padding:12px 16px; border-bottom:1px solid #e5e7eb; font-size:14px; font-weight:600; color:#374151;"><t t-out="was[0]"/></td>
                                 </tr>
                                 <tr>
-                                    <td style="padding:12px 16px; color:#6B7280; font-size:14px; border-bottom:1px solid #e5e7eb;">Heure pr&#233;vue</td>
+                                    <td style="padding:12px 16px; color:#6B7280; font-size:14px; border-bottom:1px solid #e5e7eb;">Scheduled time</td>
                                     <td style="padding:12px 16px; font-size:14px; font-weight:600; color:#374151; border-bottom:1px solid #e5e7eb;"><t t-out="was[1]"/><t t-if="object.get_timezone_label()"><span style="font-weight:400; color:#6B7280;"> (<t t-out="object.get_timezone_label()"/>)</span></t></td>
                                 </tr>
                             </t>
                             <t t-if="object.cancellation_reason">
                                 <tr>
-                                    <td style="padding:12px 16px; color:#6B7280; font-size:14px; vertical-align:top;">Raison</td>
+                                    <td style="padding:12px 16px; color:#6B7280; font-size:14px; vertical-align:top;">Reason</td>
                                     <td style="padding:12px 16px; font-size:14px; color:#374151; white-space:pre-wrap;"><t t-out="object.cancellation_reason"/></td>
                                 </tr>
                             </t>
@@ -468,13 +465,13 @@
                     <p style="text-align:center; margin:24px 0 16px 0;">
                         <a t-attf-href="{{ object.get_base_url() }}/appointment"
                            t-attf-style="background-color:{{ brand_primary }}; color:#ffffff; padding:12px 32px; text-decoration:none; border-radius:6px; font-weight:600; font-size:14px; display:inline-block;">
-                            Prendre un nouveau rendez-vous
+                            Book a new appointment
                         </a>
                     </p>
                     <p t-if="contact['email'] and contact['phone_display']" style="font-size:13px; line-height:20px; color:#6B7280; margin:16px 0 0 0;">
-                        Pour toute question, contactez-nous &#224;
+                        If you have any questions, contact us at
                         <a t-attf-href="mailto:{{ contact['email'] }}" t-attf-style="color:{{ brand_primary }}; text-decoration:none;"><t t-out="contact['email']"/></a>
-                        ou appelez le
+                        or call
                         <a t-attf-href="tel:{{ contact['phone'] }}" t-attf-style="color:{{ brand_primary }}; text-decoration:none;"><t t-out="contact['phone_display']"/></a>.
                     </p>
 ]]></field>
@@ -502,7 +499,7 @@
           page différentes se liraient comme deux sujets différents.
         -->
         <record id="mail_template_organizer_reschedule" model="mail.template">
-            <field name="name">Rendez-vous : D&#233;plac&#233; (organisateur)</field>
+            <field name="name">Appointment: Rescheduled (organizer)</field>
             <field name="model_id" ref="bf_booking.model_resource_booking"/>
             <field name="subject">{{ object.bf_title() }}</field>
             <field name="email_from">{{ (object.type_id.company_id.email_formatted or '') }}</field>
@@ -512,37 +509,37 @@
 <t t-set="company" t-value="(object.type_id.company_id) or user.company_id"/>
 <t t-set="brand_primary" t-value="(company and company.report_brand_primary) or '#714B67'"/>
 <t t-set="brand_dark" t-value="(company and company.report_brand_dark) or '#212529'"/>
-<p style="margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;">D&#233;plac&#233;</p>
+<p style="margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;">Rescheduled</p>
 <p style="color:#374151; font-size:14px; line-height:22px; margin:0 0 12px 0;">
-        Le rendez-vous suivant a &#233;t&#233; d&#233;plac&#233; par le client, depuis son lien personnel :
+        The following appointment was rescheduled by the client, from their personal link:
     </p>
     <table cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:12px 0; border:1px solid #e5e7eb; border-radius:8px; border-collapse:separate;">
         <tr><td style="padding:10px 14px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:13px; width:30%;">Client</td>
             <td style="padding:10px 14px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; font-size:13px; color:#374151;"><t t-out="object.partner_id.name or ''"/> (<t t-out="object.partner_id.email or ''"/>)</td></tr>
-        <tr><td style="padding:10px 14px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:13px;">Rencontre</td>
+        <tr><td style="padding:10px 14px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:13px;">Meeting</td>
             <td style="padding:10px 14px; border-bottom:1px solid #e5e7eb; font-size:13px; color:#374151;"><t t-out="object.bf_title()"/></td></tr>
         <t t-set="was" t-value="object.bf_previous_start_display()"/>
         <t t-if="was and was[0]">
-            <tr><td style="padding:10px 14px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:13px;">Date pr&#233;vue</td>
+            <tr><td style="padding:10px 14px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:13px;">Scheduled date</td>
                 <td style="padding:10px 14px; border-bottom:1px solid #e5e7eb; font-size:13px; color:#374151;"><t t-out="(was[0] + ' ' + was[1])"/><t t-if="object.get_timezone_label()"><span style="color:#6B7280;"> (<t t-out="object.get_timezone_label()"/>)</span></t></td></tr>
         </t>
-        <tr><td style="padding:10px 14px; color:#6B7280; font-size:13px; border-bottom:1px solid #e5e7eb;">Dur&#233;e</td>
+        <tr><td style="padding:10px 14px; color:#6B7280; font-size:13px; border-bottom:1px solid #e5e7eb;">Duration</td>
             <td style="padding:10px 14px; font-size:13px; color:#374151; border-bottom:1px solid #e5e7eb;"><t t-out="object.get_duration_display()"/></td></tr>
         <t t-if="object.cancellation_reason">
-            <tr><td style="padding:10px 14px; color:#6B7280; font-size:13px; vertical-align:top;">Raison</td>
+            <tr><td style="padding:10px 14px; color:#6B7280; font-size:13px; vertical-align:top;">Reason</td>
                 <td style="padding:10px 14px; font-size:13px; color:#374151; white-space:pre-wrap;"><t t-out="object.cancellation_reason"/></td></tr>
         </t>
     </table>
     <p style="color:#6B7280; font-size:12px; margin-top:16px;">
-        Le cr&#233;neau est libre &#224; nouveau dans votre agenda.
+        The slot is free again in your calendar.
     </p>
-<p style="font-size:12px; line-height:18px; color:#6B7280; margin:24px 0 0 0;"><strong t-attf-style="color:{{ brand_dark }};">Notification interne <t t-out="company.name"/></strong></p>
+<p style="font-size:12px; line-height:18px; color:#6B7280; margin:24px 0 0 0;"><strong t-attf-style="color:{{ brand_dark }};">Internal notification <t t-out="company.name"/></strong></p>
 ]]></field>
             <field name="email_layout_xmlid">bf_onboarding_base.bf_mail_layout</field>
         </record>
 
         <record id="mail_template_organizer_cancellation" model="mail.template">
-            <field name="name">Rendez-vous : Annulation (organisateur)</field>
+            <field name="name">Appointment: Cancellation (organizer)</field>
             <field name="model_id" ref="bf_booking.model_resource_booking"/>
             <field name="subject">{{ object.bf_title() }}</field>
             <field name="email_from">{{ (object.type_id.company_id.email_formatted or '') }}</field>
@@ -552,40 +549,40 @@
 <t t-set="company" t-value="(object.type_id.company_id) or user.company_id"/>
 <t t-set="brand_primary" t-value="(company and company.report_brand_primary) or '#714B67'"/>
 <t t-set="brand_dark" t-value="(company and company.report_brand_dark) or '#212529'"/>
-<p style="margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;">Annulation</p>
+<p style="margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;">Cancellation</p>
 <p style="color:#374151; font-size:14px; line-height:22px; margin:0 0 12px 0;">
-        Le rendez-vous suivant a &#233;t&#233; annul&#233; par le client (ou via le lien d'annulation public) :
+        The following appointment was cancelled by the client (or through the public cancellation link):
     </p>
     <table cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:12px 0; border:1px solid #e5e7eb; border-radius:8px; border-collapse:separate;">
         <tr><td style="padding:10px 14px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:13px; width:30%;">Client</td>
             <td style="padding:10px 14px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; font-size:13px; color:#374151;"><t t-out="object.partner_id.name or ''"/> (<t t-out="object.partner_id.email or ''"/>)</td></tr>
-        <tr><td style="padding:10px 14px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:13px;">Rencontre</td>
+        <tr><td style="padding:10px 14px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:13px;">Meeting</td>
             <td style="padding:10px 14px; border-bottom:1px solid #e5e7eb; font-size:13px; color:#374151;"><t t-out="object.bf_title()"/></td></tr>
         <t t-set="was" t-value="object.get_cancelled_start_display()"/>
         <t t-if="was and was[0]">
-            <tr><td style="padding:10px 14px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:13px;">Date pr&#233;vue</td>
+            <tr><td style="padding:10px 14px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:13px;">Scheduled date</td>
                 <td style="padding:10px 14px; border-bottom:1px solid #e5e7eb; font-size:13px; color:#374151;"><t t-out="(was[0] + ' ' + was[1])"/><t t-if="object.get_timezone_label()"><span style="color:#6B7280;"> (<t t-out="object.get_timezone_label()"/>)</span></t></td></tr>
         </t>
-        <tr><td style="padding:10px 14px; color:#6B7280; font-size:13px; border-bottom:1px solid #e5e7eb;">Dur&#233;e</td>
+        <tr><td style="padding:10px 14px; color:#6B7280; font-size:13px; border-bottom:1px solid #e5e7eb;">Duration</td>
             <td style="padding:10px 14px; font-size:13px; color:#374151; border-bottom:1px solid #e5e7eb;"><t t-out="object.get_duration_display()"/></td></tr>
         <t t-if="object.cancellation_reason">
-            <tr><td style="padding:10px 14px; color:#6B7280; font-size:13px; vertical-align:top;">Raison</td>
+            <tr><td style="padding:10px 14px; color:#6B7280; font-size:13px; vertical-align:top;">Reason</td>
                 <td style="padding:10px 14px; font-size:13px; color:#374151; white-space:pre-wrap;"><t t-out="object.cancellation_reason"/></td></tr>
         </t>
     </table>
     <p style="color:#6B7280; font-size:12px; margin-top:16px;">
-        Le cr&#233;neau est libre &#224; nouveau dans votre agenda.
+        The slot is free again in your calendar.
     </p>
-<p style="font-size:12px; line-height:18px; color:#6B7280; margin:24px 0 0 0;"><strong t-attf-style="color:{{ brand_dark }};">Notification interne <t t-out="company.name"/></strong></p>
+<p style="font-size:12px; line-height:18px; color:#6B7280; margin:24px 0 0 0;"><strong t-attf-style="color:{{ brand_dark }};">Internal notification <t t-out="company.name"/></strong></p>
 ]]></field>
             <field name="email_layout_xmlid">bf_onboarding_base.bf_mail_layout</field>
         </record>
 
     
         <record id="mail_template_guest_invitation" model="mail.template">
-            <field name="name">Rendez-vous : Invitation à un participant additionnel</field>
+            <field name="name">Appointment: Invitation to an additional attendee</field>
             <field name="model_id" ref="model_resource_booking_guest"/>
-            <field name="subject">Invitation : {{ object.booking_id.bf_page_title() }}</field>
+            <field name="subject">Invitation: {{ object.booking_id.bf_page_title() }}</field>
             <field name="email_from">{{ (object.booking_id.type_id.company_id.email_formatted or '') }}</field>
             <field name="email_to">{{ object.email }}</field>
             <field name="lang">{{ object.partner_id.lang or object.booking_id.user_id.lang }}</field>
@@ -595,22 +592,21 @@
 <t t-set="brand_primary" t-value="(company and company.report_brand_primary) or '#714B67'"/>
 <t t-set="brand_dark" t-value="(company and company.report_brand_dark) or '#212529'"/>
 <p style="margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;">Invitation</p>
-<p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;"><t t-set="nom" t-value="object.bf_salutation_name()"/>Bonjour<t t-if="nom"> <t t-out="nom"/></t>,</p>
+<p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;"><t t-set="nom" t-value="object.bf_salutation_name()"/>Hello<t t-if="nom"> <t t-out="nom"/></t>,</p>
         <p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 8px 0;">
-          <strong><t t-out="object.booking_id.partner_id.name or ''"/></strong> vous convie &#224; une rencontre&#160;:
+          <strong><t t-out="object.booking_id.partner_id.name or ''"/></strong> invites you to a meeting:
           <strong><t t-out="object.booking_id.bf_page_title()"/></strong>.
         </p>
         <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:16px 0 4px 0; border:1px solid #e5e7eb; border-radius:8px; border-collapse:separate;"><tbody>
          <tr><td style="padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px; width:38%;">Date</td><td style="padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; font-size:14px; font-weight:600; color:#374151;"><t t-out="object.booking_id.start_date_local"/> <t t-out="object.booking_id.start_time_local"/><t t-if="object.booking_id.get_timezone_label()"><span style="font-weight:400; color:#6B7280;"> (<t t-out="object.booking_id.get_timezone_label()"/>)</span></t></td></tr>
-         <tr><td style="padding:12px 16px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px;">Dur&#233;e</td><td style="padding:12px 16px; border-bottom:1px solid #e5e7eb; font-size:14px; color:#374151;"><t t-out="object.booking_id.get_duration_display()"/></td></tr>
-         <t t-if="object.booking_id.videocall_location"><tr><td style="padding:12px 16px; color:#6B7280; font-size:14px;">Vid&#233;o</td><td style="padding:12px 16px; font-size:14px;"><a t-att-href="object.booking_id.videocall_location" t-attf-style="color:{{ brand_primary }}; text-decoration:none; font-weight:600;">Rejoindre la r&#233;union</a></td></tr></t>
+         <tr><td style="padding:12px 16px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px;">Duration</td><td style="padding:12px 16px; border-bottom:1px solid #e5e7eb; font-size:14px; color:#374151;"><t t-out="object.booking_id.get_duration_display()"/></td></tr>
+         <t t-if="object.booking_id.videocall_location"><tr><td style="padding:12px 16px; color:#6B7280; font-size:14px;">Video</td><td style="padding:12px 16px; font-size:14px;"><a t-att-href="object.booking_id.videocall_location" t-attf-style="color:{{ brand_primary }}; text-decoration:none; font-weight:600;">Join the meeting</a></td></tr></t>
         </tbody></table>
         <p style="font-size:13px; line-height:22px; color:#6B7280; margin:16px 0 0 0;">
-          Vous recevez ce message parce que <t t-out="object.booking_id.partner_id.name or ''"/> vous a nomm&#233;
-          comme participant et l'a confirm&#233;. Pour ne pas y assister, r&#233;pondez-lui directement.
+          You are receiving this message because <t t-out="object.booking_id.partner_id.name or ''"/> named you as an attendee and confirmed it. If you will not attend, reply to them directly.
         </p>
 <p style="font-family:'Lexend','Segoe UI',Arial,sans-serif; font-size:12px; color:#6B7280; margin:24px 0 0 0;">
-      Invitation transmise via <t t-out="company.name"/>.
+      Invitation sent through <t t-out="company.name"/>.
      </p>
 ]]></field>
             <field name="email_layout_xmlid">bf_onboarding_base.bf_mail_layout</field>
@@ -623,9 +619,9 @@
           posé par `resource.booking.guest._bf_send_with_ics`.
         -->
         <record id="mail_template_guest_cancellation" model="mail.template">
-            <field name="name">Rendez-vous : Annulation (participant additionnel)</field>
+            <field name="name">Appointment: Cancellation (additional attendee)</field>
             <field name="model_id" ref="model_resource_booking_guest"/>
-            <field name="subject">Annulation : {{ object.booking_id.bf_page_title() }}</field>
+            <field name="subject">Cancelled: {{ object.booking_id.bf_page_title() }}</field>
             <field name="email_from">{{ (object.booking_id.type_id.company_id.email_formatted or '') }}</field>
             <field name="email_to">{{ object.partner_id.email or object.email }}</field>
             <field name="lang">{{ object.partner_id.lang or object.booking_id.user_id.lang }}</field>
@@ -634,30 +630,29 @@
 <t t-set="company" t-value="(object.booking_id.type_id.company_id) or user.company_id"/>
 <t t-set="brand_primary" t-value="(company and company.report_brand_primary) or '#714B67'"/>
 <t t-set="brand_dark" t-value="(company and company.report_brand_dark) or '#212529'"/>
-<p style="margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;">Annulation</p>
-<p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;"><t t-set="nom" t-value="object.bf_salutation_name()"/>Bonjour<t t-if="nom"> <t t-out="nom"/></t>,</p>
+<p style="margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;">Cancellation</p>
+<p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;"><t t-set="nom" t-value="object.bf_salutation_name()"/>Hello<t t-if="nom"> <t t-out="nom"/></t>,</p>
         <p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 8px 0;">
-          La rencontre <strong><t t-out="object.booking_id.bf_page_title()"/></strong>,
-          &#224; laquelle <strong><t t-out="object.booking_id.partner_id.name or ''"/></strong> vous avait convi&#233;, est annul&#233;e.
+          The meeting <strong><t t-out="object.booking_id.bf_page_title()"/></strong>, to which <strong><t t-out="object.booking_id.partner_id.name or ''"/></strong> had invited you, has been cancelled.
         </p>
         <t t-set="was" t-value="object.booking_id.get_cancelled_start_display()"/>
         <table t-if="was and was[0]" role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:16px 0 4px 0; border:1px solid #e5e7eb; border-radius:8px; border-collapse:separate;"><tbody>
-         <tr><td style="padding:12px 16px; color:#6B7280; font-size:14px; width:38%;">Date pr&#233;vue</td><td style="padding:12px 16px; font-size:14px; font-weight:600; color:#374151;"><t t-out="was[0]"/> <t t-out="was[1]"/><t t-if="object.booking_id.get_timezone_label()"><span style="font-weight:400; color:#6B7280;"> (<t t-out="object.booking_id.get_timezone_label()"/>)</span></t></td></tr>
+         <tr><td style="padding:12px 16px; color:#6B7280; font-size:14px; width:38%;">Scheduled date</td><td style="padding:12px 16px; font-size:14px; font-weight:600; color:#374151;"><t t-out="was[0]"/> <t t-out="was[1]"/><t t-if="object.booking_id.get_timezone_label()"><span style="font-weight:400; color:#6B7280;"> (<t t-out="object.booking_id.get_timezone_label()"/>)</span></t></td></tr>
         </tbody></table>
         <p style="font-size:13px; line-height:22px; color:#6B7280; margin:16px 0 0 0;">
-          Le fichier joint retire la rencontre de votre agenda.
+          The attached file removes the meeting from your calendar.
         </p>
 <p style="font-family:'Lexend','Segoe UI',Arial,sans-serif; font-size:12px; color:#6B7280; margin:24px 0 0 0;">
-      Avis transmis via <t t-out="company.name"/>.
+      Notice sent through <t t-out="company.name"/>.
      </p>
 ]]></field>
             <field name="email_layout_xmlid">bf_onboarding_base.bf_mail_layout</field>
         </record>
 
         <record id="mail_template_guest_confirmation_request" model="mail.template">
-            <field name="name">Rendez-vous : Confirmer les invités additionnels</field>
+            <field name="name">Appointment: Confirm the additional guests</field>
             <field name="model_id" ref="bf_booking.model_resource_booking"/>
-            <field name="subject">Confirmez vos invités : {{ object.bf_title() }}</field>
+            <field name="subject">Confirm your guests: {{ object.bf_title() }}</field>
             <field name="email_from">{{ (object.type_id.company_id.email_formatted or '') }}</field>
             <field name="email_to">{{ object.partner_id.email }}</field>
             <field name="lang">{{ object.partner_id.lang or object.user_id.lang }}</field>
@@ -666,11 +661,10 @@
 <t t-set="company" t-value="(object.type_id.company_id) or user.company_id"/>
 <t t-set="brand_primary" t-value="(company and company.report_brand_primary) or '#714B67'"/>
 <t t-set="brand_dark" t-value="(company and company.report_brand_dark) or '#212529'"/>
-<p style="margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;">Vos invit&#233;s</p>
-<p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;">Bonjour <t t-out="object.partner_id.name or ''"/>,</p>
+<p style="margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;">Your guests</p>
+<p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;">Hello <t t-out="object.partner_id.name or ''"/>,</p>
         <p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 8px 0;">
-          Votre rendez-vous est confirm&#233;. Vous avez aussi demand&#233; &#224; convier
-          d'autres personnes&#160;: <strong>rien ne leur a encore &#233;t&#233; envoy&#233;</strong>.
+          Your appointment is confirmed. You also asked to invite other people: <strong>nothing has been sent to them yet</strong>.
         </p>
         <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:16px 0 4px 0; border:1px solid #e5e7eb; border-radius:8px; border-collapse:separate;"><tbody>
          <t t-foreach="object.guest_ids.filtered(lambda g: g.state == 'pending')" t-as="g">
@@ -678,42 +672,41 @@
          </t>
         </tbody></table>
         <p style="font-size:15px; line-height:24px; color:#374151; margin:18px 0 8px 0;">
-          Confirmez-vous que ces personnes doivent recevoir l'invitation&#160;?
+          Do you confirm that these people should receive the invitation?
         </p>
         <p style="text-align:center; margin:20px 0 8px 0;">
-         <a t-attf-href="{{ object.get_base_url() }}/appointment/b/{{ object.id }}/{{ object.access_token }}/guests/confirm?key={{ object.bf_guest_key() }}" t-attf-style="background-color:{{ brand_primary }}; color:#ffffff; padding:14px 34px; text-decoration:none; border-radius:6px; font-weight:600; font-size:15px; display:inline-block;">Oui, les inviter</a>
+         <a t-attf-href="{{ object.get_base_url() }}/appointment/b/{{ object.id }}/{{ object.access_token }}/guests/confirm?key={{ object.bf_guest_key() }}" t-attf-style="background-color:{{ brand_primary }}; color:#ffffff; padding:14px 34px; text-decoration:none; border-radius:6px; font-weight:600; font-size:15px; display:inline-block;">Yes, invite them</a>
         </p>
         <p style="text-align:center; margin:0 0 4px 0;">
-         <a t-attf-href="{{ object.get_base_url() }}/appointment/b/{{ object.id }}/{{ object.access_token }}/guests/decline?key={{ object.bf_guest_key() }}" style="color:#6B7280; font-size:13px;">Non, ne pas les contacter</a>
+         <a t-attf-href="{{ object.get_base_url() }}/appointment/b/{{ object.id }}/{{ object.access_token }}/guests/decline?key={{ object.bf_guest_key() }}" style="color:#6B7280; font-size:13px;">No, do not contact them</a>
         </p>
         <p style="font-size:12px; line-height:20px; color:#9CA3AF; margin:16px 0 0 0;">
-          Ces liens ouvrent une page qui vous redemandera confirmation&#160;: rien
-          ne part d'un simple clic.
+          These links open a page that will ask you to confirm again: nothing goes out on a single click.
         </p>
 ]]></field>
             <field name="email_layout_xmlid">bf_onboarding_base.bf_mail_layout</field>
         </record>
 
         <record id="mail_template_organizer_attendance" model="mail.template">
-            <field name="name">Rendez-vous : Présence du demandeur (organisateur)</field>
+            <field name="name">Appointment: Requester attendance (organizer)</field>
             <field name="model_id" ref="bf_booking.model_resource_booking"/>
-            <field name="subject">{{ 'Absence annoncee' if object.bf_attendance_state == 'declined' else 'Sans confirmation' }} | {{ object.bf_title() }}</field>
+            <field name="subject">{{ 'Attendance declined' if object.bf_attendance_state == 'declined' else 'No confirmation' }} | {{ object.bf_title() }}</field>
             <field name="email_from">{{ (object.type_id.company_id.email_formatted or '') }}</field>
             <field name="email_to">{{ object.user_id.partner_id.email or object.user_id.login }}</field>
             <field name="lang">{{ object.user_id.lang }}</field>
             <field name="body_html"><![CDATA[
-<p style="margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;">Pr&#233;sence</p>
-<p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;">Bonjour <t t-out="object.user_id.name or ''"/>,</p>
+<p style="margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;">Attendance</p>
+<p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;">Hello <t t-out="object.user_id.name or ''"/>,</p>
 <t t-if="object.bf_attendance_state == 'declined'">
-    <p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 20px 0;"><strong><t t-out="object.partner_id.name or ''"/></strong> vient d&#39;annoncer son absence. Ne prenez pas la route pour ce rendez-vous.</p>
+    <p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 20px 0;"><strong><t t-out="object.partner_id.name or ''"/></strong> has just said they will not attend. Do not head out for this appointment.</p>
 </t>
 <t t-else="">
-    <p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 20px 0;">Personne n&#39;a confirm&#233; sa pr&#233;sence &#224; ce rendez-vous. Ce n&#39;est pas un refus : la plupart des gens ne r&#233;pondent pas. &#192; vous de juger s&#39;il vaut un appel avant de partir.</p>
+    <p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 20px 0;">Nobody has confirmed their attendance at this appointment. That is not a refusal: most people do not reply. It is up to you to judge whether it is worth a call before you leave.</p>
 </t>
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:16px 0 20px 0; border:1px solid #e5e7eb; border-radius:8px; border-collapse:separate;"><tbody>
-    <tr><td style="padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; font-size:14px; color:#6B7280;">Demandeur</td><td style="padding:12px 16px; border-bottom:1px solid #e5e7eb; font-size:14px;"><t t-out="object.partner_id.name or ''"/></td></tr>
+    <tr><td style="padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; font-size:14px; color:#6B7280;">Requester</td><td style="padding:12px 16px; border-bottom:1px solid #e5e7eb; font-size:14px;"><t t-out="object.partner_id.name or ''"/></td></tr>
     <tr><td style="padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; font-size:14px; color:#6B7280;">Date</td><td style="padding:12px 16px; border-bottom:1px solid #e5e7eb; font-size:14px;"><t t-out="object.start_date_local or ''"/> <t t-out="object.start_time_local or ''"/></td></tr>
-    <tr t-if="object.location"><td style="padding:12px 16px; background-color:#f9fafb; font-size:14px; color:#6B7280;">Lieu</td><td style="padding:12px 16px; font-size:14px;"><t t-out="object.location"/></td></tr>
+    <tr t-if="object.location"><td style="padding:12px 16px; background-color:#f9fafb; font-size:14px; color:#6B7280;">Location</td><td style="padding:12px 16px; font-size:14px;"><t t-out="object.location"/></td></tr>
 </tbody></table>
 ]]></field>
             <field name="email_layout_xmlid">bf_onboarding_base.bf_mail_layout</field>

@@ -27,30 +27,33 @@ class ResConfigSettings(models.TransientModel):
     _inherit = "res.config.settings"
 
     bf_appointment_jitsi_domain = fields.Char(
-        string="Domaine Jitsi",
+        string="Jitsi domain",
         config_parameter="bf_appointment.jitsi_domain",
         default="meet.jit.si",
-        help="Domaine du serveur Jitsi Meet (ex. meet.jit.si ou votre instance auto-hébergée).",
+        help="Domain of the Jitsi Meet server (e.g. meet.jit.si or your "
+             "self-hosted instance).",
     )
     bf_appointment_nc_talk_base_url = fields.Char(
-        string="URL de base Nextcloud Talk",
+        string="Nextcloud Talk base URL",
         config_parameter="bf_appointment.nc_talk_base_url",
-        help="URL de base de l'instance Nextcloud (ex. https://cloud.example.com).",
+        help="Base URL of the Nextcloud instance (e.g. "
+             "https://cloud.example.com).",
     )
     bf_appointment_nc_talk_user = fields.Char(
-        string="Utilisateur Nextcloud Talk",
+        string="Nextcloud Talk user",
         config_parameter="bf_appointment.nc_talk_user",
-        help="Utilisateur Nextcloud pour l'authentification à l'API Talk.",
+        help="The Nextcloud user for authenticating to the Talk API.",
     )
     bf_appointment_nc_talk_moderators = fields.Char(
-        string="Modérateurs des salles Talk",
+        string="Talk room moderators",
         config_parameter="bf_appointment.nc_talk_moderators",
         help=(
-            "Comptes Nextcloud promus modérateurs de chaque salle de rendez-vous. "
-            "Séparés par des virgules. Une entrée « compte » vaut pour toutes les "
-            "salles ; une entrée « login_odoo=compte » ne vaut que pour les "
-            "rendez-vous dont ce login est l'organisateur. Laissé vide, la salle "
-            "n'a que le robot pour participant et l'hôte y entre comme invité."
+            "Nextcloud accounts promoted to moderators of every "
+            "appointment room. Separated by commas. An \"account\" entry "
+            "applies to every room; an \"odoo_login=account\" entry "
+            "applies only to the appointments that login organizes. Left "
+            "empty, the room has only the bot as a participant and the "
+            "host joins it as a guest."
         ),
     )
     # ⚠️ NON STOCKÉ, délibérément. `res.config.settings` est un modèle
@@ -63,18 +66,18 @@ class ResConfigSettings(models.TransientModel):
     # le cache de la transaction : elle est chiffrée puis écrite dans l'ICP,
     # et il n'existe aucune colonne pour la retenir.
     bf_appointment_nc_talk_password = fields.Char(
-        string="Mot de passe Nextcloud Talk",
+        string="Nextcloud Talk password",
         compute="_compute_nc_talk_password",
         inverse="_inverse_nc_talk_password",
         store=False,
         readonly=False,
-        help="Mot de passe d'application Nextcloud pour l'API Talk. Stocké chiffré.",
+        help="Nextcloud app password for the Talk API. Stored encrypted.",
     )
 
     appointment_quick_link_type_id = fields.Many2one(
         "resource.booking.type",
         related="company_id.appointment_quick_link_type_id", readonly=False,
-        string="Type pour les liens rapides",
+        string="Type for quick links",
         # ⚠️ Le domaine du champ de `res.company` n'est PAS repris par le champ
         # related : `related_attrs` ne recopie que les domaines non textuels, et
         # celui-là est une chaîne. Mesuré : `_fields[...].domain` rend None. Sans

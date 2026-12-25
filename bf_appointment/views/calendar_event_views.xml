@@ -15,7 +15,7 @@
                         class="oe_stat_button" icon="fa-calendar-check-o"
                         groups="bf_booking.group_user"
                         invisible="bf_booking_count == 0">
-                    <field name="bf_booking_count" widget="statinfo" string="Rendez-vous"/>
+                    <field name="bf_booking_count" widget="statinfo" string="Appointment"/>
                 </button>
             </xpath>
         </field>

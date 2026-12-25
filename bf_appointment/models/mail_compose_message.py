@@ -23,17 +23,18 @@ class MailComposeMessage(models.TransientModel):
     # ------------------------------------------------------------------
 
     bf_booking_id = fields.Many2one(
-        "resource.booking", string="Lien de rendez-vous créé",
+        "resource.booking", string="Appointment link created",
         readonly=True, copy=False,
-        help="La réservation fabriquée par le bouton « Copier », gardée le "
-             "temps de la rédaction pour ne pas en créer une par clic.")
+        help="The booking made by the \"Copy\" button, kept for the "
+             "length of the drafting so that it does not create one per "
+             "click.")
     # ⚠️ CALCULÉ, non stocké, et ce n'est pas une économie de colonne : le lien
     # vaut jeton d'accès, et un modèle transitoire écrit dans une VRAIE table
     # qui survit jusqu'au ramasse-miettes et part dans toute sauvegarde prise
     # entre-temps. Le jeton vit déjà sur la réservation. Même raisonnement que
     # `bf.appointment.onetime.wizard`, et un seul écrivain.
     bf_booking_link_url = fields.Char(
-        string="Lien à transmettre", compute="_compute_bf_booking_link")
+        string="Link to pass on", compute="_compute_bf_booking_link")
     # Datetime plutôt qu'un texte fabriqué à la main : Odoo l'affiche dans le
     # fuseau de qui lit. Un `to_string` aurait sorti de l'UTC à l'écran.
     bf_booking_link_expires = fields.Datetime(
@@ -88,19 +89,19 @@ class MailComposeMessage(models.TransientModel):
         partner = self._bf_quick_link_partner()
         if not partner:
             raise UserError(_(
-                "Aucun destinataire n'est encore choisi. Ajoutez la personne "
-                "dans « À », puis reprenez : le lien est personnel, il lui sera "
-                "rattaché."
+                "No recipient has been chosen yet. Add the person in "
+                "\"To\", then try again: the link is personal, it will be "
+                "tied to them."
             ))
         if not partner.email:
             raise UserError(_(
-                "%s n'a pas d'adresse courriel. Le lien lui serait rattaché "
-                "sans qu'on puisse lui écrire.", partner.display_name))
+                "%s has no email address. The link would be tied to them "
+                "with no way to write to them.", partner.display_name))
         booking_type = self._bf_quick_link_type()
         if not booking_type:
             raise UserError(_(
-                "Aucun type de rendez-vous public n'est configuré. Choisissez-en "
-                "un dans Configuration, sous « Type pour les liens rapides »."
+                "No public appointment type is configured. Pick one in "
+                "Configuration, under \"Type for quick links\"."
             ))
         return booking_type._bf_create_onetime_link(partner)
 
@@ -108,7 +109,7 @@ class MailComposeMessage(models.TransientModel):
         """Crée un lien personnel et le glisse dans le corps, avant la signature."""
         self.ensure_one()
         booking = self._bf_prepare_booking_link()
-        libelle = _("Choisir un moment qui vous convient")
+        libelle = _("Pick a time that suits you")
         extrait = (
             '<p><a href="%s" target="_blank" rel="noopener">%s</a></p>'
             % (booking.one_time_url, libelle)

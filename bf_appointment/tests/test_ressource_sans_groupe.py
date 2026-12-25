@@ -162,8 +162,8 @@ class TestRessourceSansGroupe(TransactionCase):
         self.assertNotIn("Zéphyrine", message)
         self.assertNotIn("Cachemaille", message)
         self.assertNotIn(self.booking_type.name, message)
-        self.assertNotIn("Horaire refusé pour", message)
-        self.assertIn("Demandez à un gestionnaire des rendez-vous", message)
+        self.assertNotIn("Time refused for", message)
+        self.assertIn("Ask an appointment manager", message)
 
     def test_conflit_detaille_pour_un_gestionnaire(self):
         self._reservation()
@@ -171,5 +171,5 @@ class TestRessourceSansGroupe(TransactionCase):
             self.ressource.with_user(self.gestionnaire).write(
                 {"tz": "Pacific/Auckland"})
         message = str(refus.exception)
-        self.assertIn("Horaire refusé pour", message)
+        self.assertIn("Time refused for", message)
         self.assertIn("Zéphyrine Cachemaille - Type ressource sans groupe", message)

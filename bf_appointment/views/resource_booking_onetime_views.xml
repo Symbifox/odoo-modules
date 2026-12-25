@@ -20,14 +20,14 @@
              peut voler l'écran de quelqu'un d'autre par son seul nom. -->
         <field name="priority">32</field>
         <field name="arch" type="xml">
-            <list string="Liens personnalisés de réservation"
+            <list string="Personal booking links"
                   create="0" delete="0" default_order="create_date desc"
                   decoration-muted="not active">
                 <field name="active" column_invisible="True"/>
-                <field name="create_date" string="Lien créé le" optional="show"/>
+                <field name="create_date" string="Link created on" optional="show"/>
                 <field name="partner_ids" widget="many2many_tags"
-                       string="Destinataires" optional="show"/>
-                <field name="name" string="Titre de la rencontre"/>
+                       string="Recipients" optional="show"/>
+                <field name="name" string="Meeting title"/>
                 <field name="type_id" optional="show"/>
                 <field name="link_state" widget="badge"
                        decoration-success="link_state == 'active'"
@@ -40,13 +40,13 @@
                      sans usage unique reste « actif » après le rendez-vous, et
                      un second clic produit une seconde rencontre (vécu le
                      2026-09-10, réservation 737). La colonne le montre. -->
-                <field name="start" string="Créneau choisi" optional="show"/>
+                <field name="start" string="Slot chosen" optional="show"/>
                 <field name="state" widget="badge"
                        decoration-warning="state == 'pending'"
                        decoration-success="state in ('scheduled', 'confirmed')"
                        optional="show"/>
                 <field name="one_time_url" widget="CopyClipboardChar"
-                       string="Adresse à transmettre" optional="hide"/>
+                       string="Address to pass on" optional="hide"/>
                 <field name="user_id" optional="hide"/>
             </list>
         </field>
@@ -77,19 +77,19 @@
         <field name="model">resource.booking</field>
         <field name="priority">32</field>
         <field name="arch" type="xml">
-            <search string="Liens personnalisés de réservation">
-                <field name="partner_ids" string="Destinataires"
+            <search string="Personal booking links">
+                <field name="partner_ids" string="Recipients"
                        filter_domain="[('partner_ids', 'ilike', self)]"/>
-                <field name="name" string="Titre"/>
+                <field name="name" string="Title"/>
                 <field name="type_id"/>
                 <field name="user_id"/>
                 <!-- Le défaut de l'écran. « Encore ouvert » se lit sur le
                      CRÉNEAU, pas sur l'état du lien : c'est la question qu'on
                      se pose (« à qui ai-je envoyé un lien qui dort ? »). -->
                 <filter name="liens_ouverts"
-                        string="Encore ouverts"
+                        string="Still open"
                         domain="[('state', '=', 'pending'), ('start', '=', False)]"
-                        help="Lien transmis, aucun créneau choisi à ce jour."/>
+                        help="Link passed on, no slot chosen so far."/>
                 <!-- 🔴 AUCUN séparateur jusqu'à « Annulés » : ces filtres sont
                      les ÉTATS possibles d'un lien, et ils doivent s'ajouter en
                      OU à la facette par défaut. Séparés, Odoo les combine en ET
@@ -102,39 +102,39 @@
                      réduisaient sans le dire. L'écran
                      affichait « Aucun lien personnalisé n'attend de réponse »
                      sur trois réservations bien réelles. -->
-                <filter name="lien_actif" string="Lien actif"
+                <filter name="lien_actif" string="Active link"
                         domain="[('link_state', '=', 'active')]"/>
-                <filter name="lien_utilise" string="Lien déjà utilisé"
+                <filter name="lien_utilise" string="Link already used"
                         domain="[('link_state', '=', 'used')]"/>
-                <filter name="lien_expire" string="Lien expiré"
+                <filter name="lien_expire" string="Expired link"
                         domain="[('link_state', '=', 'expired')]"/>
                 <filter name="lien_rdv_pris"
-                        string="Rendez-vous déjà pris, lien encore ouvert"
+                        string="Appointment already booked, link still open"
                         domain="[('start', '!=', False), ('link_state', '=', 'active')]"
-                        help="Un lien sans usage unique reste cliquable après le rendez-vous : un second clic en produirait un autre."/>
-                <filter name="lien_annule" string="Annulés" domain="[('active', '=', False)]"/>
+                        help="A link that is not single-use stays clickable after the appointment: a second click would produce another one."/>
+                <filter name="lien_annule" string="Cancelled links" domain="[('active', '=', False)]"/>
                 <separator/>
                 <!-- Ceux-ci AFFINENT, donc chacun son groupe (ET). « Qui dort
                      et peut encore suivre son lien » est la question que
                      l'écran dit poser : des liens qui dorment, une bonne
                      moitié sont déjà expirés. -->
                 <filter name="liens_ouverts_vivants"
-                        string="Encore ouverts et toujours valides"
+                        string="Still open and still valid"
                         domain="[('state', '=', 'pending'), ('start', '=', False), ('link_state', '=', 'active')]"
-                        help="Les liens qui dorment et que la personne peut encore suivre : ceux sur lesquels une relance a un sens."/>
+                        help="The dormant links that the person can still follow: the ones where a reminder makes sense."/>
                 <separator/>
                 <filter name="lien_expire_bientot"
-                        string="Expire dans les 7 jours"
+                        string="Expires within 7 days"
                         domain="[('link_expires_at', '&gt;=', datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')), ('link_expires_at', '&lt;=', (datetime.datetime.now() + relativedelta(days=7)).strftime('%Y-%m-%d %H:%M:%S'))]"/>
                 <separator/>
-                <group expand="0" string="Regrouper par">
-                    <filter name="group_type" string="Type de rendez-vous"
+                <group expand="0" string="Group By">
+                    <filter name="group_type" string="Appointment type"
                             context="{'group_by': 'type_id'}"/>
-                    <filter name="group_state" string="État de la réservation"
+                    <filter name="group_state" string="Booking status"
                             context="{'group_by': 'state'}"/>
-                    <filter name="group_user" string="Organisateur"
+                    <filter name="group_user" string="Organizer"
                             context="{'group_by': 'user_id'}"/>
-                    <filter name="group_create_date" string="Lien créé le"
+                    <filter name="group_create_date" string="Link created on"
                             context="{'group_by': 'create_date'}"/>
                 </group>
             </search>
@@ -142,7 +142,7 @@
     </record>
 
     <record id="resource_booking_action_onetime" model="ir.actions.act_window">
-        <field name="name">Liens personnalisés de réservation</field>
+        <field name="name">Personal booking links</field>
         <field name="res_model">resource.booking</field>
         <field name="path">booking-links</field>
         <field name="view_mode">list,form</field>
@@ -155,14 +155,14 @@
         <field name="domain">[('bf_source', '=', 'onetime')]</field>
         <field name="context">{'search_default_liens_ouverts': 1}</field>
         <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">Aucun lien ne répond à ce filtre</p>
-            <p>L'écran s'ouvre sur les liens qui dorment. Retirez la facette « Encore ouverts » pour voir aussi les liens utilisés, expirés ou annulés.</p>
-            <p>Un lien se fabrique par « Créer un lien de réservation » : c'est une réservation en attente qui porte son jeton, et la personne choisit son créneau elle-même.</p>
+            <p class="o_view_nocontent_smiling_face">No link matches this filter</p>
+            <p>The screen opens on the dormant links. Remove the "Still open" facet to also see the links that are used, expired or cancelled.</p>
+            <p>A link is made with "Create a booking link": it is a pending booking carrying its token, and the person chooses their own slot.</p>
         </field>
     </record>
 
     <menuitem id="menu_appointment_onetime_links"
-              name="Liens personnalisés de réservation"
+              name="Personal booking links"
               parent="bf_booking.resource_booking_main_menu"
               action="resource_booking_action_onetime"
               sequence="13"/>

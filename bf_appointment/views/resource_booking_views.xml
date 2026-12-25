@@ -10,7 +10,7 @@
                 <field name="cancellation_reason"
                        invisible="state != 'canceled' and not cancellation_reason"
                        readonly="state == 'canceled'"
-                       placeholder="Saisie par le client lors de l'annulation"/>
+                       placeholder="Entered by the client when cancelling"/>
             </xpath>
         </field>
     </record>
@@ -45,7 +45,7 @@
                 <field name="bf_source_ref" invisible="1"/>
                 <button name="action_bf_source"
                         type="object"
-                        string="Voir l'origine"
+                        string="View the origin"
                         class="btn-link"
                         invisible="not bf_source_ref"/>
                 <field name="bf_consent_state" widget="badge"
@@ -56,7 +56,7 @@
                        decoration-danger="bf_consent_state in ('missing', 'refused')"/>
                 <button name="action_bf_request_consents"
                         type="object"
-                        string="Demander le consentement"
+                        string="Request consent"
                         class="btn-link"
                         invisible="bf_consent_state != 'missing'"/>
             </xpath>
@@ -88,13 +88,13 @@
             <xpath expr="//filter[@name='is_scheduled']" position="after">
                 <separator/>
                 <filter name="bf_consent_missing"
-                        string="Consentement manquant"
+                        string="Consent missing"
                         domain="[('bf_consent_state', '=', 'missing')]"/>
                 <filter name="bf_consent_refused"
-                        string="Consentement refusé"
+                        string="Consent refused"
                         domain="[('bf_consent_state', '=', 'refused')]"/>
                 <filter name="bf_consent_not_granted"
-                        string="Non enregistrable"
+                        string="Not recordable"
                         domain="[('bf_consent_state', 'in', ['missing', 'refused', 'requested'])]"/>
             </xpath>
         </field>
@@ -114,15 +114,15 @@
                 <button name="action_bf_resend_invitations"
                         type="object"
                         class="oe_highlight"
-                        string="Renvoyer les invitations"
-                        help="Renvoie la confirmation brandée, avec le fichier d'agenda, dans la langue et le fuseau de chaque destinataire."
+                        string="Resend the invitations"
+                        help="Resends the branded confirmation, with the calendar file, in each recipient's language and time zone."
                         invisible="state != 'pending'"/>
             </xpath>
             <xpath expr="//header/button[@name='%(portal.portal_share_action)d'][1]" position="replace">
                 <button name="action_bf_resend_invitations"
                         type="object"
-                        string="Renvoyer les invitations"
-                        help="Renvoie la confirmation brandée, avec le fichier d'agenda, dans la langue et le fuseau de chaque destinataire."
+                        string="Resend the invitations"
+                        help="Resends the branded confirmation, with the calendar file, in each recipient's language and time zone."
                         invisible="state not in ('scheduled', 'confirmed')"/>
             </xpath>
         </field>
@@ -175,13 +175,13 @@
             <xpath expr="//filter[@name='is_scheduled']" position="after">
                 <separator/>
                 <filter name="bf_attendance_pending"
-                        string="Présence sans réponse"
+                        string="Attendance unanswered"
                         domain="[('bf_attendance_state', '=', 'pending')]"/>
                 <filter name="bf_attendance_declined"
-                        string="Absence annoncée"
+                        string="Attendance declined"
                         domain="[('bf_attendance_state', '=', 'declined')]"/>
                 <filter name="bf_attendance_confirmed"
-                        string="Présence confirmée"
+                        string="Attendance confirmed"
                         domain="[('bf_attendance_state', '=', 'confirmed')]"/>
             </xpath>
         </field>

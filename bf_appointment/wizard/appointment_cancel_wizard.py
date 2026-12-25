@@ -22,31 +22,31 @@ _logger = logging.getLogger(__name__)
 
 class BfAppointmentCancel(models.TransientModel):
     _name = "bf.appointment.cancel"
-    _description = "Annuler un rendez-vous"
+    _description = "Cancel an appointment"
 
     booking_ids = fields.Many2many(
         "resource.booking",
-        string="Rendez-vous",
+        string="Appointment",
         required=True,
     )
     notify = fields.Boolean(
-        string="Envoyer un avis d'annulation",
+        string="Send a cancellation notice",
         default=False,
-        help="Écrit à la personne qui a réservé, avec le message d'annulation "
-             "brandé que ce module envoie déjà quand un client annule depuis la "
-             "page de confirmation.",
+        help="Writes to the person who booked, with the branded "
+             "cancellation message this module already sends when a "
+             "client cancels from the confirmation page.",
     )
     notify_organizer = fields.Boolean(
-        string="Prévenir aussi l'organisateur",
+        string="Also notify the organizer",
         default=False,
-        help="Envoie sa copie à l'organisateur, comme le fait la route "
-             "publique d'annulation. Décoché ici par défaut : depuis le back-office, "
-             "c'est en général l'organisateur qui annule.",
+        help="Sends its copy to the organizer, as the public cancellation "
+             "route does. Unticked here by default: from the back office, "
+             "it is usually the organizer who cancels.",
     )
     reason = fields.Text(
-        string="Raison",
-        help="Facultative. Conservée sur le rendez-vous, et reprise dans "
-             "l'avis quand il en part un.",
+        string="Reason",
+        help="Optional. Kept on the appointment, and repeated in the "
+             "notice when one goes out.",
     )
     recipient_summary = fields.Char(compute="_compute_recipient_summary")
 
@@ -63,15 +63,15 @@ class BfAppointmentCancel(models.TransientModel):
             # from the public page without an address is exactly the case where
             # someone would tick the box and believe the client was told.
             wizard.recipient_summary = ", ".join(dict.fromkeys(addresses)) or _(
-                "Personne ne sera prévenu : aucun demandeur de ces rendez-vous "
-                "n'a d'adresse courriel."
+                "No one will be notified: none of the requesters of these "
+                "appointments has an email address."
             )
 
     def action_apply(self):
         """Record the reason, cancel, then send whatever was asked for."""
         self.ensure_one()
         if not self.booking_ids:
-            raise UserError(_("Il n'y a aucun rendez-vous à annuler."))
+            raise UserError(_("There is no appointment to cancel."))
         reason = (self.reason or "").strip()
         # ⚠️ Written BEFORE the cancellation and read back after. `action_cancel`
         # archives the booking, and the notice templates render the reason off

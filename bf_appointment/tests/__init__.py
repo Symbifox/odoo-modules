@@ -38,3 +38,4 @@ from . import test_finitions_et_consentements
 from . import test_ics_invites
 from . import test_organisatrice_acceptee
 from . import test_lot_api_gestionnaire
+from . import test_deux_langues

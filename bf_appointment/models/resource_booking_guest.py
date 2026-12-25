@@ -31,25 +31,25 @@ _EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 class ResourceBookingGuest(models.Model):
     _name = "resource.booking.guest"
-    _description = "Invité additionnel d'un rendez-vous"
+    _description = "Additional guest of an appointment"
     _order = "id"
 
     booking_id = fields.Many2one(
         "resource.booking",
-        string="Réservation",
+        string="Booking",
         required=True,
         ondelete="cascade",
         index=True,
     )
-    email = fields.Char(string="Courriel", required=True)
-    name = fields.Char(string="Nom")
+    email = fields.Char(string="Email", required=True)
+    name = fields.Char(string="Name")
     state = fields.Selection(
         [
-            ("pending", "En attente de confirmation"),
-            ("confirmed", "Confirmé"),
-            ("declined", "Écarté"),
+            ("pending", "Awaiting confirmation"),
+            ("confirmed", "Confirmed"),
+            ("declined", "Dismissed"),
         ],
-        string="État",
+        string="Status",
         default="pending",
         required=True,
     )
@@ -57,27 +57,27 @@ class ResourceBookingGuest(models.Model):
         "res.partner",
         string="Contact",
         readonly=True,
-        help="Créé seulement à la confirmation. Une adresse non confirmée ne "
-             "doit jamais entrer dans le carnet d'adresses.",
+        help="Created only on confirmation. An unconfirmed address must "
+             "never enter the address book.",
     )
     confirmed_at = fields.Datetime(readonly=True)
     declined_at = fields.Datetime(readonly=True)
     # Demande de confirmation partie AVANT 2.65.0, avec un lien sans clé :
     # posé par la migration seulement, jamais par un autre chemin.
     bf_confirm_by_token = fields.Boolean(
-        string="Confirmable par le lien d'avant 2.65.0",
+        string="Confirmable with the pre-2.65.0 link",
         copy=False,
         readonly=True,
-        help="La demande de confirmation de cet invité est partie avant la "
-             "version 2.65.0, avec un lien sans clé : ce lien reste valable "
-             "jusqu'à la fin de la rencontre.",
+        help="The confirmation request for this guest went out before "
+             "version 2.65.0, with a link that carries no key: that link "
+             "stays valid until the end of the meeting.",
     )
 
     _sql_constraints = [
         (
             "email_unique_per_booking",
             "UNIQUE(booking_id, email)",
-            "Cette adresse figure déjà parmi les invités de ce rendez-vous.",
+            "This address is already among the guests of this appointment.",
         ),
     ]
 

@@ -59,26 +59,30 @@ def non_gsm7_chars(text):
     return seen
 
 
-def check(text):
+def check(text, env=None):
     """Return an operator-facing error for ``text``, or ``None`` when sendable.
 
-    Kept free of Odoo imports so both the authoring constraint and the cron's
-    runtime guard can call it on the raw body and on the rendered body.
+    Shared by the authoring constraint and the cron's
+    runtime guard, which call it on the raw body and on the rendered body.
+    ``env`` translates the message into the caller's language (18.0.3.4.0): a lazy
+    translation, with no environment in its frame, stayed in English. Without
+    ``env``, the message is the English source.
     """
+    _ = env._ if env is not None else (
+        lambda source, *a, **k: source % (a or k) if (a or k) else source)
     length = septet_len(text)
     if length is None:
         bad = "".join(non_gsm7_chars(text))
-        return (
-            "Ces caractères ne sont pas dans l'alphabet SMS (GSM-7) et "
-            "feraient basculer le message en UCS-2, dont la limite tombe à "
-            "70 caractères : %s. À noter que é è à Ç "
-            "É passent, mais pas ç ê â î ô û "
-            "ë ï, ni « » … —." % bad
+        return _(
+            "These characters are not in the SMS alphabet (GSM-7) and would switch the "
+            "message to UCS-2, whose limit drops to 70 characters: %s. Note that é è à Ç "
+            "É go through, but not ç ê â î ô û ë ï, nor « » … —.",
+            bad,
         )
     if length > MAX_SEPTETS:
-        return (
-            "Le message fait %d caractères (comptés en septets). "
-            "VoIP.ms refuse au-delà de %d en pratique, même si la "
-            "limite théorique est 160." % (length, MAX_SEPTETS)
+        return _(
+            "The message is %(length)d characters long (counted in septets). VoIP.ms "
+            "refuses more than %(max)d in practice, even though the theoretical limit is 160.",
+            length=length, max=MAX_SEPTETS,
         )
     return None
