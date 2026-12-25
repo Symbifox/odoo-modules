@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from odoo import fields
 from unittest.mock import patch
@@ -52,6 +52,23 @@ class TestDiffusion(FluxCase):
         self.env["hr.employee"].search([("user_id", "=", self.u_atelier.id)]).department_id = False
         self.env["bf.flux.liste"]._cron_synchroniser()
         self.assertNotIn(self.u_atelier.partner_id, canal.channel_member_ids.partner_id)
+
+    def test_le_canal_de_flux_arrive_en_sourdine(self):
+        """Un canal de robot n'enterre pas les conversations des collègues."""
+        canal = self.liste.channel_id
+        membres = canal.channel_member_ids
+        self.assertTrue(membres)
+        self.assertTrue(all(m.mute_until_dt and m.mute_until_dt.year == datetime.max.year for m in membres))  # noqa: DTZ901
+        # Un choix fait (sourdine levée) survit à la synchronisation.
+        choix = membres[:1]
+        choix.sudo().mute_until_dt = False  # le réglage de la personne elle-même
+        self.env["bf.flux.liste"]._cron_synchroniser()
+        self.assertFalse(choix.mute_until_dt)
+        # Qui entre plus tard entre en sourdine, lui aussi.
+        self.env["hr.employee"].search([("user_id", "=", self.u_ailleurs.id)]).department_id = self.dept
+        self.env["bf.flux.liste"]._cron_synchroniser()
+        entrant = canal.channel_member_ids.filtered(lambda m: m.partner_id == self.u_ailleurs.partner_id)
+        self.assertEqual(entrant.mute_until_dt.year, datetime.max.year)  # noqa: DTZ901
 
     def test_desabonnement_sans_quitter_le_service(self):
         pref = self.env["bf.flux.preference"]._flux_preference(self.liste, self.u_atelier)

@@ -8,3 +8,4 @@ from . import flux_preference
 from . import flux_lecture
 from . import flux_sujet
 from . import flux_modele
+from . import discuss_channel_member

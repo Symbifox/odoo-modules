@@ -360,8 +360,13 @@ class FluxListe(models.Model):
             presents = canal.channel_member_ids.partner_id
             a_ajouter = voulus - presents
             if a_ajouter:
-                canal.add_members(
-                    partner_ids=a_ajouter.ids, post_joined_message=False)
+                nouveaux = canal._add_members(
+                    partners=a_ajouter, post_joined_message=False)
+                # Un canal de robot entre en sourdine : des milliers d'éléments
+                # par trimestre enterreraient les conversations des collègues dans la
+                # barre de Discussion. La personne garde la main : on ne touche qu'à
+                # l'entrée, jamais à un choix déjà fait.
+                nouveaux._flux_sourdine()
             canal.channel_member_ids.filtered(
                 lambda m: m.partner_id and m.partner_id not in voulus).unlink()
         return True

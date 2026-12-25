@@ -38,6 +38,9 @@ in quarterly earnings calls from issuers in the right industry.
   of the projects. Anyone can unsubscribe from a list without leaving their team.
 - **Delivery in Discuss and by email.** One channel per list, kept in line with
   its members, and a daily or weekly email digest, or none.
+  A person who joins a list's channel joins it muted (18.0.1.5.0): thousands of
+  items a quarter would bury colleagues' conversations in the Discuss sidebar.
+  Members already in place are not touched, and anyone can unmute.
 - **Post an item to a project's thread** in one step.
 - **A reader, "To read"**: one card per item (image, source, date, title,
   summary). Read state is per person. Opening an item — in Odoo, from Discuss
