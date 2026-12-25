@@ -14489,3 +14489,146 @@ msgstr "Renouvellement non consigné"
 #: model_terms:ir.ui.view,arch_db:hosting_management.hosting_license_view_search
 msgid "No automatic renewal"
 msgstr "Sans renouvellement automatique"
+
+#. module: hosting_management
+#: model:ir.model.fields,help:hosting_management.field_hosting_health_hourly__check_count
+msgid ""
+"Checks of this hour that count toward uptime: neither excluded from "
+"statistics nor of unknown state."
+msgstr "Relevés de cette heure qui comptent dans la disponibilité : ni exclus des statistiques, ni d'état inconnu."
+
+#. module: hosting_management
+#: model:ir.model.fields,field_description:hosting_management.field_hosting_dashboard_snapshot__computed_at
+msgid "Computed at"
+msgstr "Calculé le"
+
+#. module: hosting_management
+#: model:ir.model.fields,field_description:hosting_management.field_hosting_health_hourly__check_count
+msgid "Counted checks"
+msgstr "Relevés comptés"
+
+#. module: hosting_management
+#: model:ir.model.fields,field_description:hosting_management.field_hosting_dashboard_snapshot__payload
+msgid "Figures"
+msgstr "Chiffres"
+
+#. module: hosting_management
+#. odoo-javascript
+#: code:addons/hosting_management/static/src/js/hosting_dashboard.js:0
+msgid "Figures from %s"
+msgstr "Chiffres de %s"
+
+#. module: hosting_management
+#: model:ir.actions.server,name:hosting_management.ir_cron_hosting_health_hourly_ir_actions_server
+msgid "Hosting: roll up health checks by hour"
+msgstr "Hébergement : cumuler les relevés de santé par heure"
+
+#. module: hosting_management
+#: model:ir.model.fields,field_description:hosting_management.field_hosting_health_hourly__hour
+msgid "Hour"
+msgstr "Heure"
+
+#. module: hosting_management
+#: model:ir.model,name:hosting_management.model_hosting_health_hourly
+msgid "Hourly health check roll-up"
+msgstr "Cumul horaire des relevés de santé"
+
+#. module: hosting_management
+#: model:ir.model.fields,field_description:hosting_management.field_res_config_settings__hosting_dashboard_keep_minutes
+msgid "Keep dashboard figures (minutes)"
+msgstr "Garder les chiffres du tableau de bord (minutes)"
+
+#. module: hosting_management
+#: model_terms:ir.ui.view,arch_db:hosting_management.res_config_settings_view_form_hosting
+msgid "Kept dashboard figures"
+msgstr "Chiffres gardés du tableau de bord"
+
+#. module: hosting_management
+#: model:ir.model,name:hosting_management.model_hosting_dashboard_snapshot
+msgid "Kept hosting dashboard figures"
+msgstr "Chiffres gardés du tableau de bord d'hébergement"
+
+#. module: hosting_management
+#: model:ir.model.fields,field_description:hosting_management.field_hosting_dashboard_snapshot__key
+msgid "Key"
+msgstr "Clé"
+
+#. module: hosting_management
+#: model:ir.model.fields,help:hosting_management.field_hosting_dashboard_snapshot__key
+msgid "Language and companies the figures were computed for."
+msgstr "Langue et sociétés pour lesquelles les chiffres ont été calculés."
+
+#. module: hosting_management
+#. odoo-javascript
+#: code:addons/hosting_management/static/src/xml/hosting_dashboard.xml:0
+msgid ""
+"Last computation kept from an earlier visit. Reload recomputes everything."
+msgstr "Dernier calcul gardé d'une visite précédente. Recharger recalcule tout."
+
+#. module: hosting_management
+#: model:ir.model.constraint,message:hosting_management.constraint_hosting_dashboard_snapshot_user_key_uniq
+msgid "One kept computation per user, language and set of companies."
+msgstr "Un seul calcul gardé par utilisateur, langue et ensemble de sociétés."
+
+#. module: hosting_management
+#: model:ir.model.constraint,message:hosting_management.constraint_hosting_health_hourly_service_hour_uniq
+msgid "One roll-up row per service and per hour."
+msgstr "Une seule ligne de cumul par service et par heure."
+
+#. module: hosting_management
+#: model:ir.model.fields,field_description:hosting_management.field_hosting_health_hourly__up_count
+msgid "Online checks"
+msgstr "Relevés en ligne"
+
+#. module: hosting_management
+#: model:ir.model.fields,help:hosting_management.field_hosting_health_hourly__response_count
+msgid "Online checks with a response time above zero."
+msgstr "Relevés en ligne dont le temps de réponse dépasse zéro."
+
+#. module: hosting_management
+#: model:ir.model.fields,help:hosting_management.field_hosting_health_hourly__hour
+msgid "Start of the hour (UTC) these counts cover."
+msgstr "Début de l'heure (UTC) que ces comptes couvrent."
+
+#. module: hosting_management
+#: model:ir.model.fields,help:hosting_management.field_hosting_health_hourly__response_sum_ms
+msgid "Sum of the response times of the online checks that carry one."
+msgstr "Somme des temps de réponse des relevés en ligne qui en portent un."
+
+#. module: hosting_management
+#: model:ir.model.fields,field_description:hosting_management.field_hosting_health_hourly__response_count
+msgid "Timed online checks"
+msgstr "Relevés en ligne chronométrés"
+
+#. module: hosting_management
+#: model:ir.model.fields,field_description:hosting_management.field_hosting_health_hourly__response_sum_ms
+msgid "Total response time (ms)"
+msgstr "Temps de réponse cumulé (ms)"
+
+#. module: hosting_management
+#: model_terms:ir.ui.view,arch_db:hosting_management.res_config_settings_view_form_hosting
+msgid ""
+"When the dashboard opens, show your last computation if it is younger than "
+"this, instead of recomputing everything. Reload always recomputes. 0 = "
+"always recompute."
+msgstr "À l'ouverture du tableau de bord, afficher votre dernier calcul s'il est plus récent que ce délai, au lieu de tout recalculer. Recharger recalcule toujours. 0 = toujours recalculer."
+
+#. module: hosting_management
+#: model:ir.model.fields,help:hosting_management.field_res_config_settings__hosting_dashboard_keep_minutes
+msgid ""
+"When the hosting dashboard opens, show your last computation if it is "
+"younger than this many minutes, with its time, instead of recomputing "
+"everything. The Reload button always recomputes. 0 = always recompute when "
+"the dashboard opens."
+msgstr "À l'ouverture du tableau de bord d'hébergement, afficher votre dernier calcul, avec son heure, s'il date de moins de ce nombre de minutes, au lieu de tout recalculer. Le bouton Recharger recalcule toujours. 0 = toujours recalculer à l'ouverture."
+
+#. module: hosting_management
+#. odoo-javascript
+#: code:addons/hosting_management/static/src/xml/hosting_dashboard.xml:0
+msgid "kept"
+msgstr "gardés"
+
+#. module: hosting_management
+#: model_terms:ir.ui.view,arch_db:hosting_management.res_config_settings_view_form_hosting
+msgid "min"
+msgstr "min"

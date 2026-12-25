@@ -89,7 +89,10 @@
     #   des expirations les écarte tant que leur date n'est pas dépassée de plus
     #   de 14 jours ; passé ce délai, elles reviennent comme « Renewal not
     #   recorded ».
-    "version": "18.0.2.71.0",
+    # 18.0.2.71.9: le tableau de bord additionne un cumul horaire des relevés de
+    #   santé au lieu de relire trente jours de brut, et garde votre dernier calcul
+    #   quelques minutes (réglage).
+    "version": "18.0.2.71.9",
     "category": "Services",
     'website': 'https://symbifox.com',
     "author": "Les services de consultation Blue Fox, Inc.",

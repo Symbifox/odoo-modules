@@ -4,6 +4,7 @@ import { registry } from "@web/core/registry";
 import { Component, useState, onWillStart } from "@odoo/owl";
 import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
+import { deserializeDateTime, formatDateTime } from "@web/core/l10n/dates";
 
 export class HostingDashboard extends Component {
     static template = "hosting_management.Dashboard";
@@ -21,18 +22,31 @@ export class HostingDashboard extends Component {
             expandedSoftware: {},
         });
 
+        // À l'ouverture, les chiffres gardés suffisent s'ils sont assez frais
+        // (réglage « Kept dashboard figures ») ; partout ailleurs (Reload, après
+        // une sonde), on recalcule.
         onWillStart(async () => {
-            await this.loadDashboardData();
+            await this.loadDashboardData({ useKept: true });
         });
     }
 
-    async loadDashboardData() {
+    /** « Figures from 14:32 » : l'heure du calcul affiché, gardé ou non. */
+    get computedAtLabel() {
+        const brut = this.state.data && this.state.data.computed_at;
+        if (!brut) {
+            return "";
+        }
+        return _t("Figures from %s", formatDateTime(deserializeDateTime(brut)));
+    }
+
+    async loadDashboardData({ useKept = false } = {}) {
         this.state.loading = true;
         try {
             this.state.data = await this.orm.call(
                 "hosting.dashboard",
                 "get_dashboard_data",
-                []
+                [],
+                { use_kept: useKept }
             );
             // Auto-expand groups flagged as worthy of mention.
             const expanded = {};

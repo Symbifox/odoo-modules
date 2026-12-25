@@ -183,6 +183,30 @@ finding is no longer cut before the part that says what to look at.
 - **Quick Actions**: One-click access to filtered lists of services or tasks needing attention
 - **Refresh All**: Button to run all checks (health, versions, Docker) and update all computed fields
 
+### Dashboard opening speed and kept figures (18.0.2.71.9)
+
+Opening the dashboard runs no probe: it only reads. On a large fleet probed
+every minute, the per-service uptime (24 h, 7 days, 30 days) used to re-read every
+raw check of the last 30 days at each opening: millions of rows, and a long wait.
+
+- **Hourly roll-up** (`hosting.health.hourly`): a cron (every 10 minutes) counts,
+  per service and per hour, the checks that enter the uptime (neither excluded from
+  statistics nor of unknown state). The dashboard adds up the complete hours and
+  reads raw checks only for what the roll-up does not cover: the partial hour at
+  the start of each window, and everything after the last rolled-up hour (the
+  current hour, checks dated in the future). The figures are the same as before,
+  to the check: a window still starts at "now minus 24 hours", not on a round hour.
+  A check created, edited or deleted in an hour already rolled up recomputes that
+  hour at once; the purge of old checks removes their hours from the roll-up; the
+  cron also recomputes the last 3 hours at each run, for probes committed late.
+- **Kept figures**: when the dashboard opens, it shows your last computation if it
+  is younger than the "Kept dashboard figures" setting (15 minutes by default),
+  with its time and a "kept" badge. **Reload** always recomputes, and so does the
+  dashboard after Refresh all, Health or Versions. A kept computation belongs to
+  one user, in one language and for one set of companies; 0 minutes turns it off.
+  Other callers of `get_dashboard_data` (XML-RPC tools) get fresh figures unless
+  they pass `use_kept=True`.
+
 ### Client Email Templates
 - **Branded Communications**: 5 sleek, client-facing email templates with corporate branding
 - **Generic Template**: Multipurpose template for any client communication via `ctx.message_body`
@@ -408,6 +432,7 @@ The module provides a dedicated settings page accessible via **Hosting > Configu
 | Alert Email | (empty) | Email address for health alert notifications |
 | Response Time Threshold | 5000 ms | Response time threshold for slow service warnings |
 | Alert Threshold | 3 | Number of rapid-retry checks (within ~10s) that must all fail before a down alert is sent |
+| Kept dashboard figures | 15 min | When the dashboard opens, show your last computation if younger than this, instead of recomputing. 0 = always recompute |
 | Expiration Warning Days | 90 | Days before expiration to create warning activities |
 
 #### Push Notifications (ntfy)
@@ -445,6 +470,7 @@ These can also be configured in Settings > Technical > Parameters > System Param
 | `hosting.expiration_warning_days` | 90 | Days before expiration to create warning activities |
 | `hosting.health_alert_email` | (empty) | Email address for health alert notifications |
 | `hosting.response_time_threshold_ms` | 5000 | Response time threshold for slow service warnings |
+| `hosting.dashboard_keep_minutes` | 15 | Minutes a dashboard computation is kept and shown again when the dashboard opens (0 = never) |
 | `hosting.maintenance_window_enabled` | True | Enable/disable maintenance window |
 | `hosting.maintenance_start_hour` | 1.5 | Start hour in decimal (1.5 = 1:30 AM) |
 | `hosting.maintenance_end_hour` | 2.5 | End hour in decimal (2.5 = 2:30 AM) |
@@ -532,6 +558,8 @@ For services that were activated before templates were configured:
    - **Service Status**: Active, suspended, expired counts
 3. Click any card to see the filtered list
 4. Use "Refresh All" to update all checks and computed fields
+5. The line under the title gives the time of the figures shown; "kept" means they
+   come from your last visit. Use "Reload" to recompute them
 
 ### Backup Report API
 
@@ -758,6 +786,8 @@ The shared helper at `~/lib/hosting-report.sh` is sourced by both wizard scripts
 | `hosting.domain` | Domain name records with expiration and SSL tracking |
 | `hosting.update.log` | History of version updates |
 | `hosting.health.check` | Health check results with timestamps |
+| `hosting.health.hourly` | Hourly roll-up of the checks that count toward uptime, read by the dashboard |
+| `hosting.dashboard.snapshot` | Last dashboard computation of each user, shown again on opening |
 | `hosting.maintenance.schedule` | Scheduled maintenance tasks for services |
 | `hosting.maintenance.template` | Maintenance task templates by software type |
 | `hosting.maintenance.window` | Announced, one-off maintenance windows shown to the clients concerned |
@@ -824,6 +854,7 @@ The module includes several automated jobs:
 | Check Domain Expirations | Daily | Creates activities for expiring domains and SSL certificates |
 | Auto-Expire | Daily | Changes state of expired services |
 | Health Check | Every 30 minutes | Checks health of all active services |
+| Roll Up Health Checks | Every 10 minutes | Adds up health checks by service and by hour, so the dashboard does not re-read the raw checks |
 | Version Check | Daily | Checks for new software versions |
 | Send Digests | Daily | Sends scheduled email digests |
 | License Expiry Alerts | Weekly | Emails the licenses expiring within 90 days, grouped by owner. A license marked **Automatic renewal** appears only once its expiry date is more than 14 days past, as "Renewal not recorded" |
@@ -870,6 +901,16 @@ Hosting
 Labels and messages are written in English in the source; the French ships in `i18n/fr_CA.po`. Before this version they read in French for every user, including users set to English. Each text is written in the language of whoever will read it, not of whatever triggers it. What the hosting team reads is written in the company's language, even when a scheduled job, a public route (backup and provisioning reports) or a user set to another language triggers it: health alerts by email and ntfy, the probes' findings, notes left on services, domains and backups, the audit log, stored names and the end-of-support tag of an endpoint. Activities (service, domain and SSL expiry, setup tasks from a template, maintenance) are written in the assignee's language and created in their environment, so Odoo's "assigned to you" notice follows the assignee too. The email digest is written in each recipient's language, subject and status badges included. The fleet warranty alert follows the user in charge of the client's service, and the license expiry email its recipient. Action names, validation errors, VOIP.ms errors and notifications shown to a user follow that user. A language that a contact or the company still holds but that has been deactivated is passed over for an installed one. On upgrade, the shipped scheduled jobs, activity types, backup report template, maintenance colour rule and software notes switch to English only where the database still holds the text that was shipped; an edited value is left alone.
 
 ## Changelog
+
+### Version 18.0.2.71.9
+- The dashboard opens much faster on a large fleet: per-service uptime adds up an **hourly
+  roll-up** of the health checks instead of re-reading 30 days of raw checks. The figures do
+  not change. The upgrade fills the roll-up, then a new scheduled job keeps it current.
+- New setting **Kept dashboard figures** (15 minutes by default, 0 to turn it off): opening the
+  dashboard shows your last computation with its time, unless a service changed state since.
+  **Reload** always recomputes.
+- Excluding many health checks from the statistics at once writes them together instead of one
+  by one.
 
 ### Version 18.0.2.71.0
 - New: **Automatic renewal** (`auto_renew`) on licenses, for subscriptions the vendor renews
@@ -1259,7 +1300,7 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2028-12-15, this version converts automatically to
+- **Change Date**: on 2028-12-25, this version converts automatically to
   **LGPL-3.0-or-later**.
 
 ## Support

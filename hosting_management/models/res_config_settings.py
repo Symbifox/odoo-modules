@@ -28,6 +28,16 @@ class ResConfigSettings(models.TransientModel):
         help="Response time threshold in milliseconds. Services "
              "responding slower will trigger a warning.",
     )
+    # Chiffres gardés du tableau de bord
+    hosting_dashboard_keep_minutes = fields.Integer(
+        string="Keep dashboard figures (minutes)",
+        config_parameter="hosting.dashboard_keep_minutes",
+        default=15,
+        help="When the hosting dashboard opens, show your last computation if "
+             "it is younger than this many minutes, with its time, instead of "
+             "recomputing everything. The Reload button always recomputes. "
+             "0 = always recompute when the dashboard opens.",
+    )
     hosting_expiration_warning_days = fields.Integer(
         string="Expiration warning days",
         config_parameter="hosting.expiration_warning_days",

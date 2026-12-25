@@ -36,6 +36,14 @@
                                 </div>
                             </div>
                         </setting>
+                        <setting string="Kept dashboard figures" help="When the dashboard opens, show your last computation if it is younger than this, instead of recomputing everything. Reload always recomputes. 0 = always recompute.">
+                            <div class="content-group">
+                                <div class="row mt16">
+                                    <label for="hosting_dashboard_keep_minutes" class="col-lg-3 o_light_label"/>
+                                    <field name="hosting_dashboard_keep_minutes" class="oe_inline"/> min
+                                </div>
+                            </div>
+                        </setting>
                         <setting string="Expiration warning" help="Create warning activities this many days before the service expires">
                             <div class="content-group">
                                 <div class="row mt16">

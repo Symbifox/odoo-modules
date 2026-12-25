@@ -39,6 +39,11 @@
                                 <i class="fa fa-server me-2"/>Hosting dashboard
                             </h1>
                             <p class="text-muted mb-0">Overview of infrastructure and services</p>
+                            <p class="text-muted small mb-0 o_hosting_computed_at" t-if="computedAtLabel">
+                                <i class="fa fa-clock-o me-1"/><t t-esc="computedAtLabel"/>
+                                <span t-if="state.data.kept" class="badge text-bg-light ms-1"
+                                      title="Last computation kept from an earlier visit. Reload recomputes everything.">kept</span>
+                            </p>
                         </div>
                         <div class="d-flex gap-2 flex-wrap">
                             <button class="btn btn-primary" t-on-click="refreshAll" t-att-disabled="state.refreshing">

@@ -35,8 +35,32 @@ class HostingDashboard(models.AbstractModel):
     # ------------------------------------------------------------------
 
     @api.model
-    def get_dashboard_data(self):
-        """Return all dashboard data as a single dict for the OWL component."""
+    def get_dashboard_data(self, use_kept=False):
+        """Return all dashboard data as a single dict for the OWL component.
+
+        ``use_kept`` (the component passes it when the dashboard opens): serve
+        this user's last computation if it is younger than the
+        ``hosting.dashboard_keep_minutes`` setting, instead of recomputing.
+        Every other caller (XML-RPC tools, the Reload button)
+        gets fresh figures, as before. ``computed_at`` and ``kept`` say which
+        one the caller got.
+        """
+        Garde = self.env["hosting.dashboard.snapshot"]
+        if use_kept:
+            garde = Garde._lire()
+            if garde:
+                return dict(
+                    garde.payload,
+                    computed_at=fields.Datetime.to_string(garde.computed_at),
+                    kept=True,
+                )
+        calcule_a = self.env.cr.now()
+        data = self._compute_dashboard_data()
+        Garde._garder(data, calcule_a)
+        return dict(data, computed_at=fields.Datetime.to_string(calcule_a), kept=False)
+
+    @api.model
+    def _compute_dashboard_data(self):
         services_flat = self._get_uptime_by_service()
         return {
             "uptime_overview": self._get_uptime_overview(),
@@ -691,55 +715,97 @@ class HostingDashboard(models.AbstractModel):
         }
 
     @api.model
-    def _get_uptime_by_service(self):
-        """Per-service uptime for 24h/7d/30d windows — single SQL query."""
+    def _uptime_rows(self):
+        """Raw per-service counts behind `_get_uptime_by_service`.
+
+        🔴 Sur un grand parc, cette requête faisait à elle seule la lenteur
+        d'ouverture du tableau (des millions de relevés bruts relus à chaque
+        fois). Deux causes, deux remèdes :
+
+        - le dernier relevé par service sortait d'un `DISTINCT ON` qui parcourt
+          TOUT l'index ; un `LATERAL … LIMIT 1` par service, comme dans
+          `_get_uptime_overview`, le lit en quelques millisecondes ;
+        - les fenêtres relisaient trente jours de brut ; elles additionnent
+          maintenant les heures complètes du cumul (`hosting.health.hourly`)
+          et ne lisent en brut que ce qu'il ne couvre pas : le bout d'heure au
+          début de chaque fenêtre, et tout ce qui suit la couverture.
+
+        Les chiffres sont ceux de la requête d'origine, au relevé près : une
+        fenêtre commence à `maintenant - durée`, pas à une heure ronde.
+        """
+        from .hosting_health_hourly import RELECTURE_HEURES, heure_de, heure_suivante
+
         lang = self.env.lang or "en_US"
+        maintenant = self.env.cr.now()
+        debuts = {
+            "24h": maintenant - timedelta(hours=24),
+            "7d": maintenant - timedelta(days=7),
+            "30d": maintenant - timedelta(days=30),
+        }
+        params = {"lang": lang}
+        for fenetre, debut in debuts.items():
+            params["s" + fenetre] = debut
+            params["c" + fenetre] = heure_suivante(debut)
+        # Sans cumul, la couverture se replie sur le début de la plus longue
+        # fenêtre : le cumul ne fournit rien et tout se lit en brut.
+        #
+        # 🔴 Et jamais plus tard que les `RELECTURE_HEURES` dernières heures : une
+        # transaction longue (« Tout rafraîchir ») peut valider des relevés d'une
+        # heure que le cron vient de figer sans eux, et que son crochet n'a pas
+        # vue couverte ; le cron ne les ramasse qu'à son passage suivant. Ces
+        # heures-là se relisent donc toujours en brut. La même
+        # borne neutralise une couverture dans le futur, si l'horloge reculait.
+        couvert = self.env["hosting.health.hourly"]._couvert_jusqu_a()
+        params["t"] = min(couvert or params["c30d"],
+                          heure_de(maintenant) - timedelta(hours=RELECTURE_HEURES))
+
+        def dans_brut(f):
+            return ("hc.check_date >= %(s{f})s AND (hc.check_date < %(c{f})s"
+                    " OR hc.check_date >= %(t)s)").format(f=f)
+
+        self.env["hosting.health.check"].flush_model()
+        self.env["hosting.health.hourly"].flush_model()
         self.env.cr.execute("""
-            WITH service_ids AS (
-                SELECT id FROM hosting_service
-                WHERE state = 'active' AND active
-                  AND NOT COALESCE(health_exempt, false)
-            ),
-            latest_check AS (
-                SELECT DISTINCT ON (service_id)
-                    service_id, status, check_date
-                FROM hosting_health_check
-                WHERE service_id IN (SELECT id FROM service_ids)
-                  AND NOT excluded_from_stats
-                ORDER BY service_id, check_date DESC
-            ),
-            agg AS (
+            WITH brut AS (
                 SELECT
                     hc.service_id,
-                    -- 24h
-                    COUNT(*) FILTER (
-                        WHERE hc.check_date >= NOW() - INTERVAL '24 hours'
-                    ) AS total_24h,
-                    COUNT(*) FILTER (
-                        WHERE hc.check_date >= NOW() - INTERVAL '24 hours'
-                          AND hc.status = 'up'
-                    ) AS up_24h,
-                    -- 7d
-                    COUNT(*) FILTER (
-                        WHERE hc.check_date >= NOW() - INTERVAL '7 days'
-                    ) AS total_7d,
-                    COUNT(*) FILTER (
-                        WHERE hc.check_date >= NOW() - INTERVAL '7 days'
-                          AND hc.status = 'up'
-                    ) AS up_7d,
-                    -- 30d
-                    COUNT(*) AS total_30d,
-                    COUNT(*) FILTER (WHERE hc.status = 'up') AS up_30d,
-                    -- avg response
-                    ROUND(AVG(hc.response_time_ms) FILTER (
-                        WHERE hc.status = 'up' AND hc.response_time_ms > 0
-                    ))::int AS avg_ms
+                    COUNT(*) FILTER (WHERE """ + dans_brut("24h") + """) AS total_24h,
+                    COUNT(*) FILTER (WHERE """ + dans_brut("24h") + """
+                                       AND hc.status = 'up') AS up_24h,
+                    COUNT(*) FILTER (WHERE """ + dans_brut("7d") + """) AS total_7d,
+                    COUNT(*) FILTER (WHERE """ + dans_brut("7d") + """
+                                       AND hc.status = 'up') AS up_7d,
+                    COUNT(*) FILTER (WHERE """ + dans_brut("30d") + """) AS total_30d,
+                    COUNT(*) FILTER (WHERE """ + dans_brut("30d") + """
+                                       AND hc.status = 'up') AS up_30d,
+                    SUM(hc.response_time_ms) FILTER (WHERE """ + dans_brut("30d") + """
+                        AND hc.status = 'up' AND hc.response_time_ms > 0) AS rsum,
+                    COUNT(*) FILTER (WHERE """ + dans_brut("30d") + """
+                        AND hc.status = 'up' AND hc.response_time_ms > 0) AS rcnt
                 FROM hosting_health_check hc
-                WHERE hc.service_id IN (SELECT id FROM service_ids)
-                  AND hc.check_date >= NOW() - INTERVAL '30 days'
+                WHERE hc.check_date >= %(s30d)s
+                  AND (hc.check_date >= %(t)s
+                       OR hc.check_date < %(c30d)s
+                       OR (hc.check_date >= %(s7d)s AND hc.check_date < %(c7d)s)
+                       OR (hc.check_date >= %(s24h)s AND hc.check_date < %(c24h)s))
                   AND NOT hc.excluded_from_stats
                   AND hc.status != 'unknown'
                 GROUP BY hc.service_id
+            ),
+            cumul AS (
+                SELECT
+                    hh.service_id,
+                    SUM(hh.check_count) FILTER (WHERE hh.hour >= %(c24h)s) AS total_24h,
+                    SUM(hh.up_count) FILTER (WHERE hh.hour >= %(c24h)s) AS up_24h,
+                    SUM(hh.check_count) FILTER (WHERE hh.hour >= %(c7d)s) AS total_7d,
+                    SUM(hh.up_count) FILTER (WHERE hh.hour >= %(c7d)s) AS up_7d,
+                    SUM(hh.check_count) AS total_30d,
+                    SUM(hh.up_count) AS up_30d,
+                    SUM(hh.response_sum_ms) AS rsum,
+                    SUM(hh.response_count) AS rcnt
+                FROM hosting_health_hourly hh
+                WHERE hh.hour >= %(c30d)s AND hh.hour < %(t)s
+                GROUP BY hh.service_id
             )
             SELECT
                 hs.id AS service_id,
@@ -751,21 +817,31 @@ class HostingDashboard(models.AbstractModel):
                 COALESCE(sw.name->>%(lang)s, sw.name->>'en_US', '') AS software_name,
                 COALESCE(lc.status, 'unknown') AS current_status,
                 lc.check_date AS last_check,
-                COALESCE(a.total_24h, 0) AS total_24h,
-                COALESCE(a.up_24h, 0) AS up_24h,
-                COALESCE(a.total_7d, 0) AS total_7d,
-                COALESCE(a.up_7d, 0) AS up_7d,
-                COALESCE(a.total_30d, 0) AS total_30d,
-                COALESCE(a.up_30d, 0) AS up_30d,
-                COALESCE(a.avg_ms, 0) AS avg_response_ms,
+                (COALESCE(b.total_24h, 0) + COALESCE(c.total_24h, 0))::int AS total_24h,
+                (COALESCE(b.up_24h, 0) + COALESCE(c.up_24h, 0))::int AS up_24h,
+                (COALESCE(b.total_7d, 0) + COALESCE(c.total_7d, 0))::int AS total_7d,
+                (COALESCE(b.up_7d, 0) + COALESCE(c.up_7d, 0))::int AS up_7d,
+                (COALESCE(b.total_30d, 0) + COALESCE(c.total_30d, 0))::int AS total_30d,
+                (COALESCE(b.up_30d, 0) + COALESCE(c.up_30d, 0))::int AS up_30d,
+                COALESCE(ROUND(
+                    (COALESCE(b.rsum, 0) + COALESCE(c.rsum, 0))::numeric
+                    / NULLIF(COALESCE(b.rcnt, 0) + COALESCE(c.rcnt, 0), 0)
+                )::int, 0) AS avg_response_ms,
                 COALESCE(hs.storage_used_gb, 0) AS storage_used_gb,
                 COALESCE(hs.storage_quota_gb, 0) AS storage_quota_gb,
                 COALESCE(hs.storage_used_percent, 0) AS storage_used_percent
             FROM hosting_service hs
             LEFT JOIN res_partner rp ON rp.id = hs.partner_id
             LEFT JOIN hosting_software sw ON sw.id = hs.software_id
-            LEFT JOIN latest_check lc ON lc.service_id = hs.id
-            LEFT JOIN agg a ON a.service_id = hs.id
+            LEFT JOIN LATERAL (
+                SELECT status, check_date FROM hosting_health_check hc
+                WHERE hc.service_id = hs.id
+                  AND NOT hc.excluded_from_stats
+                ORDER BY hc.check_date DESC, hc.id DESC
+                LIMIT 1
+            ) lc ON true
+            LEFT JOIN brut b ON b.service_id = hs.id
+            LEFT JOIN cumul c ON c.service_id = hs.id
             WHERE hs.state = 'active' AND hs.active
               AND NOT COALESCE(hs.health_exempt, false)
             ORDER BY
@@ -777,8 +853,13 @@ class HostingDashboard(models.AbstractModel):
                     ELSE 4
                 END,
                 hs.name
-        """, {"lang": lang})
-        rows = self.env.cr.dictfetchall()
+        """, params)
+        return self.env.cr.dictfetchall()
+
+    @api.model
+    def _get_uptime_by_service(self):
+        """Per-service uptime for 24h/7d/30d windows (rows from `_uptime_rows`)."""
+        rows = self._uptime_rows()
 
         results = []
         sans_logiciel = self.env._("(No software)")

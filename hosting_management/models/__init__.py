@@ -13,10 +13,12 @@ from . import hosting_service
 from . import hosting_service_disconnect_wizard
 from . import hosting_update_log
 from . import hosting_health_check
+from . import hosting_health_hourly
 from . import hosting_health_daily_snapshot
 from . import hosting_maintenance_schedule
 from . import hosting_maintenance_template
 from . import hosting_dashboard
+from . import hosting_dashboard_snapshot
 from . import hosting_digest
 from . import res_partner
 from . import res_config_settings

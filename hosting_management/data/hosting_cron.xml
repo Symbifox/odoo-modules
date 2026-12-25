@@ -26,6 +26,19 @@
             <field name="active">True</field>
         </record>
 
+        <!-- Tâche planifiée : cumul horaire des relevés de santé.
+             Le tableau de bord additionne les heures cumulées au lieu de relire
+             trente jours de relevés bruts à chaque ouverture. -->
+        <record id="ir_cron_hosting_health_hourly" model="ir.cron">
+            <field name="name">Hosting: roll up health checks by hour</field>
+            <field name="model_id" ref="model_hosting_health_hourly"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_cumuler()</field>
+            <field name="interval_number">10</field>
+            <field name="interval_type">minutes</field>
+            <field name="active">True</field>
+        </record>
+
         <!-- Tâche planifiée : Expiration automatique des services -->
         <record id="ir_cron_hosting_auto_expire" model="ir.cron">
             <field name="name">Hosting: auto-expire services</field>

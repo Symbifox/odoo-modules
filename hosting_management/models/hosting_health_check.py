@@ -93,12 +93,58 @@ class HostingHealthCheck(models.Model):
         store=True,
     )
 
+    # -- Cumul horaire du tableau de bord --
+
+    #: Les champs dont dépend le cumul horaire : en changer un dans une heure
+    #: déjà cumulée fait recalculer l'heure d'avant ET l'heure d'après.
+    _CHAMPS_DU_CUMUL = frozenset({
+        "service_id", "check_date", "status", "excluded_from_stats",
+        "response_time_ms",
+    })
+
+    def _heures_du_cumul(self):
+        """Les heures (service, heure) du cumul où ces relevés comptent."""
+        return {
+            (rec.service_id.id, rec.check_date.replace(minute=0, second=0, microsecond=0))
+            for rec in self if rec.service_id and rec.check_date
+        }
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        records = super().create(vals_list)
+        # Un relevé de l'heure en cours (le cas de toutes les sondes) tombe
+        # au-delà de la couverture : `_recalculer_heures` l'écarte sans requête
+        # sur le brut. Seul un relevé daté dans le passé coûte un recalcul.
+        self.env["hosting.health.hourly"]._recalculer_heures(records._heures_du_cumul())
+        return records
+
+    def write(self, vals):
+        if not self._CHAMPS_DU_CUMUL.intersection(vals):
+            return super().write(vals)
+        avant = self._heures_du_cumul()
+        result = super().write(vals)
+        self.env["hosting.health.hourly"]._recalculer_heures(
+            avant | self._heures_du_cumul())
+        return result
+
+    def unlink(self):
+        avant = self._heures_du_cumul()
+        result = super().unlink()
+        self.env["hosting.health.hourly"]._recalculer_heures(avant)
+        return result
+
     def action_toggle_exclusion(self):
         """Bascule l'exclusion des statistiques pour les vérifications sélectionnées."""
-        for record in self:
-            record.excluded_from_stats = not record.excluded_from_stats
-            if not record.excluded_from_stats:
-                record.exclusion_reason = False
+        # Deux écritures groupées, pas une par relevé : chaque écriture fait
+        # recalculer les heures touchées du cumul horaire, et exclure une journée
+        # de panne d'un fournisseur sur tout le parc ferait des centaines de
+        # milliers de requêtes.
+        a_exclure = self.filtered(lambda r: not r.excluded_from_stats)
+        a_inclure = self - a_exclure
+        if a_exclure:
+            a_exclure.write({"excluded_from_stats": True})
+        if a_inclure:
+            a_inclure.write({"excluded_from_stats": False, "exclusion_reason": False})
         # Invalidate the cached uptime_30d compute so the service records refresh.
         # ⚠️ `uptime_30d_display` sort du MÊME compute : l'oublier ici laisserait
         # la fiche afficher « Non surveillé » (ou l'ancien pourcentage) à côté
@@ -221,6 +267,9 @@ class HostingHealthCheck(models.Model):
             (cutoff,),
         )
         deleted = self.env.cr.rowcount
+        # Le cumul horaire du tableau de bord suit le brut : sans ce geste, il
+        # compterait encore des relevés que la purge vient d'effacer.
+        self.env["hosting.health.hourly"]._apres_purge(cutoff)
         if deleted:
             _logger.info(
                 "hosting_health_check: consolidated %d daily snapshots and "
