@@ -1,7 +1,9 @@
 {
     "name": "Noticeboard: Discuss Announcements",
     "summary": "A noticeboard post is announced in the Discuss channel of its audience",
-    "version": "18.0.1.0.0",
+    # 18.0.1.0.1: fr_CA.po translates the module's name and summary in Apps
+    #   (ir.module.module, identifier base.module_bf_babillard_discuss).
+    "version": "18.0.1.0.1",
     "category": "Human Resources",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",

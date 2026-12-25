@@ -43,6 +43,7 @@ The module is written in English and ships a French (`fr_CA`) catalogue.
 
 ## Changelog
 
+* 18.0.1.0.1: the module's name and summary in Apps are translated in the French catalogue.
 * 18.0.1.0.0: first public release.
 
 ## License
