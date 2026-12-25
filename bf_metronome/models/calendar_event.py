@@ -19,7 +19,7 @@ FROM_FORM = "bf_metronome_from_form"
 # Written by the routine only, as superuser. Any employee may write a colleague's
 # non-private event: without this, tagging their meeting would hide it from their
 # first-meeting detection, and tagging any event would stop their block from posting.
-ROUTINE_FIELDS = ("bf_metronome_routine_id", "bf_metronome_date")
+ROUTINE_FIELDS = ("bf_metronome_routine_id", "bf_metronome_date", "bf_metronome_done")
 
 
 def shortened_minutes(minutes):
@@ -53,6 +53,10 @@ class CalendarEvent(models.Model):
     # The day the routine handled, so that it posts once per day even if the
     # block is moved afterwards.
     bf_metronome_date = fields.Date(string="Routine day", readonly=True, copy=False)
+    # A block archived by the routine once over, so that it leaves the calendar
+    # and stays in the weekly reading. A block archived by the person is not "done": it
+    # was given up, and protects nothing.
+    bf_metronome_done = fields.Boolean(string="Over (archived by the routine)", readonly=True, copy=False)
     bf_metronome_protected_warning = fields.Char(
         string="Protected time", compute="_compute_bf_metronome_protected_warning",
         help="Invitees who protected this time with a work block. Nothing is blocked: "

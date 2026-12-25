@@ -142,12 +142,14 @@ class MetronomeWeek(models.Model):
         An all-day block protects the working schedule of its day, nothing outside it.
         """
         start, stop = bounds[0][0], bounds[-1][1]
-        domain = [("bf_metronome_routine_id.user_id", "=", user.id), ("active", "=", True),
+        # A block the routine archived once over still protected its hours.
+        domain = [("bf_metronome_routine_id.user_id", "=", user.id),
+                  "|", ("active", "=", True), ("bf_metronome_done", "=", True),
                   ("start", "<", stop), ("stop", ">", start)]
         if routines is not None:
             domain.append(("bf_metronome_routine_id", "in", routines.ids))
         protected = []
-        for block in self.env["calendar.event"].sudo().search(domain):
+        for block in self.env["calendar.event"].sudo().with_context(active_test=False).search(domain):
             if block.allday:
                 day = block.start_date
                 while day and day <= (block.stop_date or block.start_date):

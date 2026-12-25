@@ -37,6 +37,12 @@ calendar; a block marked *Busy* does. The other systems (Eisenhower matrix,
 - Only a routine links a block to itself: nobody can tag a colleague's event
   as a routine block.
 - A day is handled once. A block deleted on purpose is not posted again.
+- A block leaves the calendar once over: the routine **archives** it (18.0.1.3.0),
+  so a protected morning is gone from the calendar, the phones and the booking
+  pages at noon. It is archived, not deleted, and the weekly reading still counts
+  the hours it protected. A whole-day block is over at the end of its day, in the
+  routine's time zone. A block the person archived themselves was given up: it
+  stays as they left it, and protects nothing in the reading.
 - Four **presets**: protected morning (Monday to Friday, 8:00 until the first
   meeting, 12:00 at the latest), no-meeting day (Wednesday, all day), daily
   focus (9:00 to 11:00), weekly review (Friday, 15:00 to 16:00).
@@ -118,6 +124,7 @@ The source is English; a French (`fr_CA`) translation ships in `i18n/`.
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 18.0.1.3.0 | 2026-12-24 | A block is archived once over (not deleted); the weekly reading still counts it |
 | 18.0.1.2.0 | 2026-12-20 | The weekly reading on the overview of Working Time, and a *Weekly reading* menu there |
 | 18.0.1.1.0 | 2026-12-08 | A routine can keep the hours of a time zone chosen by name; a change of the routine no longer posts a block that has already begun |
 | 18.0.1.0.1 | 2026-12-02 | Pomodoro: a new day starts with focus, even after a focus session the day before |

@@ -17,6 +17,18 @@ msgstr ""
 
 #. module: bf_metronome
 #. odoo-python
+#: code:addons/bf_metronome/models/work_dashboard.py:0
+msgid "%(count)s interrupted"
+msgstr "%(count)s interrompus"
+
+#. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/work_dashboard.py:0
+msgid "%(count)s outside working hours"
+msgstr "%(count)s hors horaire"
+
+#. module: bf_metronome
+#. odoo-python
 #: code:addons/bf_metronome/wizard/team_routine.py:0
 msgid ""
 "%(created)s routine(s) set up; %(skipped)s person(s) already had one (kept "
@@ -46,6 +58,16 @@ msgstr "%(day)s : bloqué de %(start)s à %(stop)s."
 #. module: bf_metronome
 #. odoo-python
 #: code:addons/bf_metronome/models/routine.py:0
+msgid ""
+"%(day)s: the block had begun when the routine changed; the routine starts "
+"again with the next posting."
+msgstr ""
+"%(day)s : le bloc avait commencé quand la routine a changé ; la routine "
+"reprend à la pose suivante."
+
+#. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/routine.py:0
 msgid "%(day)s: the block would already be over."
 msgstr "%(day)s : la plage serait déjà terminée."
 
@@ -54,6 +76,18 @@ msgstr "%(day)s : la plage serait déjà terminée."
 #: code:addons/bf_metronome/models/routine.py:0
 msgid "%(day)s: the first meeting leaves less than %(minutes)s minutes."
 msgstr "%(day)s : la première rencontre laisse moins de %(minutes)s minutes."
+
+#. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/work_dashboard.py:0
+msgid "%(kept)s kept free of meetings"
+msgstr "%(kept)s gardées libres de rencontres"
+
+#. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/work_dashboard.py:0
+msgid "%(share)s %% of the hours"
+msgstr "%(share)s %% des heures"
 
 #. module: bf_metronome
 #. odoo-python
@@ -149,9 +183,20 @@ msgstr ""
 "remplit la routine ; tout reste modifiable."
 
 #. module: bf_metronome
+#: model:ir.model.fields.selection,name:bf_metronome.selection__bf_metronome_routine__tz_mode__chosen
+msgid "A time zone I choose"
+msgstr "Un fuseau que je choisis"
+
+#. module: bf_metronome
 #: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_routine__active
 msgid "Active"
 msgstr "Active"
+
+#. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/work_dashboard.py:0
+msgid "All my weeks"
+msgstr "Toutes mes semaines"
 
 #. module: bf_metronome
 #: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_team_routine__already_count
@@ -208,6 +253,17 @@ msgstr "Annuler"
 #: code:addons/bf_metronome/models/routine.py:0
 msgid "Choose at least one day."
 msgstr "Choisissez au moins un jour."
+
+#. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/routine.py:0
+msgid "Choose the time zone of the routine."
+msgstr "Choisissez le fuseau de la routine."
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_routine__tz_chosen
+msgid "Chosen time zone"
+msgstr "Fuseau choisi"
 
 #. module: bf_metronome
 #: model:ir.model.fields.selection,name:bf_metronome.selection__bf_metronome_pomodoro__state__done
@@ -592,6 +648,15 @@ msgid "Name"
 msgstr "Nom"
 
 #. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/work_dashboard.py:0
+msgid ""
+"No complete week read yet: the reading of a week is ready once it has ended."
+msgstr ""
+"Aucune semaine complète lue encore : la lecture d'une semaine est prête une "
+"fois qu'elle est finie."
+
+#. module: bf_metronome
 #: model_terms:ir.actions.act_window,help:bf_metronome.action_bf_metronome_week
 msgid "No weekly reading yet"
 msgstr "Aucune lecture hebdomadaire pour l'instant"
@@ -671,6 +736,11 @@ msgstr "Organisation"
 #: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_week__outside_hours
 msgid "Outside working hours"
 msgstr "Hors des heures de travail"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_calendar_event__bf_metronome_done
+msgid "Over (archived by the routine)"
+msgstr "Terminé (archivé par la routine)"
 
 #. module: bf_metronome
 #: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_pomodoro__user_id
@@ -966,6 +1036,17 @@ msgstr ""
 "reconnaît la routine grâce à lui."
 
 #. module: bf_metronome
+#: model:ir.model.fields,help:bf_metronome.field_bf_metronome_routine__tz_chosen
+msgid ""
+"The routine keeps the hours of this time zone, whatever yours is: posting "
+"time, start and end of the block, changes of hour included. A whole-day "
+"block is posted on the date, as any all-day event."
+msgstr ""
+"La routine garde les heures de ce fuseau, quel que soit le vôtre : heure de "
+"pose, début et fin du bloc, changements d'heure compris. Un bloc d'une "
+"journée entière se pose sur la date, comme tout événement d'une journée."
+
+#. module: bf_metronome
 #: model:ir.model.constraint,message:bf_metronome.constraint_bf_metronome_routine_min_minutes_positive
 msgid "The shortest block cannot be negative."
 msgstr "La plage la plus courte ne peut pas être négative."
@@ -1102,9 +1183,30 @@ msgstr "Semaine du"
 
 #. module: bf_metronome
 #. odoo-python
+#: code:addons/bf_metronome/models/work_dashboard.py:0
+msgid ""
+"Week of %(date)s, %(count)s day(s) read. Beside each figure, the change from"
+" the week before."
+msgstr ""
+"Semaine du %(date)s, %(count)s jour(s) lu(s). À côté de chaque chiffre, "
+"l'écart avec la semaine d'avant."
+
+#. module: bf_metronome
+#. odoo-python
 #: code:addons/bf_metronome/models/week.py:0
 msgid "Week of %s"
 msgstr "Semaine du %s"
+
+#. module: bf_metronome
+#: model:ir.ui.menu,name:bf_metronome.menu_bf_work_metronome_weeks
+msgid "Weekly reading"
+msgstr "Lecture hebdomadaire"
+
+#. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/work_dashboard.py:0
+msgid "Weekly reading (Metronome)"
+msgstr "Lecture hebdomadaire (Métronome)"
 
 #. module: bf_metronome
 #. odoo-python
@@ -1158,6 +1260,11 @@ msgstr ""
 "Heures de travail couvertes cette semaine par les plages de cette routine."
 
 #. module: bf_metronome
+#: model:ir.model,name:bf_metronome.model_bf_work_dashboard
+msgid "Working time: overview"
+msgstr "Temps de travail : vue d'ensemble"
+
+#. module: bf_metronome
 #. odoo-javascript
 #: code:addons/bf_metronome/static/src/xml/pomodoro_systray.xml:0
 msgid "before a long break)"
@@ -1188,105 +1295,3 @@ msgstr "gardées libres de rencontres"
 #: code:addons/bf_metronome/static/src/xml/pomodoro_systray.xml:0
 msgid "protected,"
 msgstr "protégées,"
-
-#. module: bf_metronome
-#: model:ir.model.fields.selection,name:bf_metronome.selection__bf_metronome_routine__tz_mode__chosen
-msgid "A time zone I choose"
-msgstr "Un fuseau que je choisis"
-
-#. module: bf_metronome
-#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_routine__tz_chosen
-msgid "Chosen time zone"
-msgstr "Fuseau choisi"
-
-#. module: bf_metronome
-#: model:ir.model.fields,help:bf_metronome.field_bf_metronome_routine__tz_chosen
-msgid ""
-"The routine keeps the hours of this time zone, whatever yours is: posting "
-"time, start and end of the block, changes of hour included. A whole-day "
-"block is posted on the date, as any all-day event."
-msgstr ""
-"La routine garde les heures de ce fuseau, quel que soit le vôtre : heure de "
-"pose, début et fin du bloc, changements d'heure compris. Un bloc d'une "
-"journée entière se pose sur la date, comme tout événement d'une journée."
-
-#. module: bf_metronome
-#. odoo-python
-#: code:addons/bf_metronome/models/routine.py:0
-msgid "Choose the time zone of the routine."
-msgstr "Choisissez le fuseau de la routine."
-
-#. module: bf_metronome
-#. odoo-python
-#: code:addons/bf_metronome/models/routine.py:0
-msgid ""
-"%(day)s: the block had begun when the routine changed; the routine starts "
-"again with the next posting."
-msgstr ""
-"%(day)s : le bloc avait commencé quand la routine a changé ; la routine "
-"reprend à la pose suivante."
-
-#. module: bf_metronome
-#. odoo-python
-#: code:addons/bf_metronome/models/work_dashboard.py:0
-msgid "%(count)s interrupted"
-msgstr "%(count)s interrompus"
-
-#. module: bf_metronome
-#. odoo-python
-#: code:addons/bf_metronome/models/work_dashboard.py:0
-msgid "%(count)s outside working hours"
-msgstr "%(count)s hors horaire"
-
-#. module: bf_metronome
-#. odoo-python
-#: code:addons/bf_metronome/models/work_dashboard.py:0
-msgid "%(kept)s kept free of meetings"
-msgstr "%(kept)s gardées libres de rencontres"
-
-#. module: bf_metronome
-#. odoo-python
-#: code:addons/bf_metronome/models/work_dashboard.py:0
-msgid "%(share)s %% of the hours"
-msgstr "%(share)s %% des heures"
-
-#. module: bf_metronome
-#. odoo-python
-#: code:addons/bf_metronome/models/work_dashboard.py:0
-msgid "All my weeks"
-msgstr "Toutes mes semaines"
-
-#. module: bf_metronome
-#. odoo-python
-#: code:addons/bf_metronome/models/work_dashboard.py:0
-msgid ""
-"No complete week read yet: the reading of a week is ready once it has ended."
-msgstr ""
-"Aucune semaine complète lue encore : la lecture d'une semaine est prête une "
-"fois qu'elle est finie."
-
-#. module: bf_metronome
-#. odoo-python
-#: code:addons/bf_metronome/models/work_dashboard.py:0
-msgid ""
-"Week of %(date)s, %(count)s day(s) read. Beside each figure, the change from"
-" the week before."
-msgstr ""
-"Semaine du %(date)s, %(count)s jour(s) lu(s). À côté de chaque chiffre, "
-"l'écart avec la semaine d'avant."
-
-#. module: bf_metronome
-#: model:ir.ui.menu,name:bf_metronome.menu_bf_work_metronome_weeks
-msgid "Weekly reading"
-msgstr "Lecture hebdomadaire"
-
-#. module: bf_metronome
-#. odoo-python
-#: code:addons/bf_metronome/models/work_dashboard.py:0
-msgid "Weekly reading (Metronome)"
-msgstr "Lecture hebdomadaire (Métronome)"
-
-#. module: bf_metronome
-#: model:ir.model,name:bf_metronome.model_bf_work_dashboard
-msgid "Working time: overview"
-msgstr "Temps de travail : vue d'ensemble"

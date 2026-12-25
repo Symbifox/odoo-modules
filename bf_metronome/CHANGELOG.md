@@ -1,5 +1,12 @@
 # Changelog
 
+## 18.0.1.3.0 (2026-12-25)
+
+- **A block leaves the calendar once over**: the routine archives it, so a protected morning is gone
+  from the calendar, the phones and the booking pages when it ends. Archived and marked done, not
+  deleted: the weekly reading still counts the hours it protected. A block the person archived
+  themselves stays out of the reading, as before.
+
 ## 18.0.1.2.0 (2026-12-20)
 
 - **The weekly reading in Working Time**: the last complete week, with the change from the

@@ -21,7 +21,12 @@
     #   no longer posts a block that has already begun.
     # 18.0.1.2.0: the weekly reading on the overview of Working Time,
     #   and in its menu, under the same "My indicators" consent.
-    "version": "18.0.1.2.0",
+    # 18.0.1.3.0: a block is archived once over, so that a protected morning
+    #   leaves the calendar when it ends. Archived and marked done, not
+    #   deleted: the weekly reading read active blocks
+    #   only and would have shown 0 h protected. A block the person archived
+    #   stays out of the reading, as before.
+    "version": "18.0.1.3.0",
     "category": "Productivity",
     "website": "https://symbifox.com",
     "author": "Les services de consultation Blue Fox, Inc.",

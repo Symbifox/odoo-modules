@@ -302,3 +302,71 @@ class TestRoutine(MetronomeCase):
         routine = self.routine(preset="daily_focus")
         with self.assertRaises(ValidationError):
             routine.with_user(self.alice).write({"tz_mode": "chosen"})
+
+
+@tagged("post_install", "-at_install")
+class TestArchiveOver(MetronomeCase):
+    """A block leaves the calendar once over, and stays in the reading."""
+
+    def test_a_block_over_is_archived_and_marked_done(self):
+        routine = self.routine(preset="daily_focus")
+        block = routine._bf_post(NIGHT)
+        self.assertEqual(block.stop, mtl(11))
+        self.assertFalse(self.Routine._bf_archive_over(mtl(10, 59)))
+        self.assertTrue(block.active)
+        self.assertEqual(self.Routine._bf_archive_over(mtl(11)), block)
+        self.assertFalse(block.active)
+        self.assertTrue(block.bf_metronome_done)
+        self.assertEqual(routine.event_count, 1, "an archived block was still posted")
+
+    def test_a_block_archived_by_the_person_is_not_done(self):
+        routine = self.routine(preset="daily_focus")
+        block = routine._bf_post(NIGHT)
+        block.with_user(self.alice).write({"active": False})
+        self.assertFalse(self.Routine._bf_archive_over(mtl(12)))
+        self.assertFalse(block.bf_metronome_done)
+
+    def test_an_archived_block_is_not_posted_again(self):
+        routine = self.routine(preset="daily_focus")
+        routine._bf_post(NIGHT)
+        self.Routine._bf_archive_over(mtl(12))
+        routine.sudo().last_target_date = False
+        self.assertFalse(routine._bf_post(mtl(12)))
+        self.assertEqual(len(self.blocks(routine)), 1)
+
+    def test_a_whole_day_is_over_at_the_end_of_its_day_in_the_routine_zone(self):
+        routine = self.routine(preset="no_meeting_day")
+        block = self.Event.sudo().create({
+            "name": "MT day", "allday": True, "start_date": DAY, "stop_date": DAY,
+            "user_id": self.alice.id, "partner_ids": [(6, 0, [self.alice.partner_id.id])],
+            "bf_block_type_id": self.focus.id,
+            "bf_metronome_routine_id": routine.id, "bf_metronome_date": DAY})
+        # 23:30 in Montreal on DAY is already the next day in UTC: not over yet.
+        self.assertFalse(self.Routine._bf_archive_over(mtl(23, 30)))
+        self.assertEqual(self.Routine._bf_archive_over(mtl(0, 1, d=11)), block)
+
+    def test_only_the_routine_marks_a_block_done(self):
+        routine = self.routine(preset="daily_focus")
+        block = routine._bf_post(NIGHT)
+        with self.assertRaises(AccessError):
+            block.with_user(self.alice).write({"bf_metronome_done": True})
+
+    def test_the_cron_archives_after_posting(self):
+        routine = self.routine(preset="daily_focus")
+        block = routine._bf_post(NIGHT)
+        with patch.object(fields.Datetime, "now", return_value=mtl(12)):
+            self.Routine._cron_bf_metronome_post()
+        self.assertFalse(block.active)
+        self.assertTrue(block.bf_metronome_done)
+
+    def test_a_failure_to_archive_keeps_the_postings(self):
+        routine = self.routine(preset="daily_focus")
+
+        def boom(model, now):
+            raise ValueError("boom")
+
+        with patch.object(type(self.Routine), "_bf_archive_over", boom), \
+                patch.object(fields.Datetime, "now", return_value=NIGHT), \
+                mute_logger("odoo.addons.bf_metronome.models.routine"):
+            self.Routine._cron_bf_metronome_post()
+        self.assertTrue(self.blocks(routine).active, "the block posted before the failure is kept")

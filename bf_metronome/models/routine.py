@@ -142,7 +142,8 @@ class MetronomeRoutine(models.Model):
             routine.tz = routine._bf_tz_name()
 
     def _compute_event_count(self):
-        data = self.env["calendar.event"]._read_group(
+        # Archived blocks included: they were posted (they are archived once over).
+        data = self.env["calendar.event"].with_context(active_test=False)._read_group(
             [("bf_metronome_routine_id", "in", self.ids)], ["bf_metronome_routine_id"], ["__count"])
         counts = {routine.id: count for routine, count in data}
         for routine in self:
@@ -454,6 +455,36 @@ class MetronomeRoutine(models.Model):
                 _logger.exception("Metronome: routine %s failed", routine.id)
                 with self.env.cr.savepoint():
                     routine.write({"last_result": _("Not posted: %s", str(error)[:200])})
+        try:
+            with self.env.cr.savepoint():
+                self._bf_archive_over(now)
+        except Exception:  # the postings above are kept
+            _logger.exception("Metronome: archiving the blocks that are over failed")
+
+    @api.model
+    def _bf_archive_over(self, now):
+        """Archive the blocks that are over.
+
+        A protected morning has nothing left to protect once the morning is
+        over: it leaves the calendar, the phones and the booking pages. It is
+        archived, not deleted, and marked ``bf_metronome_done``: the weekly
+        reading still counts the hours it protected. Only blocks still active:
+        a block the person archived was given up and stays as they left it.
+        A whole-day block is over at the end of its last day, in the time zone
+        of its routine.
+        """
+        Event = self.env["calendar.event"].sudo()
+        base = [("bf_metronome_routine_id", "!=", False)]
+        over = Event.search(base + [("allday", "=", False), ("stop", "<=", now)])
+        whole_days = Event.search(base + [("allday", "=", True), ("stop_date", "<=", now.date())])
+        utc_now = now.replace(tzinfo=timezone.utc)
+        over |= whole_days.filtered(
+            lambda e: (e.stop_date or e.start_date)
+            < utc_now.astimezone(e.bf_metronome_routine_id._bf_zone()).date())
+        if over:
+            over.with_context(mail_notrack=True, tracking_disable=True, no_mail_to_attendees=True,
+                              mail_create_nolog=True).write({"active": False, "bf_metronome_done": True})
+        return over
 
     # ------------------------------------------------------------------ actions
 

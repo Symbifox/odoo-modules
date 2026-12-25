@@ -111,3 +111,23 @@ class TestWeek(WorkHoursCase):
             self.Week._cron_bf_metronome_weeks()
         self.assertFalse(stale.exists())
         self.assertIn(self.bob, seen, "Bob is computed although Alice failed")
+
+    def test_a_block_archived_once_over_still_counts(self):
+        """Archived by the routine, the block keeps its protected hours."""
+        self.activate(self.alice, "hours")
+        self.activate(self.alice, "insights")
+        self.env["bf.metronome.routine"]._bf_archive_over(mtl(12))
+        block = self.env["calendar.event"].sudo().with_context(active_test=False).search(
+            [("bf_metronome_routine_id", "=", self.routine.id)])
+        self.assertFalse(block.active)
+        week = self.Week._bf_compute(self.alice, MONDAY)
+        self.assertAlmostEqual(week.protected_hours, 2.0)
+        self.assertAlmostEqual(week.protected_kept_hours, 1.5)
+
+    def test_a_block_archived_by_the_person_no_longer_counts(self):
+        self.activate(self.alice, "hours")
+        self.activate(self.alice, "insights")
+        self.env["calendar.event"].sudo().search(
+            [("bf_metronome_routine_id", "=", self.routine.id)]).write({"active": False})
+        week = self.Week._bf_compute(self.alice, MONDAY)
+        self.assertAlmostEqual(week.protected_hours, 0.0)
