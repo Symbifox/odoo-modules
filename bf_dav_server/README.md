@@ -299,6 +299,14 @@ request leaves nothing behind (savepoint).
 
 ## Changelog
 
+* **18.0.1.8.0**: the calendar of an event is the first line of its form, and
+  shows on its popover in the Calendar app. The organizer moves the event to
+  another of their calendars from the popover, without opening the form; a
+  recurring event moves with its whole series, as one resource of the calendar
+  apps (same rules as a CalDAV MOVE: the organizer, into a live calendar of
+  their own). The
+  Calendars section paints a calendar with its exact color when
+  `bf_dav_server_color` gives it.
 * **18.0.1.7.0**: personal cards on screen. *Contacts* → *Personal address
   books* lists and searches the cards of your books and of those shared with
   you (name, organization, email, number), opens a card read-only, and copies
@@ -348,4 +356,4 @@ request leaves nothing behind (savepoint).
 ## Licence
 
 Business Source License 1.1, see `LICENSE`. This version becomes available
-under LGPL-3.0-or-later on the Change Date the `LICENSE` sets (2028-12-05).
+under LGPL-3.0-or-later on the Change Date the `LICENSE` sets (2028-12-25).

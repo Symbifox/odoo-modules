@@ -922,8 +922,9 @@ class TestRemindersAndPhone(DavCase):
         # activities still read.
         self.assertEqual((todos().res_model, todos().res_id),
                          ("res.partner", self.env["res.partner"].search([("email", "=", "guest.td@example.com")]).id))
-        self.env["mail.activity"].with_user(self.user).search_read([("user_id", "=", self.user.id)],
-                                                                   ["related_model_instance", "res_name"])
+        Activity = self.env["mail.activity"]
+        read = [f for f in ("related_model_instance", "res_name") if f in Activity._fields]
+        Activity.with_user(self.user).search_read([("user_id", "=", self.user.id)], read)
         groups = self.env["res.users"].with_user(self.user)._get_activity_groups()
         self.assertNotIn("calendar.event", [g["model"] for g in groups if g.get("type") == "activity"])
         # Still owed: the cron keeps it; told: the cron closes it.

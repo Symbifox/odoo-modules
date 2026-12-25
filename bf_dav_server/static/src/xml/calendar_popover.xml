@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- The event's calendar, and moving it, from the popover. -->
+    <t t-name="bf_dav_server.PopoverCalendar"
+       t-inherit="calendar.AttendeeCalendarCommonPopover.body"
+       t-inherit-mode="extension">
+        <xpath expr="//ul[hasclass('o_cw_popover_fields_secondary')]" position="before">
+            <ul t-if="bfDavCalendar and isEventDetailsVisible" class="list-group list-group-flush o_bf_dav_popover_calendar">
+                <li class="list-group-item d-flex align-items-center">
+                    <span class="fw-bold me-2"><i class="fa fa-fw fa-folder-open-o text-400" title="Calendar"/></span>
+                    <select t-if="bfDav.choices.length > 1" class="form-select form-select-sm o_bf_dav_move"
+                            aria-label="Move to another calendar" title="Move to another calendar"
+                            t-on-change="bfDavMove">
+                        <t t-foreach="bfDav.choices" t-as="cal" t-key="cal.id">
+                            <option t-att-value="cal.id" t-att-selected="cal.id === bfDavCalendar.id" t-esc="cal.display_name"/>
+                        </t>
+                    </select>
+                    <span t-else="" class="text-truncate" t-esc="bfDavCalendar.name"/>
+                </li>
+            </ul>
+        </xpath>
+    </t>
+</templates>

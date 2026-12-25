@@ -3,7 +3,8 @@ import hashlib
 import re
 import uuid
 
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
 from odoo.tools.sql import create_index
 
 SAFE_NAME = re.compile(r"^[A-Za-z0-9._@-]{1,200}$")
@@ -131,6 +132,29 @@ class CalendarEvent(models.Model):
         self.env["bf.dav.change"]._record_many(before)
         self._bf_dav_after_change()
         return res
+
+    def bf_dav_move_to(self, calendar_id):
+        """Move this event to another of the user's calendars, its series with it.
+
+        The popover of the Calendar app calls it. A series is ONE resource in
+        calendar apps: moving the clicked occurrence alone listed the same
+        resource in two collections (every occurrence twice in Thunderbird or
+        DAVx5, a DELETE through either acting on the whole series). Same rules
+        as a CalDAV MOVE: the organizer only, into a live calendar of their own.
+        """
+        self.ensure_one()
+        target = self.env["bf.dav.calendar"].browse(int(calendar_id)).exists()
+        if not target or not target.active or target.owner_id != self.env.user:
+            raise UserError(_("Pick one of your own calendars."))
+        if self.user_id != self.env.user:
+            raise UserError(_("Only the organizer moves an event to another calendar."))
+        events = self
+        if self.recurrence_id:
+            events |= self.recurrence_id.with_context(active_test=False).calendar_event_ids
+        events = events.filtered(lambda e: e.bf_dav_calendar_id != target)
+        if events:
+            events.write({"bf_dav_calendar_id": target.id})
+        return True
 
     def _bf_dav_keep_series_identity(self, series, bases):
         # Odoo rebuilds a series on its base event, which may not be the

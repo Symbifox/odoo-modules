@@ -72,10 +72,12 @@
         <field name="model">calendar.event</field>
         <field name="inherit_id" ref="calendar.view_calendar_event_form"/>
         <field name="arch" type="xml">
-            <field name="user_id" position="after">
-                <field name="bf_dav_calendar_id" string="Calendar (apps)" options="{'no_create': True}"
-                       domain="[('owner_id', '=', uid)]"/>
-            </field>
+            <!-- First line of the form, where it is seen and changed
+                 without looking for it (it sat after the organizer). -->
+            <xpath expr="//field[@name='start_date']" position="before">
+                <field name="bf_dav_calendar_id" string="Calendar" options="{'no_create': True, 'no_open': True}"
+                       domain="[('owner_id', '=', uid)]" readonly="not user_can_edit"/>
+            </xpath>
         </field>
     </record>
 </odoo>

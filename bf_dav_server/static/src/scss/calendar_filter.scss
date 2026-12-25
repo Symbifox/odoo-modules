@@ -12,3 +12,14 @@
         }
     }
 }
+
+// The exact hex of a calendar for apps, carried by the variable the
+// filter template sets (calendar_filter.xml). Same !important as above, and a
+// more specific selector than a theme's checked box.
+.o_calendar_filter[data-name="bf_dav_calendar_id"] .o_calendar_filter_item .o_cw_filter_input_bg[style*="--bf-filter-color"] {
+    border-color: var(--bf-filter-color) !important;
+
+    &:checked {
+        background-color: var(--bf-filter-color) !important;
+    }
+}

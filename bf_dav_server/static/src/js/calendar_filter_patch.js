@@ -51,11 +51,13 @@ patch(CalendarModel.prototype, {
                         {
                             id: cal.id,
                             [fieldName]: [cal.id, cal.display_name],
-                            colorIndex: cal.odoo_color,
+                            // The calendar's exact hex when a bridge gives it
+                            // (bf_dav_server_color), else Odoo's index.
+                            colorIndex: cal.color_hex || cal.odoo_color,
                         },
                         []
                     );
-                filter.colorIndex = cal.odoo_color;
+                filter.colorIndex = cal.color_hex || cal.odoo_color;
                 return filter;
             });
         } catch (error) {

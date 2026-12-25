@@ -235,14 +235,12 @@ msgid "CalDAV: close the \"send the update\" to-dos once the guests are told"
 msgstr ""
 
 #. module: bf_dav_server
+#. odoo-javascript
 #. odoo-python
 #: code:addons/bf_dav_server/models/dav_calendar.py:0
-msgid "Calendar"
-msgstr ""
-
-#. module: bf_dav_server
+#: code:addons/bf_dav_server/static/src/xml/calendar_popover.xml:0
 #: model_terms:ir.ui.view,arch_db:bf_dav_server.view_calendar_event_form_dav
-msgid "Calendar (apps)"
+msgid "Calendar"
 msgstr ""
 
 #. module: bf_dav_server
@@ -797,6 +795,12 @@ msgid "Mobile"
 msgstr ""
 
 #. module: bf_dav_server
+#. odoo-javascript
+#: code:addons/bf_dav_server/static/src/xml/calendar_popover.xml:0
+msgid "Move to another calendar"
+msgstr ""
+
+#. module: bf_dav_server
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_user_data__moz
 msgid "Moz"
 msgstr ""
@@ -898,6 +902,12 @@ msgstr ""
 
 #. module: bf_dav_server
 #. odoo-python
+#: code:addons/bf_dav_server/models/calendar_event.py:0
+msgid "Only the organizer moves an event to another calendar."
+msgstr ""
+
+#. module: bf_dav_server
+#. odoo-python
 #: code:addons/bf_dav_server/models/dav_addressbook.py:0
 msgid ""
 "Only the owner of an address book copies its cards to the company contacts."
@@ -969,6 +979,12 @@ msgstr ""
 #. module: bf_dav_server
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_card__phones
 msgid "Phones"
+msgstr ""
+
+#. module: bf_dav_server
+#. odoo-python
+#: code:addons/bf_dav_server/models/calendar_event.py:0
+msgid "Pick one of your own calendars."
 msgstr ""
 
 #. module: bf_dav_server

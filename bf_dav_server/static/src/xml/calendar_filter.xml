@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Part of bf_dav_server. See LICENSE file for full copyright and licensing details. -->
+<templates xml:space="preserve">
+    <!-- A filter whose color is a hex (a calendar for apps, through
+         bf_dav_server_color) also carries it as a CSS variable. Odoo writes the
+         hex inline WITHOUT !important, and a theme that paints every checked box
+         in its brand color (!important) covered it: every calendar showed the
+         same blue (seen in a browser). calendar_filter.scss
+         reads the variable with !important, the background on a checked box
+         only: Odoo's inline background filled the unchecked ones too. Other
+         sections keep Odoo's style as it is. -->
+    <t t-inherit="web.CalendarFilterPanel.filter" t-inherit-mode="extension">
+        <xpath expr="//input[hasclass('o_cw_filter_input_bg')]" position="attributes">
+            <attribute name="t-att-style">!(filter.colorIndex and typeof filter.colorIndex !== 'number') ? '' : section.fieldName === 'bf_dav_calendar_id' ? `--bf-filter-color: ${filter.colorIndex}; border-color: ${filter.colorIndex};` : `border-color: ${filter.colorIndex}; background-color: ${filter.colorIndex};`</attribute>
+        </xpath>
+    </t>
+</templates>
