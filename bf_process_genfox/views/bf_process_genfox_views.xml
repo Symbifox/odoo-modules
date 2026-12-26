@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_bf_process_form_genfox" model="ir.ui.view">
+        <field name="name">bf.process.form.genfox</field>
+        <field name="model">bf.process</field>
+        <field name="inherit_id" ref="bf_process.view_bf_process_form"/>
+        <field name="arch" type="xml">
+            <button name="action_valider" position="before">
+                <!-- Le bouton se retire si la socket ne répond pas : mieux vaut
+                     pas de bouton qu'un bouton dont on sait qu'il échouera. Il
+                     se retire aussi pendant la passe, et sur une version gelée. -->
+                <button name="action_ouvrir_assistant_genfox" type="object"
+                        string="Raffiner avec Gen"
+                        invisible="not genfox_available or genfox_pending
+                                   or diagram_count == 0 or state == 'valide'"
+                        help="Gen relit la carte et travaille la prose du
+                              livrable. Le tracé n'est jamais touché."/>
+            </button>
+            <field name="state" position="before">
+                <field name="genfox_available" invisible="1"/>
+                <field name="genfox_pending" invisible="1"/>
+                <field name="genfox_state" invisible="1"/>
+            </field>
+            <div class="oe_button_box" position="before">
+                <div class="alert alert-info" role="status"
+                     invisible="not genfox_pending">
+                    <b>Raffinage Gen en cours.</b>
+                    La passe dure quelques minutes et écrit son résultat au chatter.
+                    <field name="genfox_message" readonly="1" nolabel="1"
+                           class="oe_inline" invisible="not genfox_message"/>
+                </div>
+                <div class="alert alert-warning" role="status"
+                     invisible="genfox_state != 'error' or genfox_pending">
+                    <b>Le dernier raffinage Gen a échoué.</b>
+                    <field name="genfox_message" readonly="1" nolabel="1"
+                           class="oe_inline" invisible="not genfox_message"/>
+                </div>
+            </div>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="bf_process_refine_wizard_view_form" model="ir.ui.view">
+        <field name="name">bf.process.refine.wizard.form</field>
+        <field name="model">bf.process.refine.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Raffiner avec Gen">
+                <field name="process_id" invisible="1"/>
+                <div class="alert alert-info" role="alert">
+                    Gen relit la carte — niveaux, étapes, annotations, ressources —
+                    et travaille <strong>la prose du livrable</strong> : hypothèses,
+                    questions ouvertes, constats.
+                    <br/>
+                    Le <strong>tracé n'est jamais touché</strong>. Il vient des verbatims
+                    et a passé le contrôle qualité ; une empreinte est prise avant la passe
+                    et vérifiée après.
+                    <br/>
+                    Rien n'est envoyé à personne : produire le document reste un clic
+                    sur « Générer le document ».
+                </div>
+                <group>
+                    <field name="instructions" nolabel="1" colspan="2"
+                           placeholder="Ex. : la date de fin d'exercice a été tranchée depuis, c'est le 31 août.&#10;L'hypothèse 4 est fausse : le déclencheur a été décrit à la séance du 25.&#10;Ne pas proposer de constat sur la rémunération, c'est hors mandat."/>
+                </group>
+                <footer>
+                    <button name="action_launch" type="object" class="btn-primary"
+                            string="Lancer le raffinage"/>
+                    <button string="Annuler" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>
