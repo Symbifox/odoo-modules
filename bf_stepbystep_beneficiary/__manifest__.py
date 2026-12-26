@@ -24,7 +24,10 @@
     #   fiche du bénéficiaire rattachée ailleurs, supprimée ou fusionnée aussi.
     #   ⚠️ Exige bf_stepbystep_clients >= 18.0.2.13.0
     #   (`_progression_champs_de_la_partie`, `_progression_domaine_des_mandats_de`).
-    "version": "18.0.1.2.0",
+    # 18.0.1.2.1 : essais seulement. Le code part sur le bouton « Send me a
+    #   code », plus au chargement. ⚠️ Ses essais exigent
+    #   bf_stepbystep_clients >= 18.0.2.13.2 (`demander_le_code`).
+    "version": "18.0.1.2.1",
     "category": "Project",
     "website": "https://symbifox.com",
     "author": "Les services de consultation Blue Fox, Inc.",

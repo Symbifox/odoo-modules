@@ -9,7 +9,6 @@ ses contacts ; tant que le destinataire choisi vaut, changer le contact
 bénéficiaire sous lui ne déconnecte personne ; et archiver la fiche du contact
 choisi oublie les codes et les appareils, la partie nommée étant le bénéficiaire.
 """
-from unittest.mock import patch
 
 from odoo.exceptions import ValidationError
 from odoo.tests import Form, HttpCase, TransactionCase, new_test_user, tagged
@@ -17,7 +16,7 @@ from odoo.tests import Form, HttpCase, TransactionCase, new_test_user, tagged
 from odoo.addons.bf_stepbystep_beneficiary.controllers.portal import (
     ProgressionPortailBeneficiaire,
 )
-from odoo.addons.bf_stepbystep_clients.tests.test_portail import _Mandat
+from odoo.addons.bf_stepbystep_clients.tests.test_portail import _Mandat, demander_le_code
 
 CODE = "123456"
 
@@ -197,11 +196,8 @@ class TestDestinataireChezLeBeneficiaireALaPage(HttpCase, _MandatPayeParUnTiers)
 
     def test_la_page_envoie_le_code_au_contact_choisi_du_beneficiaire(self):
         self.projet.progression_otp_recipient_id = self.alice
-        with patch("odoo.addons.bf_stepbystep_clients.models.progression_otp"
-                   ".secrets.randbelow", return_value=int(CODE)):
-            page = self.url_open(
-                "/progression/%s/%s" % (self.projet.id, self.projet.progression_portal_token),
-                allow_redirects=False).text
+        # Charger la page, puis cliquer « Send me a code ».
+        page = demander_le_code(self, self.projet, code=CODE).text
         self.assertIn("a***@beta.invalid", page)
         self.assertNotIn("p***@", page)
         code = self.env["bf.progression.otp"].sudo().search(

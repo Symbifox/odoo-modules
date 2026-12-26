@@ -78,3 +78,11 @@ pass that installs one of its dependencies, and an update (`-u`) never takes
 that path. On such a database, install the bridge by name
 (`-i bf_stepbystep_beneficiary`); it otherwise stays uninstalled without a
 single error line.
+
+## Changelog
+
+### 18.0.1.2.1
+
+Tests only. The access code now leaves when the visitor clicks "Send me a code",
+no longer when the page loads: the bridge's tests follow that flow and need
+`bf_stepbystep_clients` 18.0.2.13.2 or later.

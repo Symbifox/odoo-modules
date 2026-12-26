@@ -13,7 +13,7 @@ from odoo.addons.bf_stepbystep_beneficiary.controllers.portal import (
     ProgressionPortailBeneficiaire,
 )
 from odoo.addons.bf_stepbystep_clients.controllers.portal import ProgressionPortail
-from odoo.addons.bf_stepbystep_clients.tests.test_portail import _Mandat
+from odoo.addons.bf_stepbystep_clients.tests.test_portail import _Mandat, demander_le_code
 
 CODE = "123456"
 
@@ -32,13 +32,11 @@ class TestCodeDuBeneficiaire(HttpCase, _Mandat):
         # file, comme le fait l'essai du module porteur.
         self.env.ref("mail.ir_cron_mail_scheduler_action").sudo().active = True
 
-    def _demander(self):
-        """Charge la page fermée : un code part, et c'est CODE."""
-        with patch("odoo.addons.bf_stepbystep_clients.models.progression_otp"
-                   ".secrets.randbelow", return_value=int(CODE)):
-            jeton = self.projet.progression_portal_token
-            return self.url_open(
-                f"/progression/{self.projet.id}/{jeton}", allow_redirects=False).text
+    def _demander(self, forcer=False):
+        """Charge la page fermée et clique « Send me a code » : un code
+        part, et c'est CODE. `forcer` : la page ne doit pas montrer de bouton,
+        et le clic est forgé, pour mesurer la garde du serveur au POST."""
+        return demander_le_code(self, self.projet, code=CODE, forcer=forcer).text
 
     def _codes(self):
         return self.env["bf.progression.otp"].sudo().search(
@@ -58,7 +56,7 @@ class TestCodeDuBeneficiaire(HttpCase, _Mandat):
         sien, et le lecteur resterait dehors."""
         self.projet.bf_beneficiary_id = self.env["res.partner"].create({
             "name": "Recevant sans courriel", "is_company": True})
-        page = self._demander()
+        page = self._demander(forcer=True)
         self.assertIn("no email address on file", page)
         self.assertFalse(self._codes())
 
@@ -117,7 +115,7 @@ class TestCodeDuBeneficiaire(HttpCase, _Mandat):
         contact = self._contact_sous(False)
         self.projet.bf_beneficiary_id = contact
         contact.active = False
-        page = self._demander()
+        page = self._demander(forcer=True)
         self.assertIn("no email address on file", page)
         self.assertFalse(self._codes())
 
