@@ -1,0 +1,20 @@
+# Translation template for Symbifox Absences des contacts : téléphone SIP.
+# The module's source strings are written in English.
+msgid ""
+msgstr ""
+"Project-Id-Version: bf_contact_absence_phone 18.0.1.1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-09-14 03:45+0000\n"
+"PO-Revision-Date: 2026-09-14 03:45+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: \n"
+
+#. module: bf_contact_absence_phone
+#. odoo-javascript
+#: code:addons/bf_contact_absence_phone/static/src/xml/absence_phone.xml:0
+msgid "Away"
+msgstr ""
