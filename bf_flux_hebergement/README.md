@@ -69,6 +69,10 @@ day), Stack bulletin, Per-client view (internal), What's new and end of life in
 our stack. List template: Released versions of our stack, built from the GitHub
 repositories of the software in service.
 
+## Version bounds read from advisories (18.0.1.3.1)
+
+The French wording of the Canadian Centre for Cyber Security bulletins, « Versions antérieures à la version X », is now read as an upper bound, so those advisories no longer stay "possible" for a fixed version. A bound written as a list (« aux versions A, B et C ») is never read from its first item alone: until the whole list is understood, the verdict stays "possible" rather than "fixed". This holds in English and in French, whether the list follows "before", "prior to", "fixed in" or "up to".
+
 ## Requirements
 
 - `bf_flux_ia` and `hosting_management`, both in this repository (installs on

@@ -46,12 +46,18 @@ NOM_MIN = 4
 NOM_LOGICIEL_MIN = 3
 
 _VERSION = r"v?(\d+(?:\.\d+){1,3})"
+# Une version suivie d'une autre (« versions A, B et C ») n'est pas une borne :
+# lue seule, A rendait « corrigé » une version touchée de la branche de C. Sans
+# borne, le verdict reste « possible ». `(?!\.?\d)` empêche le moteur de se
+# rabattre sur un préfixe (« 8.3 » dans « 8.3.38, … »). Une branche citée
+# ensuite (« avant 6.1.14 et 6.2.x avant 6.2.7 ») n'est pas une liste.
+_PAS_UNE_LISTE = r"(?!\.?\d)(?!\s*(?:,|\band\b|\bor\b|\bet\b|\bou\b)\s*v?\d+(?:\.\d+){1,3}(?![.\dx]))"
 # (motif, sens) : « avant » = la version citée est la première corrigée ;
 # « jusqu'à » = la dernière touchée.
 BORNES = [
-    (re.compile(r"(?:before|prior to|avant(?: la)?|ant[ée]rieures? [àa]|<)\s*(?:version\s*)?" + _VERSION, re.I), "avant"),
-    (re.compile(r"(?:fixed in|corrig[ée]e?s? (?:dans|en)|patched in|upgrade to|mettre [àa] jour vers)\s*(?:la\s+)?(?:version\s*)?" + _VERSION, re.I), "avant"),
-    (re.compile(r"(?:through|up to|jusqu'[àa](?: la)?|<=)\s*(?:version\s*)?" + _VERSION, re.I), "jusqua"),
+    (re.compile(r"(?:before|prior to|avant(?: la)?|ant[ée]rieures? [àa](?: la)?|<)\s*(?:versions?\s*)?" + _VERSION + _PAS_UNE_LISTE, re.I), "avant"),
+    (re.compile(r"(?:fixed in|corrig[ée]e?s? (?:dans|en)|patched in|upgrade to|mettre [àa] jour vers)\s*(?:la\s+)?(?:version\s*)?" + _VERSION + _PAS_UNE_LISTE, re.I), "avant"),
+    (re.compile(r"(?:through|up to|jusqu'[àa](?: la)?|<=)\s*(?:version\s*)?" + _VERSION + _PAS_UNE_LISTE, re.I), "jusqua"),
     (re.compile(_VERSION + r"\s*(?:and|or|et)\s*(?:earlier|older|below|ant[ée]rieures?)", re.I), "jusqua"),
 ]
 

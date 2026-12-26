@@ -26,6 +26,40 @@ class TestLectureDesVersions(TransactionCase):
         self.assertEqual(bornes("Nextcloud 33.0.2 and earlier"), [("jusqua", (33, 0, 2))])
         self.assertEqual(bornes("CVE-2026-142650 - Laravel: SQL Injection"), [])
 
+    def test_bornes_des_avis_du_centre_canadien(self):
+        """La formule de tous les bulletins du Centre canadien pour la cybersécurité.
+
+        « antérieures à la version X » ne se lisait pas : des centaines de bornes
+        perdues, et chaque avis PHP restait « possible » (AV26-1299)."""
+        php = ("PHP\nVersions antérieures à la version 8.2.37\n"
+               "Versions antérieures à la version 8.5.14\nVersions antérieures à la version 8.6.1")
+        self.assertEqual(bornes(php), [("avant", (8, 2, 37)), ("avant", (8, 5, 14)), ("avant", (8, 6, 1))])
+        self.assertEqual(verdict_version((8, 5, 14), bornes(php), branche_exigee=True), "corrige")
+        self.assertEqual(verdict_version((8, 5, 12), bornes(php), branche_exigee=True), "touche")
+        self.assertEqual(verdict_version((8, 1, 30), bornes(php), branche_exigee=True), "touche",
+                         "branche 8.1 non listée, plus vieille que toute borne")
+        self.assertEqual(bornes("Versions antérieures à la versions 4.2.1"), [("avant", (4, 2, 1))])
+
+    def test_liste_de_versions_jamais_lue_comme_corrigee(self):
+        """« aux versions A, B et C » : lire A seul rendait « corrigé » une version
+        vulnérable de la branche de C. Tant que la liste n'est pas lue en entier,
+        rien n'est tranché : « possible »."""
+        liste = "PHP\nVersions antérieures aux versions 8.3.38, 8.4.29 et 8.5.14"
+        self.assertNotEqual(verdict_version((8, 5, 12), bornes(liste), branche_exigee=True), "corrige")
+        self.assertNotEqual(verdict_version((8, 4, 20), bornes(liste), branche_exigee=True), "corrige")
+        for liste in ("PHP prior to versions 8.3.38, 8.4.29 and 8.5.14",
+                      "PHP before version 8.3.38, 8.4.29 and 8.5.14",
+                      "PHP\nVersions antérieures à la version 8.3.38, 8.4.29 et 8.5.14",
+                      "PHP fixed in 8.3.38, 8.5.14",
+                      "PHP up to 8.3.37 or 8.5.13"):
+            self.assertEqual(bornes(liste), [], liste)
+            self.assertNotEqual(verdict_version((8, 5, 12), bornes(liste), branche_exigee=True), "corrige", liste)
+        # Une branche citée ensuite n'est pas une liste : les deux bornes restent lues.
+        self.assertEqual(bornes("Swoole before 6.1.14 and 6.2.x before 6.2.7"),
+                         [("avant", (6, 1, 14)), ("avant", (6, 2, 7))])
+        egales = "Odoo\nVersions antérieures ou égales à la version 18.0"
+        self.assertNotEqual(verdict_version(version_tuple("18.0-20260119"), bornes(egales)), "corrige")
+
     def test_verdict_par_branche(self):
         lues = bornes("Swoole before 6.1.14 and 6.2.x before 6.2.7")
         self.assertEqual(verdict_version((6, 2, 5), lues), "touche")
