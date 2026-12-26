@@ -51,18 +51,21 @@ class TestIrregularityProject(TransactionCase):
         detector._run()
         self.assertEqual(irr.state, "resolved")
 
-    def test_waiting_with_follow_up_within_30_days_is_skipped(self):
+    def test_waiting_with_follow_up_is_skipped(self):
+        # Une échéance future tient lieu de suite à toute distance ; une activité, dans les 30 jours.
         detector = self._det("task_waiting_too_long")
         now = fields.Datetime.now()
         today = fields.Date.context_today(detector)
         Task = self.env["project.task"]
-        names = ["échéance proche", "échéance lointaine", "échéance dépassée", "activité proche", "activité dépassée"]
+        names = ["échéance proche", "échéance lointaine", "échéance dépassée", "activité proche",
+                 "activité lointaine", "activité dépassée"]
         tasks = {n: Task.create({"name": n, "project_id": self.project.id}) for n in names}
         tasks["échéance proche"].date_deadline = now + timedelta(days=10)
-        tasks["échéance lointaine"].date_deadline = now + timedelta(days=45)
+        tasks["échéance lointaine"].date_deadline = now + timedelta(days=200)
         tasks["échéance dépassée"].date_deadline = now - timedelta(days=3)
         todo = self.env.ref("mail.mail_activity_data_todo")
         tasks["activité proche"].activity_schedule(activity_type_id=todo.id, date_deadline=today + timedelta(days=20))
+        tasks["activité lointaine"].activity_schedule(activity_type_id=todo.id, date_deadline=today + timedelta(days=45))
         tasks["activité dépassée"].activity_schedule(activity_type_id=todo.id, date_deadline=today - timedelta(days=2))
         self.env.cr.precommit.run()
         ids = tuple(t.id for t in tasks.values())
@@ -77,7 +80,7 @@ class TestIrregularityProject(TransactionCase):
         self.assertFalse(detector.last_error)
         keys = self._keys(detector)
         flagged = {n for n, t in tasks.items() if "project.task,%s" % t.id in keys}
-        self.assertEqual(flagged, {"échéance lointaine", "échéance dépassée", "activité dépassée"})
+        self.assertEqual(flagged, {"échéance dépassée", "activité lointaine", "activité dépassée"})
 
     def test_task_in_archived_project(self):
         detector = self._det("task_in_archived_project")

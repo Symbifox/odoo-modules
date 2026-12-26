@@ -17,7 +17,7 @@ Four detectors for ``bf_irregularity``, and no screen of its own:
 Each finding is owned by the person responsible for the record: the first active
 assignee, else the project manager, else the detector's fallback owner.
     """,
-    "version": "18.0.1.2.0",
+    "version": "18.0.1.2.1",
     "category": "Project",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",

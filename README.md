@@ -312,7 +312,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_invoice_ocr` | Symbifox — Invoice OCR Scanner | 18.0.1.5.0 | BUSL-1.1 | Extract vendor bill data from PDF attachments via the bf_llm gateway |
 | `bf_irregularity` | BF Irregularities | 18.0.1.1.0 | BUSL-1.1 | Shared registry of irregularities: late, off-process, hazardous, silent, orphaned or abnormal records |
 | `bf_irregularity_digest` | BF Irregularities — Daily digest section | 18.0.1.0.1 | BUSL-1.1 | Adds the reader's open irregularities to the daily digest |
-| `bf_irregularity_project` | BF Irregularities — Projects and timesheets | 18.0.1.2.0 | BUSL-1.1 | Detectors for tasks stuck waiting, orphaned tasks and days without a timesheet |
+| `bf_irregularity_project` | BF Irregularities — Projects and timesheets | 18.0.1.2.1 | BUSL-1.1 | Detectors for tasks stuck waiting, orphaned tasks and days without a timesheet |
 | `bf_job_search` | Job Search | 18.0.1.0.3 | LGPL-3 | Track your job applications with the good habits built in: follow-ups, interviews, thank-you notes, referees and a job search log |
 | `bf_key_management` | Symbifox Keys | 18.0.1.0.16 | BUSL-1.1 | Who holds which key, card or remote of the premises, which doors each one opens, and nothing forgotten when someone leaves |
 | `bf_kitchen` | Symbifox: kitchen | 18.0.1.4.2 | BUSL-1.1 | Kitchen management for restaurants, caterers and kitchens: recipes and plate cost from the last vendor bill, kitchen counts and losses, theoretical/actual variance, supplier orders by delivery day, menu engineering by popularity and margin |

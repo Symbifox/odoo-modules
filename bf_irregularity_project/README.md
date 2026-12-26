@@ -17,7 +17,7 @@ want.
 
 | Detector | Family | Default | What it finds |
 |---|---|---|---|
-| Task waiting for too long | silent | 21 days, critical at twice that | A task left in “Waiting – Client” or “Waiting – External”. A task whose deadline, or whose planned activity, falls within the next 30 days is left alone: someone has already arranged to come back to it. |
+| Task waiting for too long | silent | 21 days, critical at twice that | A task left in “Waiting – Client” or “Waiting – External”. A task with a future deadline, however far, or with a planned activity within the next 30 days is left alone: someone has already arranged to come back to it. A deadline is set on purpose, so a date a few weeks out no longer raises the task every day (since 18.0.1.2.1). |
 | Open task in an archived project | orphaned | — | The project was archived and its open tasks went with it, out of every list. |
 | Open task with nobody assigned | orphaned | **inactive** | Shipped off: many teams leave tasks unassigned on purpose (templates, ideas, notes). |
 | Working day without a timesheet | silent | 5 working days back | An employee with an active user account and no timesheet line on a working day. |

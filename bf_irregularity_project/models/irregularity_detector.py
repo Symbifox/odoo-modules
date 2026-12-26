@@ -4,7 +4,9 @@ from odoo import _, fields, models
 
 WAITING_STATES = ("05_waiting_client", "06_waiting_external")
 CLOSED_STATES = ("1_done", "1_canceled")
-# Une échéance ou une activité prévue dans cet horizon tient lieu de suite.
+# Une activité prévue dans cet horizon tient lieu de suite. Une échéance future en tient
+# lieu à n'importe quelle distance : elle est datée exprès (sinon une échéance posée
+# à quelques semaines se lèverait chaque jour comme une irrégularité).
 FOLLOW_UP_DAYS = 30
 
 
@@ -48,7 +50,7 @@ class BfIrregularityDetector(models.Model):
             days = (now - since).days
             if days < threshold or task.id in planned:
                 continue
-            if task.date_deadline and today <= task.date_deadline.date() <= horizon:
+            if task.date_deadline and task.date_deadline.date() >= today:
                 continue
             detections.append({
                 "record": task,
