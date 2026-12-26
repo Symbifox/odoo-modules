@@ -173,12 +173,48 @@ des tokens au mauvais client sans que personne ne le voie.
 | Mentir sur la liste des clés d'accès | **Oui**, et ça peut empêcher d'ouvrir. Ça ne donne aucune graine. Le remède est la phrase de passe, qui ne dépend d'aucune liste. |
 | Déplacer une fiche dans le coffre d'autrui | **Non** depuis 18.0.12.2.0. |
 | Garder le coffre sur le téléphone d'une personne partie | **Non** depuis 18.0.12.0.0 : compte archivé, jeton refusé. |
+| Glisser une fiche dans la liste d'autrui en réécrivant son propriétaire | **Non** depuis 18.0.12.4.0 (voir plus bas). |
+| Apparier un téléphone sans que la personne le voie | **Non** depuis 18.0.12.4.0 : une page d'accord précède tout code. |
+| Rallumer un appareil révoqué | **Non** depuis 18.0.12.4.0 : seul le serveur écrit l'état d'un appareil. |
 
 ## Langues (v18.0.12.3.0)
 
 Les libellés et les messages sont écrits en anglais dans la source ; le français est livré dans `i18n/fr_CA.po`. Avant cette version, ils se lisaient en français pour tout le monde, y compris pour un usager réglé en anglais. Les erreurs que l'application Android affiche telles quelles sortent maintenant dans la langue de la personne : le téléphone n'envoie ni cookie de session ni langue, et l'API la pose d'après le compte. Le nom par défaut d'un appareil, et celui d'une clé d'accès posée depuis le téléphone, suivent aussi sa langue. Dans l'application du coffre, les erreurs de lecture d'un export et les textes que l'écran choisit selon l'état (tri, vue, archive, favoris) se traduisent. `otp_crypto.js`, `otp_totp.js` et les fonctions WebAuthn que l'extension de navigateur copie à l'identique restent tels quels : leurs messages restent en français jusqu'à une bascule commune avec l'extension. À la montée, le travail planifié des appariements abandonnés est renommé, sauf s'il a été retouché.
 
 ## Historique
+
+### 18.0.12.4.0 — audit de sécurité
+
+Chaque défaut ci-dessous a d'abord été reproduit sur la 18.0.12.3.2,
+puis figé par un essai (`tests/test_audit_securite.py`, `tests/test_accord.py`).
+
+- **Appariement sans consentement.** `/auth/start` émettait le code sur un simple
+  GET et rebondissait aussitôt vers l'application : une application tierce du
+  téléphone qui déclare le même schéma obtenait un jeton porteur sur le coffre
+  (sel, témoin, chiffrés) sans que la personne voie rien. PKCE ne protège pas
+  contre l'initiateur. Le GET montre maintenant une page d'accord ; seul son POST
+  « Autoriser », jeton CSRF compris, émet le code. Patron repris de
+  `bf_sms_archive`. Les applications n'ont rien à changer : elles ouvrent déjà
+  la route dans un onglet du navigateur.
+- **Propriétaire réécrit à la main.** `user_id` est lié au coffre et en lecture
+  seule, mais Odoo l'écrivait quand même s'il arrivait par RPC. Une personne
+  réécrivait `user_id` sur son propre token, sa clé d'accès ou son code de
+  relève : la fiche passait sous la règle d'une autre personne et apparaissait
+  dans sa liste. Refusé hors superutilisateur.
+- **Appareil révoqué rallumé.** `active` et `last_seen` d'un appareil apparié
+  s'écrivaient par RPC : une révocation, la péremption de 90 jours ou le
+  coupe-circuit se défaisaient depuis la session web. Seul le serveur les écrit.
+- **Nom d'un projet ou d'un client illisible.** Rattacher son token à un projet
+  privé suffisait à en lire le nom, que `read()` rend en sudo. Le rattachement
+  exige maintenant le droit de lire la cible.
+- **PBKDF2 sans plancher au serveur.** Un coffre ou un code de relève à une
+  itération était accepté par RPC. Plancher de 600 000, la valeur que pose déjà
+  le navigateur.
+- **Corbeille détruite avec le coffre.** Un coffre dont tous les tokens étaient
+  à la corbeille se supprimait, et la cascade les détruisait sans le second
+  geste. Le compte inclut maintenant la corbeille.
+- **Garde de graine en clair.** Reconnaît aussi une graine base32 en minuscules
+  ou écrite par paquets. La recherche de rattachement est bornée à 50 résultats.
 
 ### 18.0.12.3.3 — owner-scoped wizards
 

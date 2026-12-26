@@ -13,13 +13,29 @@ personne ne s'en apercevrait avant longtemps : la contrainte
 import re
 
 from odoo import api, fields, models, _
-from odoo.exceptions import ValidationError
+from odoo.exceptions import AccessError, ValidationError
 
 # Une graine en base32, exactement ce qui ne doit JAMAIS atterrir dans le champ
 # de chiffré. On est strict ici, à l'inverse du registre de `bf_credentials` :
 # le contenu légitime est du base64 de chiffré, jamais du texte écrit par une
 # personne, donc il n'y a pas de faux positif à craindre.
 _BASE32_NU = re.compile(r'\A[A-Z2-7]{8,}=*\Z')
+# La même graine écrite en minuscules, ou par paquets séparés
+# d'espaces comme l'affichent la plupart des services. Base64 n'a ni espace ni
+# chaîne tout en minuscules d'une longueur plausible : pas de faux positif.
+_BASE32_MINUSCULE = re.compile(r'\A[a-z2-7]{16,}=*\Z')
+_BASE32_EN_PAQUETS = re.compile(r'\A(?:[A-Za-z2-7]{2,8}[ \-]){3,}[A-Za-z2-7]{2,8}=*\Z')
+
+
+def ressemble_a_une_graine(valeur):
+    """Vrai quand la valeur a la forme d'une graine en clair, pas d'un chiffré."""
+    v = (valeur or '').strip()
+    return bool(_URI_OTPAUTH.search(v) or _BASE32_NU.match(v)
+                or _BASE32_MINUSCULE.match(v) or _BASE32_EN_PAQUETS.match(v))
+
+# Les rattachements qu'un token peut porter. Le nom d'un rattachement revient
+# au navigateur par `read()`, qui lit les Many2one en sudo.
+_RATTACHEMENTS = ('partner_id', 'project_id')
 _URI_OTPAUTH = re.compile(r'\botpauth(-migration)?://', re.IGNORECASE)
 
 
@@ -157,14 +173,56 @@ class BfOtpToken(models.Model):
              "asked.",
     )
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        if not self.env.su:
+            for vals in vals_list:
+                self._verifier_rattachements(vals)
+        return super().create(vals_list)
+
     def write(self, vals):
         """On ne déplace pas une fiche dans le coffre de quelqu'un d'autre.
 
         Odoo ne rejoue pas les règles d'enregistrement après un `write` : la
-        règle voit la fiche de départ, pas le coffre d'arrivée."""
-        if not self.env.su and vals.get('vault_id'):
-            self.env['bf.otp.vault'].browse(vals['vault_id']).check_access('write')
+        règle voit la fiche de départ, pas le coffre d'arrivée.
+
+        🔴 `user_id` est un champ lié en lecture seule, mais Odoo
+        l'écrit quand même en base si on le lui passe, et rien ne le recalcule
+        ensuite. Écrire `user_id` sur SA propre ligne la faisait apparaître
+        dans la liste d'une autre personne (`load_my_tokens` filtre par
+        `user_id`), sans toucher au coffre. Le propriétaire se lit sur le
+        coffre, jamais ailleurs.
+        """
+        if not self.env.su:
+            if 'user_id' in vals:
+                raise AccessError(_(
+                    "The owner is the vault's owner: it cannot be changed by "
+                    "hand."))
+            if vals.get('vault_id'):
+                self.env['bf.otp.vault'].browse(vals['vault_id']).check_access('write')
+            self._verifier_rattachements(vals)
         return super().write(vals)
+
+    def _verifier_rattachements(self, vals):
+        """On ne rattache un token qu'à ce qu'on peut lire.
+
+        `read()` rend un Many2one avec son nom lu en sudo. Sans ce contrôle,
+        rattacher son token à un projet privé ou au client d'une autre société
+        suffisait pour en lire le nom.
+
+        ⚠️ Seul un rattachement qui CHANGE se contrôle. Le coffre renvoie
+        `partner_id` et `project_id` à chaque enregistrement, même inchangés :
+        un token déjà rattaché à un projet devenu illisible (société décochée,
+        abonnement retiré) ne pourrait sinon plus être renommé ni rechiffré.
+        """
+        for champ in _RATTACHEMENTS:
+            if not vals.get(champ):
+                continue
+            cible = int(vals[champ])
+            if self and all(t[champ].id == cible for t in self):
+                continue
+            modele = self._fields[champ].comodel_name
+            self.env[modele].browse(cible).check_access('read')
 
     # -------------------------------------------------------------------------
     # Le garde : du chiffré, jamais une graine
@@ -180,8 +238,7 @@ class BfOtpToken(models.Model):
         Cette contrainte fait du bruit tout de suite.
         """
         for token in self:
-            valeur = (token.secret_cipher or '').strip()
-            if _URI_OTPAUTH.search(valeur) or _BASE32_NU.match(valeur):
+            if ressemble_a_une_graine(token.secret_cipher):
                 raise ValidationError(_(
                     "The seed reached the server in plaintext.\n\nThis "
                     "vault holds no readable seed: encryption happens in "
@@ -361,7 +418,10 @@ class BfOtpToken(models.Model):
         """
         if model not in ('res.partner', 'project.project'):
             raise ValidationError(_("Model not allowed: %s", model))
-        return self.env[model].name_search(name=term or '', limit=int(limit))
+        # Une limite venue du RPC est bornée ; le champ n'en
+        # affiche qu'une douzaine.
+        limite = min(max(int(limit or 12), 1), 50)
+        return self.env[model].name_search(name=term or '', limit=limite)
 
     @api.model
     def bump_counter(self, token_id, counter):

@@ -22,7 +22,13 @@ ne pas détenir les graines.
 """
 
 from odoo import api, fields, models, _
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import AccessError, UserError, ValidationError
+
+# Le plancher de PBKDF2-SHA256 que recommande l'OWASP (2023), et
+# la valeur que pose déjà le navigateur. Le serveur ne fait confiance à aucun
+# appelant RPC pour la tenir : un coffre à une itération se casse hors ligne en
+# quelques secondes dès que son chiffré fuit.
+ITERATIONS_MINIMUM = 600000
 
 
 class BfOtpVault(models.Model):
@@ -86,6 +92,14 @@ class BfOtpVault(models.Model):
         if not self.env.su and 'user_id' in vals and vals['user_id'] != self.env.uid:
             raise AccessError(_("A vault cannot be given to someone else."))
         return super().write(vals)
+
+    @api.constrains('iterations')
+    def _check_iterations(self):
+        for vault in self:
+            if vault.iterations < ITERATIONS_MINIMUM:
+                raise ValidationError(_(
+                    "A vault key is derived with at least %(minimum)s "
+                    "PBKDF2 iterations.", minimum=ITERATIONS_MINIMUM))
 
     @api.depends('token_ids')
     def _compute_token_count(self):
@@ -285,12 +299,20 @@ class BfOtpVault(models.Model):
         return True
 
     def unlink(self):
-        """Supprimer un coffre emporte ses jetons : on le dit, on ne le devine pas."""
+        """Supprimer un coffre emporte ses jetons : on le dit, on ne le devine pas.
+
+        🔴 Le compte inclut la CORBEILLE. `token_count` ne voit que
+        les tokens actifs ; un coffre dont tout était à la corbeille se
+        supprimait, et la cascade détruisait ces tokens sans le second geste
+        que `purge_token` exige.
+        """
+        Token = self.env['bf.otp.token'].with_context(active_test=False)
         for vault in self:
-            if vault.token_count:
+            nombre = Token.search_count([('vault_id', '=', vault.id)])
+            if nombre:
                 raise UserError(_(
                     "This vault holds %(nombre)s token(s). Empty it "
                     "before deleting it: once it is gone, no passphrase "
-                    "will bring them back.", nombre=vault.token_count,
+                    "will bring them back.", nombre=nombre,
                 ))
         return super().unlink()

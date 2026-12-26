@@ -30,7 +30,7 @@ mots de passe qui n'est PAS celui que ces tokens protègent.
 """
 
 from odoo import api, fields, models, _
-from odoo.exceptions import ValidationError
+from odoo.exceptions import AccessError, ValidationError
 
 # Cinq suffisent : un imprimé, un au coffre-fort, un chez la relève désignée, et
 # de la marge. Au-delà, chaque code est une porte de plus à surveiller, et
@@ -79,9 +79,25 @@ class BfOtpRecovery(models.Model):
 
         Odoo ne rejoue pas les règles d'enregistrement après un `write` : la
         règle voit la fiche de départ, pas le coffre d'arrivée."""
+        # `user_id` est lié au coffre ; l'écrire à la main faisait
+        # passer la ligne sous la règle d'une autre personne.
+        if not self.env.su and 'user_id' in vals:
+            raise AccessError(_(
+                "The owner is the vault's owner: it cannot be changed by "
+                "hand."))
         if not self.env.su and vals.get('vault_id'):
             self.env['bf.otp.vault'].browse(vals['vault_id']).check_access('write')
         return super().write(vals)
+
+    @api.constrains('iterations')
+    def _check_iterations(self):
+        """Même plancher que le coffre, le code ouvre autant."""
+        from .bf_otp_vault import ITERATIONS_MINIMUM
+        for releve in self:
+            if releve.iterations < ITERATIONS_MINIMUM:
+                raise ValidationError(_(
+                    "A vault key is derived with at least %(minimum)s "
+                    "PBKDF2 iterations.", minimum=ITERATIONS_MINIMUM))
 
     @api.constrains('wrapped_secret')
     def _check_not_a_seed(self):
@@ -90,10 +106,9 @@ class BfOtpRecovery(models.Model):
         Le jour où le navigateur cesserait de sceller, la base se remplirait de
         clés de coffre lisibles et rien ne le dirait.
         """
-        from .bf_otp_token import _BASE32_NU, _URI_OTPAUTH
+        from .bf_otp_token import ressemble_a_une_graine
         for releve in self:
-            v = (releve.wrapped_secret or '').strip()
-            if _URI_OTPAUTH.search(v) or _BASE32_NU.match(v):
+            if ressemble_a_une_graine(releve.wrapped_secret):
                 raise ValidationError(_(
                     "The vault key reached the server in plaintext. "
                     "Sealing happens in the browser, before sending."

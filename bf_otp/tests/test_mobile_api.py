@@ -4,6 +4,8 @@ import json
 from odoo.tests import tagged
 from odoo.tests.common import HttpCase, TransactionCase
 
+from ._accord import autoriser
+
 BASE = "/bf_otp/mobile/v1"
 
 
@@ -165,11 +167,11 @@ class TestRoutesMobiles(HttpCase):
     def test_auth_start_accepte_le_schema_de_l_application(self):
         self.authenticate("banc-otp-http", "banc-otp-http")
         _, defi = self._pkce()
-        r = self.url_open(
+        r = autoriser(
+            self,
             f"{BASE}/auth/start?redirect=com.bluefoxconsultant.otp://auth&state=xyz"
-            f"&code_challenge={defi}&code_challenge_method=S256",
-            allow_redirects=False)
-        self.assertEqual(r.status_code, 302)
+            f"&code_challenge={defi}&code_challenge_method=S256")
+        self.assertEqual(r.status_code, 303)
         cible = r.headers["Location"]
         self.assertTrue(cible.startswith("com.bluefoxconsultant.otp://auth"))
         self.assertIn("code=", cible)
@@ -217,10 +219,10 @@ class TestRoutesMobiles(HttpCase):
         """
         verificateur, defi = self._pkce()
         self.authenticate("banc-otp-http", "banc-otp-http")
-        r = self.url_open(
+        r = autoriser(
+            self,
             f"{BASE}/auth/start?redirect=com.bluefoxconsultant.otp://auth"
-            f"&code_challenge={defi}&code_challenge_method=S256",
-            allow_redirects=False)
+            f"&code_challenge={defi}&code_challenge_method=S256")
         code = r.headers["Location"].split("code=")[1].split("&")[0]
 
         for tentative in ({"code": code},
@@ -342,10 +344,10 @@ class TestRoutesMobiles(HttpCase):
         """Rend un jeton porteur pour le compte de banc."""
         verificateur, defi = self._pkce()
         self.authenticate("banc-otp-http", "banc-otp-http")
-        r = self.url_open(
+        r = autoriser(
+            self,
             f"{BASE}/auth/start?redirect=com.bluefoxconsultant.otp://auth"
-            f"&code_challenge={defi}&code_challenge_method=S256",
-            allow_redirects=False)
+            f"&code_challenge={defi}&code_challenge_method=S256")
         code = r.headers["Location"].split("code=")[1].split("&")[0]
         return self._json(self.url_open(
             f"{BASE}/auth/exchange",

@@ -27,7 +27,7 @@ partout ici : la phrase de passe, qui ne dépend d'aucune liste.
 """
 
 from odoo import api, fields, models, _
-from odoo.exceptions import ValidationError
+from odoo.exceptions import AccessError, ValidationError
 
 
 class BfOtpCredential(models.Model):
@@ -76,6 +76,12 @@ class BfOtpCredential(models.Model):
 
         Odoo ne rejoue pas les règles d'enregistrement après un `write` : la
         règle voit la fiche de départ, pas le coffre d'arrivée."""
+        # `user_id` est lié au coffre ; l'écrire à la main faisait
+        # passer la ligne sous la règle d'une autre personne.
+        if not self.env.su and 'user_id' in vals:
+            raise AccessError(_(
+                "The owner is the vault's owner: it cannot be changed by "
+                "hand."))
         if not self.env.su and vals.get('vault_id'):
             self.env['bf.otp.vault'].browse(vals['vault_id']).check_access('write')
         return super().write(vals)
@@ -83,10 +89,9 @@ class BfOtpCredential(models.Model):
     @api.constrains('wrapped_secret')
     def _check_not_a_seed(self):
         """Même garde que sur les jetons : ici, tout doit être du chiffré."""
-        from .bf_otp_token import _BASE32_NU, _URI_OTPAUTH
+        from .bf_otp_token import ressemble_a_une_graine
         for cred in self:
-            v = (cred.wrapped_secret or '').strip()
-            if _URI_OTPAUTH.search(v) or _BASE32_NU.match(v):
+            if ressemble_a_une_graine(cred.wrapped_secret):
                 raise ValidationError(_(
                     "The vault key reached the server in plaintext. "
                     "Sealing happens in the browser, before sending."

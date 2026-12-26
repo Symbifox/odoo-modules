@@ -254,10 +254,11 @@ class TestBattementHttp(HttpCase):
         import json
         verificateur, defi = self._pkce()
         self.authenticate("banc-otp-depart-http", "banc-otp-depart-http")
-        r = self.url_open(
+        from ._accord import autoriser
+        r = autoriser(
+            self,
             f"/bf_otp/mobile/v1/auth/start?redirect=com.bluefoxconsultant.otp://auth"
-            f"&code_challenge={defi}&code_challenge_method=S256",
-            allow_redirects=False)
+            f"&code_challenge={defi}&code_challenge_method=S256")
         code = r.headers["Location"].split("code=")[1].split("&")[0]
         corps = json.loads(self.url_open(
             "/bf_otp/mobile/v1/auth/exchange",

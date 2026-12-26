@@ -18,6 +18,7 @@ import logging
 import re
 import urllib.parse
 
+from markupsafe import Markup
 from werkzeug.utils import redirect as wz_redirect
 
 from odoo import fields, http
@@ -132,6 +133,117 @@ def _redirection_permise(redirect):
                or SCHEMAS_DEFAUT)
     permis = tuple(s.strip() for s in schemas.split(",") if s.strip())
     return bool(redirect) and bool(permis) and redirect.startswith(permis)
+
+
+# ── Page d'accord à l'appariement ────────────────────────────────────────
+# Reprise de `bf_sms_archive`, qui avait fermé ce
+# trou chez lui : `/auth/start` émettait le code sur un simple GET authentifié
+# et repartait aussitôt vers le schéma de l'application. Une application tierce
+# du téléphone qui déclare ce schéma ouvrait l'URL dans le navigateur où la
+# personne est connectée, avec SON défi PKCE, et obtenait un jeton porteur sur
+# le coffre (sel, témoin, chiffrés : de quoi attaquer la phrase hors ligne)
+# sans que personne ne voie rien. PKCE ne protège pas contre l'initiateur.
+# Dupliquée plutôt que partagée : `bf_otp` ne dépend d'aucun module maison.
+_ENTETES_ACCORD = [
+    ("Content-Type", "text/html; charset=utf-8"),
+    # Jamais dans un cadre : une page tierce qui l'encadrerait en transparence
+    # ferait toucher « Autoriser » à l'aveugle (détournement de clic).
+    ("X-Frame-Options", "DENY"),
+    # ⚠️ Pas de `form-action` : Chrome l'applique aussi à la REDIRECTION qui
+    # suit l'envoi du formulaire, et le retour vers le schéma de l'application
+    # serait bloqué sans un mot.
+    ("Content-Security-Policy",
+     "frame-ancestors 'none'; default-src 'none'; style-src 'unsafe-inline'"),
+    # La page porte le jeton CSRF de la session.
+    ("Cache-Control", "no-store"),
+    ("Referrer-Policy", "no-referrer"),
+]
+
+_STYLE_ACCORD = Markup(
+    "body{margin:0;background:#f4f5f7;color:#1f2328;"
+    "font:16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}"
+    "main{max-width:26rem;margin:0 auto;padding:2rem 1.25rem}"
+    "h1{font-size:1.35rem;line-height:1.3;margin:0 0 1.25rem}"
+    "dl{background:#fff;border:1px solid #d8dce1;border-radius:.5rem;"
+    "padding:.25rem 1rem;margin:0 0 1.25rem}"
+    "dt{font-size:.8rem;color:#57606a;margin-top:.75rem}"
+    "dd{margin:0 0 .75rem;overflow-wrap:anywhere}"
+    "small{color:#57606a}"
+    "p{margin:0 0 1.5rem;color:#3d444d}"
+    "button{display:block;width:100%;font:inherit;font-weight:600;"
+    "padding:.8rem;border-radius:.5rem;margin-bottom:.75rem;cursor:pointer}"
+    ".oui{background:#1f2328;color:#fff;border:1px solid #1f2328}"
+    ".non{background:#fff;color:#1f2328;border:1px solid #8c959f}"
+)
+
+
+def _rebondir(demande, **params):
+    """Retour vers le lien profond de l'application, `state` toujours joint.
+
+    ⚠️ Les échecs repartent par le lien profond en `?error=`, jamais en page
+    HTML : une page d'erreur laisserait l'application attendre pour toujours un
+    retour qui n'arrive pas. 303 après le POST de la page d'accord, pour que le
+    navigateur ne renvoie pas le formulaire.
+    """
+    redirect = demande["redirect"]
+    sep = "&" if "?" in redirect else "?"
+    requete = urllib.parse.urlencode({**params, "state": demande["state"]})
+    code = 303 if request.httprequest.method == "POST" else 302
+    return wz_redirect(f"{redirect}{sep}{requete}", code=code)
+
+
+def _page_accord(demande):
+    """La page qui dit à la personne ce qu'elle s'apprête à autoriser.
+
+    Sans JavaScript, lisible sur un téléphone, dans la langue de l'usager. Rien
+    de secret n'y figure. Toute valeur venue de l'URL est échappée (`Markup`
+    échappe ce qu'on lui interpole).
+    """
+    env = request.env
+    user = env.user
+    champs = Markup("").join(
+        Markup('<input type="hidden" name="%s" value="%s"/>') % (nom, demande[nom])
+        for nom in ("redirect", "state", "code_challenge",
+                    "code_challenge_method", "device_name"))
+    appareil = Markup("")
+    if demande["device_name"]:
+        appareil = Markup("<dt>%s</dt><dd>%s</dd>") % (
+            env._("Device"), demande["device_name"])
+    page = Markup(
+        '<!DOCTYPE html><html lang="%(lang)s"><head><meta charset="utf-8"/>'
+        '<meta name="viewport" content="width=device-width, initial-scale=1"/>'
+        '<meta name="robots" content="noindex"/>'
+        "<title>Symbifox Tokens</title><style>%(style)s</style></head>"
+        "<body><main><h1>%(titre)s</h1>"
+        "<dl><dt>%(l_compte)s</dt><dd>%(nom)s<br/><small>%(login)s</small></dd>"
+        "%(appareil)s"
+        "<dt>%(l_acces)s</dt><dd>%(acces)s</dd></dl>"
+        "<p>%(avis)s</p>"
+        '<form method="post" action="%(action)s">'
+        '<input type="hidden" name="csrf_token" value="%(csrf)s"/>%(champs)s'
+        '<button class="oui" type="submit" name="decision" value="allow">%(oui)s</button>'
+        '<button class="non" type="submit" name="decision" value="deny">%(non)s</button>'
+        "</form></main></body></html>"
+    ) % {
+        "lang": (env.lang or "en_US").split("_")[0],
+        "style": _STYLE_ACCORD,
+        "titre": env._("An app wants to access your OTP token vault"),
+        "l_compte": env._("Account"),
+        "nom": user.name or "",
+        "login": user.login or "",
+        "appareil": appareil,
+        "l_acces": env._("Access requested"),
+        "acces": env._("Your OTP token vault, encrypted (the passphrase is "
+                       "still needed to open it)"),
+        "avis": env._("Only allow this if you just started signing in from the "
+                      "app on your phone."),
+        "action": f"{BASE}/auth/consent",
+        "csrf": request.csrf_token(),
+        "champs": champs,
+        "oui": env._("Allow"),
+        "non": env._("Deny"),
+    }
+    return request.make_response(page, headers=_ENTETES_ACCORD)
 
 
 def _exiger_base64(valeur, nom, minimum, maximum, urlsafe=False):
@@ -277,51 +389,70 @@ class BfOtpMobileApi(http.Controller):
     @http.route(f"{BASE}/auth/start", type="http", auth="user", methods=["GET"],
                 csrf=False)
     def auth_start(self, **kw):
-        """Émet un code à usage unique et rebondit vers l'application.
+        """Valide la demande et REND la page d'accord. Aucun code n'est émis ici.
 
-        🔴 `auth="user"` fait tout le travail demandé : ouverte dans le
-        navigateur du téléphone, cette route profite de la session Odoo
-        existante. Quelqu'un déjà connecté par Authentik ne voit aucun écran de
-        connexion, l'aller-retour est invisible. Sinon Odoo montre sa page de
-        connexion, qui mène elle-même à Authentik, puis on revient ici.
+        `auth="user"` : ouverte dans le navigateur du téléphone, cette route
+        profite de la session Odoo existante ; sinon Odoo montre sa page de
+        connexion, qui mène elle-même à Authentik, puis revient ici.
 
-        ⚠️ Les échecs repartent par le lien profond en `?error=`, jamais en page
-        HTML : une page d'erreur laisserait l'application attendre pour
-        toujours un retour qui n'arrive pas.
+        🔴 Jusqu'à la 18.0.12.3.2, ce GET émettait le code et
+        rebondissait aussitôt vers l'application, sans rien montrer. Seul le
+        POST « Autoriser » de `/auth/consent` l'émet désormais.
+        """
+        erreur, demande = self._appariement(kw)
+        if erreur is not None:
+            return erreur
+        if request.env["bf.otp.device"]._plafond_atteint(request.env.user.id):
+            return _rebondir(demande, error="too_many_devices")
+        return _page_accord(demande)
+
+    @http.route(f"{BASE}/auth/consent", type="http", auth="user",
+                methods=["POST"], csrf=True)
+    def auth_consent(self, **kw):
+        """Réponse de la page d'accord. `csrf=True` : sans le jeton de la
+        session, Odoo refuse le POST avant de nous appeler.
+
+        ⚠️ Tout est REVALIDÉ : les champs cachés viennent du navigateur, donc de
+        n'importe qui. L'usager, lui, vient de la session, jamais du formulaire.
+        """
+        erreur, demande = self._appariement(kw)
+        if erreur is not None:
+            return erreur
+        if kw.get("decision") != "allow":
+            _logger.info("Coffre de tokens : appariement refusé par %s sur la "
+                         "page d'accord", request.env.user.login)
+            return _rebondir(demande, error="access_denied")
+        try:
+            code = request.env["bf.otp.device"]._issue_pending(
+                request.env.user.id, name=demande["device_name"],
+                challenge=demande["code_challenge"])
+        except UserError:
+            return _rebondir(demande, error="too_many_devices")
+        return _rebondir(demande, code=code)
+
+    def _appariement(self, kw):
+        """Valide une demande : `(réponse d'erreur, None)` ou `(None, demande)`.
+
+        UNE définition pour le GET et le POST, sans quoi la page d'accord
+        finirait par accepter ce que la page d'ouverture refuse.
         """
         redirect = kw.get("redirect") or ""
-        state = kw.get("state") or ""
         if not _redirection_permise(redirect):
             return request.make_response(
                 request.env._("Redirect not allowed."), status=400,
-                headers=[("Content-Type", "text/plain; charset=utf-8")])
-
-        separateur = "&" if "?" in redirect else "?"
-
-        def rebondir(**params):
-            requete = urllib.parse.urlencode({**params, "state": state})
-            return wz_redirect(f"{redirect}{separateur}{requete}", code=302)
-
-        utilisateur = request.env.user
-        if not utilisateur.has_group("bf_otp.group_otp_user"):
-            return rebondir(error="no_access")
-
-        # 🔴 PKCE obligatoire. Sans défi, l'échange serait ouvert à qui
-        # intercepte le code, et un schéma d'application personnalisé
-        # s'intercepte. Une application trop ancienne pour l'envoyer reçoit un
-        # refus lisible plutôt qu'un appariement faussement sûr.
-        defi = (kw.get("code_challenge") or "").strip()
-        methode = (kw.get("code_challenge_method") or "S256").upper()
-        if not defi or methode != "S256":
-            return rebondir(error="pkce_required")
-
-        try:
-            code = request.env["bf.otp.device"]._issue_pending(
-                utilisateur.id, name=(kw.get("device_name") or "")[:120],
-                challenge=defi)
-        except UserError:
-            return rebondir(error="too_many_devices")
-        return rebondir(code=code)
+                headers=[("Content-Type", "text/plain; charset=utf-8")]), None
+        demande = {
+            "redirect": redirect,
+            "state": kw.get("state") or "",
+            "code_challenge": (kw.get("code_challenge") or "").strip(),
+            "code_challenge_method": (kw.get("code_challenge_method") or "S256").upper(),
+            "device_name": (kw.get("device_name") or "").strip()[:120],
+        }
+        if not request.env.user.has_group("bf_otp.group_otp_user"):
+            return _rebondir(demande, error="no_access"), None
+        if not demande["code_challenge"] or demande["code_challenge_method"] != "S256":
+            return _rebondir(demande, error="pkce_required"), None
+        return None, demande
 
     @http.route(f"{BASE}/auth/exchange", type="http", auth="public",
                 methods=["POST"], csrf=False, save_session=False)

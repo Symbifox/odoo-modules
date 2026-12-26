@@ -104,10 +104,11 @@ class TestLangueRoutesMobiles(HttpCase):
     def _jeton(self, login):
         verificateur = "verificateur-de-banc-0123456789abcdef"
         self.authenticate(login, login)
-        r = self.url_open(
+        from ._accord import autoriser
+        r = autoriser(
+            self,
             f"{BASE}/auth/start?redirect=com.bluefoxconsultant.otp://auth"
-            f"&code_challenge={_defi(verificateur)}&code_challenge_method=S256",
-            allow_redirects=False)
+            f"&code_challenge={_defi(verificateur)}&code_challenge_method=S256")
         code = r.headers["Location"].split("code=")[1].split("&")[0]
         return json.loads(self.url_open(
             f"{BASE}/auth/exchange",

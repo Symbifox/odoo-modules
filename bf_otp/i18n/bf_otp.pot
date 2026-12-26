@@ -160,7 +160,7 @@ msgstr ""
 #. module: bf_otp
 #. odoo-python
 #: code:addons/bf_otp/models/bf_otp_device.py:0
-msgid "A device's token and user cannot be changed by hand."
+msgid "A device's token, user and status cannot be changed by hand."
 msgstr ""
 
 #. module: bf_otp
@@ -228,7 +228,9 @@ msgstr ""
 
 #. module: bf_otp
 #. odoo-javascript
+#. odoo-python
 #: code:addons/bf_otp/static/src/xml/otp_app.xml:0
+#: code:addons/bf_otp/controllers/mobile_api.py:0
 #: model:ir.model.fields,field_description:bf_otp.field_bf_otp_token__name
 msgid "Account"
 msgstr ""
@@ -557,6 +559,8 @@ msgid "Detach"
 msgstr ""
 
 #. module: bf_otp
+#. odoo-python
+#: code:addons/bf_otp/controllers/mobile_api.py:0
 #: model:ir.model.fields,field_description:bf_otp.field_bf_otp_device__name
 msgid "Device"
 msgstr ""
@@ -2408,4 +2412,56 @@ msgstr ""
 msgid ""
 "⚠️ Bitwarden is in this situation: its extension does create the key, but "
 "does not return PRF."
+msgstr ""
+
+#. module: bf_otp
+#. odoo-python
+#: code:addons/bf_otp/models/bf_otp_credential.py:0
+#: code:addons/bf_otp/models/bf_otp_recovery.py:0
+#: code:addons/bf_otp/models/bf_otp_token.py:0
+msgid "The owner is the vault's owner: it cannot be changed by hand."
+msgstr ""
+
+#. module: bf_otp
+#. odoo-python
+#: code:addons/bf_otp/models/bf_otp_recovery.py:0
+#: code:addons/bf_otp/models/bf_otp_vault.py:0
+#, python-format
+msgid "A vault key is derived with at least %(minimum)s PBKDF2 iterations."
+msgstr ""
+
+#. module: bf_otp
+#. odoo-python
+#: code:addons/bf_otp/controllers/mobile_api.py:0
+msgid "Access requested"
+msgstr ""
+
+#. module: bf_otp
+#. odoo-python
+#: code:addons/bf_otp/controllers/mobile_api.py:0
+msgid "Allow"
+msgstr ""
+
+#. module: bf_otp
+#. odoo-python
+#: code:addons/bf_otp/controllers/mobile_api.py:0
+msgid "Deny"
+msgstr ""
+
+#. module: bf_otp
+#. odoo-python
+#: code:addons/bf_otp/controllers/mobile_api.py:0
+msgid "An app wants to access your OTP token vault"
+msgstr ""
+
+#. module: bf_otp
+#. odoo-python
+#: code:addons/bf_otp/controllers/mobile_api.py:0
+msgid "Your OTP token vault, encrypted (the passphrase is still needed to open it)"
+msgstr ""
+
+#. module: bf_otp
+#. odoo-python
+#: code:addons/bf_otp/controllers/mobile_api.py:0
+msgid "Only allow this if you just started signing in from the app on your phone."
 msgstr ""

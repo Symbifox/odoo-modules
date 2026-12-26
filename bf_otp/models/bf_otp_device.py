@@ -99,8 +99,16 @@ class BfOtpDevice(models.Model):
     # jeton de son choix. La restriction ``groups`` des champs le bloquait déjà,
     # mais une garde qui se lit dans le modèle vaut mieux qu'une garde qui se
     # déduit d'un attribut. Parité avec les autres registres d'appareils.
+    # 🔴 `last_seen` en fait partie, et `active` ne s'écrit à la
+    # main que dans un sens. Sans ça, la personne (ou qui tient sa session web)
+    # rallumait par RPC un appareil révoqué par « Mes appareils », par la
+    # péremption de 90 jours ou par le coupe-circuit, et repoussait sa
+    # péremption en écrivant `last_seen` dans le futur. ÉTEINDRE reste permis :
+    # c'est le geste de la page portail. Les autres chemins écrivent en sudo
+    # (`/logout`, `_resolve`, `bf_devices`) ou en SQL (`_touch_last_seen`).
     _PROTECTED_FIELDS = ("device_token", "token_hash", "pending_code",
-                         "pending_code_expiry", "pkce_challenge", "user_id")
+                         "pending_code_expiry", "pkce_challenge", "user_id",
+                         "last_seen")
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -110,10 +118,28 @@ class BfOtpDevice(models.Model):
         return super().create(vals_list)
 
     def write(self, vals):
-        if not self.env.su and any(f in vals for f in self._PROTECTED_FIELDS):
+        if not self.env.su and (any(f in vals for f in self._PROTECTED_FIELDS)
+                                or vals.get("active")):
             raise AccessError(_(
-                "A device's token and user cannot be changed by hand."))
+                "A device's token, user and status cannot be changed by "
+                "hand."))
         return super().write(vals)
+
+    @api.model
+    def _appareils_actifs(self, user_id):
+        """Appareils appariés et vivants. Compté sur `token_hash` (voir plus bas)."""
+        return self.sudo().search_count([
+            ("user_id", "=", user_id), ("active", "=", True),
+            ("token_hash", "!=", False)])
+
+    @api.model
+    def _plafond_atteint(self, user_id):
+        """Vrai quand la personne a déjà son plein d'appareils appariés.
+
+        Lu dès l'ouverture de la page d'accord : autoriser puis
+        apprendre que c'est refusé serait un geste pour rien.
+        """
+        return self._appareils_actifs(user_id) >= PLAFOND_APPAREILS
 
     @api.model
     def _issue_pending(self, user_id, name=None, platform="android",
@@ -125,9 +151,7 @@ class BfOtpDevice(models.Model):
         # 🔴 Compter sur ``token_hash``, pas sur ``device_token`` : depuis que
         # le jeton est scellé, un appareil apparié n'a PLUS de clair, et le
         # plafond retombait à zéro sans jamais mordre.
-        actifs = self.sudo().search_count([
-            ("user_id", "=", user_id), ("active", "=", True),
-            ("token_hash", "!=", False)])
+        actifs = self._appareils_actifs(user_id)
         if actifs >= PLAFOND_APPAREILS:
             raise UserError(_(
                 "Too many paired devices (%s). Remove one from the website.",
