@@ -62,6 +62,16 @@ Labels and the picker's messages are written in English in the source; the Frenc
 ships in `i18n/fr_CA.po`. Before this version they read in French for every user,
 including users set to English.
 
+## Picking the record an Odoo URL names (v18.0.1.2.0)
+
+`/odoo/<model>/<id>`, the form Odoo 18 gives a record opened without an action
+(and the form some mail clients copy), now resolves to that model. When a URL
+names its model, the resolver never falls back to guessing by number: before,
+`/odoo/res.partner/42` could land on task 42 and file the message in the wrong
+record. A model that is not allowed is refused, not replaced. Abstract mixins
+(`mail.thread`, `rating.mixin`…) are no longer offered as targets: they carry the
+chatter flag but have no table.
+
 ## Dependencies
 
 `web`, `mail`. `bf_universal_search` is used when present but is **not** a

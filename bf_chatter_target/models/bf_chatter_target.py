@@ -164,7 +164,11 @@ class BfChatterTarget(models.AbstractModel):
         records = self.env["ir.model"].sudo().search(domain)
         # `ir.model` garde des lignes pour des modèles absents du registre
         # (module désinstallé) : les proposer donnerait un Reference cassé.
-        items = [(r.model, r.name) for r in records if r.model and r.model in self.env]
+        # 🔴 Ni les mixins abstraits (`mail.thread`, `rating.mixin`…) : ils
+        # portent `is_mail_thread` sans avoir de table, et une fiche « permise »
+        # sur eux finissait en 500.
+        items = [(r.model, r.name) for r in records
+                 if r.model and r.model in self.env and not self.env[r.model]._abstract]
         items.sort(key=lambda item: (
             PRIORITY_MODELS.index(item[0])
             if item[0] in PRIORITY_MODELS
@@ -248,20 +252,34 @@ class BfChatterTarget(models.AbstractModel):
                 return record
 
         segments = [seg for seg in parsed.path.split("/") if seg]
-        res_id = next(
-            (int(seg) for seg in reversed(segments) if _DIGITS_RE.match(seg)), None
+        indice = next(
+            (i for i in range(len(segments) - 1, -1, -1) if _DIGITS_RE.match(segments[i])),
+            None,
         )
-        if res_id is None:
+        if indice is None:
             return None
+        res_id = int(segments[indice])
+
+        # `/odoo/<modèle>/<id>` : la forme qu'Odoo 18 donne à une fiche sans
+        # action (et celle des liens de l'extension Thunderbird). Le modèle est
+        # le segment qui PRÉCÈDE le numéro, et un segment à point qui est un
+        # modèle du registre le désigne, permis ou non : `_browse_if_allowed`
+        # refuse ce qui ne l'est pas, et rien n'est deviné ailleurs
+        # (`/odoo/res.currency/<n>` rendait la piste de même numéro).
+        precedent = segments[indice - 1] if indice else ""
+        if "." in precedent and precedent in self.env:
+            return self._browse_if_allowed(precedent, res_id)
+        segments = segments[:indice]
 
         # 3. Schéma Odoo 18 /odoo/<action>/<id> : le modèle se déduit de l'action
         #    elle-même (`ir.actions.act_window.path`), donc n'importe quelle URL
         #    de menu fonctionne, pas seulement celles codées ici.
         model = self._model_from_url_segments(segments)
         if model:
-            record = self._browse_if_allowed(model, res_id)
-            if record:
-                return record
+            # 🔴 L'URL nomme le modèle : ne JAMAIS deviner ailleurs. Deviner
+            # rendait la tâche #42 pour `/odoo/res.partner/42`, et un clic
+            # classait le courriel dans la mauvaise fiche.
+            return self._browse_if_allowed(model, res_id)
         return self._guess_by_id(res_id)
 
     @api.model

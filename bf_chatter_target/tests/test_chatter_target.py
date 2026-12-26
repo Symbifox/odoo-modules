@@ -7,6 +7,8 @@ Les gardes de `_get_chatter_target`, qui ont besoin d'un assistant réel, sont
 éprouvées côté `bf_bloc_notes`, où les montages existent déjà.
 """
 
+from unittest.mock import patch
+
 from odoo.exceptions import AccessError
 from odoo.models import check_method_name
 from odoo.tests import TransactionCase, new_test_user, tagged
@@ -120,6 +122,55 @@ class TestChatterTarget(TransactionCase):
             ),
             self.partner,
         )
+
+    def test_resolve_url_naming_the_model_never_guesses(self):
+        """`/odoo/<modèle>/<id>` : ce modèle, et aucune devinette par numéro."""
+        # 🔴 Un leurre, pas une exception : `_resolve` avale toute exception et
+        # rendrait None, si bien qu'une devinette qui lève passerait inaperçue.
+        leurre = self.env["res.partner"].create({"name": "ZZZ Leurre essai"})
+        Classe = type(self.Target)
+        with patch.object(Classe, "_guess_by_id", return_value=leurre):
+            self.assertEqual(
+                self.Target._resolve(
+                    f"https://odoo.example.com/odoo/res.partner/{self.partner.id}"),
+                self.partner,
+            )
+            self.assertIsNone(self.Target._resolve(
+                "https://odoo.example.com/odoo/res.partner/999999999"))
+            # Un modèle sans chatter, ou qui n'est pas le segment devant le
+            # numéro : rien, et surtout pas la fiche de même numéro ailleurs.
+            self.assertIsNone(self.Target._resolve(
+                f"https://odoo.example.com/odoo/res.currency/{self.partner.id}"))
+            pays = self.env.ref("base.ca")
+            self.assertIsNone(self.Target._resolve(
+                f"https://odoo.example.com/odoo/contacts/{self.partner.id}/res.country/{pays.id}"))
+
+    def test_resolve_action_path_never_guesses_and_reads_before_the_id(self):
+        """`/odoo/<chemin d'action>/<id>` : le modèle de l'action, jamais une
+        devinette ; et c'est le segment AVANT le numéro qui compte, pas un
+        chemin d'action qui le suit."""
+        Action = self.env["ir.actions.act_window"].sudo()
+        contacts = Action.search([("res_model", "=", "res.partner"), ("path", "!=", False)], limit=1)
+        autre = Action.search([("res_model", "not in", ["res.partner", False]),
+                               ("path", "!=", False)], limit=1)
+        if not contacts or not autre:
+            self.skipTest("Il faut deux actions à chemin d'URL")
+        leurre = self.env["res.partner"].create({"name": "ZZZ Leurre action essai"})
+        with patch.object(type(self.Target), "_guess_by_id", return_value=leurre):
+            self.assertIsNone(self.Target._resolve(
+                f"https://odoo.example.com/odoo/{contacts.path}/999999999"))
+            self.assertEqual(
+                self.Target._resolve(
+                    f"https://odoo.example.com/odoo/{contacts.path}/{self.partner.id}/{autre.path}"),
+                self.partner,
+            )
+
+    def test_selection_excludes_abstract_mixins(self):
+        models = self.Target._thread_models()
+        self.assertIn("res.partner", models)
+        for mixin in ("mail.thread", "mail.thread.cc", "mail.thread.blacklist"):
+            self.assertNotIn(mixin, models)
+        self.assertIsNone(self.Target._resolve("mail.thread:1"))
 
     def test_resolve_unknown_returns_none(self):
         self.assertIsNone(self.Target._resolve(""))
