@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_bf_process_form_portail" model="ir.ui.view">
+        <field name="name">bf.process.form.portail</field>
+        <field name="model">bf.process</field>
+        <field name="inherit_id" ref="bf_process.view_bf_process_form"/>
+        <field name="arch" type="xml">
+            <header position="inside">
+                <button name="action_ouvrir_portail" type="object"
+                        string="Voir au portail" class="btn-secondary"
+                        help="Ouvre la carte telle que le client la voit, jeton compris."/>
+            </header>
+            <field name="partner_id" position="after">
+                <field name="portail_publie"/>
+            </field>
+        </field>
+    </record>
+
+</odoo>

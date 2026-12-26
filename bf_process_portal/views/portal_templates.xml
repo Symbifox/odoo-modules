@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================================ -->
+    <!-- Entrée d'accueil du portail                                   -->
+    <!-- ⚠️ `placeholder_count` est OBLIGATOIRE : sans lui la carte est -->
+    <!-- rendue en d-none, sans le moindre message. Priorités déjà     -->
+    <!-- prises sur portal.portal_my_home : 1, 30, 35, 40, 45, 46, 50. -->
+    <!-- ============================================================ -->
+    <template id="portal_my_home_cartographie"
+              name="Portail : Cartographies"
+              inherit_id="portal.portal_my_home"
+              customize_show="True" priority="47">
+        <div id="portal_common_category" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="title">Cartographies de processus</t>
+                <t t-set="url" t-value="'/my/cartographies'"/>
+                <t t-set="placeholder_count" t-value="'carto_count'"/>
+            </t>
+        </div>
+    </template>
+
+    <template id="portal_breadcrumb_cartographie"
+              name="Portail : fil d'Ariane Cartographies"
+              inherit_id="portal.portal_breadcrumbs" priority="47">
+        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+            <li t-if="page_name in ('cartographies', 'cartographie')"
+                t-attf-class="breadcrumb-item #{'active' if page_name == 'cartographies' else ''}">
+                <a t-if="page_name != 'cartographies'" href="/my/cartographies">Cartographies</a>
+                <t t-else="">Cartographies</t>
+            </li>
+            <li t-if="page_name == 'cartographie' and carte"
+                class="breadcrumb-item active">
+                <t t-out="carte['nom']"/>
+            </li>
+        </xpath>
+    </template>
+
+    <!-- ============================================================ -->
+    <!-- Styles : aucun script, et rien qui dépende du paquet backend  -->
+    <!-- ============================================================ -->
+    <template id="portail_styles" name="Cartographies : styles portail">
+        <style>
+            .bfc-entete { display:flex; flex-wrap:wrap; align-items:baseline; gap:10px; margin-bottom:12px; color:inherit; }
+            .bfc-titre { font-size:20px; font-weight:600; margin:0; }
+            .bfc-badge { display:inline-block; padding:2px 10px; border-radius:12px; font-size:12px; font-weight:600; }
+            .bfc-badge.brouillon { background:#FDF3E3; color:#8a6d00; }
+            .bfc-badge.valide { background:#E8F5E9; color:#256029; }
+            .bfc-badge.obsolete { background:#F1F3F5; color:#6c757d; }
+            .bfc-outils { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px; }
+            /* ⚠️ Le corps du site public de Blue Fox est SOMBRE et son texte
+               blanc. Un texte qui ne déclare pas sa couleur sur une surface
+               blanche hérite donc du blanc et disparaît. La couleur se pose
+               sur la SURFACE, pas enfant par enfant : ce qu'on ajoutera plus
+               tard dedans héritera du bon ton. */
+            .bfc-toile { overflow:auto; border:1px solid #e9ecef; border-radius:8px; background:#fff; color:#2E3132; padding:6px; }
+            /* Le tracé s'ajuste à la largeur disponible : le viewBox garde
+               la géométrie, seul l'affichage rétrécit. Sans JavaScript, c'est
+               la seule mise à l'échelle possible, et c'est aussi celle qui
+               tient sur un téléphone. Le PDF reste là pour le détail. */
+            .bfc-toile svg { display:block; width:100%; height:auto; }
+            .bfc-zone { fill:transparent; }
+            .bfc-lien:hover .bfc-zone { fill:#29ABE2; fill-opacity:.10; }
+            .bfc-legende { font-size:12px; color:#6c757d; margin-top:10px; }
+            .bfc-pastille { display:inline-block; width:9px; height:9px; border-radius:50%; vertical-align:middle; margin-right:5px; }
+            .bfc-pastille.ambre { background:#E8A33D; }
+            .bfc-pastille.gris { background:#73787A; }
+            .bfc-fiche { border:1px solid #e9ecef; border-radius:8px; padding:14px 18px; margin-bottom:14px; background:#fff; color:#2E3132; }
+            .bfc-fiche h5 { font-size:15px; font-weight:600; margin:0 0 6px 0; }
+            .bfc-critique { border-left:3px solid #E8A33D; }
+            .bfc-meta { font-size:13px; color:#6c757d; }
+            .bfc-source { font-size:12px; color:#6c757d; white-space:pre-line; margin-top:14px; }
+        </style>
+    </template>
+
+    <!-- ============================================================ -->
+    <!-- Liste                                                         -->
+    <!-- ============================================================ -->
+    <template id="portail_mes_cartographies" name="Mes cartographies">
+        <t t-call="portal.portal_layout">
+            <t t-call="bf_process_portal.portail_styles"/>
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <t t-call="portal.portal_searchbar">
+                <t t-set="title">Cartographies de processus</t>
+            </t>
+            <div t-if="not cartes" class="alert alert-info" role="status">
+                Aucune cartographie n'est publiée pour vous pour le moment.
+            </div>
+            <div t-else="" class="row">
+                <div t-foreach="cartes" t-as="c" t-key="c['id']" class="col-lg-6">
+                    <div class="bfc-fiche">
+                        <div class="bfc-entete">
+                            <h5 class="bfc-titre"><t t-out="c['nom']"/></h5>
+                            <span t-attf-class="bfc-badge #{c['etat']}"
+                                  t-out="c['etat_libelle']"/>
+                        </div>
+                        <div class="bfc-meta">
+                            <t t-out="c['pool']"/> · version <t t-out="c['version']"/>
+                            · <t t-out="c['niveaux']"/> niveau(x)
+                        </div>
+                        <a class="btn btn-primary btn-sm mt-3"
+                           t-attf-href="/my/cartographies/#{c['id']}?access_token=#{c['jeton']}">
+                            Ouvrir la carte
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- ============================================================ -->
+    <!-- Un niveau : le tracé, en SVG posé par le serveur              -->
+    <!-- ============================================================ -->
+    <template id="portail_niveau" name="Cartographie : un niveau">
+        <t t-call="portal.portal_layout">
+            <t t-call="bf_process_portal.portail_styles"/>
+            <div class="bfc-entete">
+                <h4 class="bfc-titre"><t t-out="carte['nom']"/></h4>
+                <span t-attf-class="bfc-badge #{carte['etat']}"
+                      t-out="carte['etat_libelle']"/>
+                <span class="bfc-meta">version <t t-out="carte['version']"/></span>
+            </div>
+
+            <div class="bfc-outils">
+                <t t-foreach="carte['niveaux']" t-as="n" t-key="n['id']">
+                    <a t-attf-href="/my/cartographies/#{carte['id']}/niveau/#{n['id']}#{token_q}"
+                       t-attf-class="btn btn-sm #{'btn-primary' if n['id'] == niveau['niveau_id'] else 'btn-light'}"
+                       t-out="n['titre']"/>
+                </t>
+                <span class="flex-grow-1"/>
+                <a t-attf-href="/my/cartographies/#{carte['id']}/fichier/pdf#{token_q}"
+                   class="btn btn-sm btn-light">PDF</a>
+                <a t-attf-href="/my/cartographies/#{carte['id']}/fichier/bpmn#{token_q}"
+                   class="btn btn-sm btn-light" title="BPMN 2.0, pour un éditeur de processus">BPMN</a>
+                <a t-attf-href="/my/cartographies/#{carte['id']}/fichier/drawio#{token_q}"
+                   class="btn btn-sm btn-light" title="Pour diagrams.net">drawio</a>
+            </div>
+
+            <div class="bfc-toile">
+                <svg t-attf-viewBox="0 0 #{niveau['largeur']} #{niveau['hauteur']}"
+                     preserveAspectRatio="xMidYMin meet"
+                     xmlns="http://www.w3.org/2000/svg"
+                     t-att-aria-label="niveau['titre']" role="img">
+                    <t t-foreach="niveau['elements']" t-as="e" t-key="e_index">
+                        <rect t-if="e['t'] == 'rect'" t-att-x="e['x']" t-att-y="e['y']"
+                              t-att-width="e['w']" t-att-height="e['h']"
+                              t-att-rx="e.get('r') or 0" t-att-fill="e['fill']"
+                              t-att-stroke="e['stroke']" t-att-stroke-width="e['sw']"/>
+                        <circle t-if="e['t'] == 'cercle'" t-att-cx="e['cx']"
+                                t-att-cy="e['cy']" t-att-r="e['r']"
+                                t-att-fill="e['fill']" t-att-stroke="e['stroke']"
+                                t-att-stroke-width="e['sw']"/>
+                        <polyline t-if="e['t'] == 'ligne'" t-att-points="points(e['pts'])"
+                                  fill="none" t-att-stroke="e['stroke']"
+                                  t-att-stroke-width="e['sw']"
+                                  t-att-stroke-dasharray="e.get('tirets')"/>
+                        <polygon t-if="e['t'] == 'poly'" t-att-points="points(e['pts'])"
+                                 t-att-fill="e['fill']" t-att-stroke="e['stroke']"
+                                 t-att-stroke-width="e['sw']"/>
+                        <text t-if="e['t'] == 'texte'" t-att-x="e['x']" t-att-y="e['y']"
+                              t-att-text-anchor="e['ancre']"
+                              t-att-font-size="e['taille']"
+                              t-att-font-weight="600 if e['gras'] else 400"
+                              t-att-fill="e['couleur']"
+                              font-family="Lexend, sans-serif" t-out="e['s']"/>
+                        <text t-if="e['t'] == 'vtexte'" t-att-x="e['x']" t-att-y="e['y']"
+                              text-anchor="middle" t-att-font-size="e['taille']"
+                              t-att-font-weight="600 if e['gras'] else 400"
+                              fill="#2E3132" font-family="Lexend, sans-serif"
+                              t-attf-transform="rotate(-90 #{e['x']} #{e['y']})"
+                              t-out="e['s']"/>
+                        <a t-if="e['t'] == 'zone'" t-att-href="e['href']"
+                           class="bfc-lien">
+                            <title t-out="e['titre']"/>
+                            <rect class="bfc-zone" t-att-x="e['x']" t-att-y="e['y']"
+                                  t-att-width="e['w']" t-att-height="e['h']"/>
+                        </a>
+                    </t>
+                </svg>
+            </div>
+
+            <p class="bfc-legende">
+                <span class="bfc-pastille ambre"/>L'étape porte des documents.
+                <span class="ms-3"><span class="bfc-pastille gris"/>L'étape porte le pourquoi de sa décision.</span>
+                Une case au bord épais se déplie : cliquez-la pour ouvrir son niveau.
+            </p>
+            <p t-if="carte['source']" class="bfc-source" t-out="carte['source']"/>
+        </t>
+    </template>
+
+    <!-- ============================================================ -->
+    <!-- Une étape : ses documents et son pourquoi                     -->
+    <!-- ============================================================ -->
+    <template id="portail_etape" name="Cartographie : une étape">
+        <t t-call="portal.portal_layout">
+            <t t-call="bf_process_portal.portail_styles"/>
+            <div class="bfc-entete">
+                <h4 class="bfc-titre"><t t-out="etape['nom']"/></h4>
+                <span class="bfc-meta">
+                    <t t-out="carte['nom']"/> · <t t-out="etape['niveau']"/>
+                    <t t-if="etape['couloir']"> · <t t-out="etape['couloir']"/></t>
+                </span>
+            </div>
+            <div class="bfc-outils">
+                <a t-attf-href="/my/cartographies/#{carte['id']}/niveau/#{etape['niveau_id']}#{token_q}"
+                   class="btn btn-sm btn-light">Revenir au tracé</a>
+            </div>
+
+            <h6 t-if="etape['ressources']" class="mt-3">Documents de l'étape</h6>
+            <div t-foreach="etape['ressources']" t-as="r" t-key="r['id']"
+                 t-attf-class="bfc-fiche #{'bfc-critique' if r['critique'] else ''}">
+                <h5><t t-out="r['nom']"/></h5>
+                <div class="bfc-meta"><t t-out="r['genre']"/></div>
+                <p t-if="r['note']" class="mt-2 mb-2" t-out="r['note']"/>
+                <a class="btn btn-sm btn-primary" t-att-href="r['url']">Ouvrir</a>
+            </div>
+
+            <h6 t-if="etape['pourquoi']" class="mt-4">Pourquoi cette étape existe</h6>
+            <div t-foreach="etape['pourquoi']" t-as="p" t-key="p_index" class="bfc-fiche">
+                <h5><t t-out="p['titre']"/></h5>
+                <div class="bfc-meta">
+                    <t t-if="p['decideur']">Décidé par <t t-out="p['decideur']"/></t>
+                    <t t-if="p['date']"> le <t t-out="p['date']"/></t>
+                </div>
+                <p t-if="p['decision']" class="mt-2 mb-1" t-out="p['decision']"/>
+                <p t-if="p['rationnel']" class="mb-1"><b>Pourquoi :</b> <t t-out="p['rationnel']"/></p>
+                <p t-if="p['alternatives']" class="mb-1"><b>Écarté :</b> <t t-out="p['alternatives']"/></p>
+                <p t-if="p['consequences']" class="mb-0"><b>Conséquences :</b> <t t-out="p['consequences']"/></p>
+            </div>
+
+            <div t-if="not etape['ressources'] and not etape['pourquoi']"
+                 class="alert alert-info" role="status">
+                Cette étape ne porte encore ni document ni décision.
+            </div>
+        </t>
+    </template>
+
+</odoo>
