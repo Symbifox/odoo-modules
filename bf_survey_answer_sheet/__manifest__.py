@@ -41,7 +41,14 @@
     #   les réponses ont changé après la signature, que l'image n'est plus
     #   celle donnée ou qu'une signature obligatoire manque. Lu seulement si
     #   bf_survey_sign est installé, sans dépendance.
-    "version": "18.0.1.3.0",
+    # 18.0.1.4.0: la page des résultats d'un sondage qui classe ses
+    #   feuilles ne s'imprime plus en clair sans le dire. Ramenée par un filtre
+    #   à une seule participation terminée, son bouton donne la feuille de
+    #   réponses de cette participation : le fichier classé, à l'octet, sinon
+    #   rendu et chiffré à la volée. Sur plusieurs participations, il avertit
+    #   que l'impression n'est pas protégée et contient toutes les réponses,
+    #   puis laisse imprimer.
+    "version": "18.0.1.4.0",
     "category": "Marketing/Surveys",
     "summary": "Each completed response filed by itself: a branded PDF of the "
                "answers, password-protected, in the respondent's own folder",
@@ -95,6 +102,7 @@ Nothing is sent to anyone: this module files, it does not notify.
         "report/answer_sheet_templates.xml",
         "views/survey_survey_views.xml",
         "views/survey_user_input_views.xml",
+        "views/survey_templates_statistics.xml",
         "data/ir_cron.xml",
     ],
     "installable": True,

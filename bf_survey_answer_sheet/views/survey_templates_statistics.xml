@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- On a survey that files password-protected answer sheets,
+         the browser's Print is not protected and prints every participation
+         on the page. Narrowed to one completed participation, the button
+         gives its sheet instead; otherwise it warns, then lets print. -->
+    <template id="survey_page_statistics_header" inherit_id="survey.survey_page_statistics_header"
+              name="Survey: result statistics header (answer sheet)">
+        <xpath expr="//button[hasclass('o_survey_results_print')]" position="attributes">
+            <attribute name="t-if">not bf_sheet_protected</attribute>
+        </xpath>
+        <xpath expr="//button[hasclass('o_survey_results_print')]" position="after">
+            <a t-if="bf_sheet_protected and bf_sheet_input"
+               class="btn btn-primary d-print-none mt-1 ms-auto text-nowrap o_bf_sheet_download"
+               t-att-href="'/survey/answer_sheet/%s' % bf_sheet_input.id"
+               title="The answer sheet of this participation, password-protected"
+               aria-label="Answer sheet (PDF)">
+                <i class="fa fa-file-pdf-o me-1"/>Answer sheet (PDF)
+            </a>
+            <button t-elif="bf_sheet_protected" type="button"
+                    class="btn btn-primary d-print-none mt-1 ms-auto o_bf_sheet_print_warn"
+                    data-bs-toggle="collapse" data-bs-target="#o_bf_sheet_print_warning"
+                    aria-expanded="false" aria-controls="o_bf_sheet_print_warning"
+                    aria-label="Print" title="Print">
+                <i class="fa fa-print"/>
+            </button>
+        </xpath>
+        <xpath expr="//div[hasclass('o_survey_statistics_header')]" position="inside">
+            <div t-if="bf_sheet_protected and not bf_sheet_input" id="o_bf_sheet_print_warning"
+                 class="collapse d-print-none mt-2">
+                <div class="alert alert-warning mb-0" role="alert">
+                    <p class="mb-2">
+                        <strong>This printout is not password-protected.</strong>
+                        It holds the answers of every participation shown on this page.
+                    </p>
+                    <p class="mb-2">
+                        For the protected answer sheet of one participation, narrow this
+                        page down to it with a filter: this button then gives its sheet.
+                    </p>
+                    <button type="button" class="btn btn-secondary o_survey_results_print">
+                        <i class="fa fa-print me-1"/>Print anyway
+                    </button>
+                </div>
+            </div>
+        </xpath>
+    </template>
+
+</odoo>

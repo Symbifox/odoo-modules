@@ -94,6 +94,18 @@ request:
   nothing: a typed email that matches a contact is not tied to that contact,
   since anybody can type anybody's email. The *Contact* column becomes an
   optional one, hidden by default.
+- **The results page prints the sheet, not the page (18.0.1.4.0).** Its
+  *Print* button hands the page to the browser, which cannot encrypt what it
+  prints: on a survey that files sheets, it printed in clear the answers of
+  every participation on the page. Narrowed by a filter to one completed
+  participation, the page now offers its *Answer sheet (PDF)* instead: the
+  filed copy, byte for byte, so the file is the same in Odoo, in the client's
+  folder and in the downloads; when nothing is filed yet, the sheet is rendered
+  and encrypted on the spot, and filed nowhere. On a page that shows several
+  participations, *Print* first says that the printout is not protected and
+  holds every answer on the page, then prints if asked again. The sheet is
+  served to whoever can read the participation, nobody else. A survey that
+  files nothing prints as Odoo does.
 
 Nothing is sent to anybody: this module files. The password is handed over out
 of band, by whatever channel you trust — a one-time secret, for instance.
@@ -128,9 +140,11 @@ domain.
   stops the near-misses, not a name typed on purpose. Where that matters, send
   the survey by invitation — a response that carries a contact is routed by the
   contact's own company, which somebody at the house typed.
-- **The Print button renders the sheet in the clear**, for internal users who
-  can already read the answers in Odoo. The encryption protects the *filed*
-  copy, the one that travels to a shared folder.
+- **The Print button of a response renders the sheet in the clear**, for
+  internal users who can already read the answers in Odoo, and *Print anyway*
+  on the results page prints its page in the clear, after its warning. The
+  encryption protects the *filed* copy, the one that travels to a shared
+  folder.
 - **The password sits in the database in clear**, fenced to the settings group.
   Anyone who can read the database can read it; it is a key shared with a
   cohort of readers, not a credential.

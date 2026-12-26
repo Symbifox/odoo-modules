@@ -375,3 +375,46 @@ msgstr "L'image de la signature est introuvable : elle n'est pas imprimée."
 #: code:addons/bf_survey_answer_sheet/models/survey_user_input.py:0
 msgid "The recorded signature no longer matches the one that was given: it is not printed."
 msgstr "La signature enregistrée ne correspond plus à celle qui a été donnée : elle n'est pas imprimée."
+
+#. module: bf_survey_answer_sheet
+#: model_terms:ir.ui.view,arch_db:bf_survey_answer_sheet.survey_page_statistics_header
+msgid "<i class=\"fa fa-file-pdf-o me-1\"/>Answer sheet (PDF)"
+msgstr "<i class=\"fa fa-file-pdf-o me-1\"/>Feuille de réponses (PDF)"
+
+#. module: bf_survey_answer_sheet
+#: model_terms:ir.ui.view,arch_db:bf_survey_answer_sheet.survey_page_statistics_header
+msgid "<i class=\"fa fa-print me-1\"/>Print anyway"
+msgstr "<i class=\"fa fa-print me-1\"/>Imprimer quand même"
+
+#. module: bf_survey_answer_sheet
+#: model_terms:ir.ui.view,arch_db:bf_survey_answer_sheet.survey_page_statistics_header
+msgid ""
+"<strong>This printout is not password-protected.</strong>\n"
+"                        It holds the answers of every participation shown on this page."
+msgstr ""
+"<strong>Cette impression n'est pas protégée par mot de passe.</strong>\n"
+"                        Elle contient les réponses de toutes les participations affichées sur cette page."
+
+#. module: bf_survey_answer_sheet
+#: model_terms:ir.ui.view,arch_db:bf_survey_answer_sheet.survey_page_statistics_header
+msgid "Answer sheet (PDF)"
+msgstr "Feuille de réponses (PDF)"
+
+#. module: bf_survey_answer_sheet
+#: model_terms:ir.ui.view,arch_db:bf_survey_answer_sheet.survey_page_statistics_header
+msgid ""
+"For the protected answer sheet of one participation, narrow this\n"
+"                        page down to it with a filter: this button then gives its sheet."
+msgstr ""
+"Pour la feuille de réponses protégée d'une participation, filtrez cette\n"
+"                        page sur celle-ci : ce bouton donne alors sa feuille."
+
+#. module: bf_survey_answer_sheet
+#: model_terms:ir.ui.view,arch_db:bf_survey_answer_sheet.survey_page_statistics_header
+msgid "Print"
+msgstr "Imprimer"
+
+#. module: bf_survey_answer_sheet
+#: model_terms:ir.ui.view,arch_db:bf_survey_answer_sheet.survey_page_statistics_header
+msgid "The answer sheet of this participation, password-protected"
+msgstr "La feuille de réponses de cette participation, protégée par mot de passe"
