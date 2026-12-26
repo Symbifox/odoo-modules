@@ -194,7 +194,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_cx_appointment` | Expérience client : feedback post-rendez-vous | 18.0.1.3.2 | BUSL-1.1 | Three-smiley feedback request when an appointment is completed (opt-in) |
 | `bf_cx_crm` | Expérience client - sondage post-perte CRM | 18.0.1.2.0 | BUSL-1.1 | Automatic win/loss survey when a CRM opportunity is marked lost |
 | `bf_cx_dashboard` | Expérience client - tuile tableau de bord | 18.0.1.2.1 | BUSL-1.1 | NPS tile with pending detractors and open complaints on the Symbifox dashboard |
-| `bf_cx_digest` | Expérience client - digest quotidien | 18.0.1.2.0 | BUSL-1.1 | Customer-experience section (follow-ups, complaints, NPS) in the daily digest |
+| `bf_cx_digest` | Expérience client - digest quotidien | 18.0.1.3.0 | BUSL-1.1 | Customer-experience section (follow-ups, complaints, NPS) in the daily digest |
 | `bf_cx_fundraising` | Expérience client : sondage donateur | 18.0.1.1.0 | AGPL-3 | Donor experience survey after a donation is confirmed (fundraising suite) |
 | `bf_cx_gamification` | Expérience client : XP Fox Quest | 18.0.1.1.0 | BUSL-1.1 | Fox Quest XP for closed-loop follow-ups and resolved complaints |
 | `bf_cx_helpdesk` | Expérience client - pont Helpdesk | 18.0.1.2.0 | AGPL-3 | Helpdesk tickets from complaints and detractor feedback, with a dedicated Complaints team |

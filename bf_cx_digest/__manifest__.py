@@ -5,7 +5,10 @@
     #   fr_CA.po porte le français. Odoo ne traduit jamais vers en_US,
     #   la langue source : un usager réglé en anglais lisait le module
     #   en français.
-    "version": "18.0.1.2.0",
+    # 18.0.1.3.0: un retour dont le suivi est en cours (« Suivi en cours »)
+    #   ne sort plus en rouge « À rappeler » : libellé et encre bleue à
+    #   lui, listé après ceux que personne n'a encore pris.
+    "version": "18.0.1.3.0",
     "category": "Marketing/Customer Experience",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",

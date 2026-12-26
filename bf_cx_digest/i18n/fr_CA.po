@@ -76,6 +76,12 @@ msgstr "Note / N°"
 #. module: bf_cx_digest
 #. odoo-python
 #: code:addons/bf_cx_digest/models/daily_digest_config.py:0
+msgid "Follow-up in progress"
+msgstr "Suivi en cours"
+
+#. module: bf_cx_digest
+#. odoo-python
+#: code:addons/bf_cx_digest/models/daily_digest_config.py:0
 msgid "Testimonial candidate"
 msgstr "Candidat témoignage"
 

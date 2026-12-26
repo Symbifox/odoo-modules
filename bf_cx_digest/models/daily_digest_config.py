@@ -76,11 +76,18 @@ class DailyDigestConfig(models.Model):
         kind_labels = dict(
             Feedback._fields["kind"]._description_selection(self.env)
         )
-        for feedback in followups:
+        # A follow-up already under way ("in_progress") is handled: it stays
+        # listed, after the ones nobody has picked up yet, but in ink blue
+        # under its own label. Red is for what still waits for a call.
+        for feedback in sorted(followups, key=lambda f: f.state == "in_progress"):
+            if feedback.state == "in_progress":
+                color, label = "#0B6A94", _("Follow-up in progress")
+            else:
+                color, label = "#dc3545", _("To call back")
             rows += (
                 f"<tr>"
-                f"<td style=\"{cell}color:#dc3545;font-weight:600;\">"
-                f"{_esc(_('To call back'))}</td>"
+                f"<td style=\"{cell}color:{color};font-weight:600;\">"
+                f"{_esc(label)}</td>"
                 f"<td style=\"{cell}color:#111827;\">"
                 f"{_esc(feedback.partner_id.display_name or _('Anonymous'))}</td>"
                 f"<td style=\"{cell}color:#374151;\">"
