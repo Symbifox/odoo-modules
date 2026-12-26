@@ -13,7 +13,7 @@ modules — the UI fixes, the shared helpers, the Nextcloud integrations, the
 productivity pack. They are free because they are more useful to us being
 widely used than being held.
 
-**362 modules are BUSL-1.1.** The source is published and auditable, and **you
+**363 modules are BUSL-1.1.** The source is published and auditable, and **you
 may run them in production for your own internal business operations** — as a
 company, as a freelancer, as one person on a laptop. What needs an agreement is
 using them to provide a product or service to someone else: hosting them for a
@@ -401,6 +401,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_preferred_name_signature` | Symbifox Noms d'usage et pronoms — pont Signatures | 18.0.1.0.0 | BUSL-1.1 | The email signature shows the pronouns from the person's contact |
 | `bf_process` | Cartographie de processus | 18.0.5.2.1 | BUSL-1.1 | Living process maps stored as records, not files: BPMN 2.0 and diagrams.net export, an in-app SVG viewer and editor, per-activity validation sign-off, versioning with freeze and diff, BPMN re-import, an assembled deliverable (cover, contents, appendices), and a target process whose gap to the current state is seeded, owned and tracked |
 | `bf_process_genfox` | Cartographie de processus — Gen | 18.0.1.0.3 | BUSL-1.1 | A "Refine with Gen" button on a process map: the assistant rewrites the deliverable's prose, and a fingerprint check proves the diagram was not touched |
+| `bf_process_portal` | Cartographie de processus — portail client | 18.0.1.0.2 | BUSL-1.1 | The client reads their process map in the portal: a server-rendered diagram, what each step opens, and why it exists; nothing leaves until the map is published |
 | `bf_project_beneficiary` | BF Project Beneficiary | 18.0.1.0.1 | LGPL-3 | Who pays and who receives, told apart on the project: the ordering customer keeps the billing, the beneficiary is named beside it, and projects group by ordering customer |
 | `bf_project_merge` | Symbifox — Regroupement de tâches | 18.0.1.1.2 | LGPL-3 | Merge tasks by reassigning their content (messages, activities, hours, dependencies) to the kept task, then archive the rest. |
 | `bf_project_number` | BF Project Number | 18.0.1.1.0 | LGPL-3 | A project number assigned on its own, taking the smallest free number, editable by hand |
@@ -638,7 +639,7 @@ Three regimes — see [Licensing](#licensing) above for the details, and the
 `License` column of the table for the module you care about. The `LICENSE`
 file inside each module governs and carries its exact parameters.
 
-- **362 modules: BUSL-1.1.** Production use for your own internal business
+- **363 modules: BUSL-1.1.** Production use for your own internal business
   operations is permitted; providing them as a product or service to third
   parties requires an agreement. Each version converts to
   **LGPL-3.0-or-later two years after its release** (four years until
