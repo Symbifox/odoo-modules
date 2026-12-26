@@ -11,6 +11,7 @@ from odoo.exceptions import ValidationError
 from odoo.tests import Form, HttpCase, TransactionCase, tagged
 
 from ..wizard.bf_preferred_name_rename import carries_full_name, propose_slug
+from .langue_de_visite import ouvrir_sans_suivre
 
 LEGAL = "bf_preferred_name.group_legal_name"
 
@@ -325,11 +326,11 @@ class TestPagePublique(HttpCase):
         })
 
     def _page(self):
-        # Voir test_public_page de bf_linkpage : vider, fixer la langue, ne pas
-        # suivre les redirections.
+        # Voir test_public_page de bf_linkpage : vider, fixer la langue, ne
+        # suivre que la redirection de langue.
         self.env.flush_all()
-        return self.url_open("/l/sam-exemple-essai", allow_redirects=False,
-                             headers={"Accept-Language": "fr-CA,fr;q=0.9"})
+        return ouvrir_sans_suivre(self, "/l/sam-exemple-essai",
+                                  headers={"Accept-Language": "fr-CA,fr;q=0.9"})
 
     def test_les_pronoms_sous_le_nom(self):
         response = self._page()

@@ -13,6 +13,7 @@ import urllib.parse
 from odoo.tests import HttpCase, new_test_user, tagged
 
 from .faux_ntag424 import FausseNtag424
+from .langue_de_visite import ouvrir_sans_suivre
 
 API = "/bf_nfc/mobile/v1"
 UID = "04DE5F1EACC040"
@@ -107,9 +108,8 @@ class TestGravure(HttpCase):
 
         # 🔴 Le vrai juge : on approche le téléphone, et la porte signée tranche.
         adresse = carte.adresse_au_tapotement()
-        reponse = self.url_open(urllib.parse.urlparse(adresse).path + "?"
-                                + urllib.parse.urlparse(adresse).query,
-                                allow_redirects=False)
+        reponse = ouvrir_sans_suivre(self, urllib.parse.urlparse(adresse).path + "?"
+                                     + urllib.parse.urlparse(adresse).query)
         self.assertEqual(reponse.status_code, 200)
         self.assertNotIn("Refusé", reponse.text, "Une puce que nous venons de graver "
                                                  "doit être reconnue par notre porte.")
@@ -124,7 +124,7 @@ class TestGravure(HttpCase):
 
         premiere = carte.adresse_au_tapotement()
         chemin = urllib.parse.urlparse(premiere)
-        self.url_open(chemin.path + "?" + chemin.query, allow_redirects=False)
+        ouvrir_sans_suivre(self, chemin.path + "?" + chemin.query)
         rejeu = self.url_open(chemin.path + "?" + chemin.query)
 
         self.assertIn("déjà servi", rejeu.text)

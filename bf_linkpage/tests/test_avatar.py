@@ -18,6 +18,8 @@ from PIL import Image
 
 from odoo.tests import HttpCase, tagged
 
+from .langue_de_visite import ouvrir_sans_suivre
+
 
 def _png(couleur):
     buf = io.BytesIO()
@@ -85,7 +87,7 @@ class TestAvatar(HttpCase):
         simplement plus dans le bon ordre.
         """
         self.env.flush_all()
-        html = self.url_open("/l/avatar-test", allow_redirects=False, headers={"Accept-Language": "fr-CA,fr;q=0.9"}).text
+        html = ouvrir_sans_suivre(self, "/l/avatar-test", headers={"Accept-Language": "fr-CA,fr;q=0.9"}).text
         self.assertIn("/l/avatar-test/avatar", html,
                       "la page doit servir la photo par la route du module")
         self.assertNotIn("/web/image/bf.linkpage", html,

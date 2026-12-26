@@ -12,6 +12,8 @@ from unittest.mock import patch
 
 from odoo.tests import HttpCase, tagged
 
+from .langue_de_visite import ouvrir_sans_suivre
+
 API = "/bf_nfc/mobile/v1"
 CLE_USINE = "00" * 16
 PICC = "EF963FF7828658A599F3041510671E88"
@@ -64,7 +66,7 @@ class TestPortes(HttpCase):
         self.assertEqual(reponse.status_code, 404)
 
     def test_sans_session_on_passe_par_la_connexion(self):
-        reponse = self.url_open("/nfc/%s" % self.tag_lecture.code, allow_redirects=False)
+        reponse = ouvrir_sans_suivre(self, "/nfc/%s" % self.tag_lecture.code)
         self.assertIn(reponse.status_code, (302, 303))
         self.assertIn("/web/login", reponse.headers.get("Location", ""))
 
@@ -383,8 +385,7 @@ class TestPortes(HttpCase):
         connexion. La page de résultat porte le lien, et c'est tout.
         """
         tag = self._preparer_signee()
-        reponse = self.url_open(
-            "/nfc/s?picc_data=%s&cmac=%s" % (PICC, CMAC), allow_redirects=False)
+        reponse = ouvrir_sans_suivre(self, "/nfc/s?picc_data=%s&cmac=%s" % (PICC, CMAC))
         self.assertEqual(reponse.status_code, 200)
         tag.invalidate_recordset(["sdm_counter"])
         self.assertEqual(tag.sdm_counter, 61,
@@ -393,7 +394,7 @@ class TestPortes(HttpCase):
     def test_rejouer_la_meme_adresse_est_refuse(self):
         """🔴 C'est tout l'intérêt de la puce signée : l'URL ne sert qu'une fois."""
         self._preparer_signee()
-        self.url_open("/nfc/s?picc_data=%s&cmac=%s" % (PICC, CMAC), allow_redirects=False)
+        ouvrir_sans_suivre(self, "/nfc/s?picc_data=%s&cmac=%s" % (PICC, CMAC))
         rejeu = self.url_open("/nfc/s?picc_data=%s&cmac=%s" % (PICC, CMAC))
         self.assertEqual(rejeu.status_code, 200)
         self.assertIn("déjà servi", rejeu.text)
@@ -415,8 +416,7 @@ class TestPortes(HttpCase):
         icp = self.env["ir.config_parameter"].sudo()
         icp.search([("key", "in", ("bf_nfc.sdm_meta_key", "bf_nfc.sdm_file_key"))]).unlink()
         self.env["bf.nfc.sdm.key"]._poser(self.env.company, CLE_USINE, CLE_USINE)
-        reponse = self.url_open(
-            "/nfc/s?picc_data=%s&cmac=%s" % (PICC, CMAC), allow_redirects=False)
+        reponse = ouvrir_sans_suivre(self, "/nfc/s?picc_data=%s&cmac=%s" % (PICC, CMAC))
         self.assertEqual(reponse.status_code, 200)
         tag.invalidate_recordset(["sdm_counter"])
         self.assertEqual(tag.sdm_counter, 61)

@@ -18,6 +18,8 @@ from datetime import timedelta
 from odoo import fields
 from odoo.tests import HttpCase, tagged
 
+from .langue_de_visite import ouvrir_sans_suivre
+
 
 @tagged("bf_linkpage", "post_install", "-at_install")
 class TestPublicPage(HttpCase):
@@ -62,15 +64,12 @@ class TestPublicPage(HttpCase):
         que ce module refuse.
         """
         self.env.flush_all()
-        # `Accept-Language` est POSÉ, pas laissé au hasard. Le site sert deux
-        # langues ; sans en-tête, le client d'essai laisse Odoo négocier et la
-        # négociation renvoie un 303 vers `/en/…`. Le test lirait alors une
-        # redirection de langue parfaitement légitime comme la redirection
-        # SILENCIEUSE que ce module refuse, et il échouerait pour une raison
-        # qui n'a rien à voir avec ce qu'il vérifie.
-        return self.url_open(
+        # La langue est POSÉE, pas laissée au hasard, et la redirection vers
+        # `/fr/…` ou `/en/…` est suivie : elle est légitime, et n'est pas la
+        # redirection SILENCIEUSE que ce module refuse. Voir langue_de_visite.
+        return ouvrir_sans_suivre(
+            self,
             url,
-            allow_redirects=False,
             headers={"Accept-Language": "fr-CA,fr;q=0.9"},
         )
 
