@@ -426,6 +426,28 @@ msgstr ""
 #. module: bf_otp
 #. odoo-javascript
 #: code:addons/bf_otp/static/src/js/otp_app.js:0
+msgid ""
+"The vault will try to empty the clipboard in one minute; anything copied "
+"since will be erased too. A clipboard history (Windows, KDE) may keep the "
+"code, and leaving Odoo cancels the emptying: in those cases, clear it "
+"yourself."
+msgstr ""
+
+#. module: bf_otp
+#. odoo-javascript
+#: code:addons/bf_otp/static/src/js/otp_app.js:0
+msgid "Clipboard emptied."
+msgstr ""
+
+#. module: bf_otp
+#. odoo-javascript
+#: code:addons/bf_otp/static/src/js/otp_app.js:0
+msgid "The clipboard could not be emptied: clear it yourself."
+msgstr ""
+
+#. module: bf_otp
+#. odoo-javascript
+#: code:addons/bf_otp/static/src/js/otp_app.js:0
 msgid "Compact view"
 msgstr ""
 

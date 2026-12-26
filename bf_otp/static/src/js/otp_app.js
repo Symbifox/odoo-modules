@@ -35,6 +35,66 @@ import {
  *  pour qui passe : la clé vit en mémoire, elle doit en sortir. */
 const VERROU_AUTO_MS = 5 * 60 * 1000;
 const ITERATIONS = 600000;
+// Audit de sécurité, point C : le code de relève vaut la phrase. Copié, il restait
+// dans le presse-papiers jusqu'à la copie suivante.
+const VIDAGE_CODE_RELEVE_MS = 60 * 1000;
+
+/**
+ * Vide le presse-papiers s'il porte encore `valeur`. Au mieux, et dit comme tel.
+ *
+ * - On ne LIT le presse-papiers que si la permission est déjà accordée : sinon
+ *   Chrome la demanderait, à propos de rien que la personne ait fait. Sans elle,
+ *   on vide sans comparer, ce qui efface aussi une copie faite depuis : c'est le
+ *   prix d'un code qui vaut la phrase, et la notification l'annonce.
+ * - ⚠️ L'historique du presse-papiers (Windows, KDE) garde sa propre copie : rien
+ *   ne l'atteint depuis une page web. La notification le dit aussi.
+ */
+async function viderPressePapiers(valeur) {
+    const presse = browser.navigator.clipboard;
+    try {
+        const perm = await browser.navigator.permissions.query({ name: "clipboard-read" });
+        if (perm.state === "granted" && (await presse.readText()) !== valeur) {
+            return true;
+        }
+    } catch {
+        // Firefox ne connaît pas cette permission : on vide sans comparer.
+    }
+    try {
+        await presse.writeText("");
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+/**
+ * Firefox et Safari refusent d'écrire dans le
+ * presse-papiers sans un geste RÉCENT de la personne, et ni un minuteur ni le
+ * retour du focus n'en sont un. On attend donc le prochain clic ou la prochaine
+ * touche dans la page, et l'écriture part DANS ce geste, sans `await` avant elle
+ * (Safari perd l'activation à travers une attente). Dix minutes au plus : passé
+ * ce délai, `auBout` est appelé et la personne est prévenue.
+ */
+function viderAuProchainGeste(auBout, reussi) {
+    const limite = Date.now() + 10 * 60 * 1000;
+    const finir = () => {
+        document.removeEventListener("pointerdown", essai, true);
+        document.removeEventListener("keydown", essai, true);
+    };
+    const essai = () => {
+        if (Date.now() > limite) {
+            finir();
+            auBout();
+            return;
+        }
+        browser.navigator.clipboard.writeText("").then(() => {
+            finir();
+            reussi();
+        }, () => {});
+    };
+    document.addEventListener("pointerdown", essai, true);
+    document.addEventListener("keydown", essai, true);
+}
 
 export class BfOtpApp extends Component {
     static template = "bf_otp.App";
@@ -1333,11 +1393,38 @@ export class BfOtpApp extends Component {
     }
 
     async onCopyRecoveryCode() {
-        await browser.navigator.clipboard.writeText(this.state.recovCode);
+        const code = this.state.recovCode;
+        await browser.navigator.clipboard.writeText(code);
         this.notification.add(
             _t("Code copied. Paste it now where it belongs: it will not be shown again."),
             { type: "warning", sticky: true }
         );
+        const fermerAvis = this.notification.add(
+            _t("The vault will try to empty the clipboard in one minute; anything copied since will be erased too. A clipboard history (Windows, KDE) may keep the code, and leaving Odoo cancels the emptying: in those cases, clear it yourself."),
+            { type: "info", sticky: true }
+        );
+        const reussi = () => {
+            fermerAvis();
+            this.notification.add(_t("Clipboard emptied."), { type: "success" });
+        };
+        const echec = () => {
+            fermerAvis();
+            this.notification.add(
+                _t("The clipboard could not be emptied: clear it yourself."),
+                { type: "danger", sticky: true }
+            );
+        };
+        // ⚠️ Le minuteur n'est PAS annulé au démontage du coffre : quitter
+        // l'écran pour aller coller le code ailleurs dans Odoo est le geste
+        // attendu, et l'annuler laisserait le code dans le presse-papiers.
+        browser.clearTimeout(this._vidagePressePapiers);
+        this._vidagePressePapiers = browser.setTimeout(async () => {
+            if (await viderPressePapiers(code)) {
+                reussi();
+            } else {
+                viderAuProchainGeste(echec, reussi);
+            }
+        }, VIDAGE_CODE_RELEVE_MS);
     }
 
     onImprimerCode() {

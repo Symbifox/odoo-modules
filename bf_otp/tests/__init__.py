@@ -8,3 +8,4 @@ from . import test_langue
 from . import test_wizard_owner
 from . import test_audit_securite
 from . import test_accord
+from . import test_durcissement

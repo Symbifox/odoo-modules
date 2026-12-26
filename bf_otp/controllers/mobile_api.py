@@ -364,15 +364,17 @@ class BfOtpMobileApi(http.Controller):
         le domaine dit déjà à qui appartient ce serveur. En échange,
         l'application n'a pas d'écran gris avant de savoir chez qui elle est.
         """
-        module = request.env["ir.module.module"].sudo().search(
-            [("name", "=", "bf_otp")], limit=1)
         return _json({
             "ok": True,
             "module": "bf_otp",
             # Le délai de péremption locale : voir `_peremption_locale`.
             "wipe_after_days": _peremption_locale(request.env),
+            # ⚠️ Plus de « version » depuis la 18.0.12.4.1 (audit de sécurité,
+            # point D) : cette sonde est PUBLIQUE, et la version exacte du module
+            # désignait à qui cherche une version vulnérable les instances à
+            # viser. Ni l'application ni l'extension ne la lisaient ; le contrat
+            # se lit dans `api`.
             "api": API_VERSION,
-            "version": module.installed_version or "",
             "branding": _marque(),
             # ⚠️ L'application ne doit PAS déduire le RP ID de l'adresse
             # saisie : « bluefoxconsultant.com » et « www.bluefoxconsultant.com »

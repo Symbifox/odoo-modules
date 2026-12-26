@@ -465,6 +465,32 @@ msgstr ""
 #. module: bf_otp
 #. odoo-javascript
 #: code:addons/bf_otp/static/src/js/otp_app.js:0
+msgid ""
+"The vault will try to empty the clipboard in one minute; anything copied "
+"since will be erased too. A clipboard history (Windows, KDE) may keep the "
+"code, and leaving Odoo cancels the emptying: in those cases, clear it "
+"yourself."
+msgstr ""
+"Le coffre tentera de vider le presse-papiers dans une minute ; ce que vous "
+"aurez copié depuis sera aussi effacé. Un historique du presse-papiers "
+"(Windows, KDE) peut garder le code, et quitter Odoo annule le vidage : dans "
+"ces cas, effacez-le vous-même."
+
+#. module: bf_otp
+#. odoo-javascript
+#: code:addons/bf_otp/static/src/js/otp_app.js:0
+msgid "Clipboard emptied."
+msgstr "Presse-papiers vidé."
+
+#. module: bf_otp
+#. odoo-javascript
+#: code:addons/bf_otp/static/src/js/otp_app.js:0
+msgid "The clipboard could not be emptied: clear it yourself."
+msgstr "Le presse-papiers n'a pas pu être vidé : effacez-le vous-même."
+
+#. module: bf_otp
+#. odoo-javascript
+#: code:addons/bf_otp/static/src/js/otp_app.js:0
 msgid "Compact view"
 msgstr "Vue compacte"
 

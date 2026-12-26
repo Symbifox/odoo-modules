@@ -183,6 +183,22 @@ Les libellés et les messages sont écrits en anglais dans la source ; le franç
 
 ## Historique
 
+### 18.0.12.4.1 — trois durcissements laissés ouverts par l'audit
+
+- **Règles globales.** Les cinq règles « propriétaire seulement » (coffre, token,
+  clé d'accès, code de relève, appareil) étaient liées au seul groupe du coffre :
+  une ACL de lecture donnée à un AUTRE groupe les contournait. Elles sont
+  maintenant globales. La migration ne retire que le groupe livré, et laisse
+  (en le signalant au journal) une règle retouchée à la main.
+- **Presse-papiers.** Le code de relève copié est effacé au bout d'une minute.
+  Firefox et Safari refusent d'écrire sans un geste récent : l'effacement part
+  alors au prochain clic ou à la prochaine touche dans la page (dix minutes au
+  plus), et la personne est prévenue du succès ou de l'échec. La notification dit
+  ce que le coffre ne peut pas promettre : l'historique du presse-papiers, une
+  copie faite depuis, ou le fait de quitter Odoo avant l'effacement.
+- **Sonde publique.** `/bf_otp/mobile/v1/ping` n'annonce plus la version du
+  module. Aucun client ne lisait ce champ.
+
 ### 18.0.12.4.0 — audit de sécurité
 
 Chaque défaut ci-dessous a d'abord été reproduit sur la 18.0.12.3.2,
