@@ -171,8 +171,12 @@ class BfWorkCategoryMixin(models.AbstractModel):
             return records
         # Under the owner's own companies: the caller's active companies (all of
         # them, with several ticked) are not the owner's, and Odoo would refuse
-        # the whole operation instead of answering.
-        as_owner = records.with_user(owner).with_context(allowed_company_ids=owner.company_ids.ids)
+        # the whole operation instead of answering. Active companies only, the
+        # very list Odoo checks against: read under active_test=False (the IMAP
+        # reconcile), company_ids also returns an archived company, and Odoo
+        # refuses that one too.
+        companies = list(owner._get_company_ids())
+        as_owner = records.with_user(owner).with_context(allowed_company_ids=companies)
         return records.browse(as_owner._filtered_access("read").ids)
 
     def _bf_work_category_linked_record(self, model_field, id_field):

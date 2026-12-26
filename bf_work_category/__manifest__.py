@@ -1,6 +1,6 @@
 {
     "name": "BF Work Category",
-    "version": "18.0.1.0.3",
+    "version": "18.0.1.0.4",
     "category": "Services/Project",
     "summary": "Work categories on project labels, resolved and stored on projects, tasks and every bridged record, "
                "so work can be filtered, grouped and exported by category",

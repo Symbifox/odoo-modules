@@ -85,6 +85,10 @@ or right away if the scheduled action is switched off.
   only where a label already is a category, in batches, so it stays quick on
   large tables.
 
+## Archived companies (18.0.1.0.4)
+
+When the owner of a record is attached to an archived company, the category is computed against the owner's active companies only, the list Odoo itself checks. A read made with `active_test=False` (an IMAP reconcile, for instance) used to pass the archived company too, and Odoo refused the whole operation with "Access to unauthorized or invalid companies".
+
 ## Translations
 
 Source labels are in English; `i18n/fr_CA.po` ships French (Canada).
