@@ -1,4 +1,5 @@
 import logging
+import re
 from datetime import timedelta
 
 from odoo import api, fields, models
@@ -449,6 +450,12 @@ class ProjectDocument(models.Model):
         today = fields.Date.today()
         for doc in self:
             next_review = today + timedelta(days=doc.review_interval_months * 30)
+            # La révision est faite : son rappel ouvert l'est aussi, et AVANT d'écrire
+            # la nouvelle date. Fermé après, il aurait d'abord été recalé sur la date
+            # de l'an prochain, et le fil aurait gardé « à réviser avant <l'an
+            # prochain>, fait aujourd'hui ».
+            doc._rappels_ouverts('Rappel de révision').action_feedback(
+                feedback="Document marqué révisé.")
             doc.write({
                 'last_review_date': today,
                 'review_date': next_review,
@@ -574,6 +581,71 @@ class ProjectDocument(models.Model):
         admin = self.env.ref("base.user_admin", raise_if_not_found=False)
         return admin if admin and admin.active else self.env.user
 
+    # Échéance → (titre du rappel, rang dans _REMINDER_INTERVALS : 1 révision, 2 expiration)
+    _ECHEANCES_RAPPEL = {
+        'review_date': ('Rappel de révision', 1),
+        'expiration_date': ("Alerte d'expiration", 2),
+    }
+
+    def _rappels_ouverts(self, titre):
+        """Les rappels encore ouverts de ce document pour cette échéance, du plus récent au plus ancien.
+
+        Reconnus à leur titre en gras, tel que ``_cron_check_document_reviews`` l'écrit
+        (« Rappel de révision », « Alerte d'expiration ») : une activité To-Do écrite
+        à la main ne porte pas ce titre. Lus en ``sudo`` : ``activity_ids`` est réservé
+        aux internes, et le cron tourne sous ``__system__``. Plusieurs ne devraient
+        plus exister, mais les versions d'avant en ont laissé.
+        """
+        self.ensure_one()
+        todo = self.env.ref('mail.mail_activity_data_todo', raise_if_not_found=False)
+        marque = f"<strong>{titre} ("
+        return self.sudo().activity_ids.filtered(
+            lambda a: a.activity_type_id == todo and marque in (a.note or '')
+        ).sorted('id', reverse=True)
+
+    def write(self, vals):
+        res = super().write(vals)
+        for champ, (titre, rang) in self._ECHEANCES_RAPPEL.items():
+            if champ in vals:
+                self._recaler_rappels(champ, titre, rang)
+        return res
+
+    def _recaler_rappels(self, champ, titre, rang):
+        """Une échéance déplacée ou retirée : le rappel ouvert suit, les paliers se réarment.
+
+        Sans ça, une date repoussée de six mois laissait le rappel ouvert sur
+        l'ancienne date, en retard pendant des mois, et les paliers déjà franchis
+        ne se redéclenchaient plus pour la nouvelle.
+        """
+        today = fields.Date.today()
+        for doc in self:
+            echeance = doc[champ]
+            ouverts = doc._rappels_ouverts(titre)
+            if not echeance:
+                ouverts.action_feedback(feedback="Échéance retirée du document.")
+                continue
+            drapeaux = {}
+            for jours, drapeau_revision, drapeau_expiration, _libelle in self._REMINDER_INTERVALS:
+                drapeau = drapeau_revision if rang == 1 else drapeau_expiration
+                if doc[drapeau] and echeance > today + timedelta(days=jours):
+                    drapeaux[drapeau] = False
+            if drapeaux:
+                doc.write(drapeaux)
+            plus_grand_palier = max(j for j, *_r in self._REMINDER_INTERVALS)
+            if echeance > today + timedelta(days=plus_grand_palier):
+                # Repoussée hors de tous les paliers : le rappel n'a plus rien à faire
+                # au menu. Les paliers sont réarmés, le cron en reposera un au premier.
+                ouverts.action_feedback(feedback="Échéance repoussée au %s." % echeance)
+                continue
+            for rappel in ouverts.filtered(lambda a: a.date_deadline != echeance):
+                rappel.write({
+                    'date_deadline': echeance,
+                    # Seule la date qui suit « avant le » / « expire le » : un nom de
+                    # document ou une note de l'assigné peut porter d'autres dates.
+                    'note': re.sub(r'((?:avant le|expire le) )\d{4}-\d{2}-\d{2}',
+                                   r'\g<1>%s' % echeance, rappel.note or ''),
+                })
+
     @api.model
     def _cron_check_document_reviews(self):
         """Rappels de révision et alertes d'expiration, à quatre paliers.
@@ -617,16 +689,28 @@ class ProjectDocument(models.Model):
                     continue
 
                 for doc in documents:
-                    user = doc._assignee_vivant()
                     echeance = doc[champ_date]
-                    doc.activity_schedule(
-                        'mail.mail_activity_data_todo',
-                        date_deadline=echeance,
-                        user_id=user.id,
-                        note=f"<p><strong>{titre} ({libelle})</strong></p>"
-                             f"<p>Le document <em>{doc.name}</em> ({doc.code}) "
-                             f"{phrase} {echeance}.</p>",
-                    )
+                    note = (f"<p><strong>{titre} ({libelle})</strong></p>"
+                            f"<p>Le document <em>{doc.name}</em> ({doc.code}) "
+                            f"{phrase} {echeance}.</p>")
+                    ouverts = doc._rappels_ouverts(titre)
+                    if ouverts:
+                        # Le palier AVANCE le rappel ouvert au lieu d'en poser un
+                        # autre : sur une base réelle, bien plus de rappels que d'échéances,
+                        # parce qu'un document proche entrait dans tous les paliers
+                        # d'une même passe. L'assigné n'est pas touché : quelqu'un
+                        # a pu le réassigner à la main. Les doublons laissés par les
+                        # versions d'avant sont fermés, avec une trace.
+                        ouverts[0].write({'note': note, 'date_deadline': echeance})
+                        ouverts[1:].action_feedback(
+                            feedback="Doublon fermé : un seul rappel par échéance.")
+                    else:
+                        doc.activity_schedule(
+                            'mail.mail_activity_data_todo',
+                            date_deadline=echeance,
+                            user_id=doc._assignee_vivant().id,
+                            note=note,
+                        )
                 # Un seul write pour tout le palier plutôt qu'un par document.
                 documents.write({drapeau: True})
 

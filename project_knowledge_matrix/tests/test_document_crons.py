@@ -105,11 +105,13 @@ class TestReviewAndExpirationReminders(DocumentCronCase):
         self.assertEqual(len(doc.activity_ids), premier_compte)
 
     def test_the_thresholds_fire_as_the_deadline_approaches(self):
-        """Un document à 5 jours d'échéance déclenche les quatre paliers.
+        """Un document à 5 jours d'échéance passe les quatre paliers, UN rappel.
 
         Les recherches n'ont pas de borne basse : tout ce qui est dû dans les 90
         jours entre dans le palier 90, dans les 60 dans le palier 60, etc. Un
-        document proche récolte donc les quatre en une passe.
+        document proche traverse donc les quatre en une passe. Il en récoltait
+        quatre rappels identiques ; chaque
+        palier avance maintenant le même, qui finit au plus proche.
         """
         doc = self._document(
             'TEST-PALIERS', review_date=self.aujourdhui + timedelta(days=5))
@@ -120,7 +122,142 @@ class TestReviewAndExpirationReminders(DocumentCronCase):
         self.assertTrue(doc.review_reminder_sent_60)
         self.assertTrue(doc.review_reminder_sent_30)
         self.assertTrue(doc.review_reminder_sent_7)
-        self.assertEqual(len(doc.activity_ids), 4)
+        self.assertEqual(len(doc.activity_ids), 1)
+        self.assertIn('(7 jours)', doc.activity_ids.note)
+
+    def test_a_later_threshold_advances_the_open_reminder(self):
+        """D'une passe à l'autre, le palier suivant avance le rappel ouvert.
+
+        L'échéance déplacée entre deux passes est reprise, et l'assigné choisi
+        à la main n'est pas écrasé.
+        """
+        doc = self._document(
+            'TEST-AVANCE', review_date=self.aujourdhui + timedelta(days=80))
+        Document = self.env['project.document']
+        Document._cron_check_document_reviews()
+        rappel = doc.activity_ids
+        self.assertEqual(len(rappel), 1)
+        self.assertIn('(90 jours)', rappel.note)
+
+        autre = self.env['res.users'].create({
+            'name': 'Relève', 'login': 'releve.essai.pkm'})
+        rappel.user_id = autre
+        doc.review_date = self.aujourdhui + timedelta(days=20)
+        Document._cron_check_document_reviews()
+
+        self.assertEqual(doc.activity_ids, rappel)
+        self.assertIn('(30 jours)', rappel.note)
+        self.assertEqual(rappel.date_deadline, doc.review_date)
+        self.assertEqual(rappel.user_id, autre)
+
+    def test_review_and_expiration_keep_one_reminder_each(self):
+        """Les deux échéances d'un même document ne s'avalent pas l'une l'autre."""
+        doc = self._document(
+            'TEST-UN-CHACUN',
+            review_date=self.aujourdhui + timedelta(days=5),
+            expiration_date=self.aujourdhui + timedelta(days=6),
+        )
+        self.env['project.document']._cron_check_document_reviews()
+
+        self.assertEqual(len(doc.activity_ids), 2)
+        notes = doc.activity_ids.mapped('note')
+        self.assertEqual(sum('Rappel de révision' in n for n in notes), 1)
+        self.assertEqual(sum("Alerte d'expiration" in n for n in notes), 1)
+
+    def test_a_handwritten_todo_is_never_taken_for_a_reminder(self):
+        """Une To-Do écrite à la main sur le document reste à part."""
+        doc = self._document(
+            'TEST-MAIN', review_date=self.aujourdhui + timedelta(days=50))
+        a_la_main = doc.activity_schedule(
+            'mail.mail_activity_data_todo', note='<p>Relire la section 3</p>',
+            user_id=self.proprietaire.id)
+        self.env['project.document']._cron_check_document_reviews()
+
+        self.assertEqual(len(doc.activity_ids), 2)
+        self.assertEqual(a_la_main.note, '<p>Relire la section 3</p>')
+
+    def test_a_postponed_deadline_moves_the_reminder_and_rearms_the_thresholds(self):
+        """Une date repoussée : le rappel suit, les paliers déjà franchis se réarment."""
+        doc = self._document(
+            'TEST-REPOUSSE', review_date=self.aujourdhui + timedelta(days=20))
+        Document = self.env['project.document']
+        Document._cron_check_document_reviews()
+        rappel = doc.activity_ids
+        self.assertTrue(doc.review_reminder_sent_30)
+
+        # Dans les paliers : le rappel suit la date, et seulement la date d'échéance.
+        # str() : Markup.replace échapperait '</p>' et ne trouverait rien.
+        rappel.note = str(rappel.note).replace('</p>', ' Voir le PV du 2025-06-12.</p>', 1)
+        self.assertIn('2025-06-12', rappel.note)
+        dans = self.aujourdhui + timedelta(days=50)
+        doc.review_date = dans
+        self.assertEqual(rappel.date_deadline, dans)
+        self.assertIn('avant le %s' % dans, rappel.note)
+        self.assertIn('2025-06-12', rappel.note)
+        self.assertFalse(doc.review_reminder_sent_30)
+        self.assertTrue(doc.review_reminder_sent_60)
+
+        # Hors de tous les paliers : le rappel quitte le menu, les paliers se réarment.
+        doc.review_date = self.aujourdhui + timedelta(days=200)
+        self.assertFalse(doc.activity_ids)
+        self.assertFalse(doc.review_reminder_sent_90)
+        self.assertFalse(doc.review_reminder_sent_60)
+        Document._cron_check_document_reviews()
+        self.assertFalse(doc.activity_ids)
+
+    def test_a_removed_deadline_closes_its_reminder(self):
+        doc = self._document(
+            'TEST-RETIREE', expiration_date=self.aujourdhui + timedelta(days=20))
+        self.env['project.document']._cron_check_document_reviews()
+        self.assertEqual(len(doc.activity_ids), 1)
+
+        doc.expiration_date = False
+
+        self.assertFalse(doc.activity_ids)
+
+    def test_duplicates_left_by_older_versions_are_closed(self):
+        """Deux rappels hérités pour la même échéance : le plus récent avance, l'autre ferme."""
+        doc = self._document(
+            'TEST-HERITES', review_date=self.aujourdhui + timedelta(days=50))
+        note = ("<p><strong>Rappel de révision (90 jours)</strong></p>"
+                "<p>Le document doit être révisé.</p>")
+        vieux = doc.activity_schedule('mail.mail_activity_data_todo', note=note,
+                                      date_deadline=doc.review_date,
+                                      user_id=self.proprietaire.id)
+        recent = doc.activity_schedule('mail.mail_activity_data_todo', note=note,
+                                       date_deadline=doc.review_date,
+                                       user_id=self.proprietaire.id)
+
+        self.env['project.document']._cron_check_document_reviews()
+
+        self.assertEqual(doc.activity_ids, recent)
+        self.assertIn('(60 jours)', recent.note)
+        self.assertFalse(vieux.exists() and vieux.active)
+
+    def test_marking_reviewed_closes_the_open_review_reminder(self):
+        """La révision faite ferme son rappel, pas l'alerte d'expiration."""
+        doc = self._document(
+            'TEST-FERME',
+            review_date=self.aujourdhui + timedelta(days=5),
+            expiration_date=self.aujourdhui + timedelta(days=6),
+            review_interval_months=12,
+        )
+        self.env['project.document']._cron_check_document_reviews()
+        self.assertEqual(len(doc.activity_ids), 2)
+
+        rappel = doc.activity_ids.filtered(lambda a: 'Rappel de révision' in a.note)
+        echeance_avant = str(doc.review_date)
+        doc.action_mark_reviewed()
+
+        self.assertEqual(len(doc.activity_ids), 1)
+        self.assertIn("Alerte d'expiration", doc.activity_ids.note)
+        # Fermé AVANT la nouvelle date : le fil garde l'échéance de la révision faite.
+        fait = self.env['mail.message'].search([
+            ('model', '=', 'project.document'), ('res_id', '=', doc.id),
+            ('mail_activity_type_id', '!=', False)], order='id desc', limit=1)
+        self.assertIn(echeance_avant, str(fait.body))
+        self.assertNotIn(str(doc.review_date), str(fait.body))
+        self.assertTrue(rappel)
 
     def test_a_past_deadline_raises_nothing(self):
         """La borne ``> aujourd'hui`` exclut le passé, par conception."""

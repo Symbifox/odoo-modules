@@ -553,6 +553,20 @@ This module follows Odoo 18 best practices:
 
 ## Changelog
 
+### 18.0.13.7.0
+
+- **One review reminder per document.** The review cron's thresholds (90, 60, 30
+  days…) have no lower bound, so a document close to its date crossed all of
+  them in one pass and collected one identical reminder per threshold. Each
+  threshold now moves the open reminder forward instead of adding another; its
+  assignee is left alone, since someone may have reassigned it by hand.
+  Duplicates left by earlier versions are closed, with a trace in the thread.
+- **"Mark reviewed" closes the open reminder**, before the next review date is
+  written, so the thread does not read "review before <next year>, done today".
+- **A postponed review date moves its reminder**: the reminder no longer stays
+  overdue on the old date, and thresholds already crossed fire again for the new
+  one.
+
 ### 18.0.13.6.8
 
 - **Reminders never go to an archived account.** The daily maintenance runs as the system user, which Odoo keeps archived, and a document without a live owner or author had its review reminders, expiry alerts and distribution follow-ups placed on that account, where nobody would see them. They now go to the owner, the author or the current user, whichever is active and not a portal user, and to the administrator as a last resort.
@@ -821,7 +835,7 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2028-12-10, this version converts automatically to
+- **Change Date**: on 2028-12-25, this version converts automatically to
   **LGPL-3.0-or-later**.
 
 ## Credits
