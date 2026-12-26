@@ -285,6 +285,29 @@ jobs:
           DB="ci_$(echo '${{ matrix.chunk }}' | md5sum | cut -c1-10)"
           TAGS=$(echo '${{ matrix.chunk }}' | tr ',' '\n' | sed 's|^|/|' | paste -sd,)
           CORE=$(python3 -c 'import odoo, os; print(os.path.join(os.path.dirname(odoo.__file__), "addons"))')
+          # Two things have to be in the database BEFORE the modules' tests run,
+          # hence a first pass that installs `base` alone.
+          #
+          # 1. French. Many tests act as a fr_CA user or read the French page;
+          #    without the language, Odoo raises "Invalid language code: fr_CA".
+          #    en_US stays FIRST: Odoo makes the first language of the list the
+          #    default one, and the tests that read English pages would fail.
+          #
+          # 2. A closed port in report.url. A test that renders a real PDF makes
+          #    wkhtmltopdf fetch its stylesheets from the test server, whose
+          #    request waits for the lock the test holds: a deadlock, silent
+          #    until the 45-minute ceiling. Many test classes carry this guard
+          #    themselves; a few did not, and froze three lots out of six.
+          #    Set here, it covers the next one too. The PDF still comes out,
+          #    unstyled.
+          odoo -d "$DB" \
+            --addons-path="$CORE" \
+            --db_host=db --db_user=odoo --db_password=odoo \
+            -i base --load-language=en_US,fr_CA \
+            --without-demo=all --stop-after-init --no-http --log-level=warn
+          PGPASSWORD=odoo psql -h db -U odoo -d "$DB" -v ON_ERROR_STOP=1 -q -c \
+            "INSERT INTO ir_config_parameter (key, value) VALUES ('report.url', 'http://127.0.0.1:1')
+             ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value"
           odoo -d "$DB" \
             --addons-path="$CORE","$GITHUB_WORKSPACE","$GITHUB_WORKSPACE/oca" \
             --db_host=db --db_user=odoo --db_password=odoo \
