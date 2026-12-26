@@ -3,10 +3,10 @@
 # the French that users of fr_CA read.
 msgid ""
 msgstr ""
-"Project-Id-Version: bf_systray_prefs 18.0.1.1.0\n"
+"Project-Id-Version: bf_systray_prefs 18.0.1.2.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-10-09 02:02+0000\n"
-"PO-Revision-Date: 2026-10-09 02:02+0000\n"
+"PO-Revision-Date: 2026-12-18 22:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: French (Canada)\n"
 "Language: fr_CA\n"
@@ -64,8 +64,106 @@ msgstr "Aucune icône configurable."
 #. module: bf_systray_prefs
 #. odoo-javascript
 #: code:addons/bf_systray_prefs/static/src/systray_gear.xml:0
-msgid "Show in the bar"
-msgstr "Afficher dans la barre"
+msgid "(More)"
+msgstr "(Plus)"
+
+#. module: bf_systray_prefs
+#. odoo-javascript
+#: code:addons/bf_systray_prefs/static/src/systray_gear.xml:0
+msgid "Moved to More because it does not fit"
+msgstr "Rangée dans « Plus » faute de place"
+
+#. module: bf_systray_prefs
+#. odoo-javascript
+#: code:addons/bf_systray_prefs/static/src/notification_close_all.js:0
+msgid "Close all (%s)"
+msgstr "Tout fermer (%s)"
+
+#. module: bf_systray_prefs
+#. odoo-javascript
+#: code:addons/bf_systray_prefs/static/src/systray_gear.xml:0
+msgid "Drag to reorder"
+msgstr "Glisser pour changer l'ordre"
+
+#. module: bf_systray_prefs
+#. odoo-javascript
+#: code:addons/bf_systray_prefs/static/src/systray_gear.xml:0
+msgid "Drag to reorder, left to right."
+msgstr "Glisser pour changer l'ordre, de gauche à droite."
+
+#. module: bf_systray_prefs
+#. odoo-javascript
+#: code:addons/bf_systray_prefs/static/src/systray_gear.js:0
+msgid "Hidden"
+msgstr "Masquée"
+
+#. module: bf_systray_prefs
+#. odoo-javascript
+#: code:addons/bf_systray_prefs/static/src/systray_gear.js:0
+msgid "In the More band"
+msgstr "Dans la bande « Plus »"
+
+#. module: bf_systray_prefs
+#. odoo-javascript
+#: code:addons/bf_systray_prefs/static/src/systray_gear.js:0
+msgid "In the bar"
+msgstr "Dans la barre"
+
+#. module: bf_systray_prefs
+#: model:ir.model.fields,help:bf_systray_prefs.field_res_users__bf_systray_layout
+msgid ""
+"JSON: order of the systray icons, icons kept in the More band, and whether "
+"icons that do not fit move there by themselves."
+msgstr ""
+"JSON : ordre des icônes de la barre, icônes rangées dans la bande « Plus », "
+"et rangement automatique de ce qui ne tient pas."
+
+#. module: bf_systray_prefs
+#. odoo-javascript
+#: code:addons/bf_systray_prefs/static/src/messaging_menu_patch.xml:0
+msgid "Mark all read"
+msgstr "Tout marquer lu"
+
+#. module: bf_systray_prefs
+#. odoo-javascript
+#: code:addons/bf_systray_prefs/static/src/systray_gear.xml:0
+msgid "More icons"
+msgstr "Plus d'icônes"
+
+#. module: bf_systray_prefs
+#. odoo-javascript
+#: code:addons/bf_systray_prefs/static/src/systray_gear.xml:0
+msgid "Move to More what does not fit"
+msgstr "Ranger dans « Plus » ce qui ne tient pas"
+
+#. module: bf_systray_prefs
+#: model:ir.model.fields,field_description:bf_systray_prefs.field_res_users__bf_systray_layout
+msgid "Systray layout"
+msgstr "Disposition de la barre système"
+
+#. module: bf_systray_prefs
+#. odoo-javascript
+#: code:addons/bf_systray_prefs/static/src/systray_gear.js:0
+msgid "Bookmarks"
+msgstr "Signets"
+
+#. module: bf_systray_prefs
+#. odoo-javascript
+#: code:addons/bf_systray_prefs/static/src/systray_gear.js:0
+msgid "Calculator"
+msgstr "Calculatrice"
+
+#. module: bf_systray_prefs
+#. odoo-javascript
+#: code:addons/bf_systray_prefs/static/src/systray_gear.js:0
+msgid "Calls"
+msgstr "Appels"
+
+#. module: bf_systray_prefs
+#. odoo-javascript
+#: code:addons/bf_systray_prefs/static/src/systray_gear.js:0
+msgid "Media player"
+msgstr "Lecteur multimédia"
 
 #. module: bf_systray_prefs
 #. odoo-javascript

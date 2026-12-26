@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- « Tout marquer lu » dans la bulle. -->
+    <t t-inherit="mail.MessagingMenu.content" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('o-mail-MessagingMenu-header')]" position="inside">
+            <button t-if="!env.inDiscussApp and bfUnreadThreads.length > 1"
+                    class="btn btn-link px-2 py-1 o_bf_mark_all_read" type="button"
+                    t-on-click.stop="bfMarkAllRead">
+                Mark all read
+            </button>
+        </xpath>
+    </t>
+</templates>

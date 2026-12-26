@@ -522,7 +522,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_survey_priorities` | BF Survey Priorities | 18.0.1.0.0 | LGPL-3 | Weight the columns of a matrix (priority 1, 2, 3) and read the weighted trend of all respondents, on the results page, in Excel and PDF |
 | `bf_survey_sign` | BF Survey Sign | 18.0.1.2.0 | BUSL-1.1 | Signature question for surveys, signed in the form with the bf_sign pad |
 | `bf_survey_upload` | BF Survey Upload | 18.0.1.5.0 | LGPL-3 | File-upload question type for Odoo surveys |
-| `bf_systray_prefs` | Symbifox — Préférences de la barre système | 18.0.1.1.0 | LGPL-3 | Per-user show/hide of systray (notification-tray) icons, via a gear menu |
+| `bf_systray_prefs` | Symbifox — Préférences de la barre système | 18.0.1.2.0 | LGPL-3 | Per-user order, More band and show/hide of systray icons, and Close all for notifications |
 | `bf_tailored_course` | Tailored courses | 18.0.1.2.0 | BUSL-1.1 | One eLearning course per learner, composed from a lesson bank: only the lessons of the apps installed here, pre-ticked from the menus the learner sees or from what they do in the database |
 | `bf_task_deadline_kanban` | BF Task Deadline Kanban | 18.0.1.0.0 | LGPL-3 | Drag a task to another date column of the kanban to move its deadline |
 | `bf_task_unblock_notify` | BF Notification de déblocage de tâche | 18.0.2.0.3 | LGPL-3 | Notifies assignees when their task becomes unblocked |

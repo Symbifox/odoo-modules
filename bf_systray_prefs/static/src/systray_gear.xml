@@ -7,21 +7,69 @@
                 <i class="fa fa-sliders"/>
             </button>
             <t t-set-slot="content">
-                <div class="o_bf_systray_prefs_menu">
-                    <div class="px-3 py-2 small text-muted text-uppercase">Show in the bar</div>
-                    <div t-foreach="items" t-as="it" t-key="it.key"
-                         class="o_bf_systray_pref_row d-flex align-items-center px-3 py-1"
-                         t-on-click.stop="() => this.toggle(it.key)">
-                        <i class="fa fa-fw me-2"
-                           t-att-class="isVisible(it.key) ? 'fa-check-square-o text-primary' : 'fa-square-o text-muted'"/>
-                        <span t-esc="it.label"/>
-                    </div>
-                    <div t-if="!items.length" class="px-3 py-2 small text-muted">
-                        No configurable icon.
-                    </div>
-                </div>
+                <SystrayGearList/>
             </t>
         </Dropdown>
+    </t>
+
+    <t t-name="bf_systray_prefs.GearList">
+        <div class="o_bf_systray_prefs_menu">
+            <div class="px-3 py-2 small text-muted text-uppercase">Bar icons</div>
+            <div class="px-3 pb-2 small text-muted">Drag to reorder, left to right.</div>
+            <div t-ref="list">
+                <div t-foreach="items" t-as="it" t-key="it.key"
+                     class="o_bf_systray_pref_row d-flex align-items-center px-2 py-1"
+                     t-att-data-key="it.key">
+                    <i class="o_bf_systray_pref_handle fa fa-fw fa-arrows-v text-muted me-1"
+                       title="Drag to reorder"/>
+                    <span class="flex-grow-1 me-2"
+                          t-att-class="{'text-muted': placeOf(it.key) === 'hidden'}">
+                        <t t-esc="it.label"/>
+                        <small t-if="isAutoMoved(it.key)" class="text-muted ms-1"
+                               title="Moved to More because it does not fit">(More)</small>
+                    </span>
+                    <div class="btn-group btn-group-sm" role="group">
+                        <button t-foreach="places" t-as="p" t-key="p.place" type="button"
+                                class="btn o_bf_systray_place"
+                                t-att-class="placeOf(it.key) === p.place ? 'btn-primary' : 'btn-light'"
+                                t-att-title="p.title"
+                                t-att-aria-pressed="placeOf(it.key) === p.place ? 'true' : 'false'"
+                                t-on-click.stop="() => this.setPlace(it.key, p.place)">
+                            <i class="fa fa-fw" t-att-class="p.icon"/>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div t-if="!items.length" class="px-3 py-2 small text-muted">
+                No configurable icon.
+            </div>
+            <div class="o_bf_systray_pref_auto d-flex align-items-center border-top mt-1 px-3 py-2"
+                 t-on-click.stop="toggleAuto">
+                <i class="fa fa-fw me-2"
+                   t-att-class="state.auto ? 'fa-check-square-o text-primary' : 'fa-square-o text-muted'"/>
+                <span>Move to More what does not fit</span>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="bf_systray_prefs.More">
+        <div class="o_bf_systray_more d-flex align-items-center position-relative" t-ref="root"
+             t-att-class="{'o_bf_systray_more_open': state.open}">
+            <button class="btn d-flex align-items-center position-relative" type="button"
+                    title="More icons" t-on-click="toggle"
+                    t-att-aria-expanded="state.open ? 'true' : 'false'">
+                <i class="fa fa-ellipsis-h"/>
+                <span t-if="state.badge and !state.open" class="o_bf_systray_more_dot"/>
+            </button>
+            <div class="o_bf_systray_more_band" t-ref="band" t-att-class="{'d-none': !state.open}"
+                 t-att-style="state.fond ? 'background-color: ' + state.fond : ''">
+                <t t-foreach="items" t-as="item" t-key="item.key">
+                    <ErrorHandler onError="(error) => this.onItemError(error, item)">
+                        <t t-component="item.Component" t-props="item.props"/>
+                    </ErrorHandler>
+                </t>
+            </div>
+        </div>
     </t>
 
 </templates>
