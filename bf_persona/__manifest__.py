@@ -10,7 +10,10 @@
     # 18.0.3.3.3: mail_composer_cc_bcc (OCA, AGPL-3) n'est plus une
     #   dépendance : le module n'en étendait rien et se sert du Cc et du
     #   Cci seulement quand ils sont là.
-    "version": "18.0.3.3.3",
+    # 18.0.3.3.4: le texte que reçoit Gen (onglet « Ce que Gen reçoit ») suit
+    #   la langue du lecteur ; il était écrit en français pour tous.
+    #   Le français reste identique, mot pour mot.
+    "version": "18.0.3.3.4",
     "category": "Sales/CRM",
     'website': 'https://symbifox.com',
     "author": "Les services de consultation Blue Fox, Inc.",

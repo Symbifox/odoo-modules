@@ -165,11 +165,16 @@ class TestBandeauEtMotifLangue(PersonaCase):
         for lang in ("en_US", "fr_CA"):
             resume = self.p_eli.with_context(lang=lang)._build_claude_summary()
             self.assertNotIn("envoyé(s) sans réponse depuis", resume, lang)
+            # La ligne existe aussi en anglais : la chercher dans les deux langues.
+            self.assertNotIn("sent without a reply since", resume, lang)
 
     def test_gen_entend_les_courriels_sans_reponse_trop_recents_pour_un_signal(self):
         self.p_eli.write({
             "unanswered_count": 1,
             "unanswered_since": fields.Date.today() - timedelta(days=3),
         })
+        # La ligne suit la langue du lecteur (elle restait en français).
         resume = self.p_eli.with_context(lang="en_US")._build_claude_summary()
+        self.assertIn("1 email(s) sent without a reply since", resume)
+        resume = self.p_eli.with_context(lang="fr_CA")._build_claude_summary()
         self.assertIn("1 courriel(s) envoyé(s) sans réponse depuis", resume)

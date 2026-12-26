@@ -1652,3 +1652,160 @@ msgstr " ; "
 #: model:ir.model.fields,field_description:bf_persona.field_contact_persona__health_reason_display
 msgid "Reason"
 msgstr "Motif"
+
+#. module: bf_persona
+#. odoo-python
+#: code:addons/bf_persona/models/contact_persona.py:0
+msgid "warm"
+msgstr "chaleureux"
+
+#. module: bf_persona
+#. odoo-python
+#: code:addons/bf_persona/models/contact_persona.py:0
+msgid "neutral"
+msgstr "neutre"
+
+#. module: bf_persona
+#. odoo-python
+#: code:addons/bf_persona/models/contact_persona.py:0
+msgid "formal"
+msgstr "formel"
+
+#. module: bf_persona
+#. odoo-python
+#: code:addons/bf_persona/models/contact_persona.py:0
+msgid "tense"
+msgstr "tendu"
+
+#. module: bf_persona
+#. odoo-python
+#: code:addons/bf_persona/models/contact_persona.py:0
+msgid "n/a"
+msgstr "n/d"
+
+#. module: bf_persona
+#. odoo-python
+#: code:addons/bf_persona/models/contact_persona.py:0
+msgid "auto (default: vous)"
+msgstr "auto (par défaut: vous)"
+
+#. module: bf_persona
+#. odoo-python
+#: code:addons/bf_persona/models/contact_persona.py:0
+msgid "none"
+msgstr "aucune"
+
+#. module: bf_persona
+#. odoo-python
+#: code:addons/bf_persona/models/contact_persona.py:0
+#, python-format
+msgid ""
+"[Persona %(name)s: %(addressing)s, greeting: \"%(greeting)s\", sign-off: "
+"\"%(closing)s\", tone: %(tone)s]"
+msgstr ""
+"[Persona %(name)s : %(addressing)s, salutation: \"%(greeting)s\", clôture: "
+"\"%(closing)s\", ton: %(tone)s]"
+
+#. module: bf_persona
+#. odoo-python
+#: code:addons/bf_persona/models/contact_persona.py:0
+msgid "RELATIONSHIP DEGRADED"
+msgstr "RELATION DÉGRADÉE"
+
+#. module: bf_persona
+#. odoo-python
+#: code:addons/bf_persona/models/contact_persona.py:0
+msgid "Relationship to watch"
+msgstr "Relation à surveiller"
+
+#. module: bf_persona
+#. odoo-python
+#: code:addons/bf_persona/models/contact_persona.py:0
+#, python-format
+msgid "⚠ %(label)s: %(reasons)s."
+msgstr "⚠ %(label)s : %(reasons)s."
+
+#. module: bf_persona
+#. odoo-python
+#: code:addons/bf_persona/models/contact_persona.py:0
+#, python-format
+msgid "Good to know: %s"
+msgstr "À savoir : %s"
+
+#. module: bf_persona
+#. odoo-python
+#: code:addons/bf_persona/models/contact_persona.py:0
+#, python-format
+msgid ""
+"Our latest emails to this contact run %s words at the median, which is long:"
+" write shorter than that."
+msgstr ""
+"Nos derniers courriels à ce contact font %s mots de médiane, ce qui est long"
+" : écrire plus court que ça."
+
+#. module: bf_persona
+#. odoo-python
+#: code:addons/bf_persona/models/contact_persona.py:0
+#, python-format
+msgid ""
+"Our latest emails to this contact run %s words at the median: do not go "
+"beyond that length."
+msgstr ""
+"Nos derniers courriels à ce contact font %s mots de médiane : ne pas "
+"dépasser cette longueur."
+
+#. module: bf_persona
+#. odoo-python
+#: code:addons/bf_persona/models/contact_persona.py:0
+#, python-format
+msgid "%(count)s email(s) sent without a reply since %(date)s."
+msgstr "%(count)s courriel(s) envoyé(s) sans réponse depuis le %(date)s."
+
+#. module: bf_persona
+#. odoo-python
+#: code:addons/bf_persona/models/contact_persona.py:0
+#, python-format
+msgid "Our tone: %s."
+msgstr "Notre ton: %s."
+
+#. module: bf_persona
+#. odoo-python
+#: code:addons/bf_persona/models/contact_persona.py:0
+#, python-format
+msgid "never in copy: %s"
+msgstr "jamais en copie : %s"
+
+#. module: bf_persona
+#. odoo-python
+#: code:addons/bf_persona/models/contact_persona.py:0
+#, python-format
+msgid "in copy: %s (mandatory)"
+msgstr "en copie : %s (obligatoire)"
+
+#. module: bf_persona
+#. odoo-python
+#: code:addons/bf_persona/models/contact_persona.py:0
+#, python-format
+msgid "in copy: %s"
+msgstr "en copie : %s"
+
+#. module: bf_persona
+#. odoo-python
+#: code:addons/bf_persona/models/contact_persona.py:0
+#, python-format
+msgid "Copies: %s."
+msgstr "Copies : %s."
+
+#. module: bf_persona
+#. odoo-python
+#: code:addons/bf_persona/models/contact_persona.py:0
+#, python-format
+msgid "Tone notes: %s"
+msgstr "Notes ton: %s"
+
+#. module: bf_persona
+#. odoo-python
+#: code:addons/bf_persona/models/contact_persona.py:0
+#, python-format
+msgid "Notes on our tone: %s"
+msgstr "Notes notre ton: %s"

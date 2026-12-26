@@ -452,9 +452,17 @@ class ContactPersona(models.Model):
             and (fields.Date.context_today(self) - self.unanswered_since).days >= 14
         )
 
+    # Rebuilt in the reader's language. The reader is the USER, not the
+    # request: Symbifox Mobile calls Gen without a session, so its requests carry
+    # en_US whatever the user's language, and a French user would have had Gen
+    # told in English. In the web client both are the same. Keyed on the user (and
+    # the language, harmlessly) so the record cache never serves one reader's text
+    # to another in the same transaction.
+    @api.depends_context("uid", "lang")
     def _compute_claude_context_summary(self):
+        lang = self.env.user.lang or self.env.lang
         for rec in self:
-            rec.claude_context_summary = rec._build_claude_summary()
+            rec.claude_context_summary = rec.with_context(lang=lang)._build_claude_summary()
 
     # --- What the composer and Gen are told --------------------------------
     def _health_signals(self):
@@ -495,69 +503,94 @@ class ContactPersona(models.Model):
         """Lines bridge modules add to the context given to Gen."""
         return []
 
+    def _gen_tone_label(self, key):
+        """The tone word given to Gen, in the reader's language."""
+        return {
+            "warm": _("warm"),
+            "neutral": _("neutral"),
+            "formal": _("formal"),
+            "tense": _("tense"),
+        }.get(key or "na", _("n/a"))
+
     def _build_claude_summary(self):
+        """The block of text given to Gen, in the reader's language.
+
+        It was written in French whatever the reader: an English user saw it,
+        and Gen received it, in French. The source is English, like the rest of
+        the module; ``i18n/fr_CA.po`` gives back, word for word, the French that
+        was written here before.
+        """
         self.ensure_one()
         from odoo.tools import html2plaintext
         if self.addressing_style == "auto":
-            addressing = "auto (par défaut: vous)"
+            addressing = _("auto (default: vous)")
+        elif self.addressing_style == "tu":
+            addressing = _("informal (tu)")
+        elif self.addressing_style == "vous":
+            addressing = _("formal (vous)")
         else:
             addressing = ADDRESSING_LABELS.get(self.addressing_style, "auto")
-        salut = self.preferred_salutation or "aucune"
-        close = self.closing_formula or "aucune"
-        tone = TONE_LABELS.get(self.tone_summary or "na", "n/d")
-        our_tone = TONE_LABELS.get(self.our_tone_summary or "na", "n/d")
-        head = (
-            f"[Persona {self.partner_id.display_name or '?'} : "
-            f"{addressing}, salutation: \"{salut}\", clôture: \"{close}\", "
-            f"ton: {tone}]"
-        )
+        head = _(
+            "[Persona %(name)s: %(addressing)s, greeting: \"%(greeting)s\", "
+            "sign-off: \"%(closing)s\", tone: %(tone)s]"
+        ) % {
+            "name": self.partner_id.display_name or "?",
+            "addressing": addressing,
+            "greeting": self.preferred_salutation or _("none"),
+            "closing": self.closing_formula or _("none"),
+            "tone": self._gen_tone_label(self.tone_summary),
+        }
         lines = [head]
         signals = self._health_signals()
         if signals:
-            label = "RELATION DÉGRADÉE" if signals[0][0] == "degraded" else "Relation à surveiller"
-            lines.append(f"⚠ {label} : " + " ; ".join(reason for _level, reason in signals) + ".")
+            label = (_("RELATIONSHIP DEGRADED") if signals[0][0] == "degraded"
+                     else _("Relationship to watch"))
+            lines.append(_("⚠ %(label)s: %(reasons)s.") % {
+                "label": label,
+                "reasons": _("; ").join(reason for _level, reason in signals),
+            })
         if self.custom_appellations:
-            lines.append(f"À savoir : {self.custom_appellations.strip()[:400]}")
+            lines.append(_("Good to know: %s") % self.custom_appellations.strip()[:400])
         if self.our_words_median >= LONG_MESSAGE_WORDS:
-            lines.append(
-                f"Nos derniers courriels à ce contact font {self.our_words_median} mots "
-                f"de médiane, ce qui est long : écrire plus court que ça."
-            )
+            lines.append(_(
+                "Our latest emails to this contact run %s words at the median, "
+                "which is long: write shorter than that."
+            ) % self.our_words_median)
         elif self.our_words_median:
             # The median is the length this person is used to reading from us.
             # Given as a ceiling, not a target: nobody complains about short.
-            lines.append(
-                f"Nos derniers courriels à ce contact font {self.our_words_median} mots "
-                f"de médiane : ne pas dépasser cette longueur."
-            )
+            lines.append(_(
+                "Our latest emails to this contact run %s words at the median: "
+                "do not go beyond that length."
+            ) % self.our_words_median)
         # The signal is told apart by its condition, not by its words: in English
         # the words were never "sans réponse" and Gen was told it twice.
         if self.unanswered_count and not self._unanswered_is_signal():
-            lines.append(
-                f"{self.unanswered_count} courriel(s) envoyé(s) sans réponse depuis le "
-                f"{self.unanswered_since}."
-            )
+            lines.append(_("%(count)s email(s) sent without a reply since %(date)s.") % {
+                "count": self.unanswered_count, "date": self.unanswered_since,
+            })
         if self.our_tone_summary and self.our_tone_summary != "na":
-            lines.append(f"Notre ton: {our_tone}.")
+            lines.append(_("Our tone: %s.") % self._gen_tone_label(self.our_tone_summary))
         rules = []
         for rule in self.cc_rule_ids.filtered(lambda r: r.state == "active"):
             names = ", ".join(p.display_name for p in rule.cc_partner_ids)
             if rule.rule_type == "never":
-                rules.append(f"jamais en copie : {names}")
+                rules.append(_("never in copy: %s") % names)
+            elif rule.mandatory:
+                rules.append(_("in copy: %s (mandatory)") % names)
             else:
-                mark = " (obligatoire)" if rule.mandatory else ""
-                rules.append(f"en copie : {names}{mark}")
+                rules.append(_("in copy: %s") % names)
         if rules:
-            lines.append("Copies : " + "; ".join(rules) + ".")
+            lines.append(_("Copies: %s.") % "; ".join(rules))
         lines.extend(self._summary_extra_lines())
         if self.tone_notes:
             note = html2plaintext(self.tone_notes).strip()
             if note:
-                lines.append(f"Notes ton: {note[:280]}")
+                lines.append(_("Tone notes: %s") % note[:280])
         if self.our_tone_notes:
             note = html2plaintext(self.our_tone_notes).strip()
             if note:
-                lines.append(f"Notes notre ton: {note[:280]}")
+                lines.append(_("Notes on our tone: %s") % note[:280])
         return "\n".join(lines)
 
     # --- Cache invalidation on res.partner ------------------------------

@@ -123,6 +123,10 @@ Since 18.0.3.3.2 the composer banner (register, greeting, sign-off, wrong-regist
 
 ## Changelog
 
+### 18.0.3.3.4
+
+The text Gen receives (tab "What Gen receives") follows the reader's language; it was written in French for everyone. The French text is unchanged, word for word.
+
 ### 18.0.3.3.3
 - **`mail_composer_cc_bcc` (OCA, AGPL-3) is no longer a dependency.** The banner's `@api.depends` keeps only the fields the composer has, so the module installs without it; where it is installed, nothing changes. The tests that need Cc skip without it, and a new test checks that Cc and Bcc enter the banner's dependencies exactly when they exist.
 
@@ -195,5 +199,5 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2028-12-02, this version converts automatically to
+- **Change Date**: on 2028-12-25, this version converts automatically to
   **LGPL-3.0-or-later**.
