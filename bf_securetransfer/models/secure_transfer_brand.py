@@ -266,6 +266,17 @@ class SecureTransferBrand(models.Model):
              "then serves the bytes itself instead of redirecting to "
              "storage. No effect on non-PDF files.",
     )
+    # À 12 %, le filigrane gênait la lecture d'un diagramme dense.
+    # Un entier en pour cent plutôt qu'un réel : c'est ce que l'opérateur lit
+    # et tape. Le défaut reprend l'ancienne valeur codée en dur, donc une
+    # marque existante ne change pas d'apparence à la montée.
+    watermark_opacity = fields.Integer(
+        string="Watermark opacity (%)",
+        default=12,
+        help="Opacity of the diagonal watermark, from 1 to 100 %. Lower it "
+             "when the watermark gets in the way of reading. The footer "
+             "line naming the recipient keeps its own, readable opacity.",
+    )
 
     # ⚠ Ces deux champs ont longtemps porté « (Phase 2) » dans leur libellé,
     # alors que les deux chemins sont implantés (`_notify_download()`,
@@ -328,6 +339,18 @@ class SecureTransferBrand(models.Model):
                 raise ValidationError(_(
                     "A maximum of zero reminders amounts to turning "
                     "automatic reminders off."))
+
+    # ⚠ Un 0 ne doit pas servir d'interrupteur : à 0 %, le PDF serait servi
+    # « estampé » sans rien de visible, et la marque croirait identifier ses
+    # destinataires. Pour couper le filigrane, il y a `watermark_downloads`.
+    @api.constrains("watermark_opacity")
+    def _check_watermark_opacity(self):
+        for rec in self:
+            if not 1 <= rec.watermark_opacity <= 100:
+                raise ValidationError(_(
+                    "The watermark opacity must be between 1 and 100 (percent). "
+                    "To stop stamping, turn off \"Watermark on download\" "
+                    "instead."))
 
     _sql_constraints = [
         ("domain_uniq", "unique(domain)",

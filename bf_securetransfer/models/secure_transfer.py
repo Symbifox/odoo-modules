@@ -2369,7 +2369,8 @@ class SecureTransfer(models.Model):
                 Bucket=s3.params(self.env)["bucket"], Key=file.s3_key,
             )["Body"].read()
             return pdf_watermark.stamp_pdf_bytes(
-                src, self._watermark_lines(file, ip, actor=actor))
+                src, self._watermark_lines(file, ip, actor=actor),
+                opacity=self.brand_id.watermark_opacity / 100.0)
         except Exception:  # noqa: BLE001 — S3/PDF: log and fall back, never fail
             _logger.exception(
                 "bf_securetransfer: watermarking failed for %s / file #%s; "

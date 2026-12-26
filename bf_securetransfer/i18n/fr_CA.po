@@ -8168,3 +8168,19 @@ msgstr ""
 "message chiffré dans le navigateur, sa clé est perdue : faites expirer"
 " le transfert et envoyez le message de nouveau. Sinon, un gestionnaire"
 " peut révéler le lien depuis le transfert, et c'est journalisé."
+
+#. module: bf_securetransfer
+#: model:ir.model.fields,field_description:bf_securetransfer.field_secure_transfer_brand__watermark_opacity
+msgid "Watermark opacity (%)"
+msgstr "Opacité du filigrane (%)"
+
+#. module: bf_securetransfer
+#: model:ir.model.fields,help:bf_securetransfer.field_secure_transfer_brand__watermark_opacity
+msgid "Opacity of the diagonal watermark, from 1 to 100 %. Lower it when the watermark gets in the way of reading. The footer line naming the recipient keeps its own, readable opacity."
+msgstr "Opacité du filigrane diagonal, de 1 à 100 %. Baissez-la quand le filigrane gêne la lecture. La ligne de pied qui nomme le destinataire garde sa propre opacité, lisible."
+
+#. module: bf_securetransfer
+#. odoo-python
+#: code:addons/bf_securetransfer/models/secure_transfer_brand.py:0
+msgid "The watermark opacity must be between 1 and 100 (percent). To stop stamping, turn off \"Watermark on download\" instead."
+msgstr "L'opacité du filigrane doit être entre 1 et 100 (pour cent). Pour ne plus estamper, décochez plutôt « Filigrane au téléchargement »."

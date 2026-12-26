@@ -7272,3 +7272,19 @@ msgid ""
 "send the message again. Otherwise, a manager can reveal the link from "
 "the transfer, and that is logged."
 msgstr ""
+
+#. module: bf_securetransfer
+#: model:ir.model.fields,field_description:bf_securetransfer.field_secure_transfer_brand__watermark_opacity
+msgid "Watermark opacity (%)"
+msgstr ""
+
+#. module: bf_securetransfer
+#: model:ir.model.fields,help:bf_securetransfer.field_secure_transfer_brand__watermark_opacity
+msgid "Opacity of the diagonal watermark, from 1 to 100 %. Lower it when the watermark gets in the way of reading. The footer line naming the recipient keeps its own, readable opacity."
+msgstr ""
+
+#. module: bf_securetransfer
+#. odoo-python
+#: code:addons/bf_securetransfer/models/secure_transfer_brand.py:0
+msgid "The watermark opacity must be between 1 and 100 (percent). To stop stamping, turn off \"Watermark on download\" instead."
+msgstr ""

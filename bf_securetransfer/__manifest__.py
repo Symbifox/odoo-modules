@@ -80,7 +80,7 @@
     #   masque de même longueur. Migration (end-) : la cellule du nom de
     #   fichier de l'accusé reçoit le style de coupure là où la 18.0.1.29.1
     #   ne l'a pas posé.
-    'version': '18.0.1.30.1',
+    'version': '18.0.1.31.0',
     'category': 'Website',
     'summary': "Transfert de fichiers sécurisé : téléversement direct navigateur → S3, "
                "liens tokenisés avec expiration et mot de passe, journal d'accès "

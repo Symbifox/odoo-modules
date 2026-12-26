@@ -74,6 +74,8 @@
                             <field name="allow_burn"
                                    help="Offer the sender the &quot;destroy after first download&quot; option."/>
                             <field name="watermark_downloads"/>
+                            <field name="watermark_opacity"
+                                   invisible="not watermark_downloads"/>
                         </group>
                         <group string="Reminding the recipients who never came">
                             <field name="st_absentee_reminder_enabled"/>
