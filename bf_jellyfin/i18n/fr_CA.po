@@ -1,0 +1,247 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_jellyfin
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: bf_jellyfin 18.0.1.0.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 13:39+0000\n"
+"PO-Revision-Date: 2026-12-03 13:39+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: fr_CA\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: bf_jellyfin
+#. odoo-python
+#: code:addons/bf_jellyfin/models/jellyfin_server.py:0
+msgid "%(name)s, Jellyfin %(version)s"
+msgstr "%(name)s, Jellyfin %(version)s"
+
+#. module: bf_jellyfin
+#. odoo-python
+#: code:addons/bf_jellyfin/models/jellyfin_server.py:0
+msgid "A Jellyfin API key only holds letters and digits."
+msgstr ""
+"Une clé d'API de Jellyfin ne contient que des lettres et des chiffres."
+
+#. module: bf_jellyfin
+#: model:ir.model.fields,field_description:bf_jellyfin.field_bf_jellyfin_server__api_key
+msgid "API key"
+msgstr "Clé d'API"
+
+#. module: bf_jellyfin
+#: model:ir.model.fields,field_description:bf_jellyfin.field_bf_jellyfin_server__active
+msgid "Active"
+msgstr "Actif"
+
+#. module: bf_jellyfin
+#: model_terms:ir.ui.view,arch_db:bf_jellyfin.view_bf_jellyfin_server_form
+msgid "Archived"
+msgstr "Archivé"
+
+#. module: bf_jellyfin
+#: model:ir.model.fields,field_description:bf_jellyfin.field_bf_jellyfin_server__company_id
+msgid "Company"
+msgstr "Société"
+
+#. module: bf_jellyfin
+#. odoo-python
+#: code:addons/bf_jellyfin/models/jellyfin_server.py:0
+msgid "Connection successful"
+msgstr "Connexion réussie"
+
+#. module: bf_jellyfin
+#: model:ir.model.fields,field_description:bf_jellyfin.field_bf_jellyfin_server__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: bf_jellyfin
+#: model:ir.model.fields,field_description:bf_jellyfin.field_bf_jellyfin_server__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: bf_jellyfin
+#: model:ir.model.fields,field_description:bf_jellyfin.field_bf_jellyfin_server__display_name
+msgid "Display Name"
+msgstr "Nom affiché"
+
+#. module: bf_jellyfin
+#: model:ir.model.fields,field_description:bf_jellyfin.field_bf_jellyfin_server__id
+msgid "ID"
+msgstr "ID"
+
+#. module: bf_jellyfin
+#: model:ir.actions.act_window,name:bf_jellyfin.action_bf_jellyfin_server
+#: model:ir.ui.menu,name:bf_jellyfin.menu_bf_jellyfin_server
+msgid "Jellyfin Servers"
+msgstr "Serveurs Jellyfin"
+
+#. module: bf_jellyfin
+#. odoo-python
+#: code:addons/bf_jellyfin/models/jellyfin_server.py:0
+msgid "Jellyfin answers with code %s."
+msgstr "Jellyfin répond avec le code %s."
+
+#. module: bf_jellyfin
+#: model:ir.model.fields,help:bf_jellyfin.field_bf_jellyfin_server__api_key
+msgid ""
+"Jellyfin dashboard, API Keys. It stays in Odoo: browsers only receive "
+"addresses of Odoo, and Odoo relays the content."
+msgstr ""
+"Tableau de bord de Jellyfin, Clés d'API. Elle reste dans Odoo : les "
+"navigateurs ne reçoivent que des adresses d'Odoo, et Odoo relaie le contenu."
+
+#. module: bf_jellyfin
+#. odoo-python
+#: code:addons/bf_jellyfin/models/jellyfin_server.py:0
+msgid "Jellyfin does not answer: %s"
+msgstr "Jellyfin ne répond pas : %s"
+
+#. module: bf_jellyfin
+#. odoo-python
+#: code:addons/bf_jellyfin/models/jellyfin_server.py:0
+msgid "Jellyfin does not know the item %s."
+msgstr "Jellyfin ne connaît pas l'élément %s."
+
+#. module: bf_jellyfin
+#. odoo-python
+#: code:addons/bf_jellyfin/models/jellyfin_server.py:0
+msgid "Jellyfin refuses the API key (code %s)."
+msgstr "Jellyfin refuse la clé d'API (code %s)."
+
+#. module: bf_jellyfin
+#. odoo-python
+#: code:addons/bf_jellyfin/models/jellyfin_server.py:0
+msgid "Jellyfin sent an unreadable answer."
+msgstr "Jellyfin a envoyé une réponse illisible."
+
+#. module: bf_jellyfin
+#: model:ir.model,name:bf_jellyfin.model_bf_jellyfin_server
+msgid "Jellyfin server"
+msgstr "Serveur Jellyfin"
+
+#. module: bf_jellyfin
+#: model:ir.model.fields,field_description:bf_jellyfin.field_bf_jellyfin_server__en_clair
+msgid "Key sent unencrypted"
+msgstr "Clé envoyée en clair"
+
+#. module: bf_jellyfin
+#: model:ir.model.fields,field_description:bf_jellyfin.field_bf_jellyfin_server__write_uid
+msgid "Last Updated by"
+msgstr "Dernière modification par"
+
+#. module: bf_jellyfin
+#: model:ir.model.fields,field_description:bf_jellyfin.field_bf_jellyfin_server__write_date
+msgid "Last Updated on"
+msgstr "Dernière modification le"
+
+#. module: bf_jellyfin
+#: model:ir.model.fields,field_description:bf_jellyfin.field_bf_jellyfin_server__name
+msgid "Name"
+msgstr "Nom"
+
+#. module: bf_jellyfin
+#. odoo-python
+#: code:addons/bf_jellyfin/models/jellyfin_server.py:0
+msgid "Only administrators test a Jellyfin server."
+msgstr "Seule l'administration teste un serveur Jellyfin."
+
+#. module: bf_jellyfin
+#: model:ir.model.fields,field_description:bf_jellyfin.field_bf_jellyfin_server__url
+msgid "Server address"
+msgstr "Adresse du serveur"
+
+#. module: bf_jellyfin
+#: model_terms:ir.ui.view,arch_db:bf_jellyfin.view_bf_jellyfin_server_form
+msgid "Test the connection"
+msgstr "Tester la connexion"
+
+#. module: bf_jellyfin
+#. odoo-python
+#: code:addons/bf_jellyfin/models/jellyfin_server.py:0
+msgid "The Jellyfin server %s has no API key."
+msgstr "Le serveur Jellyfin %s n'a pas de clé d'API."
+
+#. module: bf_jellyfin
+#: model:ir.model.fields,help:bf_jellyfin.field_bf_jellyfin_server__url
+msgid ""
+"The base address, for example https://media.example.com. Odoo must be able "
+"to reach it; browsers never see it."
+msgstr ""
+"L'adresse de base, par exemple https://media.exemple.ca. Odoo doit pouvoir "
+"la joindre ; les navigateurs ne la voient jamais."
+
+#. module: bf_jellyfin
+#: model_terms:ir.ui.view,arch_db:bf_jellyfin.view_bf_jellyfin_server_form
+msgid ""
+"The key stays in Odoo: browsers only receive addresses of Odoo, and\n"
+"                        Odoo relays the content. Create a key in Jellyfin reserved for\n"
+"                        Symbifox, so it can be revoked on its own."
+msgstr ""
+"La clé reste dans Odoo : les navigateurs ne reçoivent que des adresses "
+"d'Odoo, et Odoo relaie le contenu. Créez dans Jellyfin une clé réservée à "
+"Symbifox, pour pouvoir la révoquer seule."
+
+#. module: bf_jellyfin
+#. odoo-python
+#: code:addons/bf_jellyfin/models/jellyfin_server.py:0
+msgid ""
+"The server address carries no user name, password or parameter: the key goes"
+" in the API key field."
+msgstr ""
+"L'adresse du serveur ne porte ni identifiant, ni mot de passe, ni paramètre "
+": la clé va dans le champ Clé d'API."
+
+#. module: bf_jellyfin
+#. odoo-python
+#: code:addons/bf_jellyfin/models/jellyfin_server.py:0
+msgid "The server address must start with http:// or https://."
+msgstr "L'adresse du serveur doit commencer par http:// ou https://."
+
+#. module: bf_jellyfin
+#: model_terms:ir.ui.view,arch_db:bf_jellyfin.view_bf_jellyfin_server_form
+msgid ""
+"This address uses http://: the key travels in clear text to Jellyfin\n"
+"                        with every relayed request. Acceptable on a private network;\n"
+"                        otherwise, serve Jellyfin over https://."
+msgstr ""
+"Cette adresse est en http:// : la clé part en clair vers Jellyfin à chaque "
+"requête relayée. Acceptable sur un réseau privé ; sinon, servez Jellyfin en "
+"https://."
+
+#. module: bf_jellyfin
+#: model_terms:ir.ui.view,arch_db:bf_jellyfin.view_bf_jellyfin_server_form
+msgid "https://media.example.com"
+msgstr "https://media.exemple.ca"
+
+#. module: bf_jellyfin
+#. odoo-python
+#: code:addons/bf_jellyfin/models/jellyfin_server.py:0
+msgid "Jellyfin has no library %s."
+msgstr "Jellyfin n'a aucune bibliothèque %s."
+
+#. module: bf_jellyfin
+#. odoo-python
+#: code:addons/bf_jellyfin/models/jellyfin_server.py:0
+msgid "The item %s is not in the libraries chosen for this server."
+msgstr ""
+"L'élément %s n'est dans aucune des bibliothèques choisies pour ce serveur."
+
+#. module: bf_jellyfin
+#: model:ir.module.module,shortdesc:base.module_bf_jellyfin
+msgid "Jellyfin Server"
+msgstr "Serveur Jellyfin"
+
+#. module: bf_jellyfin
+#: model:ir.module.module,summary:base.module_bf_jellyfin
+msgid ""
+"Connect Odoo to the organization's Jellyfin media server; the API key stays "
+"in Odoo and media are relayed in bounded byte ranges."
+msgstr ""
+"Relie Odoo au serveur multimédia Jellyfin de l'organisation ; la clé d'API "
+"reste dans Odoo et les médias sont relayés par plages d'octets bornées."

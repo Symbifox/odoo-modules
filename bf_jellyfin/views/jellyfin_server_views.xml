@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_bf_jellyfin_server_list" model="ir.ui.view">
+        <field name="name">bf.jellyfin.server.list</field>
+        <field name="model">bf.jellyfin.server</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="url"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="active" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_bf_jellyfin_server_form" model="ir.ui.view">
+        <field name="name">bf.jellyfin.server.form</field>
+        <field name="model">bf.jellyfin.server</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_tester" type="object" string="Test the connection"
+                            class="btn-primary" groups="base.group_system"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger"
+                            invisible="active"/>
+                    <div class="alert alert-warning" role="status" invisible="not en_clair">
+                        This address uses http://: the key travels in clear text to Jellyfin
+                        with every relayed request. Acceptable on a private network;
+                        otherwise, serve Jellyfin over https://.
+                    </div>
+                    <group name="server">
+                        <field name="name"/>
+                        <field name="url" placeholder="https://media.example.com"/>
+                        <field name="api_key" password="True" groups="base.group_system"/>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                        <field name="active" invisible="1"/>
+                        <field name="en_clair" invisible="1"/>
+                    </group>
+                    <div class="text-muted">
+                        The key stays in Odoo: browsers only receive addresses of Odoo, and
+                        Odoo relays the content. Create a key in Jellyfin reserved for
+                        Symbifox, so it can be revoked on its own.
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_bf_jellyfin_server" model="ir.actions.act_window">
+        <field name="name">Jellyfin Servers</field>
+        <field name="res_model">bf.jellyfin.server</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_bf_jellyfin_server"
+              name="Jellyfin Servers"
+              parent="base.menu_administration"
+              action="action_bf_jellyfin_server"
+              groups="base.group_system"
+              sequence="90"/>
+</odoo>
