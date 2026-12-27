@@ -7,13 +7,13 @@ Custom Odoo 18 Community Edition modules developed by [Les services de consultat
 Every module in this repository ships its full source. What differs is what you
 may do with it, and there are three regimes.
 
-**136 modules are LGPL-3.** Use them, modify them, redistribute them, build a
+**140 modules are LGPL-3.** Use them, modify them, redistribute them, build a
 product on them. Nothing is asked in return. These are the single-purpose
 modules — the UI fixes, the shared helpers, the Nextcloud integrations, the
 productivity pack. They are free because they are more useful to us being
 widely used than being held.
 
-**366 modules are BUSL-1.1.** The source is published and auditable, and **you
+**369 modules are BUSL-1.1.** The source is published and auditable, and **you
 may run them in production for your own internal business operations** — as a
 company, as a freelancer, as one person on a laptop. What needs an agreement is
 using them to provide a product or service to someone else: hosting them for a
@@ -46,6 +46,12 @@ Seven modules self-host fonts rather than calling a font CDN, so no visitor IP e
 
 | Module | Typefaces |
 |---|---|
+| `bf_document_protection_document_portal` | BF Document Protection - Distributed documents portal | 18.0.1.0.1 | LGPL-3 | Distributed documents of a protected mandate leave the portal locked with its password |
+| `bf_document_protection_process_portal` | BF Document Protection - Process map portal | 18.0.1.0.0 | LGPL-3 | Step files of a protected mandate's process map leave the client portal locked |
+| `bf_echeancier_hosting` | Échéancier : porte Hébergement | 18.0.1.0.1 | BUSL-1.1 | The schedule ahead under Hosting > Maintenance. |
+| `bf_media_player_babillard` | Media Player - Noticeboard | 18.0.1.1.1 | BUSL-1.1 | Share a track on the noticeboard: a Music post with a Listen button, played by each reader under their own rights. |
+| `bf_media_player_jellyfin` | Media Player - Jellyfin Library | 18.0.1.2.0 | LGPL-3 | Let employees browse the organization's Jellyfin music library and listen to it in the background, without ever seeing the API key. |
+| `bf_media_player_nextcloud` | Media Player - Nextcloud Files | 18.0.1.1.0 | LGPL-3 | Listen in the background to audio files from the Nextcloud panel. |
 | `bf_sign` | Caveat, Dancing Script, Great Vibes |
 | `bf_lexend` | Lexend |
 | `bf_process` | Lexend |
@@ -229,7 +235,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_document_protection_nextcloud` | BF Document Protection - Nextcloud | 18.0.1.0.0 | LGPL-3 | PDFs of a protected mandate leave locked when Odoo deposits them on Nextcloud |
 | `bf_document_protection_nextcloud_browser` | BF Document Protection - Nextcloud file browser | 18.0.1.0.0 | LGPL-3 | A protected mandate's PDFs leave locked when the Nextcloud file browser sends them |
 | `bf_document_protection_portal` | BF Document Protection - Portal | 18.0.1.0.0 | LGPL-3 | PDFs of a protected mandate served on the portal leave locked with its password |
-| `bf_document_protection_process` | BF Document Protection - Process maps | 18.0.1.0.0 | LGPL-3 | Process map PDFs of a protected mandate leave with its password, watermark and restrictions |
+| `bf_document_protection_process` | BF Document Protection - Process maps | 18.0.1.0.1 | LGPL-3 | Process map PDFs of a protected mandate leave with its password, watermark and restrictions |
 | `bf_document_protection_securetransfer` | Document protection: secure transfer | 18.0.1.1.0 | BUSL-1.1 | Secure transfers of a protected mandate: PDFs encrypted with the mandate's password, and the password handed to the client in a message that opens once |
 | `bf_document_protection_sign` | BF Document Protection - Electronic signature | 18.0.1.0.0 | BUSL-1.1 | Signed documents of a protected mandate leave locked with its password, their seal still valid |
 | `bf_document_request` | Secure Transfer: Document Requests | 18.0.1.2.4 | BUSL-1.1 | Request documents from a client by email or text message, which they photograph or attach from their phone or computer: catalogue, deadline, per-document retention, hash-chained log |
@@ -559,6 +565,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_waiting_room_survey` | Salle d'attente : Sondages | 18.0.1.2.1 | BUSL-1.1 | Plays a quiz drawn from a survey on the waiting room screen, answered from tickets in rooms with self check-in, with a 250-question FR/EN bank and anonymous results |
 | `bf_warm_start` | Warm Start | 18.0.1.0.0 | LGPL-3 | Load web client translations once, before the workers fork, so the first page after a restart is fast |
 | `bf_website_seo` | Référencement du site web | 18.0.2.2.0 | BUSL-1.1 | Per-website SEO settings without developer mode, and a monthly check that says what to fix, page by page. |
+| `bf_website_seo_blog` | Référencement du site web — blogue | 18.0.1.0.0 | BUSL-1.1 | The blog's name becomes the H1 of its index page. |
 | `bf_wheel` | Roue de fortune | 18.0.1.3.1 | BUSL-1.1 | A projected wheel that draws at random, among its segments or the people who scanned its QR code, and the register of what it drew |
 | `bf_wheel_membership_assembly` | Roue de fortune : la présence à une assemblée | 18.0.1.0.1 | BUSL-1.1 | A member who scans the wheel's QR code is also marked present at the assembly |
 | `bf_wheel_survey` | Roue de fortune : les participants d'une séance | 18.0.1.1.1 | BUSL-1.1 | The wheel draws among the people who joined the live session, or among the answers to one question |
@@ -648,12 +655,12 @@ Three regimes — see [Licensing](#licensing) above for the details, and the
 `License` column of the table for the module you care about. The `LICENSE`
 file inside each module governs and carries its exact parameters.
 
-- **366 modules: BUSL-1.1.** Production use for your own internal business
+- **369 modules: BUSL-1.1.** Production use for your own internal business
   operations is permitted; providing them as a product or service to third
   parties requires an agreement. Each version converts to
   **LGPL-3.0-or-later two years after its release** (four years until
   2026-12-16, when every published version was brought forward).
-- **136 modules: LGPL-3.** Use, modify and redistribute them freely. The
+- **140 modules: LGPL-3.** Use, modify and redistribute them freely. The
   repository-root [`LICENSE`](LICENSE) carries the LGPL-3 text.
 - **14 modules: AGPL-3**, inherited rather than chosen: they extend Odoo
   Community Association code that is itself AGPL-3. Five are the fundraising
