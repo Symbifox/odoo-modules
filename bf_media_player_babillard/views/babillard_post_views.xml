@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_babillard_post_form_piste" model="ir.ui.view">
+        <field name="name">bf.babillard.post.form.piste</field>
+        <field name="model">bf.babillard.post</field>
+        <field name="inherit_id" ref="bf_babillard.view_babillard_post_form"/>
+        <field name="arch" type="xml">
+            <field name="corps_html" position="before">
+                <field name="piste_titre" invisible="1"/>
+                <field name="piste_ref" widget="bf_media_player_piste" nolabel="1" readonly="1"
+                       invisible="not piste_ref"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_babillard_post_kanban_piste" model="ir.ui.view">
+        <field name="name">bf.babillard.post.kanban.piste</field>
+        <field name="model">bf.babillard.post</field>
+        <field name="inherit_id" ref="bf_babillard.view_babillard_post_kanban"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[hasclass('o_bf_bab_extrait')]" position="before">
+                <field name="piste_titre" invisible="1"/>
+                <field name="piste_ref" widget="bf_media_player_piste" t-if="record.piste_ref.raw_value"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_bf_media_podcast_form_babillard" model="ir.ui.view">
+        <field name="name">bf.media.podcast.form.babillard</field>
+        <field name="model">bf.media.podcast</field>
+        <field name="inherit_id" ref="bf_media_player.view_bf_media_podcast_form"/>
+        <field name="arch" type="xml">
+            <field name="suivi_ecoute" position="after">
+                <field name="publier_babillard" readonly="id and not est_proprietaire"/>
+            </field>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="bf_media_player_babillard.Piste">
+        <div t-if="ref" class="o_bf_media_player_piste_babillard d-flex align-items-center gap-2 my-2">
+            <button class="btn btn-sm btn-primary o_bf_media_player_piste_ecouter" t-on-click="ecouter"
+                    t-att-disabled="etat.enCours or etat.fermee" title="Listen" aria-label="Listen">
+                <i class="fa fa-fw fa-play" role="img"/> Listen
+            </button>
+            <i class="fa fa-music text-muted" role="img" aria-hidden="true"/>
+            <span class="text-truncate fw-semibold o_bf_media_player_piste_titre" t-out="titre"/>
+            <span t-if="etat.fermee" class="text-muted small o_bf_media_player_piste_fermee">Not available to you</span>
+        </div>
+    </t>
+
+</templates>

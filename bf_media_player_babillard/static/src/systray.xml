@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-inherit="bf_media_player.LecteurSystray" t-inherit-mode="extension">
+        <xpath expr="//button[hasclass('o_bf_media_player_partager')]" position="after">
+            <button t-if="p.ref and bfRedacteur" class="btn btn-link p-0 text-muted o_bf_media_player_babillard"
+                    title="Post this track on the noticeboard" aria-label="Post this track on the noticeboard"
+                    t-on-click="() => this.bfPublier(p)">
+                <i class="fa fa-fw fa-bullhorn" role="img"/>
+            </button>
+        </xpath>
+    </t>
+
+</templates>

@@ -1,0 +1,92 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_media_player_babillard
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0-20261124\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-05 22:57+0000\n"
+"PO-Revision-Date: 2026-12-05 00:14+0000\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: fr_CA\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: bf_media_player_babillard
+#: model:ir.model.fields,field_description:bf_media_player_babillard.field_bf_media_podcast__publier_babillard
+msgid "Announce new episodes on the noticeboard"
+msgstr "Annoncer les nouveaux épisodes au babillard"
+
+#. module: bf_media_player_babillard
+#: model:ir.model.fields,help:bf_media_player_babillard.field_bf_media_podcast__publier_babillard
+msgid "Each new episode becomes a Music post, for the same audience as the podcast (the whole company, or its groups)."
+msgstr "Chaque nouvel épisode devient une publication Musique, pour la même audience que le balado (toute la société, ou ses groupes)."
+
+#. module: bf_media_player_babillard
+#: model:ir.model,name:bf_media_player_babillard.model_bf_media_podcast
+msgid "Internal podcast"
+msgstr "Balado interne"
+
+#. module: bf_media_player_babillard
+#. odoo-javascript
+#: code:addons/bf_media_player_babillard/static/src/piste_widget.xml:0
+msgid "Listen"
+msgstr "Écouter"
+
+#. module: bf_media_player_babillard
+#: model:ir.model.fields.selection,name:bf_media_player_babillard.selection__bf_babillard_post__type_publication__musique
+msgid "Music"
+msgstr "Musique"
+
+#. module: bf_media_player_babillard
+#. odoo-javascript
+#: code:addons/bf_media_player_babillard/static/src/piste_widget.xml:0
+msgid "Not available to you"
+msgstr "Non accessible pour vous"
+
+#. module: bf_media_player_babillard
+#: model:ir.model,name:bf_media_player_babillard.model_bf_babillard_post
+msgid "Noticeboard post"
+msgstr "Publication du babillard"
+
+#. module: bf_media_player_babillard
+#: model:ir.model,name:bf_media_player_babillard.model_bf_media_podcast_episode
+msgid "Podcast episode"
+msgstr "Épisode de balado"
+
+#. module: bf_media_player_babillard
+#. odoo-javascript
+#: code:addons/bf_media_player_babillard/static/src/systray.xml:0
+msgid "Post this track on the noticeboard"
+msgstr "Publier cette piste au babillard"
+
+#. module: bf_media_player_babillard
+#. odoo-javascript
+#: code:addons/bf_media_player_babillard/static/src/piste_widget.js:0
+msgid "This track is not available to you."
+msgstr "Cette piste ne vous est pas accessible."
+
+#. module: bf_media_player_babillard
+#: model:ir.model.fields,field_description:bf_media_player_babillard.field_bf_babillard_post__piste_ref
+msgid "Track"
+msgstr "Piste"
+
+#. module: bf_media_player_babillard
+#: model:ir.model.fields,field_description:bf_media_player_babillard.field_bf_babillard_post__piste_titre
+msgid "Track title"
+msgstr "Titre de la piste"
+
+#. module: bf_media_player_babillard
+#: model:ir.model.fields,field_description:bf_media_player_babillard.field_bf_babillard_post__type_publication
+msgid "Type"
+msgstr "Type"
+
+#. module: bf_media_player_babillard
+#. odoo-python
+#: code:addons/bf_media_player_babillard/models/babillard_post.py:0
+msgid "You can only share a track you can play yourself."
+msgstr "Vous ne pouvez partager qu'une piste que vous pouvez vous-même écouter."
