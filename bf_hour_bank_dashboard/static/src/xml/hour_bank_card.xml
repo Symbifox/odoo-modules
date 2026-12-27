@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- The "Hour bank" card, placed in the "Modules" row right after the
+         Privacy card. The predicate targets the column that CONTAINS the
+         openPrivacyPending handler, not the first column found:
+         bf_subscription_dashboard inserts at the same place, and a positional
+         xpath would change target with the loading order.
+
+         Three states, like the base tiles: data present, collector broken
+         (named in state.data.failed), and nothing at all. The third is what a
+         reader without the right on hour banks gets: no card, not a broken
+         one. -->
+    <t t-inherit="bf_dashboard.Dashboard" t-inherit-mode="extension">
+        <xpath expr="//div[@class='col-lg-4 mb-3'][.//*[@t-on-click='openPrivacyPending']]" position="after">
+            <div class="col-lg-4 mb-3" t-if="state.data.hour_bank or state.data.failed.hour_bank" data-bfh-key="tile_hour_bank">
+                <t t-if="state.data.hour_bank">
+                    <div class="card h-100 cursor-pointer" t-on-click="openHourBankAlerts">
+                        <div class="card-header bg-light">
+                            <h6 class="mb-0"><i class="fa fa-clock-o me-2"/>Hour bank</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span><i class="fa fa-bell text-danger me-2"/>Alerts (30 d)</span>
+                                <strong t-attf-class="{{state.data.hour_bank.alerts_30 > 0 ? 'text-danger' : 'text-muted'}}"
+                                        t-esc="state.data.hour_bank.alerts_30"/>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span><i class="fa fa-calendar text-info me-2"/>Last alert</span>
+                                <strong t-if="state.data.hour_bank.last_alert" class="text-info"
+                                        t-esc="state.data.hour_bank.last_alert"/>
+                                <strong t-else="" class="text-muted">—</strong>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span><i class="fa fa-eye text-primary me-2"/>Watched banks</span>
+                                <strong class="text-primary">
+                                    <t t-esc="state.data.hour_bank.banks_monitored"/> / <t t-esc="state.data.hour_bank.banks_total"/>
+                                </strong>
+                            </div>
+                            <div class="d-flex justify-content-between cursor-pointer" t-on-click.stop="openHourBanksUnset">
+                                <span><i class="fa fa-exclamation-triangle text-warning me-2"/>No threshold</span>
+                                <strong t-attf-class="{{state.data.hour_bank.banks_unset > 0 ? 'text-warning' : 'text-muted'}}"
+                                        t-esc="state.data.hour_bank.banks_unset"/>
+                            </div>
+                        </div>
+                        <div class="card-footer text-center text-primary">
+                            <i class="fa fa-arrow-right me-1"/>See the alerts
+                        </div>
+                    </div>
+                </t>
+                <t t-else="">
+                    <div class="card h-100">
+                        <div class="card-header bg-light">
+                            <h6 class="mb-0"><i class="fa fa-clock-o me-2"/>Hour bank</h6>
+                        </div>
+                        <div class="card-body text-center text-muted py-4">
+                            <i class="fa fa-exclamation-triangle me-1"/>Data unavailable
+                        </div>
+                    </div>
+                </t>
+            </div>
+        </xpath>
+    </t>
+
+</templates>

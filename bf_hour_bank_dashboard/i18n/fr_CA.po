@@ -1,0 +1,76 @@
+# Translation of Hour bank: dashboard card - French (Canada).
+# The module's source strings are written in English: this catalogue carries
+# the French that users of fr_CA read.
+msgid ""
+msgstr ""
+"Project-Id-Version: bf_hour_bank_dashboard 18.0.1.1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 00:00+0000\n"
+"PO-Revision-Date: 2026-12-26 00:00+0000\n"
+"Last-Translator: \n"
+"Language-Team: French (Canada)\n"
+"Language: fr_CA\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: bf_hour_bank_dashboard
+#. odoo-javascript
+#: code:addons/bf_hour_bank_dashboard/static/src/xml/hour_bank_card.xml:0
+msgid "Alerts (30 d)"
+msgstr "Alertes (30 j)"
+
+#. module: bf_hour_bank_dashboard
+#. odoo-python
+#: code:addons/bf_hour_bank_dashboard/models/bf_dashboard.py:0
+msgid "Banks with no threshold"
+msgstr "Banques sans palier"
+
+#. module: bf_hour_bank_dashboard
+#. odoo-javascript
+#: code:addons/bf_hour_bank_dashboard/static/src/xml/hour_bank_card.xml:0
+msgid "Data unavailable"
+msgstr "Données non disponibles"
+
+#. module: bf_hour_bank_dashboard
+#. odoo-javascript
+#: code:addons/bf_hour_bank_dashboard/static/src/xml/hour_bank_card.xml:0
+msgid "Hour bank"
+msgstr "Banque d'heures"
+
+#. module: bf_hour_bank_dashboard
+#. odoo-javascript
+#: code:addons/bf_hour_bank_dashboard/static/src/xml/hour_bank_card.xml:0
+msgid "Last alert"
+msgstr "Dernière alerte"
+
+#. module: bf_hour_bank_dashboard
+#. odoo-javascript
+#: code:addons/bf_hour_bank_dashboard/static/src/xml/hour_bank_card.xml:0
+msgid "No threshold"
+msgstr "Sans palier"
+
+#. module: bf_hour_bank_dashboard
+#. odoo-javascript
+#: code:addons/bf_hour_bank_dashboard/static/src/xml/hour_bank_card.xml:0
+msgid "See the alerts"
+msgstr "Voir les alertes"
+
+#. module: bf_hour_bank_dashboard
+#. odoo-python
+#: code:addons/bf_hour_bank_dashboard/models/bf_dashboard.py:0
+msgid "Threshold alerts"
+msgstr "Alertes de palier"
+
+#. module: bf_hour_bank_dashboard
+#. odoo-javascript
+#: code:addons/bf_hour_bank_dashboard/static/src/xml/hour_bank_card.xml:0
+msgid "Watched banks"
+msgstr "Banques suivies"
+
+#. module: bf_hour_bank_dashboard
+#. odoo-python
+#: code:addons/bf_hour_bank_dashboard/models/bf_dashboard.py:0
+msgid "You are not allowed to read hour banks."
+msgstr "Vous n'avez pas le droit de lire les banques d'heures."
