@@ -1,0 +1,45 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_media_player_nextcloud
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0-20261124\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-04 09:40+0000\n"
+"PO-Revision-Date: 2026-12-04 09:40+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: bf_media_player_nextcloud
+#. odoo-python
+#: code:addons/bf_media_player_nextcloud/models/media_reference.py:0
+msgid "Invalid Nextcloud path."
+msgstr ""
+
+#. module: bf_media_player_nextcloud
+#. odoo-python
+#: code:addons/bf_media_player_nextcloud/models/media_reference.py:0
+msgid "Invalid Nextcloud record."
+msgstr ""
+
+#. module: bf_media_player_nextcloud
+#. odoo-javascript
+#: code:addons/bf_media_player_nextcloud/static/src/panneau.xml:0
+msgid "Listen in the background"
+msgstr ""
+
+#. module: bf_media_player_nextcloud
+#: model:ir.model,name:bf_media_player_nextcloud.model_bf_media_player_reference
+msgid "Media player track reference"
+msgstr ""
+
+#. module: bf_media_player_nextcloud
+#. odoo-python
+#: code:addons/bf_media_player_nextcloud/models/media_reference.py:0
+msgid "This file is not audio or video."
+msgstr ""

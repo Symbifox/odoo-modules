@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-inherit="bf_nextcloud_browser.NcBrowser" t-inherit-mode="extension">
+        <xpath expr="//button[@t-on-click='() => this.download(e)']" position="before">
+            <button t-if="bfEstEcoutable(e)" class="btn btn-sm btn-link p-0 me-2 o_bf_media_player_nc_ecouter"
+                    t-on-click="() => this.bfEcouter(e)" title="Listen in the background">
+                <i class="fa fa-headphones"/>
+            </button>
+        </xpath>
+    </t>
+
+</templates>
