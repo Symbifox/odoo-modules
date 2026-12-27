@@ -18,6 +18,8 @@ Share a track on the organisation's noticeboard.
   noticeboard** turns it off per podcast. Posting stays the editors' right:
   the post is published only when the podcast's host is a noticeboard
   editor; otherwise it waits as a draft for the editors to publish it.
+  Restricting a podcast later moves its existing posts to the new audience
+  (a podcast kept to named people sends them back to draft).
 
 Installed automatically when both `bf_media_player` and `bf_babillard` are.
 

@@ -64,3 +64,14 @@ class TestEpisodeAuBabillard(TransactionCase):
         carte = self._carte(ep)
         self.assertEqual(len(carte), 1)
         self.assertEqual(carte.state, "brouillon")
+
+    def test_restreindre_le_balado_recale_ses_cartes(self):
+        """Restreint après coup, le balado ne laisse plus ses titres à tous."""
+        balado = self.Balado.create({"name": "Recalé", "partage_societe": True})
+        carte = self._carte(self._episode(balado))
+        self.assertEqual((carte.audience, carte.state), ("tous", "publie"))
+        balado.write({"partage_societe": False, "group_ids": [(6, 0, self.groupe.ids)]})
+        self.assertEqual((carte.audience, carte.group_ids, carte.state), ("groupes", self.groupe, "publie"))
+        autre = new_test_user(self.env, login="bab_balado_recale", groups="base.group_user")
+        balado.write({"group_ids": [(5, 0, 0)], "user_ids": [(6, 0, autre.ids)]})
+        self.assertEqual(carte.state, "brouillon")

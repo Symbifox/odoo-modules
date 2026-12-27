@@ -18,6 +18,34 @@ class MediaPodcast(models.Model):
         help="Each new episode becomes a Music post, for the same audience as the podcast "
              "(the whole company, or its groups).")
 
+    def write(self, vals):
+        res = super().write(vals)
+        if {"partage_societe", "group_ids", "user_ids"} & set(vals):
+            self._recaler_cartes()
+        return res
+
+    def _recaler_cartes(self):
+        """Les cartes déjà posées suivent l'audience du balado.
+
+        Restreint après coup, un balado laissait ses cartes à l'audience
+        d'origine : le titre de chaque épisode restait lisible de tous. Elles
+        prennent l'audience du jour ; un balado réservé à des personnes n'a
+        pas d'audience que le babillard sache porter : ses cartes repassent en
+        brouillon, que seule la rédaction lit.
+        """
+        Post = self.env["bf.babillard.post"].sudo()
+        for balado in self:
+            cartes = Post.search([("source_model", "=", "bf.media.podcast.episode"),
+                                  ("source_res_id", "in", balado.with_context(active_test=False).episode_ids.ids)])
+            if not cartes:
+                continue
+            if balado.partage_societe:
+                cartes.write({"audience": "tous", "group_ids": [(5, 0, 0)]})
+            elif balado.group_ids:
+                cartes.write({"audience": "groupes", "group_ids": [(6, 0, balado.group_ids.ids)]})
+            else:
+                cartes.filtered(lambda c: c.state != "brouillon").write({"state": "brouillon"})
+
 
 class MediaPodcastEpisode(models.Model):
     _inherit = "bf.media.podcast.episode"

@@ -11,7 +11,9 @@
     # 18.0.1.1.1 : la carte d'un épisode n'est publiée que si l'hôte du balado est
     #   de la rédaction du babillard (sinon brouillon) ; une piste donnée par le
     #   contexte (default_piste_ref) passe par la même vérification.
-    "version": "18.0.1.1.1",
+    # 18.0.1.1.2 : les cartes déjà posées suivent l'audience du balado quand on la
+    #   restreint (groupes : leurs groupes ; personnes seulement : brouillon).
+    "version": "18.0.1.1.2",
     "category": "Productivity",
     "website": "https://symbifox.com",
     "author": "Les services de consultation Blue Fox, Inc.",
