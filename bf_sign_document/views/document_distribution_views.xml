@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_document_distribution_form_sign" model="ir.ui.view">
+        <field name="name">project.document.distribution.form.sign</field>
+        <field name="model">project.document.distribution</field>
+        <field name="inherit_id" ref="project_knowledge_matrix.view_document_distribution_form"/>
+        <field name="arch" type="xml">
+
+            <!-- Le geste, juste avant l'accusé de réception qu'il remplace.
+
+                 ⚠️ `groups=` n'est pas décoratif : l'ACL de `bf.sign.request`
+                 est réservée à `bf_sign.group_sign_user`. Un utilisateur qui a
+                 les droits Documents mais pas ceux de la signature verrait le
+                 bouton et récolterait un AccessError au clic. Constaté sur la
+                 production, où c'est exactement le cas d'un des deux comptes.
+                 `group_sign_manager` implique `group_sign_user`, donc le nommer
+                 ici serait redondant. -->
+            <button name="action_acknowledge" position="before">
+                <button name="action_send_for_signature" type="object"
+                        string="Envoyer pour signature" class="btn-primary"
+                        groups="bf_sign.group_sign_user"
+                        invisible="state in ['superseded', 'recalled'] or signature_date"/>
+            </button>
+
+            <!-- « Marquer accusé reçu » reste, mais pas quand il ne peut plus
+                 aboutir : le verrou est dans write(), et un bouton qui lève une
+                 erreur à chaque clic n'apprend rien à personne. -->
+            <button name="action_acknowledge" position="attributes">
+                <attribute name="invisible">state != 'pending' or (requires_signature and not signature_date)</attribute>
+            </button>
+
+            <!-- Le formulaire d'origine n'a pas de boîte à boutons. -->
+            <field name="has_file_or_url" position="before">
+                <div class="oe_button_box" name="button_box">
+                    <button name="action_view_sign_requests" type="object"
+                            class="oe_stat_button" icon="fa-pencil-square-o"
+                            groups="bf_sign.group_sign_user"
+                            invisible="sign_request_count == 0">
+                        <field name="sign_request_count" widget="statinfo" string="Signatures"/>
+                    </button>
+                </div>
+            </field>
+
+            <!-- `requires_signature` et `signature_date` sont déjà déclarés par
+                 le formulaire d'origine (groupe Conformité) : les redéclarer
+                 ici ferait doublon sans rien rendre lisible de plus. Un champ
+                 dans un conteneur invisible reste chargé, donc les modificateurs
+                 ci-dessous l'évaluent même sur un document non interne. -->
+            <field name="has_file_or_url" position="after">
+                <div class="alert alert-info" role="alert"
+                     invisible="not requires_signature or signature_date">
+                    <strong>Signature requise.</strong> L'accusé de réception ne
+                    suffit pas pour ce document.
+                    La signature se lance par
+                    <strong>« Envoyer pour signature »</strong>, geste réservé
+                    aux personnes autorisées à la signature électronique. Pour
+                    une signature manuscrite déjà obtenue, inscrivez la
+                    <strong>date de signature</strong> dans le groupe
+                    Conformité : l'accusé de réception redevient alors possible.
+                </div>
+            </field>
+
+        </field>
+    </record>
+
+</odoo>
