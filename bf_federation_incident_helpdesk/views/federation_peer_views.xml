@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_federation_peer_form_incident_helpdesk" model="ir.ui.view">
+        <field name="name">federation.peer.form.incident.helpdesk</field>
+        <field name="model">federation.peer</field>
+        <field name="inherit_id" ref="bf_federation_incident.view_federation_peer_form_incident"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='instant_ticket']" position="inside">
+                <group string="When this client reports" name="instant_ticket_received">
+                    <field name="incident_team_id" options="{'no_create': True}"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

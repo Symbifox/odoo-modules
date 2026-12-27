@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_federation_incident_form_helpdesk" model="ir.ui.view">
+        <field name="name">federation.incident.form.helpdesk</field>
+        <field name="model">federation.incident</field>
+        <field name="inherit_id" ref="bf_federation_incident.view_federation_incident_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='ticket_stage']" position="after">
+                <field name="ticket_id" invisible="direction != 'received'"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_federation_incident_list_helpdesk" model="ir.ui.view">
+        <field name="name">federation.incident.list.helpdesk</field>
+        <field name="model">federation.incident</field>
+        <field name="inherit_id" ref="bf_federation_incident.view_federation_incident_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='ticket_ref']" position="before">
+                <field name="ticket_id" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

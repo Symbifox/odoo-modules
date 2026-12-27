@@ -1,0 +1,2 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_federation_incident_helpdesk_user,federation.incident helpdesk user,bf_federation_incident.model_federation_incident,helpdesk_mgmt.group_helpdesk_user,1,0,0,0

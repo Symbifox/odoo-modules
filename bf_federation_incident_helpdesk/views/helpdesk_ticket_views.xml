@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ticket_view_form_incident" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.form.incident</field>
+        <field name="model">helpdesk.ticket</field>
+        <field name="inherit_id" ref="helpdesk_mgmt.ticket_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_federation_incidents" type="object" class="oe_stat_button"
+                        icon="fa-bolt" invisible="not federation_incident_count">
+                    <field name="federation_incident_count" widget="statinfo" string="Reports"/>
+                </button>
+            </xpath>
+        </field>
+    </record>
+</odoo>
