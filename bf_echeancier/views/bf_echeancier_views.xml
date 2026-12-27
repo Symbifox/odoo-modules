@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_echeancier" model="ir.actions.client">
+        <field name="name">Échéancier</field>
+        <field name="tag">bf_echeancier.agenda</field>
+        <field name="path">echeancier</field>
+    </record>
+
+    <!-- Pas d'application à part : l'échéancier vit dans Projet, où sont les
+         routines. Un pont d'hébergement peut en ajouter une seconde porte sous
+         Hébergement > Maintenance. L'accueil garde sa bande. -->
+    <menuitem id="menu_echeancier_projet"
+              name="Échéancier"
+              parent="project.menu_main_pm"
+              action="action_echeancier"
+              groups="project.group_project_user"
+              sequence="3"/>
+</odoo>

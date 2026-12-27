@@ -1,0 +1,185 @@
+// Échéancier. Couleurs par les variables de Bootstrap : elles suivent le mode
+// sombre d'Odoo sans une ligne de plus. Le bleu de marque ne sert jamais de
+// couleur de TEXTE (illisible sur fond sombre) : seulement de remplissage.
+// Les traits sont un gris translucide plutôt que la bordure du thème : en mode
+// sombre (bf_dark_mode), celle-ci ressort presque blanche autour de chaque
+// semaine.
+$o-bf-ech-trait: rgba(128, 128, 128, 0.35);
+
+.o_bf_echeancier {
+    background: var(--body-bg, #fff);
+
+    .o_bf_ech_page {
+        // Le parent `.o_action` est un conteneur flex : sans ces deux lignes,
+        // la page prend la largeur de son plus long titre (nowrap) et déborde
+        // de 149 px sur un téléphone de 390 px (mesuré au banc).
+        width: 100%;
+        min-width: 0;
+        max-width: 920px;
+        margin: 0 auto;
+        padding: 24px 16px 48px;
+    }
+    .o_bf_ech_entete {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: flex-end;
+        justify-content: space-between;
+        margin-bottom: 16px;
+    }
+    .o_bf_ech_titre {
+        font-size: 1.6rem;
+        margin: 0 0 4px;
+    }
+    .o_bf_ech_filtres {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+    .o_bf_ech_sep {
+        width: 1px;
+        height: 20px;
+        margin: 0 4px;
+        background: $o-bf-ech-trait;
+    }
+    .o_bf_ech_puce {
+        border: 1px solid $o-bf-ech-trait;
+        background: transparent;
+        color: var(--body-color, #212529);
+        border-radius: 999px;
+        padding: 3px 12px;
+        font-size: 0.875rem;
+        opacity: 0.55;
+        &.actif {
+            opacity: 1;
+            border-color: #29abe2;
+            box-shadow: inset 0 0 0 1px #29abe2;
+        }
+        &:focus-visible {
+            outline: 2px solid #29abe2;
+            outline-offset: 2px;
+        }
+    }
+    .o_bf_ech_semaine {
+        border: 1px solid $o-bf-ech-trait;
+        border-radius: 10px;
+        padding: 12px 14px;
+        margin-bottom: 14px;
+        &.o_bf_ech_chargee {
+            border-color: #29abe2;
+        }
+        &.o_bf_ech_retard {
+            border-color: var(--danger, #dc3545);
+        }
+    }
+    .o_bf_ech_semaine_entete {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+        h2 {
+            font-size: 1.05rem;
+            margin: 0;
+        }
+    }
+    .o_bf_ech_compte {
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+    }
+    .o_bf_ech_charge {
+        height: 4px;
+        border-radius: 2px;
+        background: $o-bf-ech-trait;
+        margin: 8px 0 6px;
+        overflow: hidden;
+        span {
+            display: block;
+            height: 100%;
+            background: #29abe2;
+        }
+    }
+    .o_bf_ech_jour {
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        opacity: 0.7;
+        margin: 10px 0 2px;
+        &.o_bf_ech_aujourdhui {
+            opacity: 1;
+            font-weight: 600;
+        }
+    }
+    .o_bf_ech_liste {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    .o_bf_ech_item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 6px 4px;
+        border-radius: 6px;
+        cursor: pointer;
+        &:hover,
+        &:focus-visible {
+            background: rgba(41, 171, 226, 0.08);
+            outline: none;
+        }
+        &.o_bf_ech_prevue .o_bf_ech_nom {
+            font-style: italic;
+            opacity: 0.8;
+        }
+    }
+    .o_bf_ech_source {
+        flex: 0 0 auto;
+        min-width: 92px;
+    }
+    .o_bf_ech_texte {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+    // Le titre se tronque, l'étiquette « perso » jamais : elle est le seul
+    // indice du classement quand le titre est long.
+    .o_bf_ech_nom {
+        display: flex;
+        align-items: baseline;
+        min-width: 0;
+    }
+    .o_bf_ech_nom_texte,
+    .o_bf_ech_detail {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .o_bf_ech_nom_texte {
+        min-width: 0;
+    }
+    .o_bf_ech_detail {
+        font-size: 0.8rem;
+    }
+    .o_bf_ech_perso {
+        flex: 0 0 auto;
+        font-size: 0.7rem;
+        border: 1px solid $o-bf-ech-trait;
+        border-radius: 4px;
+        padding: 0 4px;
+        margin-left: 4px;
+        font-style: normal;
+    }
+    .o_bf_ech_etat {
+        flex: 0 0 auto;
+        font-size: 0.8rem;
+    }
+
+    @media (max-width: 575.98px) {
+        .o_bf_ech_source {
+            min-width: 0;
+        }
+        .o_bf_ech_etat {
+            display: none;
+        }
+    }
+}

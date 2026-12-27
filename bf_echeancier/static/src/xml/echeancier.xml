@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="bf_echeancier.Agenda">
+        <div class="o_bf_echeancier o_action h-100 overflow-auto">
+            <div class="o_bf_ech_page">
+                <header class="o_bf_ech_entete">
+                    <div>
+                        <h1 class="o_bf_ech_titre">Ce qui s'en vient</h1>
+                        <p class="text-muted mb-0" t-if="state.data">
+                            <t t-esc="total"/> échéance(s) sur <t t-esc="state.horizon"/> semaines<t t-if="enRetard.length">, et <t t-esc="enRetard.length"/> en retard</t>.
+                            Les échéances « prévues » n'existent pas encore : elles se créeront quand la précédente sera faite.
+                        </p>
+                    </div>
+                    <div class="btn-group o_bf_ech_horizon" role="group" aria-label="Horizon">
+                        <t t-foreach="state.data?.horizons or [4, 8, 12]" t-as="n" t-key="n">
+                            <button type="button" class="btn btn-sm"
+                                    t-att-class="n === state.horizon ? 'btn-primary' : 'btn-outline-secondary'"
+                                    t-on-click="() => this.changerHorizon(n)">
+                                <t t-esc="n"/> sem.
+                            </button>
+                        </t>
+                    </div>
+                </header>
+
+                <div class="o_bf_ech_filtres" role="group" aria-label="Filtres">
+                    <button type="button" class="o_bf_ech_puce" t-att-class="{ 'actif': state.filtres.travail }"
+                            t-att-aria-pressed="state.filtres.travail ? 'true' : 'false'"
+                            t-on-click="() => this.basculer('travail')">Travail</button>
+                    <button type="button" class="o_bf_ech_puce" t-att-class="{ 'actif': state.filtres.perso }"
+                            t-att-aria-pressed="state.filtres.perso ? 'true' : 'false'"
+                            t-on-click="() => this.basculer('perso')">Perso</button>
+                    <span class="o_bf_ech_sep"/>
+                    <button type="button" class="o_bf_ech_puce" t-if="state.data?.sources.hebergement"
+                            t-att-class="{ 'actif': state.filtres.hebergement }"
+                            t-att-aria-pressed="state.filtres.hebergement ? 'true' : 'false'"
+                            t-on-click="() => this.basculer('hebergement')">Hébergement</button>
+                    <button type="button" class="o_bf_ech_puce" t-att-class="{ 'actif': state.filtres.routine }"
+                            t-att-aria-pressed="state.filtres.routine ? 'true' : 'false'"
+                            t-on-click="() => this.basculer('routine')">Routines</button>
+                    <span class="o_bf_ech_sep"/>
+                    <button type="button" class="o_bf_ech_puce" t-att-class="{ 'actif': state.filtres.moi }"
+                            t-att-aria-pressed="state.filtres.moi ? 'true' : 'false'"
+                            t-on-click="() => this.basculer('moi')">Seulement les miennes</button>
+                </div>
+
+                <div t-if="state.loading and !state.data" class="text-muted p-4">Chargement…</div>
+                <div t-if="state.error" class="alert alert-danger" role="alert">
+                    L'échéancier n'a pas pu se charger : <t t-esc="state.error"/>
+                </div>
+
+                <t t-if="state.data">
+                    <section t-if="enRetard.length" class="o_bf_ech_semaine o_bf_ech_retard">
+                        <div class="o_bf_ech_semaine_entete">
+                            <h2>En retard</h2>
+                            <span class="o_bf_ech_compte"><t t-esc="enRetard.length"/></span>
+                        </div>
+                        <ul class="o_bf_ech_liste">
+                            <t t-foreach="enRetard" t-as="item" t-key="item.cle">
+                                <t t-call="bf_echeancier.Item"/>
+                            </t>
+                        </ul>
+                    </section>
+
+                    <t t-foreach="semaines" t-as="semaine" t-key="semaine.debut">
+                        <section class="o_bf_ech_semaine" t-att-class="{ 'o_bf_ech_chargee': estLaPlusChargee(semaine) }">
+                            <div class="o_bf_ech_semaine_entete">
+                                <h2>
+                                    <t t-esc="libelleSemaine(semaine)"/>
+                                    <small class="text-muted ms-2"><t t-esc="reperesSemaine(semaine)"/></small>
+                                </h2>
+                                <span class="o_bf_ech_compte" t-att-title="estLaPlusChargee(semaine) ? 'La semaine la plus chargée de l’horizon' : ''">
+                                    <t t-esc="semaine.items.length"/>
+                                </span>
+                            </div>
+                            <div class="o_bf_ech_charge" aria-hidden="true">
+                                <span t-att-style="'width: ' + largeurCharge(semaine) + '%'"/>
+                            </div>
+                            <p t-if="!semaine.items.length" class="text-muted mb-0 small">Rien de prévu.</p>
+                            <t t-foreach="semaine.jours" t-as="jour" t-key="jour.date">
+                                <div class="o_bf_ech_jour" t-att-class="{ 'o_bf_ech_aujourdhui': jour.estAujourdhui }">
+                                    <t t-esc="libelleJour(jour.date)"/>
+                                    <t t-if="jour.estAujourdhui"> · aujourd'hui</t>
+                                </div>
+                                <ul class="o_bf_ech_liste">
+                                    <t t-foreach="jour.items" t-as="item" t-key="item.cle">
+                                        <t t-call="bf_echeancier.Item"/>
+                                    </t>
+                                </ul>
+                            </t>
+                        </section>
+                    </t>
+                </t>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="bf_echeancier.Item">
+        <li class="o_bf_ech_item" t-att-class="{ 'o_bf_ech_prevue': item.projetee }"
+            role="button" tabindex="0"
+            t-on-click="() => this.ouvrir(item)"
+            t-on-keydown="(ev) => ev.key === 'Enter' and this.ouvrir(item)">
+            <span class="badge o_bf_ech_source" t-att-class="item.source === 'hebergement' ? 'text-bg-info' : 'text-bg-secondary'">
+                <t t-esc="libelleSource(item)"/>
+            </span>
+            <div class="o_bf_ech_texte">
+                <div class="o_bf_ech_nom">
+                    <span class="o_bf_ech_nom_texte" t-esc="item.titre"/>
+                    <span t-if="item.perso" class="o_bf_ech_perso">perso</span>
+                </div>
+                <div class="o_bf_ech_detail text-muted">
+                    <t t-esc="item.contexte"/>
+                    <t t-if="item.frequence"> · <t t-esc="item.frequence"/></t>
+                    <t t-if="item.assigne"> · <t t-esc="item.assigne"/></t>
+                </div>
+            </div>
+            <span t-if="item.en_retard" class="o_bf_ech_etat text-danger">
+                <t t-esc="libelleRetard(item)"/>
+            </span>
+            <span t-elif="item.projetee" class="o_bf_ech_etat text-muted">prévue</span>
+        </li>
+    </t>
+
+</templates>
