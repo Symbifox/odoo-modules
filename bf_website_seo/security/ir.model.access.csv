@@ -1,0 +1,8 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_seo_exclusion_designer,website.seo.sitemap.exclusion designer,model_website_seo_sitemap_exclusion,website.group_website_designer,1,1,1,1
+access_seo_route_description_designer,website.seo.route.description designer,model_website_seo_route_description,website.group_website_designer,1,1,1,1
+access_seo_check_run_designer,website.seo.check.run designer,model_website_seo_check_run,website.group_website_designer,1,1,1,0
+access_seo_check_run_admin,website.seo.check.run admin,model_website_seo_check_run,base.group_system,1,1,1,1
+access_seo_finding_designer,website.seo.finding designer,model_website_seo_finding,website.group_website_designer,1,1,0,0
+access_seo_finding_admin,website.seo.finding admin,model_website_seo_finding,base.group_system,1,1,1,1
+access_seo_finding_accept_designer,website.seo.finding.accept designer,model_website_seo_finding_accept,website.group_website_designer,1,1,1,1

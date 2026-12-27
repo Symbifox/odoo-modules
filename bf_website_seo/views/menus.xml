@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_website_seo" name="SEO" parent="website.menu_website_configuration"
+              sequence="25" groups="website.group_website_designer"/>
+    <menuitem id="menu_website_seo_health" name="Health" parent="menu_website_seo"
+              action="action_website_seo_finding" sequence="10"/>
+    <menuitem id="menu_website_seo_runs" name="Health Checks" parent="menu_website_seo"
+              action="action_website_seo_check_run" sequence="20"/>
+    <menuitem id="menu_website_seo_settings" name="Settings" parent="menu_website_seo"
+              action="action_website_seo_settings" sequence="30"/>
+</odoo>

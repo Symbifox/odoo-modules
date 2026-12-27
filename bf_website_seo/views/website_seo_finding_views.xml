@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="website_seo_finding_view_list" model="ir.ui.view">
+        <field name="name">website.seo.finding.list</field>
+        <field name="model">website.seo.finding</field>
+        <field name="arch" type="xml">
+            <list string="SEO Findings" create="false" delete="false"
+                  decoration-muted="state != 'open'">
+                <header>
+                    <button name="action_accept" type="object" string="Accept" class="btn-secondary"/>
+                </header>
+                <field name="website_id" groups="website.group_multi_website" optional="show"/>
+                <field name="severity" widget="badge"
+                       decoration-danger="severity == 'blocking'"
+                       decoration-warning="severity == 'important'"
+                       decoration-info="severity == 'advice'"/>
+                <field name="check"/>
+                <field name="url" widget="url"/>
+                <field name="record_name" optional="show"/>
+                <field name="detail"/>
+                <field name="state" widget="badge" optional="show"
+                       decoration-success="state == 'resolved'"
+                       decoration-muted="state == 'accepted'"/>
+                <field name="first_seen" optional="hide"/>
+                <field name="last_seen" optional="show"/>
+                <field name="res_model" column_invisible="True"/>
+                <button name="action_open_page" type="object" string="Open page" icon="fa-globe"/>
+                <button name="action_open_record" type="object" string="Open record" icon="fa-pencil-square-o"
+                        invisible="not res_model"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="website_seo_finding_view_form" model="ir.ui.view">
+        <field name="name">website.seo.finding.form</field>
+        <field name="model">website.seo.finding</field>
+        <field name="arch" type="xml">
+            <form string="SEO Finding" create="false" delete="false">
+                <header>
+                    <button name="action_open_page" type="object" string="Open page" class="btn-primary"/>
+                    <button name="action_open_record" type="object" string="Open record" invisible="not res_model"/>
+                    <button name="action_accept" type="object" string="Accept" invisible="state != 'open'"/>
+                    <button name="action_reopen" type="object" string="Reopen" invisible="state != 'accepted'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="check"/>
+                        <h1><field name="check"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="severity"/>
+                            <field name="website_id" groups="website.group_multi_website"/>
+                            <field name="url" widget="url"/>
+                            <field name="page_url" widget="url" invisible="page_url == url"/>
+                            <field name="record_name" invisible="not record_name"/>
+                            <field name="res_model" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="first_seen"/>
+                            <field name="last_seen"/>
+                            <field name="run_id"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="detail"/>
+                    </group>
+                    <group string="Accepted" invisible="not accept_reason">
+                        <field name="accept_reason"/>
+                        <field name="accepted_by_id"/>
+                        <field name="accepted_date"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="website_seo_finding_view_search" model="ir.ui.view">
+        <field name="name">website.seo.finding.search</field>
+        <field name="model">website.seo.finding</field>
+        <field name="arch" type="xml">
+            <search string="SEO Findings">
+                <field name="url"/>
+                <field name="detail"/>
+                <field name="check"/>
+                <field name="website_id" groups="website.group_multi_website"/>
+                <filter name="filter_open" string="Open" domain="[('state', '=', 'open')]"/>
+                <filter name="filter_accepted" string="Accepted" domain="[('state', '=', 'accepted')]"/>
+                <filter name="filter_resolved" string="Resolved" domain="[('state', '=', 'resolved')]"/>
+                <separator/>
+                <filter name="filter_blocking" string="Blocking" domain="[('severity', '=', 'blocking')]"/>
+                <filter name="filter_important" string="Important" domain="[('severity', '=', 'important')]"/>
+                <filter name="filter_advice" string="Advice" domain="[('severity', '=', 'advice')]"/>
+                <separator/>
+                <filter name="filter_links" string="Dead links"
+                        domain="[('check', 'in', ('dead_link_internal', 'dead_link_external'))]"/>
+                <filter name="filter_with_record" string="Linked to a page or post" domain="[('res_model', '!=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_severity" string="Severity" context="{'group_by': 'severity'}"/>
+                    <filter name="group_check" string="Check" context="{'group_by': 'check'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_website" string="Website" context="{'group_by': 'website_id'}"
+                            groups="website.group_multi_website"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="website_seo_finding_view_pivot" model="ir.ui.view">
+        <field name="name">website.seo.finding.pivot</field>
+        <field name="model">website.seo.finding</field>
+        <field name="arch" type="xml">
+            <pivot string="SEO Findings">
+                <field name="check" type="row"/>
+                <field name="severity" type="col"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="action_website_seo_finding" model="ir.actions.act_window">
+        <field name="name">SEO Health</field>
+        <field name="res_model">website.seo.finding</field>
+        <field name="view_mode">list,form,pivot</field>
+        <field name="search_view_id" ref="website_seo_finding_view_search"/>
+        <field name="context">{'search_default_filter_open': 1, 'search_default_group_severity': 1, 'search_default_group_check': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No SEO finding to review</p>
+            <p>The monthly SEO health check reads your website like a search engine robot
+               and lists what to improve here. Use <b>Run now</b> in the health checks to
+               start one.</p>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="website_seo_finding_accept_view_form" model="ir.ui.view">
+        <field name="name">website.seo.finding.accept.form</field>
+        <field name="model">website.seo.finding.accept</field>
+        <field name="arch" type="xml">
+            <form string="Accept Findings">
+                <p>
+                    An accepted finding stays accepted, with its reason, as long as the health
+                    check keeps seeing it. It no longer counts in the summary.
+                </p>
+                <field name="finding_ids" readonly="1">
+                    <list>
+                        <field name="check"/>
+                        <field name="url"/>
+                        <field name="detail"/>
+                    </list>
+                </field>
+                <group>
+                    <field name="reason" placeholder="e.g. The page title is the brand name, on purpose."/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Accept" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

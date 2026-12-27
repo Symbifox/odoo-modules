@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="website_seo_check_run_view_list" model="ir.ui.view">
+        <field name="name">website.seo.check.run.list</field>
+        <field name="model">website.seo.check.run</field>
+        <field name="arch" type="xml">
+            <list string="SEO Health Checks" create="false">
+                <header>
+                    <button name="action_run_now" type="object" string="Run now" class="btn-primary" display="always"/>
+                </header>
+                <field name="create_date" string="Created on"/>
+                <field name="website_id" groups="website.group_multi_website"/>
+                <field name="trigger"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'"
+                       decoration-warning="state in ('partial', 'queued', 'running')"
+                       decoration-danger="state == 'failed'"/>
+                <field name="pages_read"/>
+                <field name="blocking_count"/>
+                <field name="important_count"/>
+                <field name="advice_count"/>
+                <field name="accepted_count" optional="show"/>
+                <field name="new_count" optional="hide"/>
+                <field name="resolved_count" optional="hide"/>
+                <field name="duration" optional="hide"/>
+                <field name="summary" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="website_seo_check_run_view_form" model="ir.ui.view">
+        <field name="name">website.seo.check.run.form</field>
+        <field name="model">website.seo.check.run</field>
+        <field name="arch" type="xml">
+            <form string="SEO Health Check" create="false" edit="false">
+                <header>
+                    <button name="action_run_now" type="object" string="Run now" class="btn-primary"/>
+                    <field name="state" widget="statusbar" statusbar_visible="queued,running,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_findings" type="object" class="oe_stat_button" icon="fa-list">
+                            <span>Findings</span>
+                        </button>
+                    </div>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="website_id"/>
+                            <field name="date"/>
+                            <field name="duration"/>
+                            <field name="trigger"/>
+                        </group>
+                        <group>
+                            <field name="pages_read"/>
+                            <field name="links_checked"/>
+                            <field name="external_unverifiable"/>
+                        </group>
+                    </group>
+                    <group string="Open findings">
+                        <group>
+                            <field name="blocking_count"/>
+                            <field name="important_count"/>
+                            <field name="advice_count"/>
+                        </group>
+                        <group>
+                            <field name="accepted_count"/>
+                            <field name="new_count"/>
+                            <field name="resolved_count"/>
+                        </group>
+                    </group>
+                    <field name="summary" invisible="not summary"/>
+                    <field name="error" invisible="not error"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_website_seo_check_run" model="ir.actions.act_window">
+        <field name="name">SEO Health Checks</field>
+        <field name="res_model">website.seo.check.run</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No SEO health check yet</p>
+            <p>A check runs every month. Click <b>Run now</b> to start one: it reads the
+               sitemap in the background and the findings appear in a few minutes.</p>
+        </field>
+    </record>
+</odoo>

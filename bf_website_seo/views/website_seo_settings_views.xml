@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- SEO settings of a website, open to website designers (the general
+         website settings are for administrators only). -->
+    <record id="website_seo_settings_form" model="ir.ui.view">
+        <field name="name">website.seo.settings.form</field>
+        <field name="model">website</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <form string="SEO Settings" create="false" delete="false">
+                <header>
+                    <button name="action_seo_run_now" type="object" string="Run health check now" class="btn-primary"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_seo_open_findings" type="object" class="oe_stat_button" icon="fa-heartbeat">
+                            <field name="seo_open_finding_count" widget="statinfo" string="Open findings"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                        <field name="domain" readonly="1" widget="url"/>
+                    </div>
+                    <group>
+                        <group string="Structured data (JSON-LD)">
+                            <field name="seo_jsonld_organization"/>
+                            <field name="seo_jsonld_blog"/>
+                        </group>
+                        <group string="Health check">
+                            <field name="seo_health_enabled"/>
+                            <field name="seo_check_external_links"/>
+                            <field name="seo_responsible_id" options="{'no_create': True}"/>
+                        </group>
+                        <group string="Performance">
+                            <field name="seo_recaptcha_deferred"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Sitemap exclusions" name="sitemap_exclusions">
+                            <p class="text-muted">
+                                Excluded pages stay online; only the sitemap stops announcing them
+                                to search engines. The sitemap is refreshed as soon as you save.
+                            </p>
+                            <field name="seo_sitemap_exclusion_ids">
+                                <list editable="bottom">
+                                    <field name="path" placeholder="/shop"/>
+                                    <field name="scope"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Route descriptions" name="route_descriptions">
+                            <p class="text-muted">
+                                For pages without SEO fields of their own (terms, appointment,
+                                custom routes). Pages built with the editor and blog posts keep
+                                the title and description of their Promote panel. Translate each
+                                title and description with the language button.
+                            </p>
+                            <field name="seo_route_description_ids">
+                                <list editable="bottom">
+                                    <field name="path" placeholder="/terms" width="180px"/>
+                                    <field name="title" optional="show"/>
+                                    <field name="description"/>
+                                    <field name="description_length" width="80px"/>
+                                    <field name="length_warning" decoration-warning="length_warning"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="website_seo_settings_list" model="ir.ui.view">
+        <field name="name">website.seo.settings.list</field>
+        <field name="model">website</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <list string="Websites" create="false" delete="false">
+                <field name="name"/>
+                <field name="domain"/>
+                <field name="seo_responsible_id"/>
+                <field name="seo_health_enabled"/>
+                <field name="seo_open_finding_count" string="Open findings"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_website_seo_settings" model="ir.actions.act_window">
+        <field name="name">SEO Settings</field>
+        <field name="res_model">website</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('website_seo_settings_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('website_seo_settings_form')})]"/>
+    </record>
+</odoo>

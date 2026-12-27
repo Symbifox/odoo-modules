@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Structured data (JSON-LD): company and website on the homepage, a
+         BlogPosting on every blog post, each behind its website setting. -->
+    <template id="layout_jsonld" inherit_id="website.layout" name="SEO: JSON-LD">
+        <xpath expr="//head/link[@rel='canonical']" position="after">
+            <t t-set="seo_jsonld" t-value="website._seo_jsonld(main_object, url_localized(lang_code=lang, canonical_domain=canonical_domain), lang)"/>
+            <script t-if="seo_jsonld" type="application/ld+json" t-out="seo_jsonld"/>
+        </xpath>
+    </template>
+
+    <!-- Description of controller routes, only when the page has none. -->
+    <template id="layout_description_route" inherit_id="website.layout" name="SEO: route descriptions">
+        <xpath expr="//head/meta[@name='description']" position="before">
+            <t t-set="meta_description" t-value="meta_description or website._seo_route_description(lang)"/>
+        </xpath>
+    </template>
+
+    <!-- Title of controller routes: it becomes the page title, before the
+         website name; a title set on the record itself still wins. -->
+    <template id="layout_title_route" inherit_id="website.layout" name="SEO: route titles">
+        <xpath expr="//head/*[1]" position="before">
+            <t t-if="not title">
+                <t t-set="seo_route_title" t-value="website._seo_route_title(lang)"/>
+                <t t-if="seo_route_title" t-set="additional_title" t-value="seo_route_title"/>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- Sharing cards (Open Graph, Twitter) that match the page's title and
+         description. -->
+    <template id="layout_social_meta" inherit_id="website.layout" name="SEO: sharing cards">
+        <xpath expr="//head/meta[@name='description']" position="after">
+            <t t-set="website_meta" t-value="website._seo_social_meta(website_meta, seo_object, title, meta_description)"/>
+        </xpath>
+    </template>
+
+    <!-- Deferred reCAPTCHA: the frontend script only changes anything when the
+         website turned the option on. -->
+    <template id="layout_recaptcha_deferred" inherit_id="website.layout" name="SEO: deferred reCAPTCHA">
+        <xpath expr="//html" position="before">
+            <t t-if="website.seo_recaptcha_deferred" t-set="nothing"
+               t-value="html_data.update({'data-recaptcha-deferred': '1'})"/>
+        </xpath>
+    </template>
+</odoo>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- One scheduled action per database; it loops on the websites. "Run now"
+         queues a check and wakes it up with _trigger(). First call tomorrow,
+         never right after installation. -->
+    <record id="ir_cron_seo_health" model="ir.cron">
+        <field name="name">Website: SEO health check</field>
+        <field name="model_id" ref="model_website_seo_check_run"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_seo_health()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">months</field>
+        <field name="nextcall" eval="(DateTime.now() + relativedelta(days=1)).strftime('%Y-%m-%d 07:00:00')"/>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.bf_website_seo</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="website.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//setting[@id='robots_setting']" position="after">
+                <setting id="bf_seo_jsonld_setting" string="Structured data (JSON-LD)"
+                         help="Describe the company on the homepage and every blog post to search engines">
+                    <div class="content-group">
+                        <div class="d-flex gap-2">
+                            <field name="seo_jsonld_organization"/>
+                            <label for="seo_jsonld_organization" class="o_light_label"/>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <field name="seo_jsonld_blog"/>
+                            <label for="seo_jsonld_blog" class="o_light_label"/>
+                        </div>
+                    </div>
+                </setting>
+                <setting id="bf_seo_pages_setting" string="Sitemap and route descriptions"
+                         help="Exclude pages from the sitemap and describe pages without SEO fields">
+                    <div class="mt4">
+                        <button type="object" name="action_seo_open_settings" string="SEO settings"
+                                class="btn-link" icon="oi-arrow-right"/>
+                    </div>
+                </setting>
+                <setting id="bf_seo_health_setting" string="SEO health check"
+                         help="Monthly check of the website, like a search engine robot">
+                    <field name="seo_health_enabled"/>
+                    <div class="content-group" invisible="not seo_health_enabled">
+                        <div class="row mt16">
+                            <label for="seo_responsible_id" class="col-lg-4 o_light_label"/>
+                            <field name="seo_responsible_id" options="{'no_create': True}"/>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <field name="seo_check_external_links"/>
+                            <label for="seo_check_external_links" class="o_light_label"/>
+                        </div>
+                        <button type="object" name="action_seo_open_findings" string="SEO health"
+                                class="btn-link" icon="oi-arrow-right"/>
+                    </div>
+                </setting>
+                <setting id="bf_seo_recaptcha_setting" string="Deferred reCAPTCHA"
+                         help="Load reCAPTCHA at the first interaction with a form instead of on every page">
+                    <field name="seo_recaptcha_deferred"/>
+                    <div class="text-muted" invisible="not seo_recaptcha_deferred">
+                        reCAPTCHA v3 observes visitors for a shorter time before scoring them. If
+                        legitimate submissions get rejected, lower the minimum score or turn this off.
+                    </div>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>

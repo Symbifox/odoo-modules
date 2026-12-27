@@ -1,0 +1,1537 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_website_seo
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0-20260817\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-09-27 01:39+0000\n"
+"PO-Revision-Date: 2026-09-27 01:39+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/seo_crawler.py:0
+msgid "%(code)s to %(location)s: the sitemap should give the final URL"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/seo_crawler.py:0
+msgid "%(lang)s → %(url)s, which does not point back here"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/seo_crawler.py:0
+#: code:addons/bf_website_seo/tests/test_health.py:0
+msgid "%(n)s H1 (exactly one expected)"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/seo_crawler.py:0
+msgid "%(n)s characters (aim for %(min)s–%(max)s)"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/seo_crawler.py:0
+msgid "%(n)s characters (aim for %(min)s–%(max)s): “%(text)s”"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/seo_crawler.py:0
+msgid "%(n)s image(s) without alt attribute"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/seo_crawler.py:0
+msgid "%(n)s resource(s) loaded over http://"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/seo_crawler.py:0
+msgid "%(n)s unreadable JSON-LD block(s)"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/seo_crawler.py:0
+msgid "%(n)s words in the body (aim for %(min)s or more)"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/seo_crawler.py:0
+msgid "%(status)s, linked from %(n)s page(s), including %(page)s"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/seo_crawler.py:0
+msgid "%(tag)s missing"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/seo_crawler.py:0
+msgid "%(www)s serves the website (200) instead of redirecting to %(host)s"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/website_seo_check_run.py:0
+msgid "%s dead external links"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/website_seo_check_run.py:0
+msgid "%s dead internal links"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/website_seo_check_run.py:0
+msgid "%s descriptions too short or too long"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/website_seo_check_run.py:0
+msgid "%s other findings"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/website_seo_check_run.py:0
+msgid "%s pages in error"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/website_seo_check_run.py:0
+msgid "%s pages with images without alt text"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/website_seo_check_run.py:0
+msgid "%s pages without a single H1"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/website_seo_check_run.py:0
+msgid "%s pages without canonical link"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/website_seo_check_run.py:0
+msgid "%s pages without description"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/website_seo_check_run.py:0
+msgid "%s pages without language alternates"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/website_seo_check_run.py:0
+msgid "%s pages without title"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/website_seo_check_run.py:0
+msgid "%s titles too short or too long"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/website_seo_check_run.py:0
+msgid "%s unreachable pages"
+msgstr ""
+
+#. module: bf_website_seo
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.website_seo_settings_form
+msgid "/shop"
+msgstr ""
+
+#. module: bf_website_seo
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.website_seo_settings_form
+msgid "/terms"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/seo_crawler.py:0
+msgid "<html> without lang attribute"
+msgstr ""
+
+#. module: bf_website_seo
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.website_seo_check_run_view_form
+msgid "<span>Findings</span>"
+msgstr ""
+
+#. module: bf_website_seo
+#: model_terms:ir.actions.act_window,help:bf_website_seo.action_website_seo_check_run
+msgid ""
+"A check runs every month. Click <b>Run now</b> to start one: it reads the\n"
+"               sitemap in the background and the findings appear in a few minutes."
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.constraint,message:bf_website_seo.constraint_website_seo_finding_website_key_uniq
+msgid "A finding is unique per website."
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/wizard/website_seo_finding_accept.py:0
+msgid "A reason is required to accept a finding."
+msgstr ""
+
+#. module: bf_website_seo
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.website_seo_finding_accept_view_form
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.website_seo_finding_view_form
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.website_seo_finding_view_list
+msgid "Accept"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/website_seo_finding.py:0
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.website_seo_finding_accept_view_form
+msgid "Accept Findings"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model,name:bf_website_seo.model_website_seo_finding_accept
+msgid "Accept SEO Findings"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_check_run__accepted_count
+#: model:ir.model.fields.selection,name:bf_website_seo.selection__website_seo_finding__state__accepted
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.website_seo_finding_view_form
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.website_seo_finding_view_search
+msgid "Accepted"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_finding__accepted_by_id
+msgid "Accepted By"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_finding__accepted_date
+msgid "Accepted On"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_check_run__message_needaction
+msgid "Action Needed"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_check_run__activity_ids
+msgid "Activities"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_check_run__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_check_run__activity_state
+msgid "Activity State"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_check_run__activity_type_icon
+msgid "Activity Type Icon"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_check_run__advice_count
+#: model:ir.model.fields.selection,name:bf_website_seo.selection__website_seo_finding__severity__advice
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.website_seo_finding_view_search
+msgid "Advice"
+msgstr ""
+
+#. module: bf_website_seo
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.website_seo_finding_accept_view_form
+msgid ""
+"An accepted finding stays accepted, with its reason, as long as the health\n"
+"                    check keeps seeing it. It no longer counts in the summary."
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_check_run__message_attachment_count
+msgid "Attachment Count"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_check_run__blocking_count
+#: model:ir.model.fields.selection,name:bf_website_seo.selection__website_seo_finding__severity__blocking
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.website_seo_finding_view_search
+msgid "Blocking"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_res_config_settings__seo_jsonld_blog
+#: model:ir.model.fields,field_description:bf_website_seo.field_website__seo_jsonld_blog
+msgid "Blog Post Structured Data"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields.selection,name:bf_website_seo.selection__website_seo_finding__check__blog_no_internal_link
+msgid "Blog post without internal link"
+msgstr ""
+
+#. module: bf_website_seo
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.website_seo_finding_accept_view_form
+msgid "Cancel"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields.selection,name:bf_website_seo.selection__website_seo_finding__check__canonical_other_host
+msgid "Canonical on another host"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields.selection,name:bf_website_seo.selection__website_seo_finding__check__canonical_other_page
+msgid "Canonical to another page"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_finding__check
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.website_seo_finding_view_search
+msgid "Check"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_res_config_settings__seo_check_external_links
+#: model:ir.model.fields,field_description:bf_website_seo.field_website__seo_check_external_links
+msgid "Check External Links"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_check_run__company_id
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_finding__company_id
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_route_description__company_id
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_sitemap_exclusion__company_id
+msgid "Company"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_res_config_settings__seo_jsonld_organization
+#: model:ir.model.fields,field_description:bf_website_seo.field_website__seo_jsonld_organization
+msgid "Company Structured Data"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model,name:bf_website_seo.model_res_config_settings
+msgid "Config Settings"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_check_run__create_uid
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_finding__create_uid
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_finding_accept__create_uid
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_route_description__create_uid
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_sitemap_exclusion__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_check_run__create_date
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_finding__create_date
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_finding_accept__create_date
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_route_description__create_date
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_sitemap_exclusion__create_date
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.website_seo_check_run_view_list
+msgid "Created on"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_check_run__date
+msgid "Date"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields.selection,name:bf_website_seo.selection__website_seo_finding__check__dead_link_external
+msgid "Dead external link"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields.selection,name:bf_website_seo.selection__website_seo_finding__check__dead_link_internal
+msgid "Dead internal link"
+msgstr ""
+
+#. module: bf_website_seo
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.website_seo_finding_view_search
+msgid "Dead links"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_res_config_settings__seo_recaptcha_deferred
+#: model:ir.model.fields,field_description:bf_website_seo.field_website__seo_recaptcha_deferred
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.res_config_settings_view_form
+msgid "Deferred reCAPTCHA"
+msgstr ""
+
+#. module: bf_website_seo
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.res_config_settings_view_form
+msgid ""
+"Describe the company on the homepage and every blog post to search engines"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_route_description__description
+msgid "Description"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields.selection,name:bf_website_seo.selection__website_seo_finding__check__description_length
+msgid "Description length"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_finding__detail
+msgid "Detail"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_check_run__display_name
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_finding__display_name
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_finding_accept__display_name
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_route_description__display_name
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_sitemap_exclusion__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields.selection,name:bf_website_seo.selection__website_seo_check_run__state__done
+msgid "Done"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields.selection,name:bf_website_seo.selection__website_seo_finding__check__description_duplicate
+msgid "Duplicate description"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields.selection,name:bf_website_seo.selection__website_seo_finding__check__title_duplicate
+msgid "Duplicate title"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_check_run__duration
+msgid "Duration (s)"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,help:bf_website_seo.field_res_config_settings__seo_check_external_links
+#: model:ir.model.fields,help:bf_website_seo.field_website__seo_check_external_links
+msgid ""
+"During the SEO health check, also check the links pointing to other "
+"websites. Sites that block robots are reported as not verifiable, not as "
+"dead."
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_check_run__error
+msgid "Error"
+msgstr ""
+
+#. module: bf_website_seo
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.res_config_settings_view_form
+msgid "Exclude pages from the sitemap and describe pages without SEO fields"
+msgstr ""
+
+#. module: bf_website_seo
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.website_seo_settings_form
+msgid ""
+"Excluded pages stay online; only the sitemap stops announcing them\n"
+"                                to search engines. The sitemap is refreshed as soon as you save."
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_check_run__external_unverifiable
+msgid "External Links Not Verifiable"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields.selection,name:bf_website_seo.selection__website_seo_check_run__state__failed
+msgid "Failed"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_check_run__failed_message_ids
+msgid "Failed Messages"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_check_run__finding_ids
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_finding_accept__finding_ids
+msgid "Findings"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_finding__first_seen
+msgid "First Seen"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_check_run__message_follower_ids
+msgid "Followers"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_check_run__message_partner_ids
+msgid "Followers (Partners)"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,help:bf_website_seo.field_website_seo_check_run__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr ""
+
+#. module: bf_website_seo
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.website_seo_settings_form
+msgid ""
+"For pages without SEO fields of their own (terms, appointment,\n"
+"                                custom routes). Pages built with the editor and blog posts keep\n"
+"                                the title and description of their Promote panel. Translate each\n"
+"                                title and description with the language button."
+msgstr ""
+
+#. module: bf_website_seo
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.website_seo_finding_view_search
+msgid "Group By"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields.selection,name:bf_website_seo.selection__website_seo_finding__check__h1_count
+msgid "H1 heading count"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_check_run__has_message
+msgid "Has Message"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.ui.menu,name:bf_website_seo.menu_website_seo_health
+msgid "Health"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.ui.menu,name:bf_website_seo.menu_website_seo_runs
+msgid "Health Checks"
+msgstr ""
+
+#. module: bf_website_seo
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.website_seo_settings_form
+msgid "Health check"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_check_run__id
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_finding__id
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_finding_accept__id
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_route_description__id
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_sitemap_exclusion__id
+msgid "ID"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_check_run__activity_exception_icon
+msgid "Icon"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,help:bf_website_seo.field_website_seo_check_run__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,help:bf_website_seo.field_website_seo_check_run__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,help:bf_website_seo.field_website_seo_check_run__message_has_error
+#: model:ir.model.fields,help:bf_website_seo.field_website_seo_check_run__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields.selection,name:bf_website_seo.selection__website_seo_finding__check__img_missing_alt
+msgid "Images without alt text"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_check_run__important_count
+#: model:ir.model.fields.selection,name:bf_website_seo.selection__website_seo_finding__severity__important
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.website_seo_finding_view_search
+msgid "Important"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,help:bf_website_seo.field_res_config_settings__seo_health_enabled
+#: model:ir.model.fields,help:bf_website_seo.field_website__seo_health_enabled
+msgid "Include this website in the monthly SEO health check."
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields.selection,name:bf_website_seo.selection__website_seo_finding__check__og_incomplete
+msgid "Incomplete social sharing tags"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_check_run__message_is_follower
+msgid "Is Follower"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_finding__key
+msgid "Key"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields.selection,name:bf_website_seo.selection__website_seo_finding__check__hreflang_not_reciprocal
+msgid "Language alternate not reciprocal"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_finding__last_seen
+msgid "Last Seen"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_finding__run_id
+msgid "Last Seen In"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_check_run__write_uid
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_finding__write_uid
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_finding_accept__write_uid
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_route_description__write_uid
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_sitemap_exclusion__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_check_run__write_date
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_finding__write_date
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_finding_accept__write_date
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_route_description__write_date
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_sitemap_exclusion__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_route_description__description_length
+msgid "Length"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_route_description__length_warning
+msgid "Length Warning"
+msgstr ""
+
+#. module: bf_website_seo
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.website_seo_finding_view_search
+msgid "Linked to a page or post"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_check_run__links_checked
+msgid "Links Checked"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,help:bf_website_seo.field_website_seo_check_run__external_unverifiable
+msgid ""
+"Links to websites that refuse robots (401, 403, 429...) or answer too "
+"slowly. They are not reported as dead."
+msgstr ""
+
+#. module: bf_website_seo
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.res_config_settings_view_form
+msgid ""
+"Load reCAPTCHA at the first interaction with a form instead of on every page"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,help:bf_website_seo.field_res_config_settings__seo_recaptcha_deferred
+#: model:ir.model.fields,help:bf_website_seo.field_website__seo_recaptcha_deferred
+msgid ""
+"Load reCAPTCHA only at the first interaction with a form (or when the form "
+"is sent) instead of on every page. Pages get lighter, but reCAPTCHA v3 "
+"observes the visitor for a shorter time before scoring: if legitimate "
+"submissions get rejected, lower the minimum score or turn this off."
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/website_seo_route_description.py:0
+msgid "Long: search engines will cut it (aim for %(min)s–%(max)s characters)."
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields.selection,name:bf_website_seo.selection__website_seo_check_run__trigger__manual
+msgid "Manual"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_check_run__message_content
+msgid "Message Content"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_check_run__message_has_error
+msgid "Message Delivery error"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_check_run__message_search
+msgid "Message Search"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,help:bf_website_seo.field_website_seo_check_run__message_content
+msgid "Message content, to be used only in searches"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,help:bf_website_seo.field_website_seo_check_run__message_search
+msgid "Message search, to be used only in searches"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_check_run__message_ids
+msgid "Messages"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,help:bf_website_seo.field_website_seo_route_description__description
+msgid ""
+"Meta description shown by search engines under the page title. Aim for 70 to"
+" 165 characters."
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields.selection,name:bf_website_seo.selection__website_seo_finding__check__canonical_missing
+msgid "Missing canonical link"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields.selection,name:bf_website_seo.selection__website_seo_finding__check__description_missing
+msgid "Missing description"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields.selection,name:bf_website_seo.selection__website_seo_finding__check__hreflang_missing
+msgid "Missing language alternates"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields.selection,name:bf_website_seo.selection__website_seo_finding__check__lang_missing
+msgid "Missing page language"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields.selection,name:bf_website_seo.selection__website_seo_finding__check__title_missing
+msgid "Missing title"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields.selection,name:bf_website_seo.selection__website_seo_finding__check__mixed_content
+msgid "Mixed content (http)"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_res_config_settings__seo_health_enabled
+#: model:ir.model.fields,field_description:bf_website_seo.field_website__seo_health_enabled
+msgid "Monthly SEO Health Check"
+msgstr ""
+
+#. module: bf_website_seo
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.res_config_settings_view_form
+msgid "Monthly check of the website, like a search engine robot"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_check_run__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_check_run__name
+msgid "Name"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_check_run__new_count
+msgid "New"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_check_run__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_check_run__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_check_run__activity_summary
+msgid "Next Activity Summary"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_check_run__activity_type_id
+msgid "Next Activity Type"
+msgstr ""
+
+#. module: bf_website_seo
+#: model_terms:ir.actions.act_window,help:bf_website_seo.action_website_seo_finding
+msgid "No SEO finding to review"
+msgstr ""
+
+#. module: bf_website_seo
+#: model_terms:ir.actions.act_window,help:bf_website_seo.action_website_seo_check_run
+msgid "No SEO health check yet"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields.selection,name:bf_website_seo.selection__website_seo_finding__check__jsonld_blog_missing
+msgid "No blog post structured data"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields.selection,name:bf_website_seo.selection__website_seo_finding__check__jsonld_home_missing
+msgid "No company structured data"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields.selection,name:bf_website_seo.selection__website_seo_finding__check__noindex_in_sitemap
+msgid "Noindex page in the sitemap"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_check_run__message_needaction_counter
+msgid "Number of Actions"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_check_run__message_has_error_counter
+msgid "Number of errors"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,help:bf_website_seo.field_website_seo_check_run__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,help:bf_website_seo.field_website_seo_check_run__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/website.py:0
+#: code:addons/bf_website_seo/models/website_seo_check_run.py:0
+msgid "Only website designers can run the SEO health check."
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields.selection,name:bf_website_seo.selection__website_seo_finding__state__open
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.website_seo_finding_view_search
+msgid "Open"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website__seo_open_finding_count
+msgid "Open Findings"
+msgstr ""
+
+#. module: bf_website_seo
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.website_seo_check_run_view_form
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.website_seo_settings_form
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.website_seo_settings_list
+msgid "Open findings"
+msgstr ""
+
+#. module: bf_website_seo
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.website_seo_finding_view_form
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.website_seo_finding_view_list
+msgid "Open page"
+msgstr ""
+
+#. module: bf_website_seo
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.website_seo_finding_view_form
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.website_seo_finding_view_list
+msgid "Open record"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields.selection,name:bf_website_seo.selection__website_seo_finding__check__sitemap_foreign_host
+msgid "Other host in the sitemap"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_finding__page_url
+msgid "Page"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields.selection,name:bf_website_seo.selection__website_seo_finding__check__page_not_200
+msgid "Page in error"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields.selection,name:bf_website_seo.selection__website_seo_finding__check__page_unreachable
+msgid "Page unreachable"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,help:bf_website_seo.field_website_seo_finding__page_url
+msgid ""
+"Page where the problem is. For a dead link, the first page that links to it."
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_check_run__pages_read
+msgid "Pages Read"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields.selection,name:bf_website_seo.selection__website_seo_check_run__state__partial
+msgid "Partial"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_route_description__path
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_sitemap_exclusion__path
+msgid "Path"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,help:bf_website_seo.field_website_seo_route_description__path
+msgid ""
+"Path of a page that has no SEO fields of its own, e.g. /terms or "
+"/appointment. Pages built with the website editor and blog posts keep their "
+"own description (Promote panel)."
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,help:bf_website_seo.field_website_seo_sitemap_exclusion__path
+msgid "Path of the page as it appears in the address bar, e.g. /shop."
+msgstr ""
+
+#. module: bf_website_seo
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.website_seo_settings_form
+msgid "Performance"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,help:bf_website_seo.field_res_config_settings__seo_jsonld_blog
+#: model:ir.model.fields,help:bf_website_seo.field_website__seo_jsonld_blog
+msgid "Publish a BlogPosting JSON-LD block on every blog post."
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,help:bf_website_seo.field_res_config_settings__seo_jsonld_organization
+#: model:ir.model.fields,help:bf_website_seo.field_website__seo_jsonld_organization
+msgid ""
+"Publish the company (name, logo, address, phone, social networks) and the "
+"website as JSON-LD structured data on the homepage."
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields.selection,name:bf_website_seo.selection__website_seo_check_run__state__queued
+msgid "Queued"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_check_run__rating_ids
+msgid "Ratings"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_finding__accept_reason
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_finding_accept__reason
+msgid "Reason"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,help:bf_website_seo.field_res_config_settings__seo_responsible_id
+#: model:ir.model.fields,help:bf_website_seo.field_website__seo_responsible_id
+msgid ""
+"Receives a to-do activity summarizing the open findings after each SEO "
+"health check. No activity is created when this is empty."
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_finding__record_name
+msgid "Record"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_finding__res_id
+msgid "Record ID"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_finding__res_model
+msgid "Record Model"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields.selection,name:bf_website_seo.selection__website_seo_finding__check__sitemap_redirect
+msgid "Redirected URL in the sitemap"
+msgstr ""
+
+#. module: bf_website_seo
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.website_seo_finding_view_form
+msgid "Reopen"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_check_run__resolved_count
+#: model:ir.model.fields.selection,name:bf_website_seo.selection__website_seo_finding__state__resolved
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.website_seo_finding_view_search
+msgid "Resolved"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_check_run__activity_user_id
+msgid "Responsible User"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website__seo_route_description_ids
+msgid "Route Descriptions"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model,name:bf_website_seo.model_website_seo_route_description
+msgid "Route Meta Description"
+msgstr ""
+
+#. module: bf_website_seo
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.website_seo_settings_form
+msgid "Route descriptions"
+msgstr ""
+
+#. module: bf_website_seo
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.website_seo_settings_form
+msgid "Run health check now"
+msgstr ""
+
+#. module: bf_website_seo
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.website_seo_check_run_view_form
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.website_seo_check_run_view_list
+msgid "Run now"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields.selection,name:bf_website_seo.selection__website_seo_check_run__state__running
+msgid "Running"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.ui.menu,name:bf_website_seo.menu_website_seo
+msgid "SEO"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model,name:bf_website_seo.model_website_seo_finding
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.website_seo_finding_view_form
+msgid "SEO Finding"
+msgstr ""
+
+#. module: bf_website_seo
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.website_seo_finding_view_list
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.website_seo_finding_view_pivot
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.website_seo_finding_view_search
+msgid "SEO Findings"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.actions.act_window,name:bf_website_seo.action_website_seo_finding
+msgid "SEO Health"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model,name:bf_website_seo.model_website_seo_check_run
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.website_seo_check_run_view_form
+msgid "SEO Health Check"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.actions.act_window,name:bf_website_seo.action_website_seo_check_run
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.website_seo_check_run_view_list
+msgid "SEO Health Checks"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_res_config_settings__seo_responsible_id
+#: model:ir.model.fields,field_description:bf_website_seo.field_website__seo_responsible_id
+msgid "SEO Manager"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/website.py:0
+#: model:ir.actions.act_window,name:bf_website_seo.action_website_seo_settings
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.website_seo_settings_form
+msgid "SEO Settings"
+msgstr ""
+
+#. module: bf_website_seo
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.res_config_settings_view_form
+msgid "SEO health"
+msgstr ""
+
+#. module: bf_website_seo
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.res_config_settings_view_form
+msgid "SEO health check"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/website_seo_check_run.py:0
+msgid ""
+"SEO health check of %(website)s: %(count)s open findings (%(blocking)s "
+"blocking, %(important)s important, %(advice)s advice)."
+msgstr ""
+
+#. module: bf_website_seo
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.res_config_settings_view_form
+msgid "SEO settings"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_check_run__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields.selection,name:bf_website_seo.selection__website_seo_check_run__trigger__scheduled
+msgid "Scheduled"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_sitemap_exclusion__scope
+msgid "Scope"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.ui.menu,name:bf_website_seo.menu_website_seo_settings
+msgid "Settings"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_finding__severity
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.website_seo_finding_view_search
+msgid "Severity"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_finding__severity_rank
+msgid "Severity Rank"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields.selection,name:bf_website_seo.selection__website_seo_finding__check__blog_short
+msgid "Short blog post"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/website_seo_route_description.py:0
+msgid ""
+"Short: search engines may replace it (aim for %(min)s–%(max)s characters)."
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model,name:bf_website_seo.model_website_seo_sitemap_exclusion
+msgid "Sitemap Exclusion"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website__seo_sitemap_exclusion_ids
+msgid "Sitemap Exclusions"
+msgstr ""
+
+#. module: bf_website_seo
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.res_config_settings_view_form
+msgid "Sitemap and route descriptions"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields.selection,name:bf_website_seo.selection__website_seo_finding__check__sitemap_empty
+msgid "Sitemap empty"
+msgstr ""
+
+#. module: bf_website_seo
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.website_seo_settings_form
+msgid "Sitemap exclusions"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_check_run__state
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_finding__state
+msgid "State"
+msgstr ""
+
+#. module: bf_website_seo
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.website_seo_finding_view_search
+msgid "Status"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,help:bf_website_seo.field_website_seo_check_run__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+
+#. module: bf_website_seo
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.res_config_settings_view_form
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.website_seo_settings_form
+msgid "Structured data (JSON-LD)"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_check_run__summary
+msgid "Summary"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/website.py:0
+msgid "The SEO health check is queued. Findings will appear in a few minutes."
+msgstr ""
+
+#. module: bf_website_seo
+#: model_terms:ir.actions.act_window,help:bf_website_seo.action_website_seo_finding
+msgid ""
+"The monthly SEO health check reads your website like a search engine robot\n"
+"               and lists what to improve here. Use <b>Run now</b> in the health checks to\n"
+"               start one."
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.constraint,message:bf_website_seo.constraint_website_seo_route_description_website_path_uniq
+msgid "This path already has a description on this website."
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields.selection,name:bf_website_seo.selection__website_seo_sitemap_exclusion__scope__prefix
+msgid "This path and its sub-pages"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.constraint,message:bf_website_seo.constraint_website_seo_sitemap_exclusion_website_path_uniq
+msgid "This path is already excluded from the sitemap of this website."
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields.selection,name:bf_website_seo.selection__website_seo_sitemap_exclusion__scope__exact
+msgid "This path only"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields.selection,name:bf_website_seo.selection__website_seo_finding__check__title_length
+msgid "Title length"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_check_run__trigger
+msgid "Trigger"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,help:bf_website_seo.field_website_seo_check_run__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_finding__url
+msgid "URL"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/seo_crawler.py:0
+msgid "URL of another host in the sitemap"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields.selection,name:bf_website_seo.selection__website_seo_finding__check__slug_mismatch
+msgid "URL unrelated to the title"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields.selection,name:bf_website_seo.selection__website_seo_finding__check__jsonld_invalid
+msgid "Unreadable structured data"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model,name:bf_website_seo.model_website
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_check_run__website_id
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_finding__website_id
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_route_description__website_id
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_sitemap_exclusion__website_id
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.website_seo_finding_view_search
+msgid "Website"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_check_run__website_message_ids
+msgid "Website Messages"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,help:bf_website_seo.field_website_seo_check_run__website_message_ids
+msgid "Website communication history"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.actions.server,name:bf_website_seo.ir_cron_seo_health_ir_actions_server
+msgid "Website: SEO health check"
+msgstr ""
+
+#. module: bf_website_seo
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.website_seo_settings_list
+msgid "Websites"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,help:bf_website_seo.field_website_seo_finding_accept__reason
+msgid ""
+"Why this is fine as it is. The reason stays with the finding as long as the "
+"health check keeps seeing it."
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields.selection,name:bf_website_seo.selection__website_seo_finding__check__lang_mismatch
+msgid "Wrong page language"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/seo_crawler.py:0
+msgid "canonical on %(canonical)s, page served on %(page)s"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/seo_crawler.py:0
+msgid "canonical → %(url)s"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/seo_crawler.py:0
+msgid "code %(code)s"
+msgstr ""
+
+#. module: bf_website_seo
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.website_seo_finding_accept_view_form
+msgid "e.g. The page title is the brand name, on purpose."
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields.selection,name:bf_website_seo.selection__website_seo_finding__check__http_no_https
+msgid "http does not redirect to https"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/seo_crawler.py:0
+msgid "http does not redirect to https (code %(code)s)"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/seo_crawler.py:0
+msgid "lang=%(lang)s on a “%(expected)s” URL"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/seo_crawler.py:0
+msgid "no <title>"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/seo_crawler.py:0
+msgid "no BlogPosting/Article JSON-LD"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/seo_crawler.py:0
+msgid "no alternate language declared (hreflang)"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/seo_crawler.py:0
+msgid "no answer"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/seo_crawler.py:0
+msgid "no answer: %(error)s"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/seo_crawler.py:0
+msgid "no link to another blog post"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/seo_crawler.py:0
+msgid "no meta description"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/seo_crawler.py:0
+msgid ""
+"no organization JSON-LD (Organization, LocalBusiness...) on the homepage"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/seo_crawler.py:0
+msgid "no rel=canonical"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/seo_crawler.py:0
+msgid "noindex page declared in the sitemap"
+msgstr ""
+
+#. module: bf_website_seo
+#: model_terms:ir.ui.view,arch_db:bf_website_seo.res_config_settings_view_form
+msgid ""
+"reCAPTCHA v3 observes visitors for a shorter time before scoring them. If\n"
+"                        legitimate submissions get rejected, lower the minimum score or turn this off."
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields.selection,name:bf_website_seo.selection__website_seo_finding__check__robots_disallow_all
+msgid "robots.txt blocks everything"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/seo_crawler.py:0
+msgid "robots.txt does not answer 200"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/seo_crawler.py:0
+msgid "robots.txt does not declare a Sitemap: line"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields.selection,name:bf_website_seo.selection__website_seo_finding__check__robots_missing
+msgid "robots.txt missing"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields.selection,name:bf_website_seo.selection__website_seo_finding__check__robots_no_sitemap
+msgid "robots.txt without sitemap"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/seo_crawler.py:0
+msgid "shared by %(n)s pages: “%(text)s”"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/seo_crawler.py:0
+msgid "sitemap missing, unreadable or empty"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/seo_crawler.py:0
+msgid "the URL shares almost no word with the title “%(title)s”"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/seo_crawler.py:0
+msgid "unreachable (%(error)s)"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields.selection,name:bf_website_seo.selection__website_seo_finding__check__www_duplicate
+msgid "www duplicates the website"
+msgstr ""
+
+#. module: bf_website_seo
+#. odoo-python
+#: code:addons/bf_website_seo/models/seo_crawler.py:0
+msgid "“Disallow: /” closes the whole website to robots"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,help:bf_website_seo.field_website_seo_sitemap_exclusion__scope
+msgid ""
+"“This path and its sub-pages” excludes /shop and /shop/product-1, but not "
+"/shopping. “This path only” excludes /blog but keeps every blog post."
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,field_description:bf_website_seo.field_website_seo_route_description__title
+msgid "Title"
+msgstr ""
+
+#. module: bf_website_seo
+#: model:ir.model.fields,help:bf_website_seo.field_website_seo_route_description__title
+msgid ""
+"Page title shown in the browser tab, in search results and when the page is "
+"shared, before the website name. Leave empty to keep the title the page gives"
+" itself."
+msgstr ""
