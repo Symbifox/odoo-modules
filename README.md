@@ -7,13 +7,13 @@ Custom Odoo 18 Community Edition modules developed by [Les services de consultat
 Every module in this repository ships its full source. What differs is what you
 may do with it, and there are three regimes.
 
-**132 modules are LGPL-3.** Use them, modify them, redistribute them, build a
+**136 modules are LGPL-3.** Use them, modify them, redistribute them, build a
 product on them. Nothing is asked in return. These are the single-purpose
 modules — the UI fixes, the shared helpers, the Nextcloud integrations, the
 productivity pack. They are free because they are more useful to us being
 widely used than being held.
 
-**364 modules are BUSL-1.1.** The source is published and auditable, and **you
+**366 modules are BUSL-1.1.** The source is published and auditable, and **you
 may run them in production for your own internal business operations** — as a
 company, as a freelancer, as one person on a laptop. What needs an agreement is
 using them to provide a product or service to someone else: hosting them for a
@@ -222,6 +222,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_document_export` | Policies & Procedures Export | 18.0.1.1.5 | BUSL-1.1 | Reproduce the policy and procedure registry as a folder tree: ZIP export with best-practice templates, classification plans, master list and manifest |
 | `bf_document_export_nextcloud` | Policies & Procedures Export - Nextcloud | 18.0.1.2.2 | BUSL-1.1 | Deposit the exported registry in a Nextcloud folder (only what changed, never overwriting, never deleting) and read the Nextcloud files behind external documents |
 | `bf_document_nextcloud_sync` | Document Nextcloud Sync | 18.0.1.7.1 | LGPL-3 | Document sync between Odoo and Nextcloud via WebDAV |
+| `bf_document_portal` | Documents — Portail d'accusé de réception | 18.0.1.1.0 | LGPL-3 | Portal where the recipient of a distributed policy or procedure reads it and acknowledges receipt, with or without an account. |
 | `bf_document_protection` | BF Document Protection | 18.0.2.3.0 | LGPL-3 | Password, watermark and restrictions on the PDFs of a mandate, by document type |
 | `bf_document_protection_export_nextcloud` | BF Document Protection - Registry export to Nextcloud | 18.0.1.0.0 | BUSL-1.1 | A protected mandate's documents reach Nextcloud locked when the registry is exported there |
 | `bf_document_protection_gantt` | BF Document Protection - Timelines | 18.0.1.0.0 | LGPL-3 | Timeline PDFs of a protected mandate leave with its password, watermark and restrictions |
@@ -233,6 +234,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_document_protection_sign` | BF Document Protection - Electronic signature | 18.0.1.0.0 | BUSL-1.1 | Signed documents of a protected mandate leave locked with its password, their seal still valid |
 | `bf_document_request` | Secure Transfer: Document Requests | 18.0.1.2.4 | BUSL-1.1 | Request documents from a client by email or text message, which they photograph or attach from their phone or computer: catalogue, deadline, per-document retention, hash-chained log |
 | `bf_document_request_privacy` | Document Requests: Privacy Bridge (Quebec Law 25) | 18.0.1.1.1 | BUSL-1.1 | Attach the expiry policy to the retention schedule, and record in the destruction register what a request's expiry deletes |
+| `bf_echeancier` | Échéancier | 18.0.1.1.0 | BUSL-1.1 | What comes due: the coming weeks' recurring tasks on a single timeline, overdue items first. |
 | `bf_editorial` | Atelier éditorial | 18.0.1.12.1 | BUSL-1.1 | Editorial calendar, measured cadence and publication gates for the blog: state is derived, only decisions are stored |
 | `bf_editorial_audience` | Atelier éditorial — audience | 18.0.1.3.0 | BUSL-1.1 | An article's readership once the crawlers Odoo does not recognise are taken out, recorded daily before the visitor purge takes the trace away |
 | `bf_editorial_audience_privacy` | Atelier éditorial — audience : pont vie privée (Loi 25) | 18.0.1.0.0 | BUSL-1.1 | Déclarer au registre des traitements la chaîne d'agent utilisateur relevée sur les visiteurs du site, en régler la durée par une politique de conservation, et inscrire chaque effacement au registre de destruction |
@@ -316,6 +318,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_irregularity` | BF Irregularities | 18.0.1.1.0 | BUSL-1.1 | Shared registry of irregularities: late, off-process, hazardous, silent, orphaned or abnormal records |
 | `bf_irregularity_digest` | BF Irregularities — Daily digest section | 18.0.1.0.1 | BUSL-1.1 | Adds the reader's open irregularities to the daily digest |
 | `bf_irregularity_project` | BF Irregularities — Projects and timesheets | 18.0.1.2.1 | BUSL-1.1 | Detectors for tasks stuck waiting, orphaned tasks and days without a timesheet |
+| `bf_jellyfin` | Jellyfin Server | 18.0.1.0.0 | LGPL-3 | Connect Odoo to the organization's Jellyfin media server; the API key stays in Odoo and media are relayed in bounded byte ranges. |
 | `bf_job_search` | Job Search | 18.0.1.0.3 | LGPL-3 | Track your job applications with the good habits built in: follow-ups, interviews, thank-you notes, referees and a job search log |
 | `bf_key_management` | Symbifox Keys | 18.0.1.0.16 | BUSL-1.1 | Who holds which key, card or remote of the premises, which doors each one opens, and nothing forgotten when someone leaves |
 | `bf_kitchen` | Symbifox: kitchen | 18.0.1.4.2 | BUSL-1.1 | Kitchen management for restaurants, caterers and kitchens: recipes and plate cost from the last vendor bill, kitchen counts and losses, theoretical/actual variance, supplier orders by delivery day, menu engineering by popularity and margin |
@@ -340,6 +343,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_mail_vigie` | BF Vigie courriels (re-router) | 18.0.2.4.1 | BUSL-1.1 | "Re-route" button on `bf.email` to move a misrouted email to the correct chatter |
 | `bf_mailing_signup` | Inscription publique à une liste d'envoi | 18.0.1.5.0 | LGPL-3 | Plain-HTML newsletter sign-up form with double opt-in, no reCaptcha and no third-party asset; optional welcome email sequence with one-click unsubscribe |
 | `bf_mass_notes` | Symbifox — Notes en lot | 18.0.1.1.1 | LGPL-3 | List-view Action to post a chatter note (or message) to many selected records at once; binds to all `mail.thread` models |
+| `bf_media_player` | Media Player | 18.0.1.4.0 | LGPL-3 | A small player in the top bar: queue audio files and keep listening while you move around Odoo. |
 | `bf_meeting` | Rencontres | 18.0.3.82.0 | BUSL-1.1 | Agendas, meeting records, and discussion items unified around `calendar.event` with automatic reminders |
 | `bf_meeting_call_archive` | Rencontres ↔ Archive d'appels | 18.0.1.1.0 | BUSL-1.1 | Optional link between a meeting record and an archived call |
 | `bf_meeting_landing` | BF Meetings - Landing page | 18.0.2.4.0 | LGPL-3 | One branded page per meeting: Join, agenda, report (with their PDFs), and for an appointment, Reschedule and Cancel. Invitations and .ics point to it instead of the raw video-call room. |
@@ -537,6 +541,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_team_space_nextcloud` | Symbifox — Team Spaces: Nextcloud Folder | 18.0.1.0.1 | BUSL-1.1 | Team folder button in a team channel: the project's Nextcloud folder, or the one set on the department, opened in the file panel |
 | `bf_team_space_talk` | Symbifox — Team Spaces: Talk Call | 18.0.1.0.1 | BUSL-1.1 | Team call button in a team channel: a fresh Nextcloud Talk room, its link posted in the channel |
 | `bf_time_of_day` | BF Time of Day | 18.0.1.5.2 | LGPL-3 | Time-of-day slots (Morning / Noon / End of day / Off hours) for tasks and activities, with per-user overrides |
+| `bf_timesheet_reminder` | Symbifox — Rappel de feuille de temps | 18.0.1.1.0 | LGPL-3 | End-of-day e-mail listing a client's active projects, as a reminder to fill in the timesheet. |
 | `bf_timesheet_timer` | BF Timer - Feuilles de temps | 18.0.1.15.0 | LGPL-3 | Global timesheet timer with multi-timer support and an OWL UI |
 | `bf_timesheet_timer_mobile` | Chronomètre : application Android | 18.0.1.3.2 | BUSL-1.1 | API for the Symbifox Chronomètre Android app: PKCE device pairing and timer gestures, stop and log in one request |
 | `bf_timezone` | Symbifox Timezone Utilities | 18.0.1.2.0 | LGPL-3 | Shared timezone helpers and a configurable default timezone for Symbifox modules |
@@ -553,6 +558,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_waiting_room` | Salle d'attente | 18.0.1.5.2 | BUSL-1.1 | A waiting room screen that shows the expected wait when it knows it and stays silent when it does not: QR tickets, calls to a station, videos, sound and games between videos |
 | `bf_waiting_room_survey` | Salle d'attente : Sondages | 18.0.1.2.1 | BUSL-1.1 | Plays a quiz drawn from a survey on the waiting room screen, answered from tickets in rooms with self check-in, with a 250-question FR/EN bank and anonymous results |
 | `bf_warm_start` | Warm Start | 18.0.1.0.0 | LGPL-3 | Load web client translations once, before the workers fork, so the first page after a restart is fast |
+| `bf_website_seo` | Référencement du site web | 18.0.2.2.0 | BUSL-1.1 | Per-website SEO settings without developer mode, and a monthly check that says what to fix, page by page. |
 | `bf_wheel` | Roue de fortune | 18.0.1.3.1 | BUSL-1.1 | A projected wheel that draws at random, among its segments or the people who scanned its QR code, and the register of what it drew |
 | `bf_wheel_membership_assembly` | Roue de fortune : la présence à une assemblée | 18.0.1.0.1 | BUSL-1.1 | A member who scans the wheel's QR code is also marked present at the assembly |
 | `bf_wheel_survey` | Roue de fortune : les participants d'une séance | 18.0.1.1.1 | BUSL-1.1 | The wheel draws among the people who joined the live session, or among the answers to one question |
@@ -642,12 +648,12 @@ Three regimes — see [Licensing](#licensing) above for the details, and the
 `License` column of the table for the module you care about. The `LICENSE`
 file inside each module governs and carries its exact parameters.
 
-- **364 modules: BUSL-1.1.** Production use for your own internal business
+- **366 modules: BUSL-1.1.** Production use for your own internal business
   operations is permitted; providing them as a product or service to third
   parties requires an agreement. Each version converts to
   **LGPL-3.0-or-later two years after its release** (four years until
   2026-12-16, when every published version was brought forward).
-- **132 modules: LGPL-3.** Use, modify and redistribute them freely. The
+- **136 modules: LGPL-3.** Use, modify and redistribute them freely. The
   repository-root [`LICENSE`](LICENSE) carries the LGPL-3 text.
 - **14 modules: AGPL-3**, inherited rather than chosen: they extend Odoo
   Community Association code that is itself AGPL-3. Five are the fundraising
