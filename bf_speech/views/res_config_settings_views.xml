@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="res_config_settings_view_form_speech" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.bf_speech</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Dictée" string="Dictée"
+                     name="bf_speech" groups="base.group_system">
+                    <block title="Transcription"
+                           help="Le micro de l'application mobile envoie le son ici. Sans service configuré, le bouton n'apparaît pas.">
+                        <setting string="Service ASR"
+                                 help="Compatible openai-whisper-asr-webservice. Le premier est sondé avant chaque envoi ; le repli est utilisé s'il ne répond pas.">
+                            <div class="content-group">
+                                <div class="row mt16">
+                                    <label for="bf_speech_whisper_url" class="col-lg-3 o_light_label"/>
+                                    <field name="bf_speech_whisper_url" class="col-lg-6"
+                                           placeholder="http://blue-fox-whisper:9000"/>
+                                </div>
+                                <div class="row mt8">
+                                    <label for="bf_speech_whisper_fallback_url" class="col-lg-3 o_light_label"/>
+                                    <field name="bf_speech_whisper_fallback_url" class="col-lg-6"/>
+                                </div>
+                                <div class="mt8">
+                                    <button name="action_bf_speech_test" type="object"
+                                            string="Tester le service" class="btn-link"
+                                            icon="fa-microphone"/>
+                                </div>
+                            </div>
+                        </setting>
+                        <setting string="Réglages de dictée">
+                            <div class="content-group">
+                                <div class="row mt16">
+                                    <label for="bf_speech_language" class="col-lg-3 o_light_label"/>
+                                    <field name="bf_speech_language" class="col-lg-6"
+                                           placeholder="fr"/>
+                                </div>
+                                <div class="row mt8">
+                                    <label for="bf_speech_initial_prompt" class="col-lg-3 o_light_label"/>
+                                    <field name="bf_speech_initial_prompt" class="col-lg-6"/>
+                                </div>
+                                <div class="row mt8">
+                                    <label for="bf_speech_max_bytes" class="col-lg-3 o_light_label"/>
+                                    <field name="bf_speech_max_bytes" class="col-lg-6"/>
+                                </div>
+                                <div class="row mt8">
+                                    <label for="bf_speech_timeout" class="col-lg-3 o_light_label"/>
+                                    <field name="bf_speech_timeout" class="col-lg-6"/>
+                                </div>
+                                <div class="row mt8">
+                                    <label for="bf_speech_primary_timeout" class="col-lg-3 o_light_label"/>
+                                    <field name="bf_speech_primary_timeout" class="col-lg-6"/>
+                                </div>
+                            </div>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+</odoo>
