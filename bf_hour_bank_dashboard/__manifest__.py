@@ -3,7 +3,9 @@
     # 18.0.1.1.0: the card reads with the reader's rights, never in sudo; a
     #   reader without the right on hour banks gets no card. English source,
     #   French in i18n/fr_CA.po.
-    "version": "18.0.1.1.0",
+    # 18.0.1.1.1: fr_CA.po traduit le nom et le résumé du module dans
+    #   Apps (ir.module.module, identifiant base.module_bf_hour_bank_dashboard).
+    "version": "18.0.1.1.1",
     "category": "Services/Project",
     "summary": "Adds an Hour bank card to the dashboard",
     "description": """

@@ -45,6 +45,11 @@ The source strings are English; `i18n/fr_CA.po` carries the French.
 
 ## History
 
+### 18.0.1.1.1
+
+The module's name and summary in Apps are translated into French, and the
+module ships its `.pot` template.
+
 ### 18.0.1.1.0
 
 Up to 18.0.1.0.5 the counts were read with elevated rights and no access check,

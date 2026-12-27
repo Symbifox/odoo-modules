@@ -1,0 +1,82 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_hour_bank_dashboard
+msgid ""
+msgstr ""
+"Project-Id-Version: bf_hour_bank_dashboard 18.0.1.1.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 00:00+0000\n"
+"PO-Revision-Date: 2026-12-26 00:00+0000\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. module: bf_hour_bank_dashboard
+#. odoo-javascript
+#: code:addons/bf_hour_bank_dashboard/static/src/xml/hour_bank_card.xml:0
+msgid "Alerts (30 d)"
+msgstr ""
+
+#. module: bf_hour_bank_dashboard
+#. odoo-python
+#: code:addons/bf_hour_bank_dashboard/models/bf_dashboard.py:0
+msgid "Banks with no threshold"
+msgstr ""
+
+#. module: bf_hour_bank_dashboard
+#. odoo-javascript
+#: code:addons/bf_hour_bank_dashboard/static/src/xml/hour_bank_card.xml:0
+msgid "Data unavailable"
+msgstr ""
+
+#. module: bf_hour_bank_dashboard
+#. odoo-javascript
+#: code:addons/bf_hour_bank_dashboard/static/src/xml/hour_bank_card.xml:0
+msgid "Hour bank"
+msgstr ""
+
+#. module: bf_hour_bank_dashboard
+#. odoo-javascript
+#: code:addons/bf_hour_bank_dashboard/static/src/xml/hour_bank_card.xml:0
+msgid "Last alert"
+msgstr ""
+
+#. module: bf_hour_bank_dashboard
+#. odoo-javascript
+#: code:addons/bf_hour_bank_dashboard/static/src/xml/hour_bank_card.xml:0
+msgid "No threshold"
+msgstr ""
+
+#. module: bf_hour_bank_dashboard
+#. odoo-javascript
+#: code:addons/bf_hour_bank_dashboard/static/src/xml/hour_bank_card.xml:0
+msgid "See the alerts"
+msgstr ""
+
+#. module: bf_hour_bank_dashboard
+#. odoo-python
+#: code:addons/bf_hour_bank_dashboard/models/bf_dashboard.py:0
+msgid "Threshold alerts"
+msgstr ""
+
+#. module: bf_hour_bank_dashboard
+#. odoo-javascript
+#: code:addons/bf_hour_bank_dashboard/static/src/xml/hour_bank_card.xml:0
+msgid "Watched banks"
+msgstr ""
+
+#. module: bf_hour_bank_dashboard
+#. odoo-python
+#: code:addons/bf_hour_bank_dashboard/models/bf_dashboard.py:0
+msgid "You are not allowed to read hour banks."
+msgstr ""
+
+#. module: bf_hour_bank_dashboard
+#: model:ir.module.module,shortdesc:base.module_bf_hour_bank_dashboard
+msgid "Hour bank: dashboard card"
+msgstr ""
+
+#. module: bf_hour_bank_dashboard
+#: model:ir.module.module,summary:base.module_bf_hour_bank_dashboard
+msgid "Adds an Hour bank card to the dashboard"
+msgstr ""
