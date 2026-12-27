@@ -17,7 +17,7 @@
                                 <div class="row mt16">
                                     <label for="bf_speech_whisper_url" class="col-lg-3 o_light_label"/>
                                     <field name="bf_speech_whisper_url" class="col-lg-6"
-                                           placeholder="http://blue-fox-whisper:9000"/>
+                                           placeholder="http://whisper:9000"/>
                                 </div>
                                 <div class="row mt8">
                                     <label for="bf_speech_whisper_fallback_url" class="col-lg-3 o_light_label"/>

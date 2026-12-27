@@ -8,7 +8,7 @@ class ResConfigSettings(models.TransientModel):
         string="Service Whisper",
         config_parameter="bf_speech.whisper_url",
         help="Adresse du service ASR compatible openai-whisper-asr-webservice, "
-             "sans /asr (ex. http://blue-fox-whisper:9000).",
+             "sans /asr (ex. http://whisper:9000).",
     )
     bf_speech_whisper_fallback_url = fields.Char(
         string="Service de repli",
