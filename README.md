@@ -13,7 +13,7 @@ modules — the UI fixes, the shared helpers, the Nextcloud integrations, the
 productivity pack. They are free because they are more useful to us being
 widely used than being held.
 
-**363 modules are BUSL-1.1.** The source is published and auditable, and **you
+**364 modules are BUSL-1.1.** The source is published and auditable, and **you
 may run them in production for your own internal business operations** — as a
 company, as a freelancer, as one person on a laptop. What needs an agreement is
 using them to provide a product or service to someone else: hosting them for a
@@ -112,6 +112,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_approval_sign` | Approvals - Signature | 18.0.1.0.1 | BUSL-1.1 | Let outside guests answer an approval request by signing the document with Sign, each on their own copy |
 | `bf_apps_menu` | Menu des applications cherchable | 18.0.1.2.0 | LGPL-3 | The apps menu becomes a keyboard-searchable grid of icons; on a phone, Odoo's own drawer gets the same search field |
 | `bf_attachment_version` | Versionnement des pièces jointes | 18.0.1.2.0 | BUSL-1.1 | Keeps the previous content whenever an attachment is overwritten |
+| `bf_authentik_offboarding` | Authentik — départs | 18.0.1.0.4 | BUSL-1.1 | An account disabled in Authentik archives its Odoo user; disarmed by default, five guards |
 | `bf_avatar` | Symbifox Avatars | 18.0.1.1.0 | BUSL-1.1 | An avatar in your house style for anyone without a photo, and a builder to make your own |
 | `bf_avatar_gamification` | Symbifox Avatars pour Fox Quest | 18.0.1.0.1 | BUSL-1.1 | Unlock avatar parts with the XP earned in Fox Quest |
 | `bf_avatar_school` | Symbifox Avatars at School | 18.0.1.0.0 | BUSL-1.1 | A minor student's avatar, without a beard or a bald head |
@@ -297,7 +298,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_hosting_status` | Hosting Status Page | 18.0.1.5.0 | BUSL-1.1 | A status page per hosted client, opened by a private link: services, versions, health and recent updates. |
 | `bf_hour_bank` | Banque d'heures | 18.0.1.20.0 | BUSL-1.1 | Automated tracking of client hour banks with threshold-based proactive notifications (unbilled hours, % of allocated budget, balance floor) |
 | `bf_hour_bank_daily_digest` | Banque d'heures — section du digest quotidien | 18.0.1.0.6 | LGPL-3 | Ajoute une section « Paliers franchis » au digest quotidien |
-| `bf_hour_bank_dashboard` | Hour bank: dashboard card | 18.0.1.1.0 | LGPL-3 | Adds an Hour bank card to the dashboard |
+| `bf_hour_bank_dashboard` | Hour bank: dashboard card | 18.0.1.1.1 | LGPL-3 | Adds an Hour bank card to the dashboard |
 | `bf_hour_bank_sale` | Hour bank — Client rate on quotations | 18.0.1.0.0 | BUSL-1.1 | Offer the client's hourly rate on new quotation lines |
 | `bf_household_base` | Household Base | 18.0.1.0.0 | LGPL-3 | The household group of a Symbifox Personal instance: who belongs to the household, at most ten accounts, and never an administrator among them |
 | `bf_household_family` | Household Family | 18.0.1.2.0 | LGPL-3 | The family of a household instance: members and their roles, children, family papers and emergency cards |
@@ -641,7 +642,7 @@ Three regimes — see [Licensing](#licensing) above for the details, and the
 `License` column of the table for the module you care about. The `LICENSE`
 file inside each module governs and carries its exact parameters.
 
-- **363 modules: BUSL-1.1.** Production use for your own internal business
+- **364 modules: BUSL-1.1.** Production use for your own internal business
   operations is permitted; providing them as a product or service to third
   parties requires an agreement. Each version converts to
   **LGPL-3.0-or-later two years after its release** (four years until
