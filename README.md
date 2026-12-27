@@ -7,7 +7,7 @@ Custom Odoo 18 Community Edition modules developed by [Les services de consultat
 Every module in this repository ships its full source. What differs is what you
 may do with it, and there are three regimes.
 
-**130 modules are LGPL-3.** Use them, modify them, redistribute them, build a
+**132 modules are LGPL-3.** Use them, modify them, redistribute them, build a
 product on them. Nothing is asked in return. These are the single-purpose
 modules — the UI fixes, the shared helpers, the Nextcloud integrations, the
 productivity pack. They are free because they are more useful to us being
@@ -297,6 +297,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_hosting_status` | Hosting Status Page | 18.0.1.5.0 | BUSL-1.1 | A status page per hosted client, opened by a private link: services, versions, health and recent updates. |
 | `bf_hour_bank` | Banque d'heures | 18.0.1.20.0 | BUSL-1.1 | Automated tracking of client hour banks with threshold-based proactive notifications (unbilled hours, % of allocated budget, balance floor) |
 | `bf_hour_bank_daily_digest` | Banque d'heures — section du digest quotidien | 18.0.1.0.6 | LGPL-3 | Ajoute une section « Paliers franchis » au digest quotidien |
+| `bf_hour_bank_dashboard` | Hour bank: dashboard card | 18.0.1.1.0 | LGPL-3 | Adds an Hour bank card to the dashboard |
 | `bf_hour_bank_sale` | Hour bank — Client rate on quotations | 18.0.1.0.0 | BUSL-1.1 | Offer the client's hourly rate on new quotation lines |
 | `bf_household_base` | Household Base | 18.0.1.0.0 | LGPL-3 | The household group of a Symbifox Personal instance: who belongs to the household, at most ten accounts, and never an administrator among them |
 | `bf_household_family` | Household Family | 18.0.1.2.0 | LGPL-3 | The family of a household instance: members and their roles, children, family papers and emergency cards |
@@ -402,6 +403,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_process` | Cartographie de processus | 18.0.5.2.1 | BUSL-1.1 | Living process maps stored as records, not files: BPMN 2.0 and diagrams.net export, an in-app SVG viewer and editor, per-activity validation sign-off, versioning with freeze and diff, BPMN re-import, an assembled deliverable (cover, contents, appendices), and a target process whose gap to the current state is seeded, owned and tracked |
 | `bf_process_genfox` | Cartographie de processus — Gen | 18.0.1.0.3 | BUSL-1.1 | A "Refine with Gen" button on a process map: the assistant rewrites the deliverable's prose, and a fingerprint check proves the diagram was not touched |
 | `bf_process_portal` | Cartographie de processus — portail client | 18.0.1.0.2 | BUSL-1.1 | The client reads their process map in the portal: a server-rendered diagram, what each step opens, and why it exists; nothing leaves until the map is published |
+| `bf_progression_gantt` | Progression — Échéancier Gantt | 18.0.1.0.4 | LGPL-3 | A read-only Gantt timeline of a project's tasks, grouped by progression step, following the reader's project and task rights |
 | `bf_project_beneficiary` | BF Project Beneficiary | 18.0.1.0.1 | LGPL-3 | Who pays and who receives, told apart on the project: the ordering customer keeps the billing, the beneficiary is named beside it, and projects group by ordering customer |
 | `bf_project_merge` | Symbifox — Regroupement de tâches | 18.0.1.1.2 | LGPL-3 | Merge tasks by reassigning their content (messages, activities, hours, dependencies) to the kept task, then archive the rest. |
 | `bf_project_number` | BF Project Number | 18.0.1.1.0 | LGPL-3 | A project number assigned on its own, taking the smallest free number, editable by hand |
@@ -644,7 +646,7 @@ file inside each module governs and carries its exact parameters.
   parties requires an agreement. Each version converts to
   **LGPL-3.0-or-later two years after its release** (four years until
   2026-12-16, when every published version was brought forward).
-- **130 modules: LGPL-3.** Use, modify and redistribute them freely. The
+- **132 modules: LGPL-3.** Use, modify and redistribute them freely. The
   repository-root [`LICENSE`](LICENSE) carries the LGPL-3 text.
 - **14 modules: AGPL-3**, inherited rather than chosen: they extend Odoo
   Community Association code that is itself AGPL-3. Five are the fundraising
