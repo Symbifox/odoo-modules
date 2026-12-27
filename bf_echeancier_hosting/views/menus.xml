@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- En tête de Maintenance : c'est la vue d'ensemble, les listes suivent. -->
+    <menuitem id="menu_echeancier_hebergement"
+              name="Échéancier"
+              parent="hosting_management.hosting_menu_maintenance"
+              action="bf_echeancier.action_echeancier"
+              sequence="1"/>
+</odoo>
