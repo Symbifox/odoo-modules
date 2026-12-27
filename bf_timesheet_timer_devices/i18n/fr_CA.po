@@ -1,0 +1,22 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_timesheet_timer_devices
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0-20260817\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-09-14 02:40+0000\n"
+"PO-Revision-Date: 2026-09-14 02:40+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: fr_CA\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: bf_timesheet_timer_devices
+#: model:ir.model,name:bf_timesheet_timer_devices.model_bf_device_registry
+msgid "Registre des appareils appariés d'une personne"
+msgstr "Registre des appareils appariés d'une personne"
