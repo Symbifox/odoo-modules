@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================================ -->
+    <!-- Entrée d'accueil du portail : « Documents à accuser »         -->
+    <!-- placeholder_count OBLIGATOIRE, sinon la carte est rendue en    -->
+    <!-- d-none par défaut (panne silencieuse). Priorités prises: 35,   -->
+    <!-- 40, 45 -> on prend 46.                                        -->
+    <!-- ============================================================ -->
+    <template id="portal_my_home_document"
+              name="Portail : Documents"
+              inherit_id="portal.portal_my_home"
+              customize_show="True" priority="46">
+        <div id="portal_common_category" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="icon" t-value="'/bf_document_portal/static/src/img/portal_icon.svg'"/>
+                <t t-set="title">Documents à accuser</t>
+                <t t-set="url" t-value="'/my/documents'"/>
+                <t t-set="placeholder_count" t-value="'document_ack_count'"/>
+            </t>
+        </div>
+    </template>
+
+    <template id="portal_breadcrumb_document"
+              name="Portail : fil d'Ariane Documents"
+              inherit_id="portal.portal_breadcrumbs" priority="46">
+        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+            <li t-if="page_name in ('documents', 'document')"
+                t-attf-class="breadcrumb-item #{'active' if page_name == 'documents' else ''}">
+                <a t-if="page_name != 'documents'" href="/my/documents">Documents</a>
+                <t t-else="">Documents</t>
+            </li>
+            <li t-if="page_name == 'document' and dist"
+                class="breadcrumb-item active">
+                <t t-out="dist['doc_code'] or dist['doc_name']"/>
+            </li>
+        </xpath>
+    </template>
+
+    <!-- ============================================================ -->
+    <!-- Styles communs (couleurs = report_brand_*, via le contrôleur) -->
+    <!-- ============================================================ -->
+    <template id="portal_document_styles" name="Documents : styles portail">
+        <style>
+            .bfd-card { border:1px solid #e9ecef; border-radius:8px; padding:0; overflow:hidden; margin-bottom:16px; }
+            .bfd-card .bfd-head { padding:16px 20px; color:#fff; }
+            .bfd-type { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:1.5px; opacity:.85; margin:0 0 3px 0; }
+            .bfd-title { font-size:20px; font-weight:600; margin:0; }
+            .bfd-code { font-size:12px; opacity:.8; }
+            .bfd-body { padding:18px 20px; }
+            .bfd-meta { width:100%; font-size:13px; margin:0 0 6px 0; }
+            .bfd-meta td { padding:3px 6px; border-bottom:1px solid #f1f3f5; }
+            .bfd-meta .k { color:#868e96; width:42%; }
+            .bfd-badge { display:inline-block; padding:3px 10px; border-radius:12px; font-size:12px; font-weight:600; }
+            .bfd-badge.pending { background:#fff3cd; color:#8a6d00; }
+            .bfd-badge.ack { background:#d3f9d8; color:#237032; }
+            .bfd-badge.other { background:#e9ecef; color:#495057; }
+            .bfd-sections { margin-top:18px; }
+            .bfd-sections h2 { font-size:15px; font-weight:600; border-left:4px solid var(--bfd-primary,#29ABE2); padding-left:9px; margin:18px 0 7px 0; }
+            .bfd-sections .bfd-content { padding-left:13px; font-size:13.5px; }
+            .bfd-sections .bfd-content table { border-collapse:collapse; width:100%; margin:6px 0; font-size:12.5px; }
+            .bfd-sections .bfd-content td, .bfd-sections .bfd-content th { border:1px solid #dee2e6; padding:4px 6px; }
+            .bfd-ack-box { border:1px solid #e9ecef; border-radius:8px; padding:18px 20px; background:#f8f9fa; margin-bottom:16px; }
+        </style>
+    </template>
+
+    <!-- ============================================================ -->
+    <!-- Liste : /my/documents                                        -->
+    <!-- ============================================================ -->
+    <template id="portal_my_documents" name="Mes documents">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <t t-call="bf_document_portal.portal_document_styles"/>
+            <t t-call="portal.portal_table">
+                <thead>
+                    <tr class="active">
+                        <th>Document</th>
+                        <th>Version</th>
+                        <th>Distribué le</th>
+                        <th>État</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr t-if="not distributions">
+                        <td colspan="4" class="text-muted">Aucun document ne vous a été distribué.</td>
+                    </tr>
+                    <tr t-foreach="distributions" t-as="d">
+                        <td>
+                            <a t-att-href="d['url']">
+                                <span t-if="d['doc_code']" class="text-muted me-1" t-out="d['doc_code']"/>
+                                <t t-out="d['doc_name']"/>
+                            </a>
+                        </td>
+                        <td t-out="d['version']"/>
+                        <td t-out="d['distributed_on']"/>
+                        <td>
+                            <span t-attf-class="bfd-badge #{d['state']=='pending' and 'pending' or (d['state']=='acknowledged' and 'ack' or 'other')}"
+                                  t-out="d['state_label']"/>
+                        </td>
+                    </tr>
+                </tbody>
+            </t>
+        </t>
+    </template>
+
+    <!-- ============================================================ -->
+    <!-- Détail : /my/documents/<id>  (login OU jeton)                 -->
+    <!-- ============================================================ -->
+    <template id="portal_document_detail" name="Document distribué">
+        <t t-call="portal.portal_layout">
+            <t t-call="bf_document_portal.portal_document_styles"/>
+            <div t-attf-style="--bfd-primary:#{brand['primary']};">
+                <div class="bfd-card">
+                    <div class="bfd-head" t-attf-style="background:#{brand['dark']};">
+                        <p class="bfd-type" t-attf-style="color:#{brand['primary']};" t-out="dist['doc_type']"/>
+                        <p class="bfd-title" t-out="dist['doc_name']"/>
+                        <span class="bfd-code" t-if="dist['doc_code']" t-out="dist['doc_code']"/>
+                    </div>
+                    <div class="bfd-body">
+                        <table class="bfd-meta">
+                            <tr><td class="k">Version</td><td t-out="dist['version'] or 'Brouillon'"/></tr>
+                            <tr><td class="k">Distribué le</td><td t-out="dist['distributed_on']"/></tr>
+                            <tr t-if="dist['distributed_by']"><td class="k">Par</td><td t-out="dist['distributed_by']"/></tr>
+                            <tr><td class="k">État</td>
+                                <td>
+                                    <span t-attf-class="bfd-badge #{dist['state']=='pending' and 'pending' or (dist['state']=='acknowledged' and 'ack' or 'other')}"
+                                          t-out="dist['state_label']"/>
+                                </td>
+                            </tr>
+                            <tr t-if="dist['acknowledged_on']"><td class="k">Accusé le</td><td t-out="dist['acknowledged_on']"/></tr>
+                        </table>
+
+                        <div class="mt-3" t-if="not dist['is_recalled']">
+                            <a t-att-href="'/my/documents/%s/document%s' % (dist['id'], token_q)"
+                               class="btn btn-outline-secondary btn-sm" target="_blank">
+                                <i class="fa fa-file-pdf-o me-1"/>
+                                <t t-if="dist['has_body']">Télécharger le PDF</t>
+                                <t t-elif="dist['has_file']">Télécharger le fichier</t>
+                                <t t-else="">Ouvrir le document</t>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Zone d'accusé -->
+                <div class="bfd-ack-box" t-if="dist['is_pending']">
+                    <p class="mb-2">
+                        En cliquant ci-dessous, vous confirmez avoir <strong>reçu et pris connaissance</strong>
+                        de ce document.
+                    </p>
+                    <form t-attf-action="/my/documents/#{dist['id']}/acknowledge" method="post">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <input type="hidden" name="access_token" t-att-value="access_token"/>
+                        <button type="submit" class="btn btn-primary"
+                                t-attf-style="background:#{brand['primary']};border-color:#{brand['primary']};">
+                            <i class="fa fa-check me-1"/> J'accuse réception
+                        </button>
+                    </form>
+                </div>
+                <div class="bfd-ack-box" t-elif="dist['state']=='acknowledged'"
+                     style="background:#d3f9d8;border-color:#a3e9b4;">
+                    <i class="fa fa-check-circle me-1" style="color:#237032;"/>
+                    <strong>Réception accusée</strong>
+                    <t t-if="dist['acknowledged_on']"> le <t t-out="dist['acknowledged_on']"/></t>.
+                    <t t-if="dist['is_outdated']">
+                        <br/><span class="text-muted">Une version plus récente de ce document existe.</span>
+                    </t>
+                </div>
+                <div class="bfd-ack-box" t-else="">
+                    <span class="text-muted" t-out="dist['state_label']"/>
+                </div>
+
+                <!-- Corps du document (documents rédigés dans Odoo) -->
+                <div class="bfd-sections" t-if="sections">
+                    <t t-foreach="sections" t-as="sec">
+                        <h2 t-out="sec['title']"/>
+                        <div class="bfd-content" t-out="sec['html']"/>
+                    </t>
+                </div>
+            </div>
+        </t>
+    </template>
+
+</odoo>
