@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Le bloc de l'avis d'enregistrement dans l'invitation du bouton
+         COURRIEL de bf_calendar_invite. Une vue HÉRITÉE : le gabarit
+         de bf_calendar_invite n'est pas réécrit, et le gabarit d'invitation
+         du cœur (noupdate, souvent modifié par le client) n'est pas touché du
+         tout, son bloc est ajouté au corps rendu.
+
+         Ce message est rédigé une fois pour toute la liste : le bloc y paraît
+         sans lien. À l'envoi, `mail.mail` le refait pour chaque destinataire,
+         dans sa langue et avec son lien de refus, et le retire aux collègues.
+         Hors du mode « avis », la méthode ne rend rien. -->
+    <template id="mail_body_calendar_invite_recording"
+              inherit_id="bf_calendar_invite.mail_body_calendar_invite"
+              name="Calendar invitation email body: recording notice">
+        <!-- ⚠️ Le blanc écrit ici est COMPTÉ, à l'octet. L'héritage QWeb retire
+             tout le blanc qui précède le paragraphe visé (deux sauts de ligne
+             dans le gabarit de bf_calendar_invite), n'en remet que la dernière
+             ligne, et y ajoute le texte de ce `xpath`. Un seul saut de ligne
+             avant la balise, à la colonne 0, rend donc le corps identique à
+             l'octet quand le bloc est vide (mode hérité) : c'est essayé
+             (`test_le_corps_du_bouton_courriel_est_identique_a_l_octet`). -->
+        <xpath expr="/t/div/p[last()]" position="before">
+<t t-out="object._bf_recording_notice_slot()"/></xpath>
+    </template>
+</odoo>

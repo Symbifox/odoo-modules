@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Le bloc d'enregistrement sur la page d'invitation de l'invité.
+         Placé AVANT le tableau : celui-ci boucle sur les participants avec la
+         variable `attendee`, la même que celle de l'invité qui lit la page.
+         Les deux langues sont écrites ici, choisies par la langue de rendu
+         (celle de l'invité, posée par le contrôleur du cœur). -->
+    <template id="invitation_page_recording_consent"
+              inherit_id="calendar.invitation_page_anonymous"
+              name="Invitation page: recording consent">
+        <xpath expr="//div[hasclass('table-responsive')]" position="before">
+            <!-- `attendee` porte l'environnement de la REQUÊTE ; la page, elle,
+                 est rendue dans la langue de l'invité (`env.lang`). -->
+            <t t-set="bf_rec" t-value="attendee.with_context(lang=env.lang)._bf_recording_block()"/>
+            <t t-set="bf_en" t-value="(env.lang or '').startswith('en')"/>
+            <!-- Mode « avis et lien de refus ». Cette page s'ouvre
+                 avec le jeton d'invitation du cœur, que tout employé lit : elle
+                 INFORME (partie « invitation » de la version scellée de l'avis)
+                 et n'offre qu'un refus qui vaut pour cette rencontre. Le refus
+                 au dossier, et le retour sur un refus, sont sur la page du lien
+                 personnel signé. Les chaînes sont en anglais, traduites dans
+                 i18n/. -->
+            <div t-if="bf_rec and bf_rec.get('mode') == 'notice'" id="bf-recording"
+                 class="alert alert-light border mb-3 bf-recording-consent bf-recording-notice-page">
+                <h5 class="mb-2">Recording of the meeting</h5>
+                <div class="mb-3 bf-recording-information" t-out="bf_rec['information']"/>
+                <p t-if="bf_rec['refused']" class="mb-2 fw-bold bf-recording-state">
+                    A refusal of the recording is on file for this meeting: it will not be recorded.
+                </p>
+                <t t-else="">
+                    <form method="POST"
+                          t-attf-action="/calendar/meeting/recording-consent?{{ keep_query() }}"
+                          class="d-inline-block me-1 mb-1">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <input type="hidden" name="choice" value="no_report"/>
+                        <button type="submit" class="btn btn-outline-secondary btn-sm">I refuse the recording of this meeting: no meeting report</button>
+                    </form>
+                    <form method="POST"
+                          t-attf-action="/calendar/meeting/recording-consent?{{ keep_query() }}"
+                          class="d-inline-block me-1 mb-1">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <input type="hidden" name="choice" value="manual_report"/>
+                        <button type="submit" class="btn btn-outline-secondary btn-sm">I refuse the recording of this meeting: meeting report written by hand</button>
+                    </form>
+                </t>
+                <p class="small text-muted mb-0 mt-2 bf-recording-scope">
+                    A refusal made on this page applies to this meeting only. To refuse the recording of all our meetings, to read the conditions or to change your mind, use the personal link in the invitation you received by e-mail.
+                </p>
+            </div>
+            <div t-if="bf_rec and bf_rec.get('mode') != 'notice'" class="alert alert-light border mb-3 bf-recording-consent">
+                <h5 class="mb-2">
+                    <t t-if="bf_en">Recording the meeting</t>
+                    <t t-else="">Enregistrement de la rencontre</t>
+                </h5>
+                <t t-if="bf_rec['can_answer']">
+                    <p class="mb-2">
+                        <t t-if="bf_en">We sometimes record our meetings to write the meeting report. Do you agree that ours may be recorded? If you would rather not, the meeting goes ahead just the same, without a recording. Your answer also applies to our next meetings.</t>
+                        <t t-else="">Il arrive que nous enregistrions nos rencontres pour en rédiger le compte rendu. Acceptez-vous que les nôtres le soient ? Si vous préférez que non, la rencontre a lieu quand même, sans enregistrement. Votre réponse vaut aussi pour nos prochaines rencontres.</t>
+                    </p>
+                    <details t-if="bf_rec['notice'].purpose_id.plain_language_summary" class="mb-2 small">
+                        <summary><t t-if="bf_en">Details</t><t t-else="">Détails</t></summary>
+                        <div t-out="bf_rec['notice'].purpose_id.plain_language_summary"/>
+                    </details>
+                    <form method="POST" t-attf-action="/calendar/meeting/recording-consent?{{ keep_query() }}" class="d-inline-block me-1">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <input type="hidden" name="choice" value="grant"/>
+                        <button type="submit" class="btn btn-primary btn-sm">
+                            <t t-if="bf_en">I agree</t><t t-else="">J'accepte</t>
+                        </button>
+                    </form>
+                    <form method="POST" t-attf-action="/calendar/meeting/recording-consent?{{ keep_query() }}" class="d-inline-block ms-1">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <input type="hidden" name="choice" value="refuse"/>
+                        <button type="submit" class="btn btn-outline-secondary btn-sm">
+                            <t t-if="bf_en">I'd rather not</t><t t-else="">Je préfère que non</t>
+                        </button>
+                    </form>
+                </t>
+                <p t-elif="bf_rec['answer'] == 'granted'" class="mb-0">
+                    <t t-if="bf_en">You agreed that our meetings may be recorded. Thank you.</t>
+                    <t t-else="">Vous avez accepté que nos rencontres soient enregistrées. Merci.</t>
+                </p>
+                <p t-else="" class="mb-0">
+                    <t t-if="bf_en">You asked that our meetings not be recorded. They go ahead just the same.</t>
+                    <t t-else="">Vous avez demandé que nos rencontres ne soient pas enregistrées. Elles ont lieu quand même.</t>
+                </p>
+            </div>
+        </xpath>
+    </template>
+
+    <!-- La page de refus de l'invité, ouverte par son lien personnel
+         SIGNÉ. Le texte des conditions, des deux choix et des frais vient de
+         la version SCELLÉE de l'avis (partie « refus ») : rien de juridique
+         n'est écrit ici. Les chaînes sont en anglais, traduites dans i18n/. -->
+    <template id="recording_refusal_page" name="Recording refusal page of a guest">
+        <t t-call="web.layout">
+            <t t-set="head">
+                <t t-call-assets="web.assets_frontend" t-js="false"/>
+                <meta name="robots" content="noindex, nofollow"/>
+            </t>
+            <div class="container">
+                <div class="o_logo">
+                    <img t-attf-src="/web/binary/company_logo?company={{ company.id }}" alt="Logo"/>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Recording of the meeting <small><t t-out="event.name"/></small></h2>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-muted mb-3"><t t-out="attendee.common_name"/>, <t t-out="event.display_time"/></p>
+                        <p t-if="not bf_rec" class="mb-0 bf-recording-nothing">There is nothing to answer about the recording of this meeting.</p>
+                        <div t-else="" id="bf-recording" class="bf-recording-consent bf-recording-refusal-page">
+                            <div class="mb-3 bf-recording-conditions" t-out="bf_rec['text']"/>
+                            <p t-if="bf_rec['refused'] and bf_rec['on_file']" class="mb-2 fw-bold bf-recording-state">
+                                You refused the recording (<t t-out="bf_rec['choice_label']"/>). Your refusal applies to all our meetings with you. The meeting goes ahead without a recording.
+                            </p>
+                            <p t-elif="bf_rec['refused']" class="mb-2 fw-bold bf-recording-state">
+                                A refusal was received for this meeting (<t t-out="bf_rec['choice_label']"/>): it will not be recorded. To make your refusal apply to all our meetings with you, confirm it below.
+                            </p>
+                            <p t-else="" class="mb-2 bf-recording-state">You have not refused the recording.</p>
+                            <form t-if="not bf_rec['on_file'] or bf_rec['choice'] != 'no_report'" method="POST"
+                                  t-att-action="action" class="d-inline-block me-1 mb-1">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <input type="hidden" name="choice" value="no_report"/>
+                                <input type="hidden" name="version" t-att-value="bf_rec['version'].id"/>
+                                <button type="submit" class="btn btn-outline-secondary btn-sm">I refuse the recording: no meeting report</button>
+                            </form>
+                            <form t-if="not bf_rec['on_file'] or bf_rec['choice'] != 'manual_report'" method="POST"
+                                  t-att-action="action" class="d-inline-block me-1 mb-1">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <input type="hidden" name="choice" value="manual_report"/>
+                                <input type="hidden" name="version" t-att-value="bf_rec['version'].id"/>
+                                <button type="submit" class="btn btn-outline-secondary btn-sm">I refuse the recording: meeting report written by hand</button>
+                            </form>
+                            <div t-if="bf_rec['refused']" class="mt-3 bf-recording-change">
+                                <p t-if="bf_rec['validity_days']" class="mb-2 bf-recording-grant-scope">
+                                    If you change your mind, your agreement applies to all our meetings with you, not only to this one. It is valid for <t t-out="bf_rec['validity_days']"/> days, until <t t-out="bf_rec['validity_until']"/>, and you can withdraw it at any time.
+                                </p>
+                                <p t-else="" class="mb-2 bf-recording-grant-scope">
+                                    If you change your mind, your agreement applies to all our meetings with you, not only to this one. It has no end date, and you can withdraw it at any time.
+                                </p>
+                                <form method="POST" t-att-action="action" class="d-inline-block mb-1">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <input type="hidden" name="choice" value="grant"/>
+                                    <input type="hidden" name="version" t-att-value="bf_rec['version'].id"/>
+                                    <button type="submit" class="btn btn-primary btn-sm">I changed my mind: I agree to the recording</button>
+                                </form>
+                            </div>
+                            <p class="small text-muted mb-0 mt-2">Notice version: <t t-out="bf_rec['version'].version"/></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

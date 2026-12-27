@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Paramètres > Agenda > Enregistrement des rencontres. -->
+    <record id="res_config_settings_view_form_recording" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.bf.recording</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="calendar.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='calendar']" position="inside">
+                <block title="Recording of meetings" name="bf_recording">
+                    <setting string="Consent mode" company_dependent="1"
+                             id="bf_recording_consent_mode_setting"
+                             help="How external guests are asked, or informed, about the recording of a meeting.">
+                        <field name="bf_recording_consent_mode" widget="radio"/>
+                        <div class="text-muted mt-2">
+                            <field name="bf_recording_notice_status" readonly="1"/>
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

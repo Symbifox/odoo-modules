@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Le garde de l'enregistrement : qui reçoit, par
+         `calendar.event.bf_recording_block_lookup`, le DÉTAIL des refus (noms,
+         choix, dates) et peut interroger par adresses. VIDE à la pose : le
+         compte du processeur de rencontres y est mis par un geste de pose.
+         Les rôles de la vie privée ont le même droit sans y être. -->
+    <record id="group_recording_guard" model="res.groups">
+        <field name="name">Recording guard (meeting processor)</field>
+        <field name="comment">Receives the detail of the recording refusals of a meeting (names, choices, dates) and may ask by e-mail address. Meant for the account of the meeting processor.</field>
+    </record>
+</odoo>

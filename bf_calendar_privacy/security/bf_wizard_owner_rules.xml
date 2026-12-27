@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Un assistant est une vraie table, et Odoo 18 n'ajoute aucune restriction
+     « à son auteur seulement » : sans règle, tout usager interne lirait le
+     refus qu'un collègue est en train de consigner. Règle GLOBALE,
+     comme celles des assistants de bf_calendar_invite. Pas en noupdate : une
+     montée la rétablit si elle a été modifiée à la main. -->
+<odoo>
+    <record id="bf_recording_verbal_refusal_rule_owner" model="ir.rule">
+        <field name="name">Verbal refusal of the recording: its author only</field>
+        <field name="model_id" ref="model_bf_recording_verbal_refusal"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+</odoo>

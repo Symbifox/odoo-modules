@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Le bandeau de la fiche de la rencontre : nomme les refus
+         d'enregistrement, ou dit qu'il n'y en a pas. Vide, donc absent, hors
+         du mode « avis » et sur une rencontre sans invité externe. -->
+    <record id="view_calendar_event_form_recording" model="ir.ui.view">
+        <field name="name">calendar.event.form.bf.recording</field>
+        <field name="model">calendar.event</field>
+        <field name="inherit_id" ref="calendar.view_calendar_event_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[hasclass('oe_title')]" position="before">
+                <div name="bf_recording_notice" invisible="not bf_recording_banner"
+                     groups="base.group_user">
+                    <field name="bf_recording_blocked" invisible="1"/>
+                    <field name="bf_recording_banner" nolabel="1" readonly="1"/>
+                    <button name="action_bf_recording_verbal_refusal" type="object"
+                            string="Record a verbal refusal" class="btn btn-link p-0 mb-2"
+                            icon="fa-microphone-slash" invisible="not id"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_bf_recording_verbal_refusal_form" model="ir.ui.view">
+        <field name="name">bf.recording.verbal.refusal.form</field>
+        <field name="model">bf.recording.verbal.refusal</field>
+        <field name="arch" type="xml">
+            <form string="Record a verbal refusal">
+                <p class="text-muted">
+                    A guest said, aloud, that they refuse the recording of this meeting.
+                    Stop the recording if it has started. The refusal is recorded in
+                    their name, with you as the person who heard it.
+                </p>
+                <group>
+                    <field name="event_id"/>
+                    <field name="guest_partner_ids" invisible="1"/>
+                    <field name="partner_id" options="{'no_create': True, 'no_open': True}"/>
+                    <field name="choice" widget="radio"/>
+                    <field name="note"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Record the refusal" class="btn-primary"/>
+                    <button special="cancel" string="Discard" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

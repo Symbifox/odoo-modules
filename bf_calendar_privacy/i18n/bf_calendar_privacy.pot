@@ -1,0 +1,793 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_calendar_privacy
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0-20261124\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-25 17:32+0000\n"
+"PO-Revision-Date: 2026-12-25 17:32+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: bf_calendar_privacy
+#. odoo-python
+#: code:addons/bf_calendar_privacy/models/calendar_event.py:0
+msgid ""
+"%(name)s had refused the recording and has now agreed to it, on the "
+"invitation page of this meeting."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#. odoo-python
+#: code:addons/bf_calendar_privacy/models/calendar_event.py:0
+msgid "%(name)s is not a date and time: %(value)s"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#. odoo-python
+#: code:addons/bf_calendar_privacy/wizard/recording_verbal_refusal.py:0
+msgid "%(name)s is not an external guest of this meeting."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#. odoo-python
+#: code:addons/bf_calendar_privacy/models/calendar_event.py:0
+msgid ""
+"%(name)s refused the recording of this meeting (%(choice)s). Do not record "
+"it: the meeting goes ahead without a recording."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#. odoo-python
+#: code:addons/bf_calendar_privacy/models/calendar_event.py:0
+msgid "%(name)s: %(choice)s (%(date)s)"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#. odoo-python
+#: code:addons/bf_calendar_privacy/models/res_config_settings.py:0
+msgid ""
+"%(notice)s, version %(version)s: invitation text and refusal page text "
+"found."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#. odoo-python
+#: code:addons/bf_calendar_privacy/models/res_config_settings.py:0
+msgid ""
+"%(notice)s, version %(version)s: missing %(parts)s. The notice mode stays "
+"off until the current version carries them."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model_terms:ir.ui.view,arch_db:bf_calendar_privacy.invitation_page_recording_consent
+msgid "). The meeting goes ahead without a recording."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model_terms:ir.ui.view,arch_db:bf_calendar_privacy.view_bf_recording_verbal_refusal_form
+msgid ""
+"A guest said, aloud, that they refuse the recording of this meeting.\n"
+"                    Stop the recording if it has started. The refusal is recorded in\n"
+"                    their name, with you as the person who heard it."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model:ir.actions.server,name:bf_calendar_privacy.ir_cron_recording_implied_consents_ir_actions_server
+msgid ""
+"Agenda : consigner l'accord implicite à l'enregistrement (rencontre "
+"commencée)"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model:ir.actions.server,name:bf_calendar_privacy.ir_cron_recording_consent_requests_ir_actions_server
+msgid "Agenda : demander le consentement d'enregistrement (J-2)"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model:ir.actions.server,name:bf_calendar_privacy.ir_cron_recording_organizer_reminder_ir_actions_server
+msgid ""
+"Agenda : rappeler à l'organisateur un refus d'enregistrement (heure avant)"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model:ir.model.fields,help:bf_calendar_privacy.field_calendar_event__bf_recording_blocked
+msgid ""
+"An external guest of this meeting has refused the recording or the "
+"transcription, and that refusal is their latest word. A meeting with no "
+"external guest is never blocked."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model:ir.model.fields.selection,name:bf_calendar_privacy.selection__res_company__bf_recording_consent_mode__legacy
+msgid "Ask for consent (as before)"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model:ir.model.fields,help:bf_calendar_privacy.field_res_company__bf_recording_consent_mode
+#: model:ir.model.fields,help:bf_calendar_privacy.field_res_config_settings__bf_recording_consent_mode
+msgid ""
+"Ask for consent: guests are asked to agree to the recording (a checkbox when"
+" booking, two buttons on the invitation page). Notice and refusal link: the "
+"invitation informs the guest, a personal link lets them refuse, and going "
+"ahead without refusing is recorded as an implied consent once the meeting "
+"has started."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model:ir.model.fields,field_description:bf_calendar_privacy.field_bf_recording_verbal_refusal__choice
+msgid "Choice"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model:ir.model.fields,field_description:bf_calendar_privacy.field_privacy_consent__bf_recording_refusal_choice
+msgid "Choice made when refusing the recording"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model_terms:ir.ui.view,arch_db:bf_calendar_privacy.res_config_settings_view_form_recording
+msgid "Consent mode"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model:ir.model.fields,field_description:bf_calendar_privacy.field_bf_recording_verbal_refusal__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model:ir.model.fields,field_description:bf_calendar_privacy.field_bf_recording_verbal_refusal__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model_terms:ir.ui.view,arch_db:bf_calendar_privacy.invitation_page_recording_consent
+msgid "Details"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model_terms:ir.ui.view,arch_db:bf_calendar_privacy.view_bf_recording_verbal_refusal_form
+msgid "Discard"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model:ir.model.fields,field_description:bf_calendar_privacy.field_bf_recording_verbal_refusal__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#. odoo-python
+#: code:addons/bf_calendar_privacy/models/calendar_event.py:0
+msgid "Do not record this meeting: an external guest refused."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model_terms:ir.ui.view,arch_db:bf_calendar_privacy.invitation_page_recording_consent
+msgid "Détails"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#. odoo-python
+#: code:addons/bf_calendar_privacy/models/calendar_event.py:0
+msgid "Each guest receives here a personal link to refuse the recording."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model_terms:ir.ui.view,arch_db:bf_calendar_privacy.invitation_page_recording_consent
+msgid "Enregistrement de la rencontre"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model:ir.model.fields,field_description:bf_calendar_privacy.field_bf_recording_verbal_refusal__guest_partner_ids
+msgid "Guest Partner"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model:ir.model.fields,field_description:bf_calendar_privacy.field_bf_recording_verbal_refusal__partner_id
+msgid "Guest who refuses"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model_terms:ir.ui.view,arch_db:bf_calendar_privacy.res_config_settings_view_form_recording
+msgid ""
+"How external guests are asked, or informed, about the recording of a "
+"meeting."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model_terms:ir.ui.view,arch_db:bf_calendar_privacy.invitation_page_recording_consent
+msgid "I agree"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model_terms:ir.ui.view,arch_db:bf_calendar_privacy.invitation_page_recording_consent
+#: model_terms:ir.ui.view,arch_db:bf_calendar_privacy.recording_refusal_page
+msgid "I changed my mind: I agree to the recording"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model_terms:ir.ui.view,arch_db:bf_calendar_privacy.invitation_page_recording_consent
+#: model_terms:ir.ui.view,arch_db:bf_calendar_privacy.recording_refusal_page
+msgid "I refuse the recording: meeting report written by hand"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model_terms:ir.ui.view,arch_db:bf_calendar_privacy.invitation_page_recording_consent
+#: model_terms:ir.ui.view,arch_db:bf_calendar_privacy.recording_refusal_page
+msgid "I refuse the recording: no meeting report"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model_terms:ir.ui.view,arch_db:bf_calendar_privacy.invitation_page_recording_consent
+msgid "I'd rather not"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model:ir.model.fields,field_description:bf_calendar_privacy.field_bf_recording_verbal_refusal__id
+msgid "ID"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model_terms:ir.ui.view,arch_db:bf_calendar_privacy.invitation_page_recording_consent
+msgid ""
+"Il arrive que nous enregistrions nos rencontres pour en rédiger le compte "
+"rendu. Acceptez-vous que les nôtres le soient ? Si vous préférez que non, la"
+" rencontre a lieu quand même, sans enregistrement. Votre réponse vaut aussi "
+"pour nos prochaines rencontres."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model:ir.model.fields,field_description:bf_calendar_privacy.field_calendar_attendee__bf_recording_settled_at
+msgid "Implied consent examined on"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model:ir.model.fields,field_description:bf_calendar_privacy.field_calendar_attendee__bf_recording_informed_at
+msgid "Informed of the recording on"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model_terms:ir.ui.view,arch_db:bf_calendar_privacy.invitation_page_recording_consent
+msgid "J'accepte"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model_terms:ir.ui.view,arch_db:bf_calendar_privacy.invitation_page_recording_consent
+msgid "Je préfère que non"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model:ir.model.fields,field_description:bf_calendar_privacy.field_calendar_attendee__bf_recording_informed_lang
+msgid "Language of the notice shown"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model:ir.model.fields,field_description:bf_calendar_privacy.field_bf_recording_verbal_refusal__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model:ir.model.fields,field_description:bf_calendar_privacy.field_bf_recording_verbal_refusal__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model:ir.model.fields,field_description:bf_calendar_privacy.field_bf_recording_verbal_refusal__event_id
+msgid "Meeting"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model:ir.model.fields,field_description:bf_calendar_privacy.field_privacy_consent__bf_recording_event_id
+msgid "Meeting of the decision"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model:ir.model.fields.selection,name:bf_calendar_privacy.selection__privacy_consent__bf_recording_refusal_choice__manual_report
+msgid "Meeting report written by hand"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model:ir.model.fields.selection,name:bf_calendar_privacy.selection__privacy_consent__bf_recording_refusal_choice__no_report
+msgid "No meeting report"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#. odoo-python
+#: code:addons/bf_calendar_privacy/models/res_config_settings.py:0
+msgid ""
+"No recording notice with a current version: the notice mode cannot inform "
+"anyone."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#. odoo-python
+#: code:addons/bf_calendar_privacy/models/calendar_event.py:0
+msgid "No recording purpose is defined: the answer cannot be recorded."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#. odoo-python
+#: code:addons/bf_calendar_privacy/models/calendar_event.py:0
+msgid "No recording purpose is defined: the refusal cannot be recorded."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#. odoo-python
+#: code:addons/bf_calendar_privacy/models/calendar_event.py:0
+msgid "No refusal on file from the external guests of this meeting."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#. odoo-python
+#: code:addons/bf_calendar_privacy/models/calendar_event.py:0
+msgid ""
+"Not informed by an invitation carrying the notice: %(names)s. No implied "
+"consent will be recorded for them."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model:ir.model.fields,field_description:bf_calendar_privacy.field_bf_recording_verbal_refusal__note
+msgid "Note"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#. odoo-python
+#: code:addons/bf_calendar_privacy/models/calendar_attendee.py:0
+msgid "Nothing to answer on this invitation."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model:ir.model.fields.selection,name:bf_calendar_privacy.selection__res_company__bf_recording_consent_mode__notice
+msgid "Notice in the invitation and refusal link"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model_terms:ir.ui.view,arch_db:bf_calendar_privacy.invitation_page_recording_consent
+#: model_terms:ir.ui.view,arch_db:bf_calendar_privacy.recording_refusal_page
+msgid "Notice version:"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#. odoo-python
+#: code:addons/bf_calendar_privacy/wizard/recording_verbal_refusal.py:0
+msgid "Only internal users can record a verbal refusal."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#. odoo-python
+#: code:addons/bf_calendar_privacy/models/calendar_event.py:0
+msgid "Only internal users may ask whether a recording is blocked."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#. odoo-python
+#: code:addons/bf_calendar_privacy/models/calendar_event.py:0
+#: model_terms:ir.ui.view,arch_db:bf_calendar_privacy.view_bf_recording_verbal_refusal_form
+#: model_terms:ir.ui.view,arch_db:bf_calendar_privacy.view_calendar_event_form_recording
+msgid "Record a verbal refusal"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model:ir.model,name:bf_calendar_privacy.model_bf_recording_verbal_refusal
+msgid "Record a verbal refusal of the recording"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model_terms:ir.ui.view,arch_db:bf_calendar_privacy.view_bf_recording_verbal_refusal_form
+msgid "Record the refusal"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model:ir.model.fields,field_description:bf_calendar_privacy.field_calendar_event__bf_recording_blocked
+msgid "Recording blocked"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model:ir.model.fields,field_description:bf_calendar_privacy.field_calendar_event__bf_recording_banner
+#: model:ir.model.fields,field_description:bf_calendar_privacy.field_res_config_settings__bf_recording_notice_status
+msgid "Recording notice"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model:ir.model.fields,field_description:bf_calendar_privacy.field_calendar_attendee__bf_recording_notice_version_id
+msgid "Recording notice version shown"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model_terms:ir.ui.view,arch_db:bf_calendar_privacy.res_config_settings_view_form_recording
+msgid "Recording of meetings"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model:ir.model.fields,field_description:bf_calendar_privacy.field_res_company__bf_recording_consent_mode
+#: model:ir.model.fields,field_description:bf_calendar_privacy.field_res_config_settings__bf_recording_consent_mode
+msgid "Recording of meetings: consent mode"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model_terms:ir.ui.view,arch_db:bf_calendar_privacy.invitation_page_recording_consent
+#: model_terms:ir.ui.view,arch_db:bf_calendar_privacy.recording_refusal_page
+msgid "Recording of the meeting"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model:ir.model.fields,field_description:bf_calendar_privacy.field_calendar_event__bf_recording_refusal_details
+msgid "Recording refusals"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#. odoo-python
+#: code:addons/bf_calendar_privacy/models/calendar_event.py:0
+msgid "Recording refused by %(name)s"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model:ir.model.fields,field_description:bf_calendar_privacy.field_calendar_event__bf_recording_reminder_sent_at
+msgid "Recording reminder sent on"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model_terms:ir.ui.view,arch_db:bf_calendar_privacy.invitation_page_recording_consent
+msgid "Recording the meeting"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#. odoo-python
+#: code:addons/bf_calendar_privacy/models/calendar_event.py:0
+msgid "Recording: %(name)s now agrees"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#. odoo-python
+#: code:addons/bf_calendar_privacy/models/calendar_event.py:0
+msgid "Refuse the recording, or read the conditions"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#. odoo-python
+#: code:addons/bf_calendar_privacy/models/calendar_event.py:0
+msgid "Reminder: do not record this meeting"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model:ir.model.fields,help:bf_calendar_privacy.field_privacy_consent__bf_recording_event_id
+msgid ""
+"The meeting on whose invitation page, or during which, this decision about "
+"the recording was recorded."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#. odoo-python
+#: code:addons/bf_calendar_privacy/models/calendar_attendee.py:0
+msgid "The notice changed while this page was open: please read it again."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#. odoo-python
+#: code:addons/bf_calendar_privacy/models/calendar_event.py:0
+msgid ""
+"This meeting starts soon and a guest refused the recording: %(names)s. Do "
+"not record it."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model_terms:ir.ui.view,arch_db:bf_calendar_privacy.invitation_page_recording_consent
+msgid "Vous avez accepté que nos rencontres soient enregistrées. Merci."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model_terms:ir.ui.view,arch_db:bf_calendar_privacy.invitation_page_recording_consent
+msgid ""
+"Vous avez demandé que nos rencontres ne soient pas enregistrées. Elles ont "
+"lieu quand même."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model_terms:ir.ui.view,arch_db:bf_calendar_privacy.invitation_page_recording_consent
+msgid ""
+"We sometimes record our meetings to write the meeting report. Do you agree "
+"that ours may be recorded? If you would rather not, the meeting goes ahead "
+"just the same, without a recording. Your answer also applies to our next "
+"meetings."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model:ir.model.fields,help:bf_calendar_privacy.field_res_config_settings__bf_recording_notice_status
+msgid ""
+"What the notice mode would show today: the sealed notice version and the "
+"parts found in it."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model:ir.model.fields,help:bf_calendar_privacy.field_privacy_consent__bf_recording_refusal_choice
+msgid ""
+"What the person chose when refusing the recording of a meeting. Empty when "
+"the refusal was given elsewhere, without a choice."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model:ir.model.fields,help:bf_calendar_privacy.field_bf_recording_verbal_refusal__note
+msgid "What was said, in a few words. Kept with the proof of the refusal."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model:ir.model.fields,help:bf_calendar_privacy.field_calendar_attendee__bf_recording_informed_at
+msgid ""
+"When the invitation carrying the recording notice was sent to this guest."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model:ir.model.fields,help:bf_calendar_privacy.field_calendar_attendee__bf_recording_settled_at
+msgid ""
+"When the meeting had started and this guest's implied consent was examined "
+"(recorded, or not, for a reason kept in the log)."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model:ir.model.fields,help:bf_calendar_privacy.field_calendar_event__bf_recording_reminder_sent_at
+msgid ""
+"When the organizer was reminded, before the meeting, that a guest refused "
+"the recording."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model:ir.model.fields,help:bf_calendar_privacy.field_calendar_event__bf_recording_refusal_details
+msgid "Who refused, which choice they made, and when."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model_terms:ir.ui.view,arch_db:bf_calendar_privacy.invitation_page_recording_consent
+msgid "You agreed that our meetings may be recorded. Thank you."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model_terms:ir.ui.view,arch_db:bf_calendar_privacy.invitation_page_recording_consent
+msgid ""
+"You asked that our meetings not be recorded. They go ahead just the same."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model_terms:ir.ui.view,arch_db:bf_calendar_privacy.invitation_page_recording_consent
+#: model_terms:ir.ui.view,arch_db:bf_calendar_privacy.recording_refusal_page
+msgid "You have not refused the recording."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model_terms:ir.ui.view,arch_db:bf_calendar_privacy.invitation_page_recording_consent
+#: model_terms:ir.ui.view,arch_db:bf_calendar_privacy.recording_refusal_page
+msgid "You refused the recording ("
+msgstr ""
+
+#. module: bf_calendar_privacy
+#. odoo-python
+#: code:addons/bf_calendar_privacy/models/calendar_event.py:0
+msgid "choice not specified"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#. odoo-python
+#: code:addons/bf_calendar_privacy/models/res_config_settings.py:0
+msgid "invitation text"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#. odoo-python
+#: code:addons/bf_calendar_privacy/models/res_config_settings.py:0
+msgid "refusal page text"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#. odoo-python
+#: code:addons/bf_calendar_privacy/models/calendar_event.py:0
+msgid ""
+"%(user)s recorded a refusal of the recording said aloud by %(guest)s at the "
+"meeting \"%(meeting)s\" (%(choice)s). Confirm it with %(guest)s."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model_terms:ir.ui.view,arch_db:bf_calendar_privacy.recording_refusal_page
+msgid ""
+"). Your refusal applies to all our meetings with you. The meeting goes ahead"
+" without a recording."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model_terms:ir.ui.view,arch_db:bf_calendar_privacy.recording_refusal_page
+msgid ""
+"): it will not be recorded. To make your refusal apply to all our meetings "
+"with you, confirm it below."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model_terms:ir.ui.view,arch_db:bf_calendar_privacy.recording_refusal_page
+msgid ", and you can withdraw it at any time."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model_terms:ir.ui.view,arch_db:bf_calendar_privacy.invitation_page_recording_consent
+msgid ""
+"A refusal made on this page applies to this meeting only. To refuse the "
+"recording of all our meetings, to read the conditions or to change your "
+"mind, use the personal link in the invitation you received by e-mail."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model_terms:ir.ui.view,arch_db:bf_calendar_privacy.invitation_page_recording_consent
+msgid ""
+"A refusal of the recording is on file for this meeting: it will not be "
+"recorded."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#. odoo-python
+#: code:addons/bf_calendar_privacy/models/calendar_event.py:0
+msgid ""
+"A refusal of the recording was received for the meeting \"%(meeting)s\" "
+"(%(date)s) in the name of %(name)s, through a page that does not prove who "
+"answered. The meeting is not to be recorded. Their consent file is "
+"unchanged: confirm the refusal with them. They can record it themselves with"
+" the personal link of their invitation."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model:ir.model.fields,help:bf_calendar_privacy.field_calendar_attendee__bf_recording_meeting_refusal_at
+msgid ""
+"A refusal that holds for this meeting only: it came through a page that does"
+" not prove who answered (the public booking page for a contact already on "
+"file, or the invitation page opened with the calendar token). The consent "
+"file of the person is left unchanged."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model_terms:ir.ui.view,arch_db:bf_calendar_privacy.recording_refusal_page
+msgid "A refusal was received for this meeting ("
+msgstr ""
+
+#. module: bf_calendar_privacy
+#. odoo-python
+#: code:addons/bf_calendar_privacy/models/calendar_event.py:0
+msgid ""
+"A verbal refusal is recorded only when the recording notice mode is on for "
+"the company of this meeting."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#. odoo-python
+#: code:addons/bf_calendar_privacy/models/calendar_event.py:0
+msgid ""
+"Asking by e-mail address whether a recording is blocked is reserved to the "
+"recording guard and to the privacy roles."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model:ir.model.fields.selection,name:bf_calendar_privacy.selection__calendar_attendee__bf_recording_informed_channel__booking_page
+msgid "Booking page"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model:ir.model.fields,field_description:bf_calendar_privacy.field_calendar_attendee__bf_recording_meeting_refusal_choice
+msgid "Choice made for this meeting"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model_terms:ir.ui.view,arch_db:bf_calendar_privacy.invitation_page_recording_consent
+msgid "I refuse the recording of this meeting: meeting report written by hand"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model_terms:ir.ui.view,arch_db:bf_calendar_privacy.invitation_page_recording_consent
+msgid "I refuse the recording of this meeting: no meeting report"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model_terms:ir.ui.view,arch_db:bf_calendar_privacy.recording_refusal_page
+msgid ""
+"If you change your mind, your agreement applies to all our meetings with "
+"you, not only to this one. It has no end date, and you can withdraw it at "
+"any time."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model_terms:ir.ui.view,arch_db:bf_calendar_privacy.recording_refusal_page
+msgid ""
+"If you change your mind, your agreement applies to all our meetings with "
+"you, not only to this one. It is valid for"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model:ir.model.fields,field_description:bf_calendar_privacy.field_calendar_attendee__bf_recording_informed_channel
+msgid "Informed of the recording by"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model:ir.model.fields.selection,name:bf_calendar_privacy.selection__calendar_attendee__bf_recording_informed_channel__invitation
+msgid "Invitation e-mail"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model_terms:ir.ui.view,arch_db:bf_calendar_privacy.recording_refusal_page
+msgid "Logo"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#. odoo-python
+#: code:addons/bf_calendar_privacy/models/calendar_event.py:0
+msgid ""
+"Only the organizer of this meeting, or a colleague invited to it, may record"
+" a refusal heard aloud."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model:ir.model.fields,field_description:bf_calendar_privacy.field_calendar_attendee__bf_recording_meeting_refusal_proof
+msgid "Proof of the refusal for this meeting"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model:res.groups,comment:bf_calendar_privacy.group_recording_guard
+msgid ""
+"Receives the detail of the recording refusals of a meeting (names, choices, "
+"dates) and may ask by e-mail address. Meant for the account of the meeting "
+"processor."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model:res.groups,name:bf_calendar_privacy.group_recording_guard
+msgid "Recording guard (meeting processor)"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#. odoo-python
+#: code:addons/bf_calendar_privacy/models/calendar_event.py:0
+msgid "Recording refused for one meeting in the name of %(name)s: to confirm"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model:ir.model.fields,field_description:bf_calendar_privacy.field_calendar_attendee__bf_recording_meeting_refusal_at
+msgid "Recording refused for this meeting on"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#. odoo-python
+#: code:addons/bf_calendar_privacy/models/calendar_event.py:0
+msgid ""
+"Refusal received for this meeting only, through a page that does not prove "
+"who answered: %(names)s. Their consent file is unchanged. To confirm with "
+"them."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model_terms:ir.ui.view,arch_db:bf_calendar_privacy.recording_refusal_page
+msgid "There is nothing to answer about the recording of this meeting."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#. odoo-python
+#: code:addons/bf_calendar_privacy/models/calendar_event.py:0
+msgid ""
+"Under 14 years of age: %(names)s. The consent of the person having parental "
+"authority, or of the tutor, is required. No implied consent will be "
+"recorded."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#. odoo-python
+#: code:addons/bf_calendar_privacy/models/calendar_event.py:0
+msgid "Verbal refusal recorded by %(user)s for %(guest)s: to confirm"
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model:ir.model.fields,help:bf_calendar_privacy.field_calendar_attendee__bf_recording_meeting_refusal_proof
+msgid ""
+"When, through which page, from which address and with which browser the "
+"refusal was received."
+msgstr ""
+
+#. module: bf_calendar_privacy
+#: model_terms:ir.ui.view,arch_db:bf_calendar_privacy.recording_refusal_page
+msgid "days, until"
+msgstr ""

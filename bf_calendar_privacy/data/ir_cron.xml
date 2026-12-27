@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Le cron tourne chaque jour, mais n'écrit à personne tant que
+         l'interrupteur `bf_calendar_privacy.consent_auto_request` est fermé
+         (défaut). noupdate : un -u ne rallume ni ne déplace un cron réglé. -->
+    <data noupdate="1">
+        <record id="ir_cron_recording_consent_requests" model="ir.cron">
+            <field name="name">Agenda : demander le consentement d'enregistrement (J-2)</field>
+            <field name="model_id" ref="calendar.model_calendar_event"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_bf_recording_consent_requests()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="nextcall" eval="(DateTime.now() + timedelta(days=1)).strftime('%Y-%m-%d 14:00:00')"/>
+            <field name="active" eval="True"/>
+        </record>
+        <!-- Mode « avis et lien de refus ». Les deux crons ne font
+             rien tant que le réglage de la société est sur « demander »
+             (défaut). Ni l'un ni l'autre n'écrit à un tiers : le rappel est
+             une notification interne à l'organisateur seul, l'accord implicite
+             s'écrit au registre. -->
+        <record id="ir_cron_recording_organizer_reminder" model="ir.cron">
+            <field name="name">Agenda : rappeler à l'organisateur un refus d'enregistrement (heure avant)</field>
+            <field name="model_id" ref="calendar.model_calendar_event"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_bf_recording_organizer_reminder()</field>
+            <field name="interval_number">15</field>
+            <field name="interval_type">minutes</field>
+            <field name="active" eval="True"/>
+        </record>
+        <record id="ir_cron_recording_implied_consents" model="ir.cron">
+            <field name="name">Agenda : consigner l'accord implicite à l'enregistrement (rencontre commencée)</field>
+            <field name="model_id" ref="calendar.model_calendar_event"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_bf_recording_implied_consents()</field>
+            <field name="interval_number">30</field>
+            <field name="interval_type">minutes</field>
+            <field name="active" eval="True"/>
+        </record>
+    </data>
+</odoo>
