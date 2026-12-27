@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+  <record id="view_project_form_bf_schedule" model="ir.ui.view">
+    <field name="name">project.project.form.bf.schedule</field>
+    <field name="model">project.project</field>
+    <field name="inherit_id" ref="project.edit_project"/>
+    <field name="arch" type="xml">
+      <xpath expr="//div[@name='button_box']" position="inside">
+        <button class="oe_stat_button" type="object" icon="fa-exclamation-triangle"
+                name="action_bf_schedule_conflicts"
+                invisible="bf_schedule_conflict_count == 0">
+          <field name="bf_schedule_conflict_count" widget="statinfo"
+                 string="Impossibles"/>
+        </button>
+      </xpath>
+      <xpath expr="//notebook" position="inside">
+        <page name="bf_schedule" string="Planification">
+          <group>
+            <group>
+              <field name="bf_schedule_anchor"/>
+              <field name="bf_schedule_auto"/>
+              <field name="bf_schedule_last_run"/>
+            </group>
+            <group>
+              <field name="bf_schedule_computed_count"/>
+              <field name="bf_schedule_conflict_count"/>
+            </group>
+          </group>
+          <div class="mt16">
+            <button name="action_bf_schedule_wizard" type="object"
+                    string="Planifier le réseau" class="btn-primary"/>
+            <button name="action_bf_schedule_tension" type="object"
+                    string="Tension du réseau" class="btn-secondary ms-2"/>
+          </div>
+        </page>
+      </xpath>
+    </field>
+  </record>
+
+</odoo>

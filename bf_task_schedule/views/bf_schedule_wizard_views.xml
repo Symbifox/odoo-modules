@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+  <record id="view_bf_schedule_wizard_form" model="ir.ui.view">
+    <field name="name">bf.task.schedule.wizard.form</field>
+    <field name="model">bf.task.schedule.wizard</field>
+    <field name="arch" type="xml">
+      <form string="Planifier le réseau">
+        <field name="state" invisible="1"/>
+        <group>
+          <field name="project_id" readonly="1"/>
+          <field name="anchor"/>
+          <field name="arm_roots"/>
+          <field name="arm_network"/>
+          <field name="arm_parents"/>
+          <field name="keep_dated"/>
+          <field name="auto"/>
+        </group>
+        <div invisible="state != 'preview'">
+          <field name="summary" readonly="1" nolabel="1" class="fw-bold"/>
+          <field name="line_ids" nolabel="1" readonly="1">
+            <list string="Aperçu" create="false" edit="false">
+              <field name="task_id"/>
+              <field name="old_deadline"/>
+              <field name="new_deadline"/>
+              <field name="source_id" optional="show"/>
+              <field name="reason" optional="show"/>
+            </list>
+          </field>
+        </div>
+        <footer>
+          <button name="action_preview" type="object" string="Aperçu"
+                  class="btn-primary"/>
+          <button name="action_apply" type="object" string="Appliquer"
+                  class="btn-primary" invisible="state != 'preview'"/>
+          <button string="Annuler" class="btn-secondary" special="cancel"/>
+        </footer>
+      </form>
+    </field>
+  </record>
+
+  <record id="view_bf_schedule_tension_form" model="ir.ui.view">
+    <field name="name">bf.task.schedule.tension.form</field>
+    <field name="model">bf.task.schedule.tension</field>
+    <field name="arch" type="xml">
+      <form string="Tension du réseau">
+        <field name="project_id" invisible="1"/>
+        <field name="report_html" nolabel="1" readonly="1"/>
+        <footer>
+          <button string="Fermer" class="btn-secondary" special="cancel"/>
+        </footer>
+      </form>
+    </field>
+  </record>
+
+</odoo>

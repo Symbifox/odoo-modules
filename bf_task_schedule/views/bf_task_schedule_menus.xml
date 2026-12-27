@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <menuitem id="menu_bf_schedule_conflicts"
+            name="Échéances en tension"
+            parent="project.menu_project_report"
+            action="action_bf_schedule_conflicts"
+            sequence="95"/>
+</odoo>

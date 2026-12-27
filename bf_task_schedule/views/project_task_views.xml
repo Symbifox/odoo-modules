@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+  <!-- La règle vit dans une page à elle. Poser un champ juste avant
+       `date_deadline` le ferait tomber dans le div en ligne de l'échéance, où
+       quatre widgets se partagent déjà la rangée. -->
+  <record id="view_task_form_bf_schedule" model="ir.ui.view">
+    <field name="name">project.task.form.bf.schedule</field>
+    <field name="model">project.task</field>
+    <field name="inherit_id" ref="project.view_task_form2"/>
+    <field name="arch" type="xml">
+      <xpath expr="//notebook" position="inside">
+        <page name="bf_schedule" string="Planification">
+          <group>
+            <group string="La règle">
+              <field name="bf_schedule_mode" widget="radio"/>
+              <field name="bf_schedule_origin"
+                     invisible="bf_schedule_mode != 'computed'"
+                     required="bf_schedule_mode == 'computed'"/>
+              <field name="bf_schedule_offset"
+                     invisible="bf_schedule_mode != 'computed'"/>
+              <field name="bf_schedule_unit"
+                     invisible="bf_schedule_mode != 'computed'"
+                     required="bf_schedule_mode == 'computed'"/>
+              <field name="bf_schedule_never_earlier"
+                     invisible="bf_schedule_mode != 'computed'"/>
+              <field name="bf_schedule_floor"
+                     invisible="bf_schedule_mode != 'computed' or not bf_schedule_never_earlier"
+                     required="bf_schedule_mode == 'computed' and bf_schedule_never_earlier"/>
+              <field name="bf_schedule_explanation"/>
+            </group>
+            <!-- 🔴 Les champs « visible » se calculent pour la personne qui
+                 lit, sur les seules tâches qu'elle peut lire. La tension
+                 stockée (réseau entier) est réservée aux administrateurs. -->
+            <group string="Ce que le réseau dit">
+              <field name="bf_schedule_visible_tension"/>
+              <field name="bf_schedule_visible_slack"
+                     invisible="bf_schedule_visible_tension == 'none'"/>
+              <field name="bf_schedule_visible_label"
+                     invisible="not bf_schedule_visible_label"/>
+              <field name="bf_schedule_visible_tension_source_id"
+                     invisible="not bf_schedule_visible_tension_source_id"/>
+              <field name="bf_schedule_source_id"
+                     invisible="not bf_schedule_source_id"/>
+              <field name="bf_schedule_computed_on"
+                     invisible="not bf_schedule_computed_on"/>
+            </group>
+          </group>
+          <group string="Le voisinage">
+            <field name="depend_on_ids" widget="many2many_tags" readonly="1"/>
+            <field name="dependent_ids" widget="many2many_tags" readonly="1"/>
+          </group>
+        </page>
+      </xpath>
+    </field>
+  </record>
+
+  <record id="view_task_search_bf_schedule" model="ir.ui.view">
+    <field name="name">project.task.search.bf.schedule</field>
+    <field name="model">project.task</field>
+    <field name="inherit_id" ref="project.view_task_search_form"/>
+    <field name="arch" type="xml">
+      <xpath expr="//search" position="inside">
+        <separator/>
+        <filter name="bf_schedule_conflict" string="Échéance impossible"
+                domain="[('bf_schedule_visible_tension', '=', 'conflict')]"/>
+        <filter name="bf_schedule_tight" string="Sans marge"
+                domain="[('bf_schedule_visible_tension', '=', 'tight')]"/>
+        <filter name="bf_schedule_computed" string="Échéance calculée"
+                domain="[('bf_schedule_mode', '=', 'computed')]"/>
+        <filter name="bf_schedule_linked_no_date" string="Liée et sans échéance"
+                domain="[('depend_on_ids', '!=', False), ('date_deadline', '=', False)]"/>
+        <!-- Un regroupement exige un champ stocké : il ne se fait que sur le
+             réseau entier, donc pour les administrateurs seulement. -->
+        <group expand="0" string="Regrouper par" groups="base.group_system">
+          <filter name="group_bf_schedule_tension" string="Tension (réseau entier)"
+                  context="{'group_by': 'bf_schedule_tension'}"/>
+        </group>
+      </xpath>
+    </field>
+  </record>
+
+  <!-- La tension se voit dans la liste sans ouvrir la fiche. -->
+  <record id="view_task_list_bf_schedule" model="ir.ui.view">
+    <field name="name">project.task.list.bf.schedule</field>
+    <field name="model">project.task</field>
+    <field name="inherit_id" ref="project.view_task_tree2"/>
+    <field name="arch" type="xml">
+      <xpath expr="//list" position="attributes">
+        <attribute name="decoration-danger">bf_schedule_visible_tension == 'conflict'</attribute>
+      </xpath>
+      <xpath expr="//list" position="inside">
+        <field name="bf_schedule_visible_tension" optional="hide"/>
+        <field name="bf_schedule_visible_slack" optional="hide"/>
+      </xpath>
+    </field>
+  </record>
+
+  <record id="action_bf_schedule_conflicts" model="ir.actions.act_window">
+    <field name="name">Échéances en tension</field>
+    <field name="res_model">project.task</field>
+    <field name="view_mode">list,form</field>
+    <field name="domain">[('bf_schedule_visible_tension', 'in', ['conflict', 'tight'])]</field>
+    <field name="context">{'search_default_bf_schedule_conflict': 1}</field>
+    <field name="help" type="html">
+      <p class="o_view_nocontent_smiling_face">Aucune échéance en tension.</p>
+      <p>Une échéance est « impossible » quand elle tombe avant celle d'une tâche
+         qui la bloque, ou après celle de sa tâche parente.</p>
+    </field>
+  </record>
+
+</odoo>

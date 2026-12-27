@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_bf_task_schedule_wizard,bf.task.schedule.wizard,model_bf_task_schedule_wizard,base.group_user,1,1,1,1
+access_bf_task_schedule_wizard_line,bf.task.schedule.wizard.line,model_bf_task_schedule_wizard_line,base.group_user,1,1,1,1
+access_bf_task_schedule_tension,bf.task.schedule.tension,model_bf_task_schedule_tension,base.group_user,1,1,1,1
