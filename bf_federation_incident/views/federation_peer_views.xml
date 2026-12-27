@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_federation_peer_form_incident" model="ir.ui.view">
+        <field name="name">federation.peer.form.incident</field>
+        <field name="model">federation.peer</field>
+        <field name="inherit_id" ref="bf_federation.view_federation_peer_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_incidents" type="object" class="oe_stat_button" icon="fa-bolt"
+                        invisible="not incident_count">
+                    <field name="incident_count" widget="statinfo" string="Instant tickets"/>
+                </button>
+            </xpath>
+            <xpath expr="//sheet/group[1]" position="after">
+                <group string="Instant ticket" name="instant_ticket">
+                    <group>
+                        <field name="incident_provider"/>
+                        <field name="incident_scope" widget="radio" invisible="not incident_provider"/>
+                    </group>
+                    <group invisible="not incident_provider">
+                        <field name="incident_ready"/>
+                        <div colspan="2" class="alert alert-warning mb-0" role="status"
+                             invisible="incident_ready or state != 'active'">
+                            This peer has not announced instant tickets yet: the error dialogs
+                            won't offer the button until it installs the module. Once it has,
+                            testing the connection refreshes what it announces.
+                        </div>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

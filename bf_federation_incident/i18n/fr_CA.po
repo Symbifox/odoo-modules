@@ -1,0 +1,726 @@
+# Translation of Federation: instant ticket - French (Canada).
+# The module's source strings are written in English: this catalogue carries
+# the French that users of fr_CA read.
+msgid ""
+msgstr ""
+"Project-Id-Version: bf_federation_incident 18.0.1.0.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-20 23:09+0000\n"
+"PO-Revision-Date: 2026-11-20 23:09+0000\n"
+"Last-Translator: \n"
+"Language-Team: French (Canada)\n"
+"Language: fr_CA\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: bf_federation_incident
+#. odoo-python
+#: code:addons/bf_federation_incident/models/federation_peer.py:0
+msgid ""
+"%(company)s already hands its errors to %(other)s: one IT provider per "
+"company."
+msgstr ""
+"%(company)s confie déjà ses erreurs à %(other)s : un seul fournisseur TI par"
+" société."
+
+#. module: bf_federation_incident
+#. odoo-python
+#: code:addons/bf_federation_incident/models/federation_incident.py:0
+msgid "(no summary)"
+msgstr "(sans résumé)"
+
+#. module: bf_federation_incident
+#. odoo-python
+#: code:addons/bf_federation_incident/models/federation_incident.py:0
+msgid "<p>%(peer)s opened ticket <b>%(number)s</b> (%(stage)s).</p>"
+msgstr "<p>%(peer)s a ouvert le billet <b>%(number)s</b> (%(stage)s).</p>"
+
+#. module: bf_federation_incident
+#. odoo-python
+#: code:addons/bf_federation_incident/models/federation_incident.py:0
+msgid "<p>At %(peer)s, ticket <b>%(number)s</b> is closed (%(stage)s).</p>"
+msgstr ""
+"<p>Chez %(peer)s, le billet <b>%(number)s</b> est fermé (%(stage)s).</p>"
+
+#. module: bf_federation_incident
+#. odoo-python
+#: code:addons/bf_federation_incident/models/federation_incident.py:0
+msgid ""
+"<p>At %(peer)s, ticket <b>%(number)s</b> is now at stage « %(stage)s ».</p>"
+msgstr ""
+"<p>Chez %(peer)s, le billet <b>%(number)s</b> est maintenant à l'étape « "
+"%(stage)s ».</p>"
+
+#. module: bf_federation_incident
+#. odoo-python
+#: code:addons/bf_federation_incident/models/federation_incident.py:0
+msgid ""
+"<p>Instant ticket from %(peer)s, reported by <b>%(who)s</b>: %(what)s</p>"
+msgstr ""
+"<p>Billet instantané de %(peer)s, signalé par <b>%(who)s</b> : %(what)s</p>"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_incident__message_needaction
+msgid "Action Needed"
+msgstr "Action requise"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_incident__active
+msgid "Active"
+msgstr "Actif"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_incident__federation_allowed_peer_ids
+msgid "Allowed peers"
+msgstr "Pairs permis"
+
+#. module: bf_federation_incident
+#. odoo-javascript
+#: code:addons/bf_federation_incident/static/src/instant_ticket.js:0
+msgid "Already sent a moment ago: %s has it."
+msgstr "Déjà envoyé il y a un instant : %s l'a reçu."
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_incident__message_attachment_count
+msgid "Attachment Count"
+msgstr "Nombre de pièces jointes"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_incident__user_agent
+msgid "Browser"
+msgstr "Navigateur"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields.selection,name:bf_federation_incident.selection__federation_incident__kind__client
+msgid "Client error"
+msgstr "Erreur du navigateur"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_incident__company_id
+msgid "Company"
+msgstr "Société"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields.selection,name:bf_federation_incident.selection__federation_peer__incident_scope__all
+msgid "Crashes and warnings"
+msgstr "Plantages et avertissements"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields.selection,name:bf_federation_incident.selection__federation_peer__incident_scope__crash
+msgid "Crashes only"
+msgstr "Plantages seulement"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_incident__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_incident__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_incident__delivered_at
+msgid "Delivered on"
+msgstr "Remis le"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_incident__delivery_state
+msgid "Delivery"
+msgstr "Remise"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_incident__error_title
+msgid "Dialog title"
+msgstr "Titre de la boîte"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_incident__direction
+msgid "Direction"
+msgstr "Sens"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_incident__display_name
+msgid "Display Name"
+msgstr "Nom affiché"
+
+#. module: bf_federation_incident
+#: model_terms:ir.ui.view,arch_db:bf_federation_incident.view_federation_incident_form
+msgid "Environment"
+msgstr "Environnement"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,help:bf_federation_incident.field_federation_peer__incident_provider
+msgid ""
+"Error dialogs here offer « ⚡ Instant ticket with <this peer> ». One click "
+"hands the error to this peer, without what looks like personal data. One "
+"provider per company."
+msgstr ""
+"Les boîtes d'erreur d'ici offrent « ⚡ Billet instantané chez <ce pair> ». Un"
+" clic lui remet l'erreur, sans ce qui ressemble à des renseignements "
+"personnels. Un seul fournisseur par société."
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_incident__exception_name
+msgid "Exception"
+msgstr "Exception"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_incident__failed_message_ids
+msgid "Failed Messages"
+msgstr "Failed Messages"
+
+#. module: bf_federation_incident
+#: model:ir.model,name:bf_federation_incident.model_federation_link
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_incident__federation_link_id
+msgid "Federated link"
+msgstr "Lien fédéré"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_incident__federation_peer_id
+msgid "Federated with"
+msgstr "Fédéré avec"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_incident__federation_possible
+msgid "Federation possible"
+msgstr "Fédération possible"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_incident__fingerprint
+msgid "Fingerprint"
+msgstr "Empreinte"
+
+#. module: bf_federation_incident
+#. odoo-javascript
+#: code:addons/bf_federation_incident/static/src/instant_ticket.xml:0
+msgid "Follow the ticket"
+msgstr "Suivre le billet"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_incident__message_follower_ids
+msgid "Followers"
+msgstr "Abonnés"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_incident__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "Abonnés (partenaires)"
+
+#. module: bf_federation_incident
+#: model_terms:ir.ui.view,arch_db:bf_federation_incident.view_federation_incident_form
+msgid "From"
+msgstr "De"
+
+#. module: bf_federation_incident
+#: model_terms:ir.ui.view,arch_db:bf_federation_incident.view_federation_incident_search
+msgid "Group by"
+msgstr "Regrouper par"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_incident__has_message
+msgid "Has Message"
+msgstr "A un message"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_incident__id
+msgid "ID"
+msgstr "ID"
+
+#. module: bf_federation_incident
+#: model_terms:ir.ui.view,arch_db:bf_federation_incident.view_federation_incident_form
+msgid "IT provider"
+msgstr "Fournisseur TI"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,help:bf_federation_incident.field_federation_incident__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "Si coché, de nouveaux messages demandent votre attention."
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,help:bf_federation_incident.field_federation_incident__message_has_error
+#: model:ir.model.fields,help:bf_federation_incident.field_federation_incident__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "Si coché, certains messages ont une erreur de livraison."
+
+#. module: bf_federation_incident
+#. odoo-javascript
+#: code:addons/bf_federation_incident/static/src/instant_ticket.js:0
+msgid ""
+"If this message blocks you, %s, your IT provider, can receive it as a ticket"
+" in one click."
+msgstr ""
+"Si ce message vous bloque, %s, votre fournisseur TI, peut le recevoir en "
+"billet en un clic."
+
+#. module: bf_federation_incident
+#: model:ir.model,name:bf_federation_incident.model_federation_incident
+#: model:ir.model.fields.selection,name:bf_federation_incident.selection__federation_outbox__kind__incident_share
+#: model_terms:ir.ui.view,arch_db:bf_federation_incident.view_federation_incident_form
+#: model_terms:ir.ui.view,arch_db:bf_federation_incident.view_federation_peer_form_incident
+msgid "Instant ticket"
+msgstr "Billet instantané"
+
+#. module: bf_federation_incident
+#. odoo-python
+#: code:addons/bf_federation_incident/models/federation_incident.py:0
+msgid ""
+"Instant ticket handed to %s: the message and technical details, without what"
+" looks like personal data."
+msgstr ""
+"Billet instantané remis à %s : le message et les détails techniques, sans ce"
+" qui ressemble à des renseignements personnels."
+
+#. module: bf_federation_incident
+#: model:ir.model.fields.selection,name:bf_federation_incident.selection__federation_outbox__kind__incident_ticket
+msgid "Instant ticket: provider's ticket"
+msgstr "Billet instantané : billet du fournisseur"
+
+#. module: bf_federation_incident
+#: model:ir.actions.act_window,name:bf_federation_incident.action_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_peer__incident_count
+#: model:ir.ui.menu,name:bf_federation_incident.menu_federation_incident
+#: model_terms:ir.ui.view,arch_db:bf_federation_incident.view_federation_incident_list
+#: model_terms:ir.ui.view,arch_db:bf_federation_incident.view_federation_incident_search
+#: model_terms:ir.ui.view,arch_db:bf_federation_incident.view_federation_peer_form_incident
+msgid "Instant tickets"
+msgstr "Billets instantanés"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_incident__message_is_follower
+msgid "Is Follower"
+msgstr "Est abonné"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_incident__kind
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_outbox__kind
+msgid "Kind"
+msgstr "Type"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_incident__lang
+msgid "Language"
+msgstr "Langue"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_incident__write_uid
+msgid "Last Updated by"
+msgstr "Dernière mise à jour par"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_incident__write_date
+msgid "Last Updated on"
+msgstr "Dernière mise à jour le"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_incident__message
+#: model_terms:ir.ui.view,arch_db:bf_federation_incident.view_federation_incident_form
+msgid "Message"
+msgstr "Message"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_incident__message_content
+msgid "Message Content"
+msgstr "Message Content"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_incident__message_has_error
+msgid "Message Delivery error"
+msgstr "Erreur de livraison du message"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_incident__message_search
+msgid "Message Search"
+msgstr "Message Search"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,help:bf_federation_incident.field_federation_incident__message_content
+msgid "Message content, to be used only in searches"
+msgstr "Message content, to be used only in searches"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,help:bf_federation_incident.field_federation_incident__message_search
+msgid "Message search, to be used only in searches"
+msgstr "Message search, to be used only in searches"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_incident__message_ids
+msgid "Messages"
+msgstr "Messages"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_incident__res_model
+msgid "Model"
+msgstr "Modèle"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_incident__modules
+msgid "Modules involved"
+msgstr "Modules en cause"
+
+#. module: bf_federation_incident
+#. odoo-javascript
+#: code:addons/bf_federation_incident/static/src/instant_ticket.js:0
+#: model:ir.actions.act_window,name:bf_federation_incident.action_federation_incident_mine
+msgid "My instant tickets"
+msgstr "Mes billets instantanés"
+
+#. module: bf_federation_incident
+#: model_terms:ir.ui.view,arch_db:bf_federation_incident.view_federation_incident_search
+msgid "My reports"
+msgstr "Mes signalements"
+
+#. module: bf_federation_incident
+#: model_terms:ir.actions.act_window,help:bf_federation_incident.action_federation_incident
+#: model_terms:ir.actions.act_window,help:bf_federation_incident.action_federation_incident_mine
+msgid "No instant ticket yet"
+msgstr "Aucun billet instantané pour l'instant"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields.selection,name:bf_federation_incident.selection__federation_incident__delivery_state__failed
+msgid "Not delivered"
+msgstr "Non remis"
+
+#. module: bf_federation_incident
+#: model_terms:ir.ui.view,arch_db:bf_federation_incident.view_federation_incident_search
+msgid "Not delivered yet"
+msgstr "Pas encore remis"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_incident__message_needaction_counter
+msgid "Number of Actions"
+msgstr "Nombre d'actions"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_incident__message_has_error_counter
+msgid "Number of errors"
+msgstr "Nombre d'erreurs"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,help:bf_federation_incident.field_federation_incident__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "Nombre de messages demandant une action"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,help:bf_federation_incident.field_federation_incident__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "Nombre de messages avec une erreur de livraison"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_incident__occurred_at
+msgid "Occurred on"
+msgstr "Survenu le"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_incident__odoo_version
+msgid "Odoo version"
+msgstr "Version d'Odoo"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_peer__incident_scope
+msgid "Offer the button on"
+msgstr "Offrir le bouton sur"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_incident__federation_remote_url
+msgid "On the peer"
+msgstr "Chez le pair"
+
+#. module: bf_federation_incident
+#: model_terms:ir.ui.view,arch_db:bf_federation_incident.view_federation_incident_search
+msgid "Open"
+msgstr "Ouverts"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_incident__federation_origin
+msgid "Origin"
+msgstr "Origine"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_peer__incident_provider
+msgid "Our IT provider"
+msgstr "Notre fournisseur TI"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_incident__page
+msgid "Page"
+msgstr "Page"
+
+#. module: bf_federation_incident
+#: model_terms:ir.ui.view,arch_db:bf_federation_incident.view_federation_incident_list
+#: model_terms:ir.ui.view,arch_db:bf_federation_incident.view_federation_incident_search
+msgid "Peer"
+msgstr "Pair"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_peer__incident_ready
+msgid "Provider accepts instant tickets"
+msgstr "Le fournisseur accepte les billets instantanés"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_incident__rating_ids
+msgid "Ratings"
+msgstr "Évaluations"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields.selection,name:bf_federation_incident.selection__federation_incident__direction__received
+#: model_terms:ir.ui.view,arch_db:bf_federation_incident.view_federation_incident_search
+msgid "Received"
+msgstr "Reçu"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields.selection,name:bf_federation_incident.selection__federation_incident__delivery_state__received
+msgid "Received by the provider"
+msgstr "Reçu par le fournisseur"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_incident__reporter_id
+msgid "Reported by"
+msgstr "Signalé par"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_incident__reporter_name
+msgid "Reporter"
+msgstr "Personne qui signale"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_incident__reporter_email
+msgid "Reporter's e-mail"
+msgstr "Courriel de la personne qui signale"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_incident__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "Erreur de livraison SMS"
+
+#. module: bf_federation_incident
+#: model_terms:ir.ui.view,arch_db:bf_federation_incident.view_federation_incident_search
+msgid "Same error"
+msgstr "Même erreur"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,help:bf_federation_incident.field_federation_incident__fingerprint
+msgid "Same error, same fingerprint: repeats are recognised by it."
+msgstr ""
+"Même erreur, même empreinte : c'est à elle qu'on reconnaît les répétitions."
+
+#. module: bf_federation_incident
+#. odoo-javascript
+#: code:addons/bf_federation_incident/static/src/instant_ticket.js:0
+msgid "Sending to %s…"
+msgstr "Envoi à %s…"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields.selection,name:bf_federation_incident.selection__federation_incident__direction__sent
+#: model_terms:ir.ui.view,arch_db:bf_federation_incident.view_federation_incident_search
+msgid "Sent from here"
+msgstr "Envoyé d'ici"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields.selection,name:bf_federation_incident.selection__federation_incident__kind__server
+msgid "Server error"
+msgstr "Erreur du serveur"
+
+#. module: bf_federation_incident
+#. odoo-javascript
+#: code:addons/bf_federation_incident/static/src/instant_ticket.js:0
+msgid ""
+"Something went wrong. %s, your IT provider, can receive the report in one "
+"click: the ticket carries the technical details, and its progress will reach"
+" you in your inbox."
+msgstr ""
+"Une erreur est survenue. %s, votre fournisseur TI, peut recevoir le rapport "
+"en un clic : le billet porte les détails techniques, et son avancement vous "
+"parviendra dans votre boîte de réception."
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_incident__name
+msgid "Summary"
+msgstr "Résumé"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_incident__traceback
+#: model_terms:ir.ui.view,arch_db:bf_federation_incident.view_federation_incident_form
+msgid "Technical details"
+msgstr "Détails techniques"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,help:bf_federation_incident.field_federation_incident__modules
+msgid ""
+"The modules named in the stack, with the version installed where it broke."
+msgstr ""
+"Les modules nommés dans la pile, avec la version installée là où l'erreur "
+"est survenue."
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,help:bf_federation_incident.field_federation_peer__incident_ready
+msgid ""
+"The peer announced it can receive instant tickets. If not, it doesn't have "
+"the module yet: once it does, testing the connection refreshes it."
+msgstr ""
+"Le pair a annoncé qu'il sait recevoir les billets instantanés. Sinon, il n'a"
+" pas encore le module : une fois qu'il l'a, tester la connexion rafraîchit "
+"l'annonce."
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,help:bf_federation_incident.field_federation_incident__federation_peer_id
+msgid ""
+"The peer where this object has a mirror. Clearing the field archives the "
+"mirror."
+msgstr ""
+"Le pair chez qui cet objet a un miroir. Vider le champ archive le miroir."
+
+#. module: bf_federation_incident
+#. odoo-javascript
+#: code:addons/bf_federation_incident/static/src/instant_ticket.js:0
+msgid ""
+"The ticket could not be sent. Copy the technical details and send them to "
+"%s."
+msgstr ""
+"Le billet n'a pas pu partir. Copiez les détails techniques et envoyez-les à "
+"%s."
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,help:bf_federation_incident.field_federation_incident__ticket_ref
+msgid "The ticket number at the provider."
+msgstr "Le numéro du billet chez le fournisseur."
+
+#. module: bf_federation_incident
+#. odoo-python
+#: code:addons/bf_federation_incident/models/federation_peer.py:0
+msgid "This instance"
+msgstr "Cette instance"
+
+#. module: bf_federation_incident
+#: model_terms:ir.ui.view,arch_db:bf_federation_incident.view_federation_peer_form_incident
+msgid ""
+"This peer has not announced instant tickets yet: the error dialogs\n"
+"                            won't offer the button until it installs the module. Once it has,\n"
+"                            testing the connection refreshes what it announces."
+msgstr ""
+"Ce pair n'a pas encore annoncé les billets instantanés : les boîtes d'erreur"
+" n'offriront pas le bouton tant qu'il n'aura pas le module. Une fois qu'il "
+"l'a, tester la connexion rafraîchit ce qu'il annonce."
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_incident__ticket_ref
+msgid "Ticket"
+msgstr "Billet"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_incident__ticket_closed
+msgid "Ticket closed"
+msgstr "Billet fermé"
+
+#. module: bf_federation_incident
+#. odoo-javascript
+#: code:addons/bf_federation_incident/static/src/instant_ticket.js:0
+msgid "Ticket saved: it will reach %s as soon as they answer."
+msgstr ""
+"Billet enregistré : il parviendra à %s dès que la liaison sera rétablie."
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_incident__ticket_stage
+msgid "Ticket stage"
+msgstr "Étape du billet"
+
+#. module: bf_federation_incident
+#. odoo-javascript
+#: code:addons/bf_federation_incident/static/src/instant_ticket.js:0
+msgid "Too many tickets in the last hour: please contact %s directly."
+msgstr ""
+"Trop de billets dans la dernière heure : communiquez directement avec %s."
+
+#. module: bf_federation_incident
+#: model:ir.model.fields.selection,name:bf_federation_incident.selection__federation_incident__delivery_state__pending
+msgid "Waiting for the provider"
+msgstr "En attente du fournisseur"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields.selection,name:bf_federation_incident.selection__federation_incident__kind__warning
+msgid "Warning"
+msgstr "Avertissement"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,help:bf_federation_incident.field_federation_peer__incident_scope
+msgid ""
+"Warnings are the messages Odoo raises on purpose: a missing field, a refused"
+" access, a rule that blocks. Opening them to tickets helps people who are "
+"stuck, and brings more tickets."
+msgstr ""
+"Les avertissements sont les messages qu'Odoo affiche exprès : un champ "
+"manquant, un accès refusé, une règle qui bloque. Les ouvrir aux billets aide"
+" les gens bloqués, et amène plus de billets."
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,field_description:bf_federation_incident.field_federation_incident__website_message_ids
+msgid "Website Messages"
+msgstr "Messages du site Web"
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,help:bf_federation_incident.field_federation_incident__website_message_ids
+msgid "Website communication history"
+msgstr "Historique des communications du site Web"
+
+#. module: bf_federation_incident
+#: model_terms:ir.actions.act_window,help:bf_federation_incident.action_federation_incident
+msgid ""
+"When an error dialog offers « ⚡ Instant ticket » and someone clicks it,\n"
+"               the report appears here, on both sides of the federation."
+msgstr ""
+"Quand une boîte d'erreur offre « ⚡ Billet instantané » et que quelqu'un "
+"clique, le rapport apparaît ici, des deux côtés de la fédération."
+
+#. module: bf_federation_incident
+#: model_terms:ir.actions.act_window,help:bf_federation_incident.action_federation_incident_mine
+msgid ""
+"When an error stops you, the error dialog offers « ⚡ Instant ticket »:\n"
+"               your IT provider receives it in one click, and you follow it here."
+msgstr ""
+"Quand une erreur vous arrête, la boîte d'erreur offre « ⚡ Billet instantané "
+"» : votre fournisseur TI la reçoit en un clic, et vous en suivez "
+"l'avancement ici."
+
+#. module: bf_federation_incident
+#: model:ir.model.fields,help:bf_federation_incident.field_federation_incident__page
+msgid "Where the error appeared, on the instance that reported it."
+msgstr "Où l'erreur est apparue, sur l'instance qui l'a signalée."
+
+#. module: bf_federation_incident
+#. odoo-python
+#: code:addons/bf_federation_incident/models/federation_incident.py:0
+msgid "someone"
+msgstr "quelqu'un"
+
+#. module: bf_federation_incident
+#. odoo-python
+#: code:addons/bf_federation_incident/models/federation_incident.py:0
+msgid "the instant ticket"
+msgstr "le billet instantané"
+
+#. module: bf_federation_incident
+#. odoo-python
+#: code:addons/bf_federation_incident/models/federation_incident.py:0
+msgid "this instant ticket"
+msgstr "ce billet instantané"
+
+#. module: bf_federation_incident
+#. odoo-javascript
+#: code:addons/bf_federation_incident/static/src/instant_ticket.js:0
+msgid "⚡ Instant ticket with %s"
+msgstr "⚡ Billet instantané chez %s"
+
+#. module: bf_federation_incident
+#. odoo-javascript
+#: code:addons/bf_federation_incident/static/src/instant_ticket.js:0
+msgid "✔ Ticket %(ticket)s received by %(provider)s"
+msgstr "✔ Billet %(ticket)s reçu chez %(provider)s"
+
+#. module: bf_federation_incident
+#. odoo-javascript
+#: code:addons/bf_federation_incident/static/src/instant_ticket.js:0
+msgid "✔ Ticket received by %s"
+msgstr "✔ Billet reçu chez %s"

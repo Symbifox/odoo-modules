@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_federation_incident" name="Instant tickets"
+              parent="bf_federation.menu_federation_root"
+              action="action_federation_incident" sequence="15"/>
+</odoo>

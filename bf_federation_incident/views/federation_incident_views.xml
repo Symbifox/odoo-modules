@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_federation_incident_list" model="ir.ui.view">
+        <field name="name">federation.incident.list</field>
+        <field name="model">federation.incident</field>
+        <field name="arch" type="xml">
+            <list string="Instant tickets" create="false" decoration-muted="ticket_closed">
+                <field name="occurred_at"/>
+                <field name="name"/>
+                <field name="direction" optional="hide"/>
+                <field name="federation_peer_id" string="Peer"/>
+                <field name="reporter_name" optional="show"/>
+                <field name="delivery_state" widget="badge"
+                       decoration-success="delivery_state == 'received'"
+                       decoration-warning="delivery_state == 'pending'"
+                       decoration-danger="delivery_state == 'failed'"/>
+                <field name="ticket_ref"/>
+                <field name="ticket_stage"/>
+                <field name="ticket_closed" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_federation_incident_form" model="ir.ui.view">
+        <field name="name">federation.incident.form</field>
+        <field name="model">federation.incident</field>
+        <field name="arch" type="xml">
+            <form string="Instant ticket" create="false" edit="false">
+                <header>
+                    <field name="delivery_state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="direction" invisible="1"/>
+                            <field name="federation_peer_id" string="IT provider" readonly="1"
+                                   invisible="direction != 'sent'"/>
+                            <field name="federation_peer_id" string="From" readonly="1"
+                                   invisible="direction != 'received'"/>
+                            <field name="reporter_name"/>
+                            <field name="reporter_email" invisible="direction != 'received'"/>
+                            <field name="occurred_at"/>
+                            <field name="delivered_at"/>
+                        </group>
+                        <group>
+                            <field name="ticket_ref" invisible="direction != 'sent'"/>
+                            <field name="ticket_stage" invisible="direction != 'sent'"/>
+                            <field name="kind"/>
+                            <field name="error_title"/>
+                            <field name="exception_name"/>
+                            <field name="res_model"/>
+                            <field name="page"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Message" name="message">
+                            <field name="message" class="font-monospace text-prewrap" nolabel="1"/>
+                        </page>
+                        <page string="Technical details" name="technical">
+                            <field name="traceback" class="font-monospace text-prewrap small" nolabel="1"/>
+                        </page>
+                        <page string="Environment" name="environment">
+                            <group>
+                                <field name="odoo_version"/>
+                                <field name="modules" class="font-monospace"/>
+                                <field name="user_agent"/>
+                                <field name="lang"/>
+                                <field name="fingerprint"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_federation_incident_search" model="ir.ui.view">
+        <field name="name">federation.incident.search</field>
+        <field name="model">federation.incident</field>
+        <field name="arch" type="xml">
+            <search string="Instant tickets">
+                <field name="name"/>
+                <field name="exception_name"/>
+                <field name="reporter_name"/>
+                <field name="ticket_ref"/>
+                <field name="federation_peer_id" string="Peer"/>
+                <filter name="mine" string="My reports" domain="[('reporter_id', '=', uid)]"/>
+                <separator/>
+                <filter name="sent" string="Sent from here" domain="[('direction', '=', 'sent')]"/>
+                <filter name="received" string="Received" domain="[('direction', '=', 'received')]"/>
+                <separator/>
+                <filter name="open" string="Open" domain="[('ticket_closed', '=', False)]"/>
+                <filter name="undelivered" string="Not delivered yet" domain="[('delivery_state', '!=', 'received')]"/>
+                <group expand="0" string="Group by">
+                    <filter name="group_peer" string="Peer" context="{'group_by': 'federation_peer_id'}"/>
+                    <filter name="group_fingerprint" string="Same error" context="{'group_by': 'fingerprint'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_federation_incident" model="ir.actions.act_window">
+        <field name="name">Instant tickets</field>
+        <field name="res_model">federation.incident</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_federation_incident_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No instant ticket yet</p>
+            <p>When an error dialog offers « ⚡ Instant ticket » and someone clicks it,
+               the report appears here, on both sides of the federation.</p>
+        </field>
+    </record>
+
+    <record id="action_federation_incident_mine" model="ir.actions.act_window">
+        <field name="name">My instant tickets</field>
+        <field name="res_model">federation.incident</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('reporter_id', '=', uid), ('direction', '=', 'sent')]</field>
+        <field name="search_view_id" ref="view_federation_incident_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No instant ticket yet</p>
+            <p>When an error stops you, the error dialog offers « ⚡ Instant ticket »:
+               your IT provider receives it in one click, and you follow it here.</p>
+        </field>
+    </record>
+</odoo>

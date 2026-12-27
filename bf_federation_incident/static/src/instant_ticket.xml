@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- Crash dialogs (server, client): the provider replaces « your friendly support service ». -->
+    <t t-inherit="web.ErrorDialog" t-inherit-mode="extension">
+        <xpath expr="//div[@role='alert']/p[1]" position="attributes">
+            <attribute name="t-if">!bfTicket.enabled</attribute>
+        </xpath>
+        <xpath expr="//div[@role='alert']/p[1]" position="after">
+            <p t-else="" class="text-prewrap o_bf_instant_ticket_intro" t-esc="bfTicket.intro"/>
+        </xpath>
+        <xpath expr="//t[@t-set-slot='footer']/button[1]" position="before">
+            <t t-call="bf_federation_incident.InstantTicketFooter"/>
+        </xpath>
+        <xpath expr="//t[@t-set-slot='footer']/button[1]" position="attributes">
+            <attribute name="class"/>
+            <attribute name="t-att-class">bfTicket.enabled ? 'btn btn-secondary o-default-button' : 'btn btn-primary o-default-button'</attribute>
+        </xpath>
+    </t>
+
+    <!-- Warnings: only when the administrator opened them to tickets. -->
+    <t t-inherit="web.WarningDialog" t-inherit-mode="extension">
+        <xpath expr="//div[@role='alert']" position="inside">
+            <p t-if="bfTicket.enabled" class="text-muted mt-3 mb-0 o_bf_instant_ticket_intro" t-esc="bfTicket.intro"/>
+        </xpath>
+        <xpath expr="//t[@t-set-slot='footer']/button[1]" position="before">
+            <t t-call="bf_federation_incident.InstantTicketFooter"/>
+        </xpath>
+        <xpath expr="//t[@t-set-slot='footer']/button[1]" position="attributes">
+            <attribute name="class"/>
+            <attribute name="t-att-class">bfTicket.enabled ? 'btn btn-secondary o-default-button' : 'btn btn-primary o-default-button'</attribute>
+        </xpath>
+    </t>
+
+    <t t-name="bf_federation_incident.InstantTicketFooter">
+        <t t-if="bfTicket.enabled">
+            <button t-if="bfTicket.showButton" class="btn btn-primary o_bf_instant_ticket"
+                    t-att-disabled="bfTicket.state.status === 'sending'"
+                    t-on-click="() => bfTicket.send()" t-esc="bfTicket.buttonLabel"/>
+            <span t-else="" role="status" t-attf-class="align-self-center me-2 o_bf_instant_ticket_status {{bfTicket.statusClass}}"
+                  t-att-data-status="bfTicket.state.status" t-esc="bfTicket.statusLabel"/>
+            <button t-if="bfTicket.state.incidentId" class="btn btn-link o_bf_instant_ticket_follow"
+                    t-on-click="() => bfTicket.follow()">Follow the ticket</button>
+        </t>
+    </t>
+
+</templates>
