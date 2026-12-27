@@ -1,0 +1,64 @@
+# Translation of Garde de liste des mailings - French (Canada).
+# The module's source strings are written in English: this catalogue carries
+# the French that users of fr_CA read.
+msgid ""
+msgstr ""
+"Project-Id-Version: bf_mailing_list_guard 18.0.1.0.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-16 23:00+0000\n"
+"PO-Revision-Date: 2026-12-16 23:00+0000\n"
+"Last-Translator: \n"
+"Language-Team: French (Canada)\n"
+"Language: fr_CA\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: bf_mailing_list_guard
+#. odoo-python
+#: code:addons/bf_mailing_list_guard/models/mailing_mailing.py:0
+msgid "The mailing \"%(mailing)s\" was not sent: it targets mailing contacts but has no mailing list."
+msgstr "Le mailing « %(mailing)s » n'est pas parti : il vise des contacts de mailing, mais n'a aucune liste."
+
+#. module: bf_mailing_list_guard
+#. odoo-python
+#: code:addons/bf_mailing_list_guard/models/mailing_mailing.py:0
+msgid "The mailing \"%(mailing)s\" was not sent: its recipient filter cannot be read. Filter: %(domain)s"
+msgstr "Le mailing « %(mailing)s » n'est pas parti : son filtre de destinataires est illisible. Filtre : %(domain)s"
+
+#. module: bf_mailing_list_guard
+#. odoo-python
+#: code:addons/bf_mailing_list_guard/models/mailing_mailing.py:0
+msgid "The mailing \"%(mailing)s\" was not sent: its recipient filter has no condition on its mailing lists (%(lists)s). Filter: %(domain)s"
+msgstr "Le mailing « %(mailing)s » n'est pas parti : son filtre de destinataires n'a aucune condition sur ses listes (%(lists)s). Filtre : %(domain)s"
+
+#. module: bf_mailing_list_guard
+#. odoo-python
+#: code:addons/bf_mailing_list_guard/models/mailing_mailing.py:0
+msgid "The mailing \"%(mailing)s\" was not sent: of the %(total)s recipients given for this send, %(outside)s are not subscribed to its mailing lists (%(lists)s)."
+msgstr "Le mailing « %(mailing)s » n'est pas parti : destinataires fournis pour cet envoi qui ne sont pas abonnés à ses listes (%(lists)s) : %(outside)s sur %(total)s."
+
+#. module: bf_mailing_list_guard
+#. odoo-python
+#: code:addons/bf_mailing_list_guard/models/mailing_mailing.py:0
+msgid "The mailing \"%(mailing)s\" was not sent: recipients outside its mailing lists or unsubscribed from them: %(outside)s of %(total)s (lists: %(lists)s, %(members)s subscribed contacts). Filter: %(domain)s"
+msgstr "Le mailing « %(mailing)s » n'est pas parti : destinataires hors de ses listes ou désabonnés : %(outside)s sur %(total)s (listes : %(lists)s, %(members)s contacts abonnés). Filtre : %(domain)s"
+
+#. module: bf_mailing_list_guard
+#. odoo-python
+#: code:addons/bf_mailing_list_guard/models/mailing_mailing.py:0
+msgid "The mailing \"%(mailing)s\" was not sent: recipients outside its mailing lists: %(outside)s of %(total)s (lists: %(lists)s, %(members)s contacts). Filter: %(domain)s"
+msgstr "Le mailing « %(mailing)s » n'est pas parti : destinataires hors de ses listes : %(outside)s sur %(total)s (listes : %(lists)s, %(members)s contacts). Filtre : %(domain)s"
+
+#. module: bf_mailing_list_guard
+#. odoo-python
+#: code:addons/bf_mailing_list_guard/models/mailing_mailing.py:0
+msgid "The mailing \"%(mailing)s\" was not sent: its recipients could not be checked against its mailing lists (%(error)s)."
+msgstr "Le mailing « %(mailing)s » n'est pas parti : ses destinataires n'ont pas pu être comparés à ses listes (%(error)s)."
+
+#. module: bf_mailing_list_guard
+#. odoo-python
+#: code:addons/bf_mailing_list_guard/models/mailing_mailing.py:0
+msgid "Mailing held back by the list guard"
+msgstr "Mailing retenu par la garde de liste"
