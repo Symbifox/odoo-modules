@@ -1,4 +1,5 @@
 from odoo import fields
+from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
 
@@ -38,6 +39,21 @@ class TestTrainingSign(TransactionCase):
         valeurs.update(extra)
         return self.env["project.document.distribution"].create(valeurs)
 
+    def _accuser_sans_signature(self, remise):
+        """Accuser réception d'une remise qui exige une signature absente.
+
+        Seul, ce module laisse passer l'accusé sans rien inscrire. Avec
+        `bf_sign_document`, l'accusé lui-même est refusé. Les deux disent la même
+        chose : une case cochée ne vaut pas un document signé."""
+        signature_native = self.env["ir.module.module"].sudo().search_count([
+            ("name", "=", "bf_sign_document"), ("state", "=", "installed")])
+        if signature_native:
+            with self.assertRaises(UserError):
+                remise.action_acknowledge()
+        else:
+            remise.action_acknowledge()
+        return signature_native
+
     # ------------------------------------------------------------------
     def test_l_accuse_ecrit_une_realisation_datee(self):
         remise = self._remise()
@@ -56,15 +72,18 @@ class TestTrainingSign(TransactionCase):
     def test_une_signature_exigee_et_absente_n_ecrit_rien(self):
         """🔴 Le refus qui compte : une case cochée ne vaut pas un document signé."""
         remise = self._remise(requires_signature=True)
-        remise.action_acknowledge()
+        self._accuser_sans_signature(remise)
         self.assertFalse(remise.training_record_id,
                          "Sans signature, l'accusé ne vaut pas preuve.")
 
     def test_la_signature_qui_arrive_apres_debloque_l_ecriture(self):
         remise = self._remise(requires_signature=True)
-        remise.action_acknowledge()
+        refuse = self._accuser_sans_signature(remise)
         self.assertFalse(remise.training_record_id)
         remise.signature_date = fields.Datetime.now()
+        if refuse:
+            # L'accusé refusé n'a rien laissé : la personne accuse réception une fois signé.
+            remise.action_acknowledge()
         self.assertTrue(remise.training_record_id,
                         "Signée après coup, la remise doit enfin compter.")
 
