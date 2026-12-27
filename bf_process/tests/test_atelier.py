@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """Le tirage d'atelier : codes QR, pavage tabloïd, page portail à jeton."""
+from odoo import fields
 from odoo.exceptions import UserError
 from odoo.tests import HttpCase, TransactionCase, tagged
 
@@ -244,8 +245,11 @@ class TestPortailAtelier(HttpCase):
                 "content_kind": "html",
                 "content": "<p>LE-GESTE-A-REPRODUIRE</p>"})
         if avec_version:
+            # A released version needs its release date: the matrix refuses
+            # the state without it (the "Release" button always sets one).
             vals = {"document_id": doc.id, "version_number": "1.0",
-                    "state": "released"}
+                    "state": "released",
+                    "release_date": fields.Datetime.now()}
             if fichier:
                 piece = self.env["ir.attachment"].create({
                     "name": "procedure.txt", "mimetype": "text/plain",
