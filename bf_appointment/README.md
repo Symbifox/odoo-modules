@@ -766,7 +766,7 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2028-12-25, this version converts automatically to
+- **Change Date**: on 2028-12-27, this version converts automatically to
   **LGPL-3.0-or-later**.
 
 ## A guest's calendar file (18.0.3.3.1)
@@ -828,3 +828,46 @@ to English read this module in French, and an English-speaking booker received F
 * Not in this version: `bf_booking`, the booking core, keeps its French source, so the labels it
   declares on the booking form (combination, tags, default reminders…) still read in French in
   English.
+
+## Recording: inform and offer to refuse (18.0.3.5.0)
+
+A per-company setting, **Settings > Appointments > "Recording of meetings: consent mode"**
+(`res.company.bf_recording_consent_mode`, the same field as in `bf_calendar_privacy`),
+switches the booking pages from the mandatory tick box to information. It is off by
+default: nothing changes while it is.
+
+In "notice" mode, for a type that records, whose notice has a current version in two
+parts (`<section class="bf-notice-invitation" lang="..">` and
+`<section class="bf-notice-refusal" lang="..">`), and as long as the `recording` purpose
+does not require express consent:
+
+- the mandatory box disappears from the public form and from the slot page;
+- the page shows the text of the version the booking records, in the page's language,
+  and names that version;
+- a panel offers to refuse, with two choices (no minutes at all, or minutes written by
+  hand): the refusal is recorded with its choice, the proof of the request and the
+  version shown;
+- without a refusal, the booking keeps the date and version of the information
+  (`bf_recording_informed_at`, `bf_recording_notice_version_id`), copied onto the
+  meeting's invitation: no consent is written at booking time, and the consent request
+  email is not sent to that person. The booking's consent state then reads
+  "Informed, no refusal".
+
+If any condition is missing, the page keeps the tick box, without an error.
+
+In both modes, the public route `/appointment/_consent_check` no longer returns the date
+of a consent (`{"recording": {"active": bool}, "marketing": {"active": bool}}`), and the
+two "already on file" banners no longer quote a date.
+
+A refusal given on the page by someone already known to the database applies to that
+meeting only: their consent file is left unchanged, and the confirmation page says so.
+
+The confirmation email to the person who booked carries the notice and a signed refusal
+link that applies to all meetings only when `bf_calendar_privacy` is installed (it signs
+the link and records the refusal). Without it, the email carries neither, and the
+confirmation page's pointer to "the link about the recording in your confirmation e-mail"
+has nothing to point to: install `bf_calendar_privacy` with the "inform" mode.
+
+Limits: a booking created without a page (back office, satellite module) stays on the
+consent-request path. After booking, a refusal is recorded by the organiser, with the
+"Record a verbal refusal" button of the meeting (`bf_calendar_privacy`).

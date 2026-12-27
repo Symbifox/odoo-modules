@@ -133,6 +133,13 @@
                                 </div>
                             </div>
                         </setting>
+                        <!-- Le même réglage que Paramètres > Agenda quand
+                             bf_calendar_privacy est installé (même champ de société). -->
+                        <setting string="Recording: consent mode" company_dependent="1"
+                                 id="bf_recording_consent_mode_setting"
+                                 help="Ask for consent: the booking pages show the recording checkbox. Notice and refusal link: they show the text of the recording notice instead, and let the person refuse.">
+                            <field name="bf_recording_consent_mode" widget="radio"/>
+                        </setting>
                         <setting string="Recording checkbox"
                                  help="Text of the recording consent checkbox on the booking pages. Empty: default text (local transcription). It must describe your actual processing chain.">
                             <div class="content-group mt16">

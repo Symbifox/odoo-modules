@@ -91,10 +91,6 @@ function bfAppointmentInit() {
                         cb.removeAttribute("required");
                         cb.checked = false;
                     }
-                    const dateSpan = done.querySelector("[data-bf-date]");
-                    if (dateSpan && data.granted_at) {
-                        dateSpan.textContent = data.granted_at;
-                    }
                 } else {
                     row.classList.remove("d-none");
                     done.classList.add("d-none");

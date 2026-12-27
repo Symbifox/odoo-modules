@@ -335,6 +335,8 @@ class ResourceBooking(models.Model):
             ("requested", "Requested"),
             ("refused", "Refused"),
             ("missing", "Missing"),
+            # Voir `recording_notice.py`.
+            ("informed", "Informed, no refusal"),
         ],
         string="Recording consent",
         compute="_compute_bf_consent_state",
@@ -3945,7 +3947,9 @@ class ResourceBooking(models.Model):
         connus = {}
         ids = []
         for booking in self.sudo().search(domaine):
-            cle = (booking.partner_id.id, booking.type_id.id)
+            # « informé » tient à la réservation, pas au couple.
+            cle = (booking.partner_id.id, booking.type_id.id,
+                   bool(booking.bf_recording_informed_at))
             if cle not in connus:
                 connus[cle] = booking.bf_consent_state
             if (connus[cle] in cibles) != negatif:
@@ -4064,11 +4068,17 @@ class ResourceBooking(models.Model):
         return consent
 
     def _bf_notice_version(self, notice):
-        """Version courante d'un avis, ou rien."""
+        """Version courante d'un avis, ou rien.
+
+        La plus récente EN VIGUEUR : une version datée dans le futur n'est pas
+        encore le texte de l'avis. Même règle que
+        `privacy.notice.current_version_id`.
+        """
         if not notice:
             return False
         return self.env["privacy.notice.version"].sudo().search(
-            [("notice_id", "=", notice.id)],
+            [("notice_id", "=", notice.id),
+             ("effective_date", "<=", fields.Date.context_today(self))],
             order="effective_date desc, version desc",
             limit=1,
         )

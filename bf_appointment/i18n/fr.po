@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: bf_appointment 18.0.3.4.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 00:57+0000\n"
+"POT-Creation-Date: 2026-12-25 17:33+0000\n"
 "PO-Revision-Date: 2026-12-25 00:57+0000\n"
 "Last-Translator: \n"
 "Language-Team: French (Canada)\n"
@@ -48,13 +48,8 @@ msgstr ""
 #. module: bf_appointment
 #. odoo-python
 #: code:addons/bf_appointment/models/resource_booking.py:0
-msgid ""
-"\"Link status\" is filtered by equality or by membership (is, is not, is "
-"in), not by \"%s\". It is a status computed at the current time, not a text."
-msgstr ""
-"« État du lien » se filtre par égalité ou par appartenance (est, n'est pas, "
-"fait partie de), pas par « %s ». C'est un état calculé à l'heure qu'il est, "
-"pas un texte."
+msgid "\"Link status\" is filtered by equality or by membership (is, is not, is in), not by \"%s\". It is a status computed at the current time, not a text."
+msgstr "« État du lien » se filtre par égalité ou par appartenance (est, n'est pas, fait partie de), pas par « %s ». C'est un état calculé à l'heure qu'il est, pas un texte."
 
 #. module: bf_appointment
 #. odoo-python
@@ -64,14 +59,8 @@ msgstr "« Personnes par créneau » vaut au moins 1."
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_appointment_email_schedule__channel
-msgid ""
-"\"SMS\" requires a known number for the requester; failing that, email "
-"automatically takes over, so a reminder is never lost. \"Email + SMS\" sends"
-" both."
-msgstr ""
-"« SMS » exige un numéro connu pour le demandeur ; à défaut, le courriel "
-"prend le relais automatiquement, de sorte qu'un rappel n'est jamais perdu. «"
-" Courriel + SMS » envoie les deux."
+msgid "\"SMS\" requires a known number for the requester; failing that, email automatically takes over, so a reminder is never lost. \"Email + SMS\" sends both."
+msgstr "« SMS » exige un numéro connu pour le demandeur ; à défaut, le courriel prend le relais automatiquement, de sorte qu'un rappel n'est jamais perdu. « Courriel + SMS » envoie les deux."
 
 #. module: bf_appointment
 #: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
@@ -118,12 +107,8 @@ msgstr "%s a confirmé sa présence."
 #. odoo-python
 #: code:addons/bf_appointment/models/mail_compose_message.py:0
 #: code:addons/bf_appointment/models/res_partner.py:0
-msgid ""
-"%s has no email address. The link would be tied to them with no way to write"
-" to them."
-msgstr ""
-"%s n'a pas d'adresse courriel. Le lien lui serait rattaché sans qu'on puisse"
-" lui écrire."
+msgid "%s has no email address. The link would be tied to them with no way to write to them."
+msgstr "%s n'a pas d'adresse courriel. Le lien lui serait rattaché sans qu'on puisse lui écrire."
 
 #. module: bf_appointment
 #. odoo-python
@@ -146,25 +131,13 @@ msgstr "%sh avant"
 #. module: bf_appointment
 #: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_scheduling_calendar
 #: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
-msgid ""
-"'s servers in Montreal (your voice never leaves our infrastructure). The "
-"transcript is then analyzed by AI to produce the meeting report, with no use"
-" of your data for training. Retention: 24 months after the end of the "
-"engagement."
-msgstr ""
-"'s servers in Montreal (your voice never leaves our infrastructure). The "
-"transcript is then analyzed by AI to produce the meeting report, with no use"
-" of your data for training. Retention: 24 months after the end of the "
-"engagement."
+msgid "'s servers in Montreal (your voice never leaves our infrastructure). The transcript is then analyzed by AI to produce the meeting report, with no use of your data for training. Retention: 24 months after the end of the engagement."
+msgstr "'s servers in Montreal (your voice never leaves our infrastructure). The transcript is then analyzed by AI to produce the meeting report, with no use of your data for training. Retention: 24 months after the end of the engagement."
 
 #. module: bf_appointment
 #: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
-msgid ""
-"(≈ 1 envoi par mois : articles, mises à jour, événements). Désabonnement en "
-"un clic dans chaque envoi."
-msgstr ""
-"(≈ 1 envoi par mois : articles, mises à jour, événements). Désabonnement en "
-"un clic dans chaque envoi."
+msgid "(≈ 1 envoi par mois : articles, mises à jour, événements). Désabonnement en un clic dans chaque envoi."
+msgstr "(≈ 1 envoi par mois : articles, mises à jour, événements). Désabonnement en un clic dans chaque envoi."
 
 #. module: bf_appointment
 #: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_scheduling_calendar
@@ -191,24 +164,13 @@ msgstr "Révision du .ics"
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_resource_booking_combination__min_required
-msgid ""
-"0 (the default) means every resource of the combination is required. A value"
-" K lower than the number of resources makes the combination available "
-"wherever any K of its resources are free at the same time."
-msgstr ""
-"0 (par défaut) signifie que toutes les ressources de la combinaison sont "
-"requises. Une valeur K inférieure au nombre de ressources rend la "
-"combinaison disponible partout où K de ses ressources sont libres en même "
-"temps."
+msgid "0 (the default) means every resource of the combination is required. A value K lower than the number of resources makes the combination available wherever any K of its resources are free at the same time."
+msgstr "0 (par défaut) signifie que toutes les ressources de la combinaison sont requises. Une valeur K inférieure au nombre de ressources rend la combinaison disponible partout où K de ses ressources sont libres en même temps."
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_bf_appointment_onetime_wizard__expires_in_days
-msgid ""
-"0 = no expiry. A personal link left sitting in an inbox for months ends up "
-"being followed at the wrong moment."
-msgstr ""
-"0 = pas d'expiration. Un lien personnel qui traîne des mois dans une boîte "
-"de réception finit par être suivi au mauvais moment."
+msgid "0 = no expiry. A personal link left sitting in an inbox for months ends up being followed at the wrong moment."
+msgstr "0 = pas d'expiration. Un lien personnel qui traîne des mois dans une boîte de réception finit par être suivi au mauvais moment."
 
 #. module: bf_appointment
 #: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
@@ -1201,45 +1163,24 @@ msgstr ""
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_resource_booking_type__duration_options
-msgid ""
-"A comma-separated list of selectable durations in minutes, e.g. "
-"\"15,30,45,60\". Leave empty to use the fixed duration."
-msgstr ""
-"Liste de durées sélectionnables en minutes, séparées par des virgules, ex. «"
-" 15,30,45,60 ». Laisser vide pour utiliser la durée fixe."
+msgid "A comma-separated list of selectable durations in minutes, e.g. \"15,30,45,60\". Leave empty to use the fixed duration."
+msgstr "Liste de durées sélectionnables en minutes, séparées par des virgules, ex. « 15,30,45,60 ». Laisser vide pour utiliser la durée fixe."
 
 #. module: bf_appointment
 #. odoo-python
 #: code:addons/bf_appointment/models/privacy_appointment.py:0
-msgid ""
-"A destruction request does not know how to anonymize an appointment: it "
-"would archive it without removing anything, then write \"anonymization\" to "
-"the register. Anonymization goes through the scheduled job of rule RDV-001; "
-"to remove the booking right away, choose \"Delete\"."
-msgstr ""
-"Une demande de destruction ne sait pas anonymiser un rendez-vous : elle "
-"l'archiverait sans rien retirer, puis inscrirait « anonymisation » au "
-"registre. L'anonymisation passe par le cron de la règle RDV-001 ; pour "
-"retirer la réservation tout de suite, choisissez « Supprimer »."
+msgid "A destruction request does not know how to anonymize an appointment: it would archive it without removing anything, then write \"anonymization\" to the register. Anonymization goes through the scheduled job of rule RDV-001; to remove the booking right away, choose \"Delete\"."
+msgstr "Une demande de destruction ne sait pas anonymiser un rendez-vous : elle l'archiverait sans rien retirer, puis inscrirait « anonymisation » au registre. L'anonymisation passe par le cron de la règle RDV-001 ; pour retirer la réservation tout de suite, choisissez « Supprimer »."
 
 #. module: bf_appointment
 #: model_terms:ir.actions.act_window,help:bf_appointment.resource_booking_action_onetime
-msgid ""
-"A link is made with \"Create a booking link\": it is a pending booking "
-"carrying its token, and the person chooses their own slot."
-msgstr ""
-"Un lien se fabrique par « Créer un lien de réservation » : c'est une "
-"réservation en attente qui porte son jeton, et la personne choisit son "
-"créneau elle-même."
+msgid "A link is made with \"Create a booking link\": it is a pending booking carrying its token, and the person chooses their own slot."
+msgstr "Un lien se fabrique par « Créer un lien de réservation » : c'est une réservation en attente qui porte son jeton, et la personne choisit son créneau elle-même."
 
 #. module: bf_appointment
 #: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_view_search_onetime
-msgid ""
-"A link that is not single-use stays clickable after the appointment: a "
-"second click would produce another one."
-msgstr ""
-"Un lien sans usage unique reste cliquable après le rendez-vous : un second "
-"clic en produirait un autre."
+msgid "A link that is not single-use stays clickable after the appointment: a second click would produce another one."
+msgstr "Un lien sans usage unique reste cliquable après le rendez-vous : un second clic en produirait un autre."
 
 #. module: bf_appointment
 #: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_type__color_hex
@@ -1274,14 +1215,8 @@ msgstr "Adresse à transmettre"
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_resource_booking_type__allow_guests
-msgid ""
-"Adds an \"Other guests\" field to the public form. Nothing is sent to those "
-"people until the requester has confirmed it through the link in the email "
-"received at their own address: the booking link alone is not enough."
-msgstr ""
-"Ajoute un champ « Autres invités » au formulaire public. Rien n'est envoyé à"
-" ces personnes tant que le demandeur ne l'a pas confirmé par le lien du "
-"courriel reçu à son adresse : le lien de la réservation seul ne suffit pas."
+msgid "Adds an \"Other guests\" field to the public form. Nothing is sent to those people until the requester has confirmed it through the link in the email received at their own address: the booking link alone is not enough."
+msgstr "Ajoute un champ « Autres invités » au formulaire public. Rien n'est envoyé à ces personnes tant que le demandeur ne l'a pas confirmé par le lien du courriel reçu à son adresse : le lien de la réservation seul ne suffit pas."
 
 #. module: bf_appointment
 #: model:ir.model.fields.selection,name:bf_appointment.selection__appointment_email_schedule__trigger__after
@@ -1305,12 +1240,8 @@ msgstr "Prévenir aussi l'organisateur"
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_appointment_email_schedule__template_id
-msgid ""
-"Always required, including on an SMS channel: it is the safety net when the "
-"SMS cannot go out."
-msgstr ""
-"Toujours requis, y compris sur un canal SMS : c'est le filet quand le SMS ne"
-" peut pas partir."
+msgid "Always required, including on an SMS channel: it is the safety net when the SMS cannot go out."
+msgstr "Toujours requis, y compris sur un canal SMS : c'est le filet quand le SMS ne peut pas partir."
 
 #. module: bf_appointment
 #. odoo-python
@@ -1336,12 +1267,8 @@ msgstr "Réponse"
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_resource_booking__bf_attendance_state
-msgid ""
-"Answer given by the requester from the link in their reminder. "
-"\"Unanswered\" does not mean absent: most people do not reply."
-msgstr ""
-"Réponse donnée par le demandeur depuis le lien de son rappel. « Sans réponse"
-" » ne veut pas dire absent : la plupart des gens ne répondent pas."
+msgid "Answer given by the requester from the link in their reminder. \"Unanswered\" does not mean absent: most people do not reply."
+msgstr "Réponse donnée par le demandeur depuis le lien de son rappel. « Sans réponse » ne veut pas dire absent : la plupart des gens ne répondent pas."
 
 #. module: bf_appointment
 #. odoo-python
@@ -1510,6 +1437,22 @@ msgid "As long as it is pending, no invitation has gone out."
 msgstr "Tant que c'est « en attente », aucune invitation n'est partie."
 
 #. module: bf_appointment
+#: model:ir.model.fields.selection,name:bf_appointment.selection__res_company__bf_recording_consent_mode__legacy
+msgid "Ask for consent (as before)"
+msgstr "Demander le consentement (comme avant)"
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_res_company__bf_recording_consent_mode
+#: model:ir.model.fields,help:bf_appointment.field_res_config_settings__bf_recording_consent_mode
+msgid "Ask for consent: guests are asked to agree to the recording (a checkbox when booking, two buttons on the invitation page). Notice and refusal link: the invitation informs the guest, a personal link lets them refuse, and going ahead without refusing is recorded as an implied consent once the meeting has started."
+msgstr "Demander le consentement : les personnes invitées sont priées d'accepter l'enregistrement (une case à la réservation, deux boutons sur la page d'invitation). Avis et lien de refus : l'invitation informe la personne invitée, un lien personnel lui permet de refuser, et participer sans refuser est consigné comme un consentement implicite une fois la rencontre commencée."
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.res_config_settings_view_form_inherit
+msgid "Ask for consent: the booking pages show the recording checkbox. Notice and refusal link: they show the text of the recording notice instead, and let the person refuse."
+msgstr "Demander le consentement : les pages de réservation montrent la case d'enregistrement. Avis et lien de refus : elles montrent à la place le texte de l'avis d'enregistrement, et permettent de refuser."
+
+#. module: bf_appointment
 #: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_type__requires_recording_consent
 msgid "Ask for recording consent"
 msgstr "Demander le consentement d'enregistrement"
@@ -1635,12 +1578,8 @@ msgstr "État de la réservation"
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_resource_booking__bf_attendance_declined_at
-msgid ""
-"Both timestamps coexist when the person confirmed and then withdrew: the "
-"status decides, not the presence of a date."
-msgstr ""
-"Les deux horodatages coexistent quand la personne a confirmé puis s'est "
-"désistée : c'est l'état qui tranche, pas la présence d'une date."
+msgid "Both timestamps coexist when the person confirmed and then withdrew: the status decides, not the presence of a date."
+msgstr "Les deux horodatages coexistent quand la personne a confirmé puis s'est désistée : c'est l'état qui tranche, pas la présence d'une date."
 
 #. module: bf_appointment
 #: model:ir.model.fields,field_description:bf_appointment.field_res_company__appointment_brand_dark
@@ -1680,8 +1619,7 @@ msgstr "Image de marque"
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_resource_booking_type__newsletter_notice_id
 msgid "CASL/Law 25 notice used when the newsletter signup is offered."
-msgstr ""
-"Notice LCAP/Loi 25 utilisée quand l'inscription à l'infolettre est offerte."
+msgstr "Notice LCAP/Loi 25 utilisée quand l'inscription à l'infolettre est offerte."
 
 #. module: bf_appointment
 #: model_terms:ir.ui.view,arch_db:bf_appointment.bf_appointment_onetime_wizard_form
@@ -1724,12 +1662,8 @@ msgstr "Annulation : {{ object.booking_id.bf_page_title() }}"
 
 #. module: bf_appointment
 #: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_form_inherit_bf_cancel
-msgid ""
-"Cancels this appointment. The meeting stays on the calendar, struck through,"
-" and its slot goes back to \"Available\"."
-msgstr ""
-"Annule ce rendez-vous. La rencontre reste au calendrier, barrée, et son "
-"créneau redevient « Disponible »."
+msgid "Cancels this appointment. The meeting stays on the calendar, struck through, and its slot goes back to \"Available\"."
+msgstr "Annule ce rendez-vous. La rencontre reste au calendrier, barrée, et son créneau redevient « Disponible »."
 
 #. module: bf_appointment
 #. odoo-python
@@ -1753,6 +1687,11 @@ msgid "Channel"
 msgstr "Canal"
 
 #. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_privacy_consent__bf_recording_refusal_choice
+msgid "Choice made when refusing the recording"
+msgstr "Choix fait au refus de l'enregistrement"
+
+#. module: bf_appointment
 #: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_schedule
 #: model_terms:ir.ui.view,arch_db:bf_appointment.bf_appointment_cancel_view_form
 #: model_terms:ir.ui.view,arch_db:bf_appointment.bf_appointment_onetime_wizard_form
@@ -1761,22 +1700,14 @@ msgstr "Fermer"
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_resource_booking_type__color_hex
-msgid ""
-"Colour (hex) of the accent on this type's public page. Empty: the "
-"organization's primary colour (Settings → General → Brand identity)."
-msgstr ""
-"Couleur (hex) de l'accent sur la page publique de ce type. Vide : la couleur"
-" principale de l'organisation (Paramètres → Général → Identité de marque)."
+msgid "Colour (hex) of the accent on this type's public page. Empty: the organization's primary colour (Settings → General → Brand identity)."
+msgstr "Couleur (hex) de l'accent sur la page publique de ce type. Vide : la couleur principale de l'organisation (Paramètres → Général → Identité de marque)."
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_res_company__appointment_brand_primary
 #: model:ir.model.fields,help:bf_appointment.field_res_config_settings__appointment_brand_primary
-msgid ""
-"Colour (hex) of the accents (buttons, links) on the appointment pages and "
-"emails."
-msgstr ""
-"Couleur (hex) des accents (boutons, liens) sur les pages et courriels de "
-"rendez-vous."
+msgid "Colour (hex) of the accents (buttons, links) on the appointment pages and emails."
+msgstr "Couleur (hex) des accents (boutons, liens) sur les pages et courriels de rendez-vous."
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_res_company__appointment_brand_dark
@@ -1826,12 +1757,8 @@ msgstr "Consentement refusé"
 
 #. module: bf_appointment
 #: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
-msgid ""
-"Consentement à l'enregistrement déjà au dossier (reçu le <span data-bf-"
-"date=\"recording\"/>)."
-msgstr ""
-"Consentement à l'enregistrement déjà au dossier (reçu le <span data-bf-"
-"date=\"recording\"/>)."
+msgid "Consentement à l'enregistrement déjà au dossier."
+msgstr "Consentement à l'enregistrement déjà au dossier."
 
 #. module: bf_appointment
 #: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_type_form_inherit
@@ -1847,9 +1774,7 @@ msgstr "Contact"
 #: model:ir.model.fields,help:bf_appointment.field_res_company__appointment_brand_support_email
 #: model:ir.model.fields,help:bf_appointment.field_res_config_settings__appointment_brand_support_email
 msgid "Contact email shown in the appointment emails for client questions."
-msgstr ""
-"Courriel de contact affiché dans les courriels de rendez-vous pour les "
-"questions des clients."
+msgstr "Courriel de contact affiché dans les courriels de rendez-vous pour les questions des clients."
 
 #. module: bf_appointment
 #: model_terms:ir.ui.view,arch_db:bf_appointment.mail_compose_message_bf_booking_link
@@ -1904,32 +1829,18 @@ msgstr "Créé le"
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_resource_booking_guest__partner_id
-msgid ""
-"Created only on confirmation. An unconfirmed address must never enter the "
-"address book."
-msgstr ""
-"Créé seulement à la confirmation. Une adresse non confirmée ne doit jamais "
-"entrer dans le carnet d'adresses."
+msgid "Created only on confirmation. An unconfirmed address must never enter the address book."
+msgstr "Créé seulement à la confirmation. Une adresse non confirmée ne doit jamais entrer dans le carnet d'adresses."
 
 #. module: bf_appointment
 #: model_terms:ir.ui.view,arch_db:bf_appointment.mail_compose_message_bf_booking_link
-msgid ""
-"Creates a personal booking link for the                                   "
-"recipient and inserts it before your signature."
-msgstr ""
-"Crée un lien de réservation personnel pour le"
-"                                   destinataire et l'insère avant votre "
-"signature."
+msgid "Creates a personal booking link for the                                   recipient and inserts it before your signature."
+msgstr "Crée un lien de réservation personnel pour le                                   destinataire et l'insère avant votre signature."
 
 #. module: bf_appointment
 #: model_terms:ir.ui.view,arch_db:bf_appointment.mail_compose_message_bf_booking_link
-msgid ""
-"Creates the link and shows it just below, ready"
-"                                   to be copied, without touching the "
-"message."
-msgstr ""
-"Crée le lien et l'affiche juste en dessous, prêt"
-"                                   à être copié, sans toucher au message."
+msgid "Creates the link and shows it just below, ready                                   to be copied, without touching the message."
+msgstr "Crée le lien et l'affiche juste en dessous, prêt                                   à être copié, sans toucher au message."
 
 #. module: bf_appointment
 #. odoo-python
@@ -1985,12 +1896,8 @@ msgstr "Nom d'affichage"
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_res_config_settings__bf_appointment_jitsi_domain
-msgid ""
-"Domain of the Jitsi Meet server (e.g. meet.jit.si or your self-hosted "
-"instance)."
-msgstr ""
-"Domaine du serveur Jitsi Meet (ex. meet.jit.si ou votre instance auto-"
-"hébergée)."
+msgid "Domain of the Jitsi Meet server (e.g. meet.jit.si or your self-hosted instance)."
+msgstr "Domaine du serveur Jitsi Meet (ex. meet.jit.si ou votre instance auto-hébergée)."
 
 #. module: bf_appointment
 #: model_terms:ir.ui.view,arch_db:bf_appointment.res_config_settings_view_form_inherit
@@ -2100,12 +2007,8 @@ msgstr "Champ"
 #. module: bf_appointment
 #. odoo-python
 #: code:addons/bf_appointment/models/appointment_intake.py:0
-msgid ""
-"Field \"%s\" serves as the requester's meeting link: its type must be "
-"\"Text\"."
-msgstr ""
-"Le champ « %s » sert de lien de visio du demandeur : son type doit être « "
-"Texte »."
+msgid "Field \"%s\" serves as the requester's meeting link: its type must be \"Text\"."
+msgstr "Le champ « %s » sert de lien de visio du demandeur : son type doit être « Texte »."
 
 #. module: bf_appointment
 #: model:ir.model.fields,field_description:bf_appointment.field_appointment_intake_field__field_type
@@ -2119,16 +2022,8 @@ msgstr "Premier type public listé"
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_resource_booking__bf_ics_sequence
-msgid ""
-"Floor for the SEQUENCE (RFC 5545) of the .ics files sent for this "
-"appointment. It goes up on reschedule and on cancellation, so that a "
-"calendar recognizes the next file as more recent. The SEQUENCE sent is the "
-"greater of this floor and the calendar event's."
-msgstr ""
-"Plancher du SEQUENCE (RFC 5545) des fichiers .ics envoyés pour ce rendez-"
-"vous. Monte au déplacement et à l'annulation, pour qu'un agenda reconnaisse "
-"le fichier suivant comme plus récent. Le SEQUENCE envoyé est le plus grand "
-"de ce plancher et de celui de l'événement d'agenda."
+msgid "Floor for the SEQUENCE (RFC 5545) of the .ics files sent for this appointment. It goes up on reschedule and on cancellation, so that a calendar recognizes the next file as more recent. The SEQUENCE sent is the greater of this floor and the calendar event's."
+msgstr "Plancher du SEQUENCE (RFC 5545) des fichiers .ics envoyés pour ce rendez-vous. Monte au déplacement et à l'annulation, pour qu'un agenda reconnaisse le fichier suivant comme plus récent. Le SEQUENCE envoyé est le plus grand de ce plancher et de celui de l'événement d'agenda."
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_appointment_intake_field__select_options
@@ -2189,12 +2084,32 @@ msgstr "Gérer"
 #. module: bf_appointment
 #: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_scheduling_calendar
 #: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
-msgid ""
-"I agree the meeting may be <strong>recorded (audio and video)</strong> and "
-"<strong>transcribed locally</strong> on"
-msgstr ""
-"I agree the meeting may be <strong>recorded (audio and video)</strong> and "
-"<strong>transcribed locally</strong> on"
+msgid "I agree the meeting may be <strong>recorded (audio and video)</strong> and <strong>transcribed locally</strong> on"
+msgstr "I agree the meeting may be <strong>recorded (audio and video)</strong> and <strong>transcribed locally</strong> on"
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_scheduling_calendar
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
+msgid "I do not refuse the recording"
+msgstr "I do not refuse the recording"
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_scheduling_calendar
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
+msgid "I refuse the recording: meeting report written by hand"
+msgstr "I refuse the recording: meeting report written by hand"
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_scheduling_calendar
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
+msgid "I refuse the recording: no meeting report"
+msgstr "I refuse the recording: no meeting report"
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_scheduling_calendar
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
+msgid "I would rather the meeting not be recorded"
+msgstr "I would rather the meeting not be recorded"
 
 #. module: bf_appointment
 #: model:ir.model.fields,field_description:bf_appointment.field_appointment_email_schedule__id
@@ -2215,6 +2130,16 @@ msgstr "En heures (ex: 0.5 = 30 min, 1.0 = 1h)"
 #: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_type__is_in_person
 msgid "In-person appointment possible"
 msgstr "Rendez-vous en personne possible"
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking__bf_recording_informed_at
+msgid "Informed of the recording on"
+msgstr "Information sur l'enregistrement donnée le"
+
+#. module: bf_appointment
+#: model:ir.model.fields.selection,name:bf_appointment.selection__resource_booking__bf_consent_state__informed
+msgid "Informed, no refusal"
+msgstr "Information donnée, aucun refus"
 
 #. module: bf_appointment
 #: model_terms:ir.ui.view,arch_db:bf_appointment.mail_compose_message_bf_booking_link
@@ -2243,6 +2168,30 @@ msgid "Invitation: {{ object.booking_id.bf_page_title() }}"
 msgstr "Invitation : {{ object.booking_id.bf_page_title() }}"
 
 #. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_scheduling_calendar
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
+msgid "Je ne refuse pas l’enregistrement"
+msgstr "Je ne refuse pas l’enregistrement"
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_scheduling_calendar
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
+msgid "Je préfère que la rencontre ne soit pas enregistrée"
+msgstr "Je préfère que la rencontre ne soit pas enregistrée"
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_scheduling_calendar
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
+msgid "Je refuse l’enregistrement : aucun compte rendu"
+msgstr "Je refuse l’enregistrement : aucun compte rendu"
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_scheduling_calendar
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
+msgid "Je refuse l’enregistrement : compte rendu rédigé à la main"
+msgstr "Je refuse l’enregistrement : compte rendu rédigé à la main"
+
+#. module: bf_appointment
 #: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
 msgid "Jean Tremblay"
 msgstr "Jean Tremblay"
@@ -2261,14 +2210,8 @@ msgstr "Domaine Jitsi"
 #. module: bf_appointment
 #: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_scheduling_calendar
 #: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
-msgid ""
-"J’accepte que la rencontre soit <strong>enregistrée (audio et "
-"vidéo)</strong> et <strong>transcrite localement</strong> sur les serveurs "
-"de"
-msgstr ""
-"J’accepte que la rencontre soit <strong>enregistrée (audio et "
-"vidéo)</strong> et <strong>transcrite localement</strong> sur les serveurs "
-"de"
+msgid "J’accepte que la rencontre soit <strong>enregistrée (audio et vidéo)</strong> et <strong>transcrite localement</strong> sur les serveurs de"
+msgstr "J’accepte que la rencontre soit <strong>enregistrée (audio et vidéo)</strong> et <strong>transcrite localement</strong> sur les serveurs de"
 
 #. module: bf_appointment
 #: model:ir.model.fields,field_description:bf_appointment.field_appointment_intake_field__name
@@ -2277,23 +2220,13 @@ msgstr "Libellé"
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_resource_booking_type__guests_label
-msgid ""
-"Label of the guests field on the public form. Empty: \"Other guests "
-"(optional)\". Filled in, it replaces the whole label, \"(optional)\" "
-"included."
-msgstr ""
-"Libellé du champ des invités sur le formulaire public. Vide : « Autres "
-"invités (facultatif) ». Rempli, il remplace tout le libellé, mention « "
-"(facultatif) » comprise."
+msgid "Label of the guests field on the public form. Empty: \"Other guests (optional)\". Filled in, it replaces the whole label, \"(optional)\" included."
+msgstr "Libellé du champ des invités sur le formulaire public. Vide : « Autres invités (facultatif) ». Rempli, il remplace tout le libellé, mention « (facultatif) » comprise."
 
 #. module: bf_appointment
 #: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_scheduling_calendar
-msgid ""
-"Laisser la case décochée n’annule pas la rencontre. Elle ne sera simplement "
-"pas enregistrée."
-msgstr ""
-"Laisser la case décochée n’annule pas la rencontre. Elle ne sera simplement "
-"pas enregistrée."
+msgid "Laisser la case décochée n’annule pas la rencontre. Elle ne sera simplement pas enregistrée."
+msgstr "Laisser la case décochée n’annule pas la rencontre. Elle ne sera simplement pas enregistrée."
 
 #. module: bf_appointment
 #: model:ir.model.fields,field_description:bf_appointment.field_appointment_email_schedule__write_uid
@@ -2318,17 +2251,12 @@ msgstr "Dernière mise à jour le"
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_resource_booking_type__recording_notice_id
 msgid "Law 25 notice used when recording consent is asked for."
-msgstr ""
-"Notice Loi 25 utilisée quand le consentement d'enregistrement est demandé."
+msgstr "Notice Loi 25 utilisée quand le consentement d'enregistrement est demandé."
 
 #. module: bf_appointment
 #: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
-msgid ""
-"Le compte rendu fait partie du service offert pour ce type de rencontre. Si "
-"vous préférez une rencontre sans enregistrement, écrivez-nous à"
-msgstr ""
-"Le compte rendu fait partie du service offert pour ce type de rencontre. Si "
-"vous préférez une rencontre sans enregistrement, écrivez-nous à"
+msgid "Le compte rendu fait partie du service offert pour ce type de rencontre. Si vous préférez une rencontre sans enregistrement, écrivez-nous à"
+msgstr "Le compte rendu fait partie du service offert pour ce type de rencontre. Si vous préférez une rencontre sans enregistrement, écrivez-nous à"
 
 #. module: bf_appointment
 #: model_terms:ir.ui.view,arch_db:bf_appointment.bf_appointment_onetime_wizard_form
@@ -2337,12 +2265,8 @@ msgstr "Laisser vide pour le lieu du type"
 
 #. module: bf_appointment
 #: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_scheduling_calendar
-msgid ""
-"Leaving this unticked does not cancel the meeting. It simply will not be "
-"recorded."
-msgstr ""
-"Leaving this unticked does not cancel the meeting. It simply will not be "
-"recorded."
+msgid "Leaving this unticked does not cancel the meeting. It simply will not be recorded."
+msgstr "Leaving this unticked does not cancel the meeting. It simply will not be recorded."
 
 #. module: bf_appointment
 #: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_view_search_onetime
@@ -2415,32 +2339,18 @@ msgstr "URL du logo (rendez-vous)"
 
 #. module: bf_appointment
 #: model_terms:ir.ui.view,arch_db:bf_appointment.res_config_settings_view_form_inherit
-msgid ""
-"Logo, colours and URLs used in the appointment emails and on the public "
-"page. Set per company to allow multi-tenancy."
-msgstr ""
-"Logo, couleurs et URLs utilisés dans les courriels de rendez-vous et sur la "
-"page publique. Paramétré par société pour permettre le multi-tenant."
+msgid "Logo, colours and URLs used in the appointment emails and on the public page. Set per company to allow multi-tenancy."
+msgstr "Logo, couleurs et URLs utilisés dans les courriels de rendez-vous et sur la page publique. Paramétré par société pour permettre le multi-tenant."
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_resource_booking_type__company_required
-msgid ""
-"Makes the \"Organization\" field mandatory on the public form. No effect if "
-"the organization name is not asked for."
-msgstr ""
-"Rend le champ « Société » obligatoire sur le formulaire public. Sans effet "
-"si le nom de l'organisation n'est pas demandé."
+msgid "Makes the \"Organization\" field mandatory on the public form. No effect if the organization name is not asked for."
+msgstr "Rend le champ « Société » obligatoire sur le formulaire public. Sans effet si le nom de l'organisation n'est pas demandé."
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_resource_booking_type__is_public
-msgid ""
-"Makes this type reachable through its public URL (/appointment/{slug}). "
-"Independent of visibility on the landing page — see \"List on the landing "
-"page\"."
-msgstr ""
-"Rend ce type accessible via son URL publique (/appointment/{slug}). "
-"Indépendant de la visibilité sur la page d'accueil — voir « Lister sur la "
-"page d'accueil »."
+msgid "Makes this type reachable through its public URL (/appointment/{slug}). Independent of visibility on the landing page — see \"List on the landing page\"."
+msgstr "Rend ce type accessible via son URL publique (/appointment/{slug}). Indépendant de la visibilité sur la page d'accueil — voir « Lister sur la page d'accueil »."
 
 #. module: bf_appointment
 #: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
@@ -2460,11 +2370,13 @@ msgstr "Invités additionnels au maximum"
 #. module: bf_appointment
 #. odoo-python
 #: code:addons/bf_appointment/models/resource_booking.py:0
-msgid ""
-"Meeting link provided by the requester, no room was created on our side: %s"
-msgstr ""
-"Lien de la rencontre fourni par le demandeur, aucune salle n'a été créée de "
-"notre côté : %s"
+msgid "Meeting link provided by the requester, no room was created on our side: %s"
+msgstr "Lien de la rencontre fourni par le demandeur, aucune salle n'a été créée de notre côté : %s"
+
+#. module: bf_appointment
+#: model:ir.model.fields.selection,name:bf_appointment.selection__privacy_consent__bf_recording_refusal_choice__manual_report
+msgid "Meeting report written by hand"
+msgstr "Compte rendu rédigé à la main"
 
 #. module: bf_appointment
 #: model:ir.model.fields,field_description:bf_appointment.field_bf_appointment_onetime_wizard__custom_name
@@ -2523,8 +2435,7 @@ msgstr "URL de base Nextcloud Talk"
 #. odoo-python
 #: code:addons/bf_appointment/models/privacy_appointment.py:0
 msgid "Nextcloud Talk is no longer configured: room %s cannot be renamed."
-msgstr ""
-"Nextcloud Talk n'est plus configuré : la salle %s ne peut pas être renommée."
+msgstr "Nextcloud Talk n'est plus configuré : la salle %s ne peut pas être renommée."
 
 #. module: bf_appointment
 #: model:ir.model.fields,field_description:bf_appointment.field_res_config_settings__bf_appointment_nc_talk_password
@@ -2538,18 +2449,8 @@ msgstr "Utilisateur Nextcloud Talk"
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_res_config_settings__bf_appointment_nc_talk_moderators
-msgid ""
-"Nextcloud accounts promoted to moderators of every appointment room. "
-"Separated by commas. An \"account\" entry applies to every room; an "
-"\"odoo_login=account\" entry applies only to the appointments that login "
-"organizes. Left empty, the room has only the bot as a participant and the "
-"host joins it as a guest."
-msgstr ""
-"Comptes Nextcloud promus modérateurs de chaque salle de rendez-vous. Séparés"
-" par des virgules. Une entrée « compte » vaut pour toutes les salles ; une "
-"entrée « login_odoo=compte » ne vaut que pour les rendez-vous dont ce login "
-"est l'organisateur. Laissé vide, la salle n'a que le robot pour participant "
-"et l'hôte y entre comme invité."
+msgid "Nextcloud accounts promoted to moderators of every appointment room. Separated by commas. An \"account\" entry applies to every room; an \"odoo_login=account\" entry applies only to the appointments that login organizes. Left empty, the room has only the bot as a participant and the host joins it as a guest."
+msgstr "Comptes Nextcloud promus modérateurs de chaque salle de rendez-vous. Séparés par des virgules. Une entrée « compte » vaut pour toutes les salles ; une entrée « login_odoo=compte » ne vaut que pour les rendez-vous dont ce login est l'organisateur. Laissé vide, la salle n'a que le robot pour participant et l'hôte y entre comme invité."
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_res_config_settings__bf_appointment_nc_talk_password
@@ -2559,12 +2460,8 @@ msgstr "Mot de passe d'application Nextcloud pour l'API Talk. Stocké chiffré."
 #. module: bf_appointment
 #. odoo-python
 #: code:addons/bf_appointment/models/privacy_appointment.py:0
-msgid ""
-"Nextcloud calendar \"%s\" has no credentials: the copy of the event cannot "
-"receive the anonymization."
-msgstr ""
-"Agenda Nextcloud « %s » sans identifiants : la copie de l'événement ne peut "
-"pas recevoir l'anonymisation."
+msgid "Nextcloud calendar \"%s\" has no credentials: the copy of the event cannot receive the anonymization."
+msgstr "Agenda Nextcloud « %s » sans identifiants : la copie de l'événement ne peut pas recevoir l'anonymisation."
 
 #. module: bf_appointment
 #. odoo-python
@@ -2578,52 +2475,40 @@ msgid "No link matches this filter"
 msgstr "Aucun lien ne répond à ce filtre"
 
 #. module: bf_appointment
+#: model:ir.model.fields.selection,name:bf_appointment.selection__privacy_consent__bf_recording_refusal_choice__no_report
+msgid "No meeting report"
+msgstr "Aucun compte rendu"
+
+#. module: bf_appointment
 #. odoo-python
 #: code:addons/bf_appointment/models/resource_booking.py:0
 msgid "No one to resend to: this appointment has no reachable attendee."
-msgstr ""
-"Personne à qui renvoyer : ce rendez-vous n'a pas de participant joignable."
+msgstr "Personne à qui renvoyer : ce rendez-vous n'a pas de participant joignable."
 
 #. module: bf_appointment
 #. odoo-python
 #: code:addons/bf_appointment/wizard/appointment_cancel_wizard.py:0
-msgid ""
-"No one will be notified: none of the requesters of these appointments has an"
-" email address."
-msgstr ""
-"Personne ne sera prévenu : aucun demandeur de ces rendez-vous n'a d'adresse "
-"courriel."
+msgid "No one will be notified: none of the requesters of these appointments has an email address."
+msgstr "Personne ne sera prévenu : aucun demandeur de ces rendez-vous n'a d'adresse courriel."
 
 #. module: bf_appointment
 #. odoo-python
 #: code:addons/bf_appointment/models/mail_compose_message.py:0
 #: code:addons/bf_appointment/models/res_partner.py:0
-msgid ""
-"No public appointment type is configured. Pick one in Configuration, under "
-"\"Type for quick links\"."
-msgstr ""
-"Aucun type de rendez-vous public n'est configuré. Choisissez-en un dans "
-"Configuration, sous « Type pour les liens rapides »."
+msgid "No public appointment type is configured. Pick one in Configuration, under \"Type for quick links\"."
+msgstr "Aucun type de rendez-vous public n'est configuré. Choisissez-en un dans Configuration, sous « Type pour les liens rapides »."
 
 #. module: bf_appointment
 #. odoo-python
 #: code:addons/bf_appointment/models/mail_compose_message.py:0
-msgid ""
-"No recipient has been chosen yet. Add the person in \"To\", then try again: "
-"the link is personal, it will be tied to them."
-msgstr ""
-"Aucun destinataire n'est encore choisi. Ajoutez la personne dans « À », puis"
-" reprenez : le lien est personnel, il lui sera rattaché."
+msgid "No recipient has been chosen yet. Add the person in \"To\", then try again: the link is personal, it will be tied to them."
+msgstr "Aucun destinataire n'est encore choisi. Ajoutez la personne dans « À », puis reprenez : le lien est personnel, il lui sera rattaché."
 
 #. module: bf_appointment
 #. odoo-python
 #: code:addons/bf_appointment/models/resource_booking_type.py:0
-msgid ""
-"No resource is available on %(quand)s for \"%(type)s\". Go through "
-"_bf_candidate_slots() to get a time that is really bookable."
-msgstr ""
-"Aucune ressource n'est disponible le %(quand)s pour « %(type)s ». Passer par"
-" _bf_candidate_slots() pour obtenir une heure réellement réservable."
+msgid "No resource is available on %(quand)s for \"%(type)s\". Go through _bf_candidate_slots() to get a time that is really bookable."
+msgstr "Aucune ressource n'est disponible le %(quand)s pour « %(type)s ». Passer par _bf_candidate_slots() pour obtenir une heure réellement réservable."
 
 #. module: bf_appointment
 #: model:ir.model.fields.selection,name:bf_appointment.selection__resource_booking__guest_state__none
@@ -2654,14 +2539,19 @@ msgstr "Non enregistrable"
 #. module: bf_appointment
 #. odoo-python
 #: code:addons/bf_appointment/models/resource_booking.py:0
-msgid ""
-"Nothing to ask for \"%s\": either the consent is already on file or pending,"
-" or the requester has no email address, or the type has no notice template "
-"attached."
-msgstr ""
-"Rien à demander pour « %s » : soit le consentement est déjà au dossier ou en"
-" attente, soit le demandeur n'a pas d'adresse courriel, soit le type n'a "
-"aucun modèle d'avis rattaché."
+msgid "Nothing to ask for \"%s\": either the consent is already on file or pending, or the requester has no email address, or the type has no notice template attached."
+msgstr "Rien à demander pour « %s » : soit le consentement est déjà au dossier ou en attente, soit le demandeur n'a pas d'adresse courriel, soit le type n'a aucun modèle d'avis rattaché."
+
+#. module: bf_appointment
+#: model:ir.model.fields.selection,name:bf_appointment.selection__res_company__bf_recording_consent_mode__notice
+msgid "Notice in the invitation and refusal link"
+msgstr "Avis dans l'invitation et lien de refus"
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_scheduling_calendar
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
+msgid "Notice version:"
+msgstr "Notice version:"
 
 #. module: bf_appointment
 #: model:ir.model.fields.selection,name:bf_appointment.selection__appointment_intake_field__field_type__number
@@ -2686,43 +2576,24 @@ msgstr "Image de l'étape du parcours d'intégration"
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_bf_appointment_onetime_wizard__single_use
-msgid ""
-"Once the appointment is booked, the link no longer allows choosing another "
-"one. The person keeps access to their confirmation page to view or cancel "
-"it."
-msgstr ""
-"Une fois le rendez-vous pris, le lien ne permet plus d'en choisir un autre. "
-"La personne garde l'accès à sa page de confirmation pour voir ou annuler."
+msgid "Once the appointment is booked, the link no longer allows choosing another one. The person keeps access to their confirmation page to view or cancel it."
+msgstr "Une fois le rendez-vous pris, le lien ne permet plus d'en choisir un autre. La personne garde l'accès à sa page de confirmation pour voir ou annuler."
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_resource_booking__link_single_use
-msgid ""
-"Once the appointment is booked, the link no longer allows choosing another "
-"one. The person keeps access to their confirmation page, so they can still "
-"view or cancel it."
-msgstr ""
-"Une fois le rendez-vous pris, le lien ne permet plus d'en choisir un autre. "
-"La personne garde l'accès à sa page de confirmation, donc elle peut toujours"
-" voir ou annuler."
+msgid "Once the appointment is booked, the link no longer allows choosing another one. The person keeps access to their confirmation page, so they can still view or cancel it."
+msgstr "Une fois le rendez-vous pris, le lien ne permet plus d'en choisir un autre. La personne garde l'accès à sa page de confirmation, donc elle peut toujours voir ou annuler."
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_appointment_email_schedule__sms_body
-msgid ""
-"One segment only, 150 characters max, GSM-7 alphabet. The appointment fields"
-" are inserted with {{ object.… }}, e.g. {{ object.type_id.name }}."
-msgstr ""
-"Un seul segment, 150 caractères max, alphabet GSM-7. Les champs du rendez-"
-"vous s'insèrent avec {{ object.… }}, p. ex. {{ object.type_id.name }}."
+msgid "One segment only, 150 characters max, GSM-7 alphabet. The appointment fields are inserted with {{ object.… }}, e.g. {{ object.type_id.name }}."
+msgstr "Un seul segment, 150 caractères max, alphabet GSM-7. Les champs du rendez-vous s'insèrent avec {{ object.… }}, p. ex. {{ object.type_id.name }}."
 
 #. module: bf_appointment
 #. odoo-python
 #: code:addons/bf_appointment/models/appointment_intake.py:0
-msgid ""
-"Only one field per appointment type can serve as the requester's meeting "
-"link."
-msgstr ""
-"Un seul champ par type de rendez-vous peut servir de lien de visio du "
-"demandeur."
+msgid "Only one field per appointment type can serve as the requester's meeting link."
+msgstr "Un seul champ par type de rendez-vous peut servir de lien de visio du demandeur."
 
 #. module: bf_appointment
 #: model:ir.model.fields,field_description:bf_appointment.field_appointment_email_schedule__bf_only_if_unconfirmed
@@ -2746,12 +2617,8 @@ msgstr "Facultative — p. ex. reporté par téléphone"
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_bf_appointment_cancel__reason
-msgid ""
-"Optional. Kept on the appointment, and repeated in the notice when one goes "
-"out."
-msgstr ""
-"Facultative. Conservée sur le rendez-vous, et reprise dans l'avis quand il "
-"en part un."
+msgid "Optional. Kept on the appointment, and repeated in the notice when one goes out."
+msgstr "Facultative. Conservée sur le rendez-vous, et reprise dans l'avis quand il en part un."
 
 #. module: bf_appointment
 #: model:ir.model.fields,field_description:bf_appointment.field_appointment_intake_field__select_options
@@ -2800,26 +2667,14 @@ msgstr "Catégorie de RP"
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_resource_booking_type__modification_lock_hours
-msgid ""
-"Past this deadline before the appointment, the client can no longer change "
-"or cancel it themselves (only a manager can); a booking that is not "
-"confirmed is cancelled automatically."
-msgstr ""
-"Passé ce délai avant le rendez-vous, le client ne peut plus le modifier ni "
-"l'annuler lui-même (seul un gestionnaire le peut); une réservation non "
-"confirmée est annulée automatiquement."
+msgid "Past this deadline before the appointment, the client can no longer change or cancel it themselves (only a manager can); a booking that is not confirmed is cancelled automatically."
+msgstr "Passé ce délai avant le rendez-vous, le client ne peut plus le modifier ni l'annuler lui-même (seul un gestionnaire le peut); une réservation non confirmée est annulée automatiquement."
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_mail_compose_message__bf_booking_link_expires
 #: model:ir.model.fields,help:bf_appointment.field_resource_booking__link_expires_at
-msgid ""
-"Past this moment, the link no longer opens the slot picker. Empty = no "
-"expiry. A personal link left sitting in an inbox for months ends up being "
-"followed at the wrong moment."
-msgstr ""
-"Passé ce moment, le lien n'ouvre plus le choix de créneau. Vide = pas "
-"d'expiration. Un lien personnel qui traîne des mois dans une boîte de "
-"réception finit par être suivi au mauvais moment."
+msgid "Past this moment, the link no longer opens the slot picker. Empty = no expiry. A personal link left sitting in an inbox for months ends up being followed at the wrong moment."
+msgstr "Passé ce moment, le lien n'ouvre plus le choix de créneau. Vide = pas d'expiration. Un lien personnel qui traîne des mois dans une boîte de réception finit par être suivi au mauvais moment."
 
 #. module: bf_appointment
 #: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_type__slot_capacity
@@ -2828,21 +2683,13 @@ msgstr "Personnes par créneau"
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_bf_appointment_onetime_wizard__guest_partner_ids
-msgid ""
-"People to invite in addition to the recipient. They receive the calendar "
-"invitation once the slot is chosen, but they do not choose the date."
-msgstr ""
-"Personnes à inviter en plus du destinataire. Elles reçoivent l'invitation "
-"d'agenda une fois le créneau choisi, mais ne choisissent pas la date."
+msgid "People to invite in addition to the recipient. They receive the calendar invitation once the slot is chosen, but they do not choose the date."
+msgstr "Personnes à inviter en plus du destinataire. Elles reçoivent l'invitation d'agenda une fois le créneau choisi, mais ne choisissent pas la date."
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_resource_booking__one_time_url
-msgid ""
-"Personal address to pass on. It acts as an access token: whoever has it can "
-"book."
-msgstr ""
-"Adresse personnelle à transmettre. Elle vaut jeton d'accès : qui l'a peut "
-"réserver."
+msgid "Personal address to pass on. It acts as an access token: whoever has it can book."
+msgstr "Adresse personnelle à transmettre. Elle vaut jeton d'accès : qui l'a peut réserver."
 
 #. module: bf_appointment
 #: model_terms:ir.ui.view,arch_db:bf_appointment.bf_appointment_onetime_wizard_form
@@ -2871,8 +2718,7 @@ msgstr "Téléphone"
 #: model:ir.model.fields,help:bf_appointment.field_res_company__appointment_brand_support_phone
 #: model:ir.model.fields,help:bf_appointment.field_res_config_settings__appointment_brand_support_phone
 msgid "Phone in E.164 format (e.g. +15145551212), used in tel: links."
-msgstr ""
-"Téléphone au format E.164 (ex. +15145551212), utilisé dans les liens tel:."
+msgstr "Téléphone au format E.164 (ex. +15145551212), utilisé dans les liens tel:."
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_res_company__appointment_brand_support_phone_display
@@ -2889,12 +2735,8 @@ msgstr "Choisir un moment qui vous convient"
 #. module: bf_appointment
 #. odoo-python
 #: code:addons/bf_appointment/models/resource_booking.py:0
-msgid ""
-"Pick another slot. The old one is freed and you receive a confirmation of "
-"the new time."
-msgstr ""
-"Choisissez un autre créneau. L'ancien se libère et vous recevez une "
-"confirmation de la nouvelle heure."
+msgid "Pick another slot. The old one is freed and you receive a confirmation of the new time."
+msgstr "Choisissez un autre créneau. L'ancien se libère et vous recevez une confirmation de la nouvelle heure."
 
 #. module: bf_appointment
 #: model:ir.model.fields,field_description:bf_appointment.field_appointment_intake_field__placeholder
@@ -2903,12 +2745,8 @@ msgstr "Texte indicatif"
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_resource_booking_type__company_before_name
-msgid ""
-"Places the \"Organization\" field above the full name, rather than after the"
-" form fields."
-msgstr ""
-"Place le champ « Société » au-dessus du nom complet, plutôt qu'à la suite "
-"des champs du formulaire."
+msgid "Places the \"Organization\" field above the full name, rather than after the form fields."
+msgstr "Place le champ « Société » au-dessus du nom complet, plutôt qu'à la suite des champs du formulaire."
 
 #. module: bf_appointment
 #: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
@@ -2917,13 +2755,8 @@ msgstr "Politique de confidentialité"
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_resource_booking_type__modifications_deadline
-msgid ""
-"Prevents booking a slot that is too close: no slot is offered within this "
-"number of hours from now. E.g. 2 = no availability in the next 2 hours."
-msgstr ""
-"Empêche la réservation d'un créneau trop rapproché : aucun créneau n'est "
-"proposé à moins de ce nombre d'heures de maintenant. Ex. : 2 = aucune "
-"disponibilité dans les 2 prochaines heures."
+msgid "Prevents booking a slot that is too close: no slot is offered within this number of hours from now. E.g. 2 = no availability in the next 2 hours."
+msgstr "Empêche la réservation d'un créneau trop rapproché : aucun créneau n'est proposé à moins de ce nombre d'heures de maintenant. Ex. : 2 = aucune disponibilité dans les 2 prochaines heures."
 
 #. module: bf_appointment
 #: model:privacy.purpose,name:bf_appointment.purpose_appointment_booking
@@ -3056,17 +2889,29 @@ msgstr "Consentement à l'enregistrement"
 
 #. module: bf_appointment
 #: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
-msgid ""
-"Recording consent already on file (received on <span data-bf-"
-"date=\"recording\"/>)."
-msgstr ""
-"Recording consent already on file (received on <span data-bf-"
-"date=\"recording\"/>)."
+msgid "Recording consent already on file."
+msgstr "Recording consent already on file."
 
 #. module: bf_appointment
 #: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_type__recording_notice_id
 msgid "Recording consent notice"
 msgstr "Modèle de consentement d'enregistrement"
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking__bf_recording_notice_version_id
+msgid "Recording notice version shown"
+msgstr "Version de l'avis d'enregistrement montrée"
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_res_company__bf_recording_consent_mode
+#: model:ir.model.fields,field_description:bf_appointment.field_res_config_settings__bf_recording_consent_mode
+msgid "Recording of meetings: consent mode"
+msgstr "Enregistrement des rencontres : mode de consentement"
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.res_config_settings_view_form_inherit
+msgid "Recording: consent mode"
+msgstr "Enregistrement : mode de consentement"
 
 #. module: bf_appointment
 #: model:ir.model.fields.selection,name:bf_appointment.selection__resource_booking__bf_consent_state__refused
@@ -3132,21 +2977,13 @@ msgstr "Renvoyer les invitations"
 
 #. module: bf_appointment
 #: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_form_inherit_resend
-msgid ""
-"Resends the branded confirmation, with the calendar file, in each "
-"recipient's language and time zone."
-msgstr ""
-"Renvoie la confirmation brandée, avec le fichier d'agenda, dans la langue et"
-" le fuseau de chaque destinataire."
+msgid "Resends the branded confirmation, with the calendar file, in each recipient's language and time zone."
+msgstr "Renvoie la confirmation brandée, avec le fichier d'agenda, dans la langue et le fuseau de chaque destinataire."
 
 #. module: bf_appointment
 #: model:onboarding.onboarding.step,description:bf_appointment.bf_onb_step_settings
-msgid ""
-"Review Blue Fox Appointment settings — public slug, timezone, branding, and "
-"notification templates."
-msgstr ""
-"Passez en revue les paramètres des rendez-vous : identifiant d'URL public, "
-"fuseau horaire, image de marque et gabarits de notification."
+msgid "Review Blue Fox Appointment settings — public slug, timezone, branding, and notification templates."
+msgstr "Passez en revue les paramètres des rendez-vous : identifiant d'URL public, fuseau horaire, image de marque et gabarits de notification."
 
 #. module: bf_appointment
 #: model:ir.model.fields.selection,name:bf_appointment.selection__appointment_email_schedule__channel__sms
@@ -3161,12 +2998,8 @@ msgstr "Message SMS"
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_res_company__appointment_recording_consent_en
 #: model:ir.model.fields,help:bf_appointment.field_res_config_settings__appointment_recording_consent_en
-msgid ""
-"Same text, for the pages in English. Empty: the French text above if it is "
-"filled in, otherwise the default text."
-msgstr ""
-"Même texte, pour les pages en anglais. Vide : le texte français ci-dessus "
-"s'il est rempli, sinon le texte par défaut."
+msgid "Same text, for the pages in English. Empty: the French text above if it is filled in, otherwise the default text."
+msgstr "Même texte, pour les pages en anglais. Vide : le texte français ci-dessus s'il est rempli, sinon le texte par défaut."
 
 #. module: bf_appointment
 #: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_type__email_schedule_ids
@@ -3191,29 +3024,13 @@ msgstr "Envoyer un accusé de réception"
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_resource_booking_type__sends_intake_acknowledgement
-msgid ""
-"Sends an email as soon as the form is submitted (before the slot is chosen)."
-" Gives the requester a written trace + a link to resume the selection if "
-"they closed the tab, and provides time-stamped proof of consent for audit "
-"purposes. Off by default, to be turned on by hand type by type when the "
-"acknowledgement is useful."
-msgstr ""
-"Envoie un courriel dès la soumission du formulaire (avant le choix du "
-"créneau). Donne au booker une trace écrite + un lien pour reprendre la "
-"sélection s'il a fermé l'onglet, et fournit une preuve horodatée du "
-"consentement aux fins d'audit. Off par défaut, à activer manuellement type "
-"par type quand l'accusé est utile."
+msgid "Sends an email as soon as the form is submitted (before the slot is chosen). Gives the requester a written trace + a link to resume the selection if they closed the tab, and provides time-stamped proof of consent for audit purposes. Off by default, to be turned on by hand type by type when the acknowledgement is useful."
+msgstr "Envoie un courriel dès la soumission du formulaire (avant le choix du créneau). Donne au booker une trace écrite + un lien pour reprendre la sélection s'il a fermé l'onglet, et fournit une preuve horodatée du consentement aux fins d'audit. Off par défaut, à activer manuellement type par type quand l'accusé est utile."
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_bf_appointment_cancel__notify_organizer
-msgid ""
-"Sends its copy to the organizer, as the public cancellation route does. "
-"Unticked here by default: from the back office, it is usually the organizer "
-"who cancels."
-msgstr ""
-"Envoie sa copie à l'organisateur, comme le fait la route publique "
-"d'annulation. Décoché ici par défaut : depuis le back-office, c'est en "
-"général l'organisateur qui annule."
+msgid "Sends its copy to the organizer, as the public cancellation route does. Unticked here by default: from the back office, it is usually the organizer who cancels."
+msgstr "Envoie sa copie à l'organisateur, comme le fait la route publique d'annulation. Décoché ici par défaut : depuis le back-office, c'est en général l'organisateur qui annule."
 
 #. module: bf_appointment
 #: model:ir.model.fields,field_description:bf_appointment.field_appointment_intake_field__bf_pi_sensitive
@@ -3233,14 +3050,8 @@ msgstr "Séquence"
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_bf_appointment_onetime_wizard__type_id
-msgid ""
-"Sets the availability, the default duration, the video room and the emails. "
-"For a meeting that looks like no existing type, take an unlisted type and "
-"change the duration and the location below."
-msgstr ""
-"Détermine les disponibilités, la durée par défaut, la salle visio et les "
-"courriels. Pour une rencontre qui ne ressemble à aucun type existant, prenez"
-" un type non listé et changez la durée et le lieu ci-dessous."
+msgid "Sets the availability, the default duration, the video room and the emails. For a meeting that looks like no existing type, take an unlisted type and change the duration and the location below."
+msgstr "Détermine les disponibilités, la durée par défaut, la salle visio et les courriels. Pour une rencontre qui ne ressemble à aucun type existant, prenez un type non listé et changez la durée et le lieu ci-dessous."
 
 #. module: bf_appointment
 #: model:onboarding.onboarding.step,done_text:bf_appointment.bf_onb_step_settings
@@ -3256,63 +3067,32 @@ msgstr "Réglage"
 #: model:ir.model.fields,help:bf_appointment.field_res_company__appointment_brand_tagline
 #: model:ir.model.fields,help:bf_appointment.field_res_config_settings__appointment_brand_tagline
 msgid "Short tagline shown under the brand name in the email footers."
-msgstr ""
-"Court slogan affiché sous le nom de marque dans les pieds de courriel."
+msgstr "Court slogan affiché sous le nom de marque dans les pieds de courriel."
 
 #. module: bf_appointment
 #: model_terms:ir.ui.view,arch_db:bf_appointment.res_config_settings_view_form_inherit
-msgid ""
-"Shown in the appointment emails and on the public page. Lets guests reach "
-"your team if they have a question."
-msgstr ""
-"Affichées dans les courriels de rendez-vous et la page publique. Permet aux "
-"invités de joindre votre équipe en cas de question."
+msgid "Shown in the appointment emails and on the public page. Lets guests reach your team if they have a question."
+msgstr "Affichées dans les courriels de rendez-vous et la page publique. Permet aux invités de joindre votre équipe en cas de question."
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_resource_booking_type__requires_recording_consent
-msgid ""
-"Shows a separate checkbox for consent to recording and AI transcription. "
-"Required for meetings processed by the Meeting Processor (automatic meeting "
-"report). Turn it off for short technical appointments (Synchro 2FA, support)"
-" where nothing is recorded."
-msgstr ""
-"Affiche une case à cocher distincte pour le consentement à l'enregistrement "
-"et à la transcription par IA. Obligatoire pour les rencontres traitées par "
-"le Meeting Processor (compte rendu auto). Désactivez pour les rendez-vous "
-"techniques courts (Synchro 2FA, support) où aucun enregistrement n'est fait."
+msgid "Shows a separate checkbox for consent to recording and AI transcription. Required for meetings processed by the Meeting Processor (automatic meeting report). Turn it off for short technical appointments (Synchro 2FA, support) where nothing is recorded."
+msgstr "Affiche une case à cocher distincte pour le consentement à l'enregistrement et à la transcription par IA. Obligatoire pour les rencontres traitées par le Meeting Processor (compte rendu auto). Désactivez pour les rendez-vous techniques courts (Synchro 2FA, support) où aucun enregistrement n'est fait."
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_resource_booking_type__offers_newsletter_signup
-msgid ""
-"Shows an OPTIONAL checkbox (not pre-ticked) to subscribe to the Blue Fox "
-"newsletter. Turn it off on support appointments where it would be tacky "
-"(Synchro 2FA, etc.)."
-msgstr ""
-"Affiche une case à cocher OPTIONNELLE (non pré-cochée) pour s'inscrire à "
-"l'infolettre Blue Fox. Désactivez sur les rendez-vous de support où ce "
-"serait tacky (Synchro 2FA, etc.)."
+msgid "Shows an OPTIONAL checkbox (not pre-ticked) to subscribe to the Blue Fox newsletter. Turn it off on support appointments where it would be tacky (Synchro 2FA, etc.)."
+msgstr "Affiche une case à cocher OPTIONNELLE (non pré-cochée) pour s'inscrire à l'infolettre Blue Fox. Désactivez sur les rendez-vous de support où ce serait tacky (Synchro 2FA, etc.)."
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_resource_booking_type__collect_company
-msgid ""
-"Shows an optional \"Organization\" field on the public form and keeps it on "
-"the requester's contact record (the organization name). Useful when the "
-"organizer has to know which organization the person represents, and not only"
-" their name."
-msgstr ""
-"Affiche un champ « Société » facultatif sur le formulaire public et le "
-"conserve sur la fiche du demandeur (nom de l'organisation). Utile quand "
-"l'organisateur doit savoir quelle organisation la personne représente, et "
-"pas seulement son nom."
+msgid "Shows an optional \"Organization\" field on the public form and keeps it on the requester's contact record (the organization name). Useful when the organizer has to know which organization the person represents, and not only their name."
+msgstr "Affiche un champ « Société » facultatif sur le formulaire public et le conserve sur la fiche du demandeur (nom de l'organisation). Utile quand l'organisateur doit savoir quelle organisation la personne représente, et pas seulement son nom."
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_resource_booking_type__listed_on_landing
-msgid ""
-"Shows this type in the list on the /appointment page. Turn it off for an "
-"\"unlisted\" type: reachable only through a direct link."
-msgstr ""
-"Affiche ce type dans la liste de la page /appointment. Désactivez pour un "
-"type « unlisted » : accessible seulement par lien direct."
+msgid "Shows this type in the list on the /appointment page. Turn it off for an \"unlisted\" type: reachable only through a direct link."
+msgstr "Affiche ce type dans la liste de la page /appointment. Désactivez pour un type « unlisted » : accessible seulement par lien direct."
 
 #. module: bf_appointment
 #: model:ir.model.fields,field_description:bf_appointment.field_bf_appointment_onetime_wizard__single_use
@@ -3376,12 +3156,8 @@ msgstr "Subscribe me to the"
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_resource_booking__attendee_resource_ids
-msgid ""
-"Subset of the combination's resources actually assigned to this booking "
-"(relevant for K-of-N combinations)."
-msgstr ""
-"Sous-ensemble des ressources de la combinaison réellement affectées à cette "
-"réservation (utile pour les combinaisons K parmi N)."
+msgid "Subset of the combination's resources actually assigned to this booking (relevant for K-of-N combinations)."
+msgstr "Sous-ensemble des ressources de la combinaison réellement affectées à cette réservation (utile pour les combinaisons K parmi N)."
 
 #. module: bf_appointment
 #: model:ir.model.fields,field_description:bf_appointment.field_bf_appointment_onetime_wizard__suggested_name
@@ -3447,74 +3223,43 @@ msgstr "Texte (multiligne)"
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_res_company__appointment_recording_consent_fr
 #: model:ir.model.fields,help:bf_appointment.field_res_config_settings__appointment_recording_consent_fr
-msgid ""
-"Text of the \"I agree the meeting may be recorded\" checkbox on the booking "
-"pages. Empty: default text (local transcription). The \"Details\" link to "
-"the privacy policy is added after it."
-msgstr ""
-"Texte de la case « J'accepte que la rencontre soit enregistrée » des pages "
-"de réservation. Vide : texte par défaut (transcription locale). Le lien « "
-"Détails » vers la politique de confidentialité est ajouté à la suite."
+msgid "Text of the \"I agree the meeting may be recorded\" checkbox on the booking pages. Empty: default text (local transcription). The \"Details\" link to the privacy policy is added after it."
+msgstr "Texte de la case « J'accepte que la rencontre soit enregistrée » des pages de réservation. Vide : texte par défaut (transcription locale). Le lien « Détails » vers la politique de confidentialité est ajouté à la suite."
 
 #. module: bf_appointment
 #: model_terms:ir.ui.view,arch_db:bf_appointment.res_config_settings_view_form_inherit
-msgid ""
-"Text of the recording consent checkbox on the booking pages. Empty: default "
-"text (local transcription). It must describe your actual processing chain."
-msgstr ""
-"Texte de la case de consentement à l’enregistrement des pages de "
-"réservation. Vide : texte par défaut (transcription locale). Il doit décrire"
-" votre chaîne réelle."
+msgid "Text of the recording consent checkbox on the booking pages. Empty: default text (local transcription). It must describe your actual processing chain."
+msgstr "Texte de la case de consentement à l’enregistrement des pages de réservation. Vide : texte par défaut (transcription locale). Il doit décrire votre chaîne réelle."
 
 #. module: bf_appointment
 #. odoo-python
 #: code:addons/bf_appointment/models/privacy_appointment.py:0
-msgid ""
-"The \"Personne anonymisée\" contact carries the anonymized appointments: it "
-"cannot be archived."
-msgstr ""
-"Le contact « Personne anonymisée » porte les rendez-vous anonymisés : il ne "
-"peut pas être archivé."
+msgid "The \"Personne anonymisée\" contact carries the anonymized appointments: it cannot be archived."
+msgstr "Le contact « Personne anonymisée » porte les rendez-vous anonymisés : il ne peut pas être archivé."
 
 #. module: bf_appointment
 #. odoo-python
 #: code:addons/bf_appointment/models/privacy_appointment.py:0
-msgid ""
-"The \"Personne anonymisée\" contact carries the anonymized appointments: it "
-"cannot be deleted."
-msgstr ""
-"Le contact « Personne anonymisée » porte les rendez-vous anonymisés : il ne "
-"peut pas être supprimé."
+msgid "The \"Personne anonymisée\" contact carries the anonymized appointments: it cannot be deleted."
+msgstr "Le contact « Personne anonymisée » porte les rendez-vous anonymisés : il ne peut pas être supprimé."
 
 #. module: bf_appointment
 #. odoo-python
 #: code:addons/bf_appointment/models/privacy_appointment.py:0
-msgid ""
-"The \"Personne anonymisée\" contact carries the anonymized appointments: it "
-"does not merge with any other contact."
-msgstr ""
-"Le contact « Personne anonymisée » porte les rendez-vous anonymisés : il ne "
-"se fusionne avec aucun autre contact."
+msgid "The \"Personne anonymisée\" contact carries the anonymized appointments: it does not merge with any other contact."
+msgstr "Le contact « Personne anonymisée » porte les rendez-vous anonymisés : il ne se fusionne avec aucun autre contact."
 
 #. module: bf_appointment
 #. odoo-python
 #: code:addons/bf_appointment/models/privacy_appointment.py:0
-msgid ""
-"The \"Personne anonymisée\" contact of bf_appointment cannot be found or is "
-"archived: the anonymization cannot replace the attendees."
-msgstr ""
-"Le contact « Personne anonymisée » de bf_appointment est introuvable ou "
-"archivé : l'anonymisation ne peut pas remplacer les participants."
+msgid "The \"Personne anonymisée\" contact of bf_appointment cannot be found or is archived: the anonymization cannot replace the attendees."
+msgstr "Le contact « Personne anonymisée » de bf_appointment est introuvable ou archivé : l'anonymisation ne peut pas remplacer les participants."
 
 #. module: bf_appointment
 #. odoo-python
 #: code:addons/bf_appointment/models/res_config_settings.py:0
-msgid ""
-"The 'cryptography' package is required to store the credentials securely. "
-"Install it with: pip install cryptography"
-msgstr ""
-"Le paquet 'cryptography' est requis pour stocker les identifiants de manière"
-" sécurisée. Installez-le avec: pip install cryptography"
+msgid "The 'cryptography' package is required to store the credentials securely. Install it with: pip install cryptography"
+msgstr "Le paquet 'cryptography' est requis pour stocker les identifiants de manière sécurisée. Installez-le avec: pip install cryptography"
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_res_config_settings__bf_appointment_nc_talk_user
@@ -3523,12 +3268,8 @@ msgstr "Utilisateur Nextcloud pour l'authentification à l'API Talk."
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_resource_booking_type__project_id
-msgid ""
-"The Odoo project where the tasks coming from the Meeting Processor will be "
-"created."
-msgstr ""
-"Projet Odoo dans lequel les tâches issues du Meeting Processor seront "
-"créées."
+msgid "The Odoo project where the tasks coming from the Meeting Processor will be created."
+msgstr "Projet Odoo dans lequel les tâches issues du Meeting Processor seront créées."
 
 #. module: bf_appointment
 #: model:ir.model.constraint,message:bf_appointment.constraint_resource_booking_type_slug_unique
@@ -3544,127 +3285,63 @@ msgstr "Adresse vers laquelle pointe le logo des courriels."
 #. module: bf_appointment
 #. odoo-python
 #: code:addons/bf_appointment/models/privacy_appointment.py:0
-msgid ""
-"The anonymization date of an appointment cannot be changed: only retention "
-"rule RDV-001 sets it."
-msgstr ""
-"La date d'anonymisation d'un rendez-vous ne se modifie pas : seule la règle "
-"de conservation RDV-001 la pose."
+msgid "The anonymization date of an appointment cannot be changed: only retention rule RDV-001 sets it."
+msgstr "La date d'anonymisation d'un rendez-vous ne se modifie pas : seule la règle de conservation RDV-001 la pose."
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_appointment_intake_field__is_meeting_link
-msgid ""
-"The answer to this field, an https address, becomes the meeting's video call"
-" link, in place of the one from the type's provider. Field left empty: the "
-"usual link."
-msgstr ""
-"La réponse à ce champ, une adresse https, devient le lien de visioconférence"
-" de la rencontre, à la place de celui du fournisseur du type. Champ laissé "
-"vide : le lien habituel."
+msgid "The answer to this field, an https address, becomes the meeting's video call link, in place of the one from the type's provider. Field left empty: the usual link."
+msgstr "La réponse à ce champ, une adresse https, devient le lien de visioconférence de la rencontre, à la place de celui du fournisseur du type. Champ laissé vide : le lien habituel."
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_mail_compose_message__bf_booking_id
-msgid ""
-"The booking made by the \"Copy\" button, kept for the length of the drafting"
-" so that it does not create one per click."
-msgstr ""
-"La réservation fabriquée par le bouton « Copier », gardée le temps de la "
-"rédaction pour ne pas en créer une par clic."
+msgid "The booking made by the \"Copy\" button, kept for the length of the drafting so that it does not create one per click."
+msgstr "La réservation fabriquée par le bouton « Copier », gardée le temps de la rédaction pour ne pas en créer une par clic."
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_resource_booking_type__guests_see_intake
-msgid ""
-"The calendar event description repeats the requester's answers, and that "
-"description goes out in the invitation received by ALL the attendees. "
-"Unticked, the answers are removed from the description as soon as an "
-"additional guest is confirmed: what the requester wrote is not necessarily "
-"the others' business."
-msgstr ""
-"La description de l'événement d'agenda reprend les réponses du demandeur, et"
-" cette description part dans l'invitation reçue par TOUS les participants. "
-"Décoché, les réponses sont retirées de la description dès qu'un invité "
-"additionnel est confirmé : ce que le demandeur a écrit ne regarde pas "
-"forcément les autres."
+msgid "The calendar event description repeats the requester's answers, and that description goes out in the invitation received by ALL the attendees. Unticked, the answers are removed from the description as soon as an additional guest is confirmed: what the requester wrote is not necessarily the others' business."
+msgstr "La description de l'événement d'agenda reprend les réponses du demandeur, et cette description part dans l'invitation reçue par TOUS les participants. Décoché, les réponses sont retirées de la description dès qu'un invité additionnel est confirmé : ce que le demandeur a écrit ne regarde pas forcément les autres."
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_resource_booking_type__max_guests
-msgid ""
-"The cap on what a requester can enter. Without a cap, the form becomes a way"
-" of writing to a lot of people at once — even with the confirmation, we do "
-"not want that."
-msgstr ""
-"Plafond de ce qu'un demandeur peut saisir. Sans plafond, le formulaire "
-"devient un moyen d'écrire à beaucoup de monde d'un coup — même avec la "
-"confirmation, on ne veut pas de ça."
+msgid "The cap on what a requester can enter. Without a cap, the form becomes a way of writing to a lot of people at once — even with the confirmation, we do not want that."
+msgstr "Plafond de ce qu'un demandeur peut saisir. Sans plafond, le formulaire devient un moyen d'écrire à beaucoup de monde d'un coup — même avec la confirmation, on ne veut pas de ça."
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_appointment_intake_field__bf_pi_category
-msgid ""
-"The category of personal information the question collects, chosen when the "
-"question is configured. A question left empty is flagged on the appointment "
-"type: nothing declares it."
-msgstr ""
-"Catégorie de renseignement personnel que la question recueille, choisie à la"
-" configuration. Une question laissée vide est signalée sur le type de "
-"rendez-vous : rien ne la déclare."
+msgid "The category of personal information the question collects, chosen when the question is configured. A question left empty is flagged on the appointment type: nothing declares it."
+msgstr "Catégorie de renseignement personnel que la question recueille, choisie à la configuration. Une question laissée vide est signalée sur le type de rendez-vous : rien ne la déclare."
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_resource_booking_guest__bf_confirm_by_token
-msgid ""
-"The confirmation request for this guest went out before version 2.65.0, with"
-" a link that carries no key: that link stays valid until the end of the "
-"meeting."
-msgstr ""
-"La demande de confirmation de cet invité est partie avant la version 2.65.0,"
-" avec un lien sans clé : ce lien reste valable jusqu'à la fin de la "
-"rencontre."
+msgid "The confirmation request for this guest went out before version 2.65.0, with a link that carries no key: that link stays valid until the end of the meeting."
+msgstr "La demande de confirmation de cet invité est partie avant la version 2.65.0, avec un lien sans clé : ce lien reste valable jusqu'à la fin de la rencontre."
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_resource_booking__cancelled_start
-msgid ""
-"The date and time scheduled at the moment of cancellation. `action_cancel` "
-"unschedules the booking and clears `start`: without this copy, the "
-"cancellation email can no longer say WHICH appointment has just been "
-"cancelled."
-msgstr ""
-"Date et heure prévues au moment de l'annulation. `action_cancel` déprogramme"
-" la réservation et vide `start` : sans cette copie, le courriel d'annulation"
-" ne peut plus dire QUEL rendez-vous vient d'être annulé."
+msgid "The date and time scheduled at the moment of cancellation. `action_cancel` unschedules the booking and clears `start`: without this copy, the cancellation email can no longer say WHICH appointment has just been cancelled."
+msgstr "Date et heure prévues au moment de l'annulation. `action_cancel` déprogramme la réservation et vide `start` : sans cette copie, le courriel d'annulation ne peut plus dire QUEL rendez-vous vient d'être annulé."
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_resource_booking__bf_privacy_anonymized_at
-msgid ""
-"The date on which retention rule RDV-001 removed from this booking what "
-"identified people. What remains is the type, the organizer, the resources, "
-"the date, the duration and the status."
-msgstr ""
-"Date à laquelle la règle RDV-001 a retiré de cette réservation ce qui "
-"identifiait les personnes. Restent le type, l'organisateur, les ressources, "
-"la date, la durée et l'état."
+msgid "The date on which retention rule RDV-001 removed from this booking what identified people. What remains is the type, the organizer, the resources, the date, the duration and the status."
+msgstr "Date à laquelle la règle RDV-001 a retiré de cette réservation ce qui identifiait les personnes. Restent le type, l'organisateur, les ressources, la date, la durée et l'état."
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_resource_booking_type__public_description
 msgid "The description shown to visitors on the public appointment page."
-msgstr ""
-"Description présentée aux visiteurs sur la page publique de rendez-vous."
+msgstr "Description présentée aux visiteurs sur la page publique de rendez-vous."
 
 #. module: bf_appointment
 #: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_view_search_onetime
-msgid ""
-"The dormant links that the person can still follow: the ones where a "
-"reminder makes sense."
-msgstr ""
-"Les liens qui dorment et que la personne peut encore suivre : ceux sur "
-"lesquels une relance a un sens."
+msgid "The dormant links that the person can still follow: the ones where a reminder makes sense."
+msgstr "Les liens qui dorment et que la personne peut encore suivre : ceux sur lesquels une relance a un sens."
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_resource_booking_type__default_duration
-msgid ""
-"The duration pre-selected on the public page. It has to match one of the "
-"durations offered (in hours, e.g. 0.5 = 30 min)."
-msgstr ""
-"Durée pré-sélectionnée sur la page publique. Doit correspondre à l'une des "
-"durées proposées (en heures, ex. 0,5 = 30 min)."
+msgid "The duration pre-selected on the public page. It has to match one of the durations offered (in hours, e.g. 0.5 = 30 min)."
+msgstr "Durée pré-sélectionnée sur la page publique. Doit correspondre à l'une des durées proposées (en heures, ex. 0,5 = 30 min)."
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_resource_booking_type__public_url
@@ -3687,12 +3364,8 @@ msgstr "Le lien expire le"
 
 #. module: bf_appointment
 #: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
-msgid ""
-"The meeting report is part of the service for this type of booking. If you'd"
-" rather meet without recording, email us at"
-msgstr ""
-"The meeting report is part of the service for this type of booking. If you'd"
-" rather meet without recording, email us at"
+msgid "The meeting report is part of the service for this type of booking. If you'd rather meet without recording, email us at"
+msgstr "The meeting report is part of the service for this type of booking. If you'd rather meet without recording, email us at"
 
 #. module: bf_appointment
 #: model_terms:ir.ui.view,arch_db:bf_appointment.bf_appointment_cancel_view_form
@@ -3706,22 +3379,13 @@ msgstr ""
 #. module: bf_appointment
 #. odoo-python
 #: code:addons/bf_appointment/models/_sms_text.py:0
-msgid ""
-"The message is %(length)d characters long (counted in septets). VoIP.ms "
-"refuses more than %(max)d in practice, even though the theoretical limit is "
-"160."
-msgstr ""
-"Le message fait %(length)d caractères (comptés en septets). VoIP.ms refuse "
-"au-delà de %(max)d en pratique, même si la limite théorique est 160."
+msgid "The message is %(length)d characters long (counted in septets). VoIP.ms refuses more than %(max)d in practice, even though the theoretical limit is 160."
+msgstr "Le message fait %(length)d caractères (comptés en septets). VoIP.ms refuse au-delà de %(max)d en pratique, même si la limite théorique est 160."
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_resource_booking__bf_source
-msgid ""
-"The module or mechanism this booking came from (\"poll\", \"onetime\", "
-"\"outreach\"…). Empty for a booking made on the public form."
-msgstr ""
-"Module ou mécanisme à l'origine de cette réservation (« poll », « onetime »,"
-" « outreach »…). Vide pour une réservation prise sur le formulaire public."
+msgid "The module or mechanism this booking came from (\"poll\", \"onetime\", \"outreach\"…). Empty for a booking made on the public form."
+msgstr "Module ou mécanisme à l'origine de cette réservation (« poll », « onetime », « outreach »…). Vide pour une réservation prise sur le formulaire public."
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_res_company__appointment_brand_name
@@ -3731,23 +3395,13 @@ msgstr "Nom affiché dans les courriels de rendez-vous (objet, signatures)."
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_resource_booking_type__slot_capacity
-msgid ""
-"The number of bookings accepted on the same slot. 1 (the default) gives the "
-"usual behaviour: a booked slot disappears. Above that, the slot stays on "
-"offer until the cap is reached, which is what an open house or a group "
-"welcome session needs."
-msgstr ""
-"Nombre de réservations acceptées sur un même créneau. 1 (le défaut) donne le"
-" comportement habituel : un créneau réservé disparaît. Au-delà, le créneau "
-"reste offert jusqu'à ce que le plafond soit atteint, ce qui est ce qu'il "
-"faut pour une visite libre ou un accueil de groupe."
+msgid "The number of bookings accepted on the same slot. 1 (the default) gives the usual behaviour: a booked slot disappears. Above that, the slot stays on offer until the cap is reached, which is what an open house or a group welcome session needs."
+msgstr "Nombre de réservations acceptées sur un même créneau. 1 (le défaut) donne le comportement habituel : un créneau réservé disparaît. Au-delà, le créneau reste offert jusqu'à ce que le plafond soit atteint, ce qui est ce qu'il faut pour une visite libre ou un accueil de groupe."
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_resource_booking_type__reminder_hours
-msgid ""
-"The number of hours before the appointment for sending a reminder email."
-msgstr ""
-"Nombre d'heures avant le rendez-vous pour l'envoi d'un courriel de rappel."
+msgid "The number of hours before the appointment for sending a reminder email."
+msgstr "Nombre d'heures avant le rendez-vous pour l'envoi d'un courriel de rappel."
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_appointment_email_schedule__hours
@@ -3756,89 +3410,50 @@ msgstr "Nombre d'heures avant/après le rendez-vous."
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_resource_booking__video_room_host_id
-msgid ""
-"The organizer for whom the dedicated Talk room was created: its moderators "
-"are this host's. A reschedule that changes the host creates a new room "
-"instead of keeping this one."
-msgstr ""
-"L'organisateur pour qui la salle Talk dédiée a été créée : ses modérateurs "
-"sont ceux de cet hôte. Un déplacement qui change d'hôte crée une salle neuve"
-" au lieu de garder celle-ci."
+msgid "The organizer for whom the dedicated Talk room was created: its moderators are this host's. A reschedule that changes the host creates a new room instead of keeping this one."
+msgstr "L'organisateur pour qui la salle Talk dédiée a été créée : ses modérateurs sont ceux de cet hôte. Un déplacement qui change d'hôte crée une salle neuve au lieu de garder celle-ci."
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_resource_booking__bf_source_ref
-msgid ""
-"The originating record, in \"model,id\" form. Resolved on demand — this is "
-"NOT a relational field, so that bf_appointment stays installable without its"
-" satellites."
-msgstr ""
-"Enregistrement d'origine, au format « modele,id ». Résolu à la demande — ce "
-"n'est PAS un champ relationnel, pour que bf_appointment reste installable "
-"sans ses satellites."
+msgid "The originating record, in \"model,id\" form. Resolved on demand — this is NOT a relational field, so that bf_appointment stays installable without its satellites."
+msgstr "Enregistrement d'origine, au format « modele,id ». Résolu à la demande — ce n'est PAS un champ relationnel, pour que bf_appointment reste installable sans ses satellites."
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_bf_appointment_onetime_wizard__partner_id
-msgid ""
-"The person you pass the link on to. They are the one who will choose the "
-"slot, and their name is used to title the meeting."
-msgstr ""
-"La personne à qui vous transmettez le lien. C'est elle qui choisira le "
-"créneau, et son nom sert à titrer la rencontre."
+msgid "The person you pass the link on to. They are the one who will choose the slot, and their name is used to title the meeting."
+msgstr "La personne à qui vous transmettez le lien. C'est elle qui choisira le créneau, et son nom sert à titrer la rencontre."
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_res_company__appointment_brand_privacy_url
 #: model:ir.model.fields,help:bf_appointment.field_res_config_settings__appointment_brand_privacy_url
-msgid ""
-"The privacy policy URL shown in the email footers and on the public form."
-msgstr ""
-"URL de la politique de confidentialité affichée dans les pieds de courriel "
-"et le formulaire public."
+msgid "The privacy policy URL shown in the email footers and on the public form."
+msgstr "URL de la politique de confidentialité affichée dans les pieds de courriel et le formulaire public."
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_res_company__appointment_brand_logo_url
 #: model:ir.model.fields,help:bf_appointment.field_res_config_settings__appointment_brand_logo_url
-msgid ""
-"The public URL of the logo embedded in the appointment emails. It has to be "
-"reachable without authentication."
-msgstr ""
-"URL publique du logo intégré aux courriels de rendez-vous. Doit être "
-"accessible sans authentification."
+msgid "The public URL of the logo embedded in the appointment emails. It has to be reachable without authentication."
+msgstr "URL publique du logo intégré aux courriels de rendez-vous. Doit être accessible sans authentification."
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_resource_booking_type__slug
-msgid ""
-"The readable identifier used in the public URL of the appointment page."
-msgstr ""
-"Identifiant lisible utilisé dans l'URL publique de la page de rendez-vous."
+msgid "The readable identifier used in the public URL of the appointment page."
+msgstr "Identifiant lisible utilisé dans l'URL publique de la page de rendez-vous."
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_resource_booking__cancellation_reason
-msgid ""
-"The reason entered by the client (or the organizer) when cancelling the "
-"appointment. Optional."
-msgstr ""
-"Raison saisie par le client (ou l'organisateur) lors de l'annulation du "
-"rendez-vous. Optionnel."
+msgid "The reason entered by the client (or the organizer) when cancelling the appointment. Optional."
+msgstr "Raison saisie par le client (ou l'organisateur) lors de l'annulation du rendez-vous. Optionnel."
 
 #. module: bf_appointment
 #: model_terms:ir.actions.act_window,help:bf_appointment.resource_booking_action_onetime
-msgid ""
-"The screen opens on the dormant links. Remove the \"Still open\" facet to "
-"also see the links that are used, expired or cancelled."
-msgstr ""
-"L'écran s'ouvre sur les liens qui dorment. Retirez la facette « Encore "
-"ouverts » pour voir aussi les liens utilisés, expirés ou annulés."
+msgid "The screen opens on the dormant links. Remove the \"Still open\" facet to also see the links that are used, expired or cancelled."
+msgstr "L'écran s'ouvre sur les liens qui dorment. Retirez la facette « Encore ouverts » pour voir aussi les liens utilisés, expirés ou annulés."
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_resource_booking__bf_consent_state
-msgid ""
-"The status of consent to recording and transcription for the requester. "
-"\"Missing\" does not block the appointment: it says the meeting must not be "
-"recorded."
-msgstr ""
-"État du consentement à l'enregistrement et à la transcription pour le "
-"demandeur. « Manquant » ne bloque pas le rendez-vous : il dit que la "
-"rencontre ne doit pas être enregistrée."
+msgid "The status of consent to recording and transcription for the requester. \"Missing\" does not block the appointment: it says the meeting must not be recorded."
+msgstr "État du consentement à l'enregistrement et à la transcription pour le demandeur. « Manquant » ne bloque pas le rendez-vous : il dit que la rencontre ne doit pas être enregistrée."
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_res_company__appointment_brand_terms_url
@@ -3848,50 +3463,24 @@ msgstr "URL des conditions d'utilisation affichée dans les pieds de courriel."
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_resource_booking__bf_visitor_tz
-msgid ""
-"The time zone detected in the person's browser at the moment they book. It "
-"drives everything they see: the slot grid, the confirmation page, the "
-"emails, the .ics. Empty, we fall back on the type's display time zone "
-"(Montreal)."
-msgstr ""
-"Fuseau détecté dans le navigateur de la personne au moment où elle réserve. "
-"Il pilote tout ce qu'elle voit : grille de créneaux, page de confirmation, "
-"courriels, .ics. Vide, on retombe sur la fenêtre d'affichage du type "
-"(Montréal)."
+msgid "The time zone detected in the person's browser at the moment they book. It drives everything they see: the slot grid, the confirmation page, the emails, the .ics. Empty, we fall back on the type's display time zone (Montreal)."
+msgstr "Fuseau détecté dans le navigateur de la personne au moment où elle réserve. Il pilote tout ce qu'elle voit : grille de créneaux, page de confirmation, courriels, .ics. Vide, on retombe sur la fenêtre d'affichage du type (Montréal)."
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_resource_booking__bf_public_title
-msgid ""
-"The title shown on the public pages of the booking and in the Talk room "
-"name, built on the public form from the company or the name typed. Empty: "
-"the full title of the booking."
-msgstr ""
-"Titre affiché sur les pages publiques de la réservation et dans le nom de la"
-" salle Talk, bâti au formulaire public sur la société ou le nom tapé. Vide :"
-" le titre complet de la réservation."
+msgid "The title shown on the public pages of the booking and in the Talk room name, built on the public form from the company or the name typed. Empty: the full title of the booking."
+msgstr "Titre affiché sur les pages publiques de la réservation et dans le nom de la salle Talk, bâti au formulaire public sur la société ou le nom tapé. Vide : le titre complet de la réservation."
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_res_company__appointment_quick_link_type_id
 #: model:ir.model.fields,help:bf_appointment.field_res_config_settings__appointment_quick_link_type_id
-msgid ""
-"The type used by the \"Appointment link\" button of the email composer and "
-"of the contact record. Without this setting, the button takes the first "
-"listed public type — which works, but choosing explicitly avoids surprises."
-msgstr ""
-"Type employé par le bouton « Lien de rendez-vous » du compositeur de "
-"courriel et de la fiche de contact. Sans ce réglage, le bouton prend le "
-"premier type public listé — ce qui marche, mais choisir explicitement évite "
-"les surprises."
+msgid "The type used by the \"Appointment link\" button of the email composer and of the contact record. Without this setting, the button takes the first listed public type — which works, but choosing explicitly avoids surprises."
+msgstr "Type employé par le bouton « Lien de rendez-vous » du compositeur de courriel et de la fiche de contact. Sans ce réglage, le bouton prend le premier type public listé — ce qui marche, mais choisir explicitement évite les surprises."
 
 #. module: bf_appointment
 #: model_terms:ir.ui.view,arch_db:bf_appointment.res_config_settings_view_form_inherit
-msgid ""
-"The type used by the \"Appointment link\" buttons of the email composer and "
-"of the contact record. Left empty, the first listed public type is used."
-msgstr ""
-"Type employé par les boutons « Lien de rendez-vous » du compositeur de "
-"courriel et de la fiche de contact. Laissé vide, c’est le premier type "
-"public listé qui sert."
+msgid "The type used by the \"Appointment link\" buttons of the email composer and of the contact record. Left empty, the first listed public type is used."
+msgstr "Type employé par les boutons « Lien de rendez-vous » du compositeur de courriel et de la fiche de contact. Laissé vide, c’est le premier type public listé qui sert."
 
 #. module: bf_appointment
 #. odoo-python
@@ -3902,14 +3491,8 @@ msgstr "Il n'y a aucun rendez-vous à annuler."
 #. module: bf_appointment
 #. odoo-python
 #: code:addons/bf_appointment/models/_sms_text.py:0
-msgid ""
-"These characters are not in the SMS alphabet (GSM-7) and would switch the "
-"message to UCS-2, whose limit drops to 70 characters: %s. Note that é è à Ç "
-"É go through, but not ç ê â î ô û ë ï, nor « » … —."
-msgstr ""
-"Ces caractères ne sont pas dans l'alphabet SMS (GSM-7) et feraient basculer "
-"le message en UCS-2, dont la limite tombe à 70 caractères : %s. À noter que "
-"é è à Ç É passent, mais pas ç ê â î ô û ë ï, ni « » … —."
+msgid "These characters are not in the SMS alphabet (GSM-7) and would switch the message to UCS-2, whose limit drops to 70 characters: %s. Note that é è à Ç É go through, but not ç ê â î ô û ë ï, nor « » … —."
+msgstr "Ces caractères ne sont pas dans l'alphabet SMS (GSM-7) et feraient basculer le message en UCS-2, dont la limite tombe à 70 caractères : %s. À noter que é è à Ç É passent, mais pas ç ê â î ô û ë ï, ni « » … —."
 
 #. module: bf_appointment
 #: model:ir.model.constraint,message:bf_appointment.constraint_resource_booking_guest_email_unique_per_booking
@@ -3969,39 +3552,19 @@ msgstr ""
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_appointment_intake_field__bf_pi_sensitive
-msgid ""
-"True for a category with a high reasonable expectation of privacy (health, "
-"biometrics, background, opinions, origin, minor, finances, location)."
-msgstr ""
-"Vrai pour une catégorie à haut degré d'attente raisonnable en matière de vie"
-" privée (santé, biométrie, antécédents, opinions, origine, mineur, finances,"
-" localisation)."
+msgid "True for a category with a high reasonable expectation of privacy (health, biometrics, background, opinions, origin, minor, finances, location)."
+msgstr "Vrai pour une catégorie à haut degré d'attente raisonnable en matière de vie privée (santé, biométrie, antécédents, opinions, origine, mineur, finances, localisation)."
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_resource_booking__video_fallback_active
-msgid ""
-"True when the dedicated Nextcloud Talk room could not be created and the "
-"join link points to a fallback short link. The \"Repair the fallback video "
-"rooms\" scheduled job retries the dedicated room and points the short link "
-"back to it."
-msgstr ""
-"Vrai quand la salle Nextcloud Talk dédiée n'a pas pu être créée et que le "
-"lien de connexion pointe vers un shlink de secours. Le cron « Réparation des"
-" salles visio en secours » retente la salle dédiée et repointe le shlink "
-"vers celle-ci."
+msgid "True when the dedicated Nextcloud Talk room could not be created and the join link points to a fallback short link. The \"Repair the fallback video rooms\" scheduled job retries the dedicated room and points the short link back to it."
+msgstr "Vrai quand la salle Nextcloud Talk dédiée n'a pas pu être créée et que le lien de connexion pointe vers un shlink de secours. Le cron « Réparation des salles visio en secours » retente la salle dédiée et repointe le shlink vers celle-ci."
 
 #. module: bf_appointment
 #. odoo-python
 #: code:addons/bf_appointment/models/resource_booking_type.py:0
-msgid ""
-"Type \"%s\" is not publicly reachable: the slot-picking page would refuse "
-"the link. Tick \"Public page reachable\" on the type, and leave \"List on "
-"the landing page\" unticked so that it stays reserved for this link."
-msgstr ""
-"Le type « %s » n'est pas accessible publiquement : la page de choix de "
-"créneau refuserait le lien. Cochez « Page publique accessible » sur le type,"
-" et laissez « Lister sur la page d'accueil » décoché pour qu'il reste "
-"réservé à ce lien."
+msgid "Type \"%s\" is not publicly reachable: the slot-picking page would refuse the link. Tick \"Public page reachable\" on the type, and leave \"List on the landing page\" unticked so that it stays reserved for this link."
+msgstr "Le type « %s » n'est pas accessible publiquement : la page de choix de créneau refuserait le lien. Cochez « Page publique accessible » sur le type, et laissez « Lister sur la page d'accueil » décoché pour qu'il reste réservé à ce lien."
 
 #. module: bf_appointment
 #: model:ir.model.fields,field_description:bf_appointment.field_res_company__appointment_quick_link_type_id
@@ -4021,12 +3584,8 @@ msgstr "Identifiant URL (slug)"
 
 #. module: bf_appointment
 #: model_terms:ir.ui.view,arch_db:bf_appointment.res_config_settings_view_form_inherit
-msgid ""
-"URLs to the privacy policy and the terms of use, inserted into the emails "
-"and forms."
-msgstr ""
-"URLs vers la politique de confidentialité et les conditions d’utilisation, "
-"insérées dans les courriels et formulaires."
+msgid "URLs to the privacy policy and the terms of use, inserted into the emails and forms."
+msgstr "URLs vers la politique de confidentialité et les conditions d’utilisation, insérées dans les courriels et formulaires."
 
 #. module: bf_appointment
 #: model:ir.model.fields.selection,name:bf_appointment.selection__resource_booking__bf_attendance_state__pending
@@ -4037,6 +3596,12 @@ msgstr "Sans réponse"
 #: model:ir.model.fields,help:bf_appointment.field_resource_booking__video_room_token
 msgid "Unique token for the video room URL."
 msgstr "Jeton unique pour l'URL de la salle de vidéoconférence."
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_scheduling_calendar
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
+msgid "Version de l’avis :"
+msgstr "Version de l’avis :"
 
 #. module: bf_appointment
 #: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_type__video_provider
@@ -4088,12 +3653,13 @@ msgstr "Identité visuelle"
 
 #. module: bf_appointment
 #: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
-msgid ""
-"Vous êtes déjà abonné(e) à l'infolettre (depuis le <span data-bf-"
-"date=\"marketing\"/>)."
-msgstr ""
-"Vous êtes déjà abonné(e) à l'infolettre (depuis le <span data-bf-"
-"date=\"marketing\"/>)."
+msgid "Vous êtes déjà abonné(e) à l'infolettre."
+msgstr "Vous êtes déjà abonné(e) à l'infolettre."
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_privacy_consent__bf_recording_refusal_choice
+msgid "What the person chose when refusing the recording of a meeting. Empty when the refusal was given elsewhere, without a choice."
+msgstr "Ce que la personne a choisi en refusant l'enregistrement d'une rencontre. Vide quand le refus a été donné ailleurs, sans choix."
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_resource_booking__link_state
@@ -4102,26 +3668,18 @@ msgstr "Ce que verra la personne qui suit le lien."
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_bf_appointment_onetime_wizard__custom_name
-msgid ""
-"What will show in both calendars and in the invitation. Pre-filled with the "
-"computed title (\"Type - Organization x Brand\"): you can replace it with "
-"the real subject when the meeting is more than its type."
-msgstr ""
-"Ce qui s'affichera dans les deux agendas et dans l'invitation. Pré-rempli "
-"avec le titre calculé (« Type - Organisation x Marque ») : on peut le "
-"remplacer par le vrai sujet quand la rencontre ne se résume pas à son type."
+msgid "What will show in both calendars and in the invitation. Pre-filled with the computed title (\"Type - Organization x Brand\"): you can replace it with the real subject when the meeting is more than its type."
+msgstr "Ce qui s'affichera dans les deux agendas et dans l'invitation. Pré-rempli avec le titre calculé (« Type - Organisation x Marque ») : on peut le remplacer par le vrai sujet quand la rencontre ne se résume pas à son type."
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking__bf_recording_informed_at
+msgid "When the booking page showed the recording notice to the requester, who then went ahead."
+msgstr "Moment où la page de réservation a montré l'avis d'enregistrement à la personne qui demande, qui a ensuite poursuivi."
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_appointment_email_schedule__bf_only_if_unconfirmed
-msgid ""
-"When ticked, this send is skipped once the requester has already confirmed "
-"their attendance. Meant for notices to the organizer: being told that nobody"
-" has answered, without receiving an email for every appointment already "
-"confirmed."
-msgstr ""
-"Coché, cet envoi est sauté quand le demandeur a déjà confirmé sa présence. "
-"Sert aux avis adressés à l'organisateur : être prévenu que personne n'a "
-"répondu, sans recevoir un courriel pour chaque rendez-vous déjà confirmé."
+msgid "When ticked, this send is skipped once the requester has already confirmed their attendance. Meant for notices to the organizer: being told that nobody has answered, without receiving an email for every appointment already confirmed."
+msgstr "Coché, cet envoi est sauté quand le demandeur a déjà confirmé sa présence. Sert aux avis adressés à l'organisateur : être prévenu que personne n'a répondu, sans recevoir un courriel pour chaque rendez-vous déjà confirmé."
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_resource_booking__reminder_sent
@@ -4135,21 +3693,13 @@ msgstr "Sera prévenu"
 
 #. module: bf_appointment
 #: model:ir.model.fields,help:bf_appointment.field_bf_appointment_cancel__notify
-msgid ""
-"Writes to the person who booked, with the branded cancellation message this "
-"module already sends when a client cancels from the confirmation page."
-msgstr ""
-"Écrit à la personne qui a réservé, avec le message d'annulation brandé que "
-"ce module envoie déjà quand un client annule depuis la page de confirmation."
+msgid "Writes to the person who booked, with the branded cancellation message this module already sends when a client cancels from the confirmation page."
+msgstr "Écrit à la personne qui a réservé, avec le message d'annulation brandé que ce module envoie déjà quand un client annule depuis la page de confirmation."
 
 #. module: bf_appointment
 #: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
-msgid ""
-"You're already subscribed to the newsletter (since <span data-bf-"
-"date=\"marketing\"/>)."
-msgstr ""
-"You're already subscribed to the newsletter (since <span data-bf-"
-"date=\"marketing\"/>)."
+msgid "You're already subscribed to the newsletter."
+msgstr "You're already subscribed to the newsletter."
 
 #. module: bf_appointment
 #: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_type_form_inherit
@@ -4158,12 +3708,8 @@ msgstr "Vos coordonnées"
 
 #. module: bf_appointment
 #: model:onboarding.onboarding.step,description:bf_appointment.bf_onb_step_first_type
-msgid ""
-"[action:bf_booking.resource_booking_type_action] Define a bookable resource "
-"type so visitors can self-serve a slot."
-msgstr ""
-"[action:bf_booking.resource_booking_type_action] Définissez un type de "
-"réservation pour que les visiteurs choisissent eux-mêmes leur créneau."
+msgid "[action:bf_booking.resource_booking_type_action] Define a bookable resource type so visitors can self-serve a slot."
+msgstr "[action:bf_booking.resource_booking_type_action] Définissez un type de réservation pour que les visiteurs choisissent eux-mêmes leur créneau."
 
 #. module: bf_appointment
 #. odoo-python
@@ -4224,8 +3770,7 @@ msgstr "meet.jit.si"
 #. odoo-python
 #: code:addons/bf_appointment/models/resource_booking_combination.py:0
 msgid "min_required (%(k)s) cannot exceed number of resources (%(n)s)."
-msgstr ""
-"min_required (%(k)s) ne peut pas dépasser le nombre de ressources (%(n)s)."
+msgstr "min_required (%(k)s) ne peut pas dépasser le nombre de ressources (%(n)s)."
 
 #. module: bf_appointment
 #. odoo-python
@@ -4241,12 +3786,8 @@ msgstr "jamais placée à l'agenda"
 
 #. module: bf_appointment
 #: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
-msgid ""
-"newsletter (≈ 1 email per month: articles, updates, events). One-click "
-"unsubscribe in every email."
-msgstr ""
-"newsletter (≈ 1 email per month: articles, updates, events). One-click "
-"unsubscribe in every email."
+msgid "newsletter (≈ 1 email per month: articles, updates, events). One-click unsubscribe in every email."
+msgstr "newsletter (≈ 1 email per month: articles, updates, events). One-click unsubscribe in every email."
 
 #. module: bf_appointment
 #. odoo-python
@@ -4322,30 +3863,18 @@ msgstr ""
 
 #. module: bf_appointment
 #: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
-msgid ""
-"uses your name, your email and the information in this form only to schedule"
-" and follow up on this meeting."
-msgstr ""
-"uses your name, your email and the information in this form only to schedule"
-" and follow up on this meeting."
+msgid "uses your name, your email and the information in this form only to schedule and follow up on this meeting."
+msgstr "uses your name, your email and the information in this form only to schedule and follow up on this meeting."
 
 #. module: bf_appointment
 #: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
-msgid ""
-"utilise votre nom, votre courriel et les informations de ce formulaire "
-"uniquement pour planifier et faire le suivi de cette rencontre."
-msgstr ""
-"utilise votre nom, votre courriel et les informations de ce formulaire "
-"uniquement pour planifier et faire le suivi de cette rencontre."
+msgid "utilise votre nom, votre courriel et les informations de ce formulaire uniquement pour planifier et faire le suivi de cette rencontre."
+msgstr "utilise votre nom, votre courriel et les informations de ce formulaire uniquement pour planifier et faire le suivi de cette rencontre."
 
 #. module: bf_appointment
 #: model:mail.template,subject:bf_appointment.mail_template_organizer_attendance
-msgid ""
-"{{ 'Attendance declined' if object.bf_attendance_state == 'declined' else "
-"'No confirmation' }} | {{ object.bf_title() }}"
-msgstr ""
-"{{ 'Absence annoncee' if object.bf_attendance_state == 'declined' else 'Sans"
-" confirmation' }} | {{ object.bf_title() }}"
+msgid "{{ 'Attendance declined' if object.bf_attendance_state == 'declined' else 'No confirmation' }} | {{ object.bf_title() }}"
+msgstr "{{ 'Absence annoncee' if object.bf_attendance_state == 'declined' else 'Sans confirmation' }} | {{ object.bf_title() }}"
 
 #. module: bf_appointment
 #: model:mail.template,subject:bf_appointment.mail_template_appointment_cancellation
@@ -4368,16 +3897,8 @@ msgstr "{{ object.bf_title() }}"
 #. module: bf_appointment
 #: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_scheduling_calendar
 #: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
-msgid ""
-"à Montréal (votre voix ne quitte pas notre infrastructure). Le texte "
-"transcrit est ensuite analysé par IA pour produire le compte rendu, sans "
-"utilisation de vos données pour entraînement. Conservation : 24 mois après "
-"la fin du mandat."
-msgstr ""
-"à Montréal (votre voix ne quitte pas notre infrastructure). Le texte "
-"transcrit est ensuite analysé par IA pour produire le compte rendu, sans "
-"utilisation de vos données pour entraînement. Conservation : 24 mois après "
-"la fin du mandat."
+msgid "à Montréal (votre voix ne quitte pas notre infrastructure). Le texte transcrit est ensuite analysé par IA pour produire le compte rendu, sans utilisation de vos données pour entraînement. Conservation : 24 mois après la fin du mandat."
+msgstr "à Montréal (votre voix ne quitte pas notre infrastructure). Le texte transcrit est ensuite analysé par IA pour produire le compte rendu, sans utilisation de vos données pour entraînement. Conservation : 24 mois après la fin du mandat."
 
 #. module: bf_appointment
 #: model:ir.module.module,shortdesc:base.module_bf_appointment
@@ -4387,6 +3908,40 @@ msgstr "Rendez-vous Symbifox"
 #. module: bf_appointment
 #: model:ir.module.module,summary:base.module_bf_appointment
 msgid "Public self-service booking pages extending the Symbifox booking core"
-msgstr ""
-"Pages publiques de réservation en libre-service, greffées au cœur de "
-"réservation Symbifox"
+msgstr "Pages publiques de réservation en libre-service, greffées au cœur de réservation Symbifox"
+
+#. module: bf_appointment
+msgid "A refusal of the recording was received with this booking, from the public form, in the name of %(name)s, a contact already on file. The meeting is not to be recorded. Their consent file is unchanged: confirm the refusal with them. They can record it themselves with the link about the recording in their e-mails."
+msgstr "Un refus de l'enregistrement a été reçu avec cette réservation, par le formulaire public, au nom de %(name)s, un contact déjà au dossier. La rencontre ne doit pas être enregistrée. Son dossier de consentement n'est pas modifié : confirmez le refus avec cette personne. Elle peut le consigner elle-même avec le lien sur l'enregistrement de ses courriels."
+
+#. module: bf_appointment
+msgid "A refusal received from the public booking page for a contact already on file. The form does not prove who filled it in: the refusal holds for this meeting only, and the consent file of the person is left unchanged."
+msgstr "Un refus reçu de la page de réservation publique pour un contact déjà au dossier. Le formulaire ne prouve pas qui l'a rempli : le refus ne vaut que pour cette rencontre, et le dossier de consentement de la personne n'est pas modifié."
+
+#. module: bf_appointment
+msgid "Choice made on the booking page"
+msgstr "Choix fait sur la page de réservation"
+
+#. module: bf_appointment
+msgid "Contact created by this booking"
+msgstr "Contact créé par cette réservation"
+
+#. module: bf_appointment
+msgid "Proof of the refusal on the booking page"
+msgstr "Preuve du refus sur la page de réservation"
+
+#. module: bf_appointment
+msgid "Recording refused on the booking page in the name of %(name)s: to confirm"
+msgstr "Enregistrement refusé sur la page de réservation au nom de %(name)s : à confirmer"
+
+#. module: bf_appointment
+msgid "Recording refused on the booking page on"
+msgstr "Enregistrement refusé sur la page de réservation le"
+
+#. module: bf_appointment
+msgid "The public booking form created the contact of the requester: nobody had this address on file before."
+msgstr "Le formulaire public de réservation a créé le contact de la personne qui demande : personne n'avait cette adresse au dossier avant."
+
+#. module: bf_appointment
+msgid "When, through which page, from which address and with which browser the refusal was received."
+msgstr "Quand, par quelle page, de quelle adresse et avec quel navigateur le refus a été reçu."

@@ -1,16 +1,18 @@
-# Translation template for Symbifox Appointment.
-# The module's source strings are written in English.
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_appointment
+#
 msgid ""
 msgstr ""
-"Project-Id-Version: bf_appointment 18.0.3.4.0\n"
+"Project-Id-Version: Odoo Server 18.0-20261124\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 00:57+0000\n"
-"PO-Revision-Date: 2026-12-25 00:57+0000\n"
+"POT-Creation-Date: 2026-12-25 17:33+0000\n"
+"PO-Revision-Date: 2026-12-25 17:33+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: 8bit\n"
+"Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
 
 #. module: bf_appointment
@@ -1020,6 +1022,30 @@ msgid "As long as it is pending, no invitation has gone out."
 msgstr ""
 
 #. module: bf_appointment
+#: model:ir.model.fields.selection,name:bf_appointment.selection__res_company__bf_recording_consent_mode__legacy
+msgid "Ask for consent (as before)"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_res_company__bf_recording_consent_mode
+#: model:ir.model.fields,help:bf_appointment.field_res_config_settings__bf_recording_consent_mode
+msgid ""
+"Ask for consent: guests are asked to agree to the recording (a checkbox when"
+" booking, two buttons on the invitation page). Notice and refusal link: the "
+"invitation informs the guest, a personal link lets them refuse, and going "
+"ahead without refusing is recorded as an implied consent once the meeting "
+"has started."
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.res_config_settings_view_form_inherit
+msgid ""
+"Ask for consent: the booking pages show the recording checkbox. Notice and "
+"refusal link: they show the text of the recording notice instead, and let "
+"the person refuse."
+msgstr ""
+
+#. module: bf_appointment
 #: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_type__requires_recording_consent
 msgid "Ask for recording consent"
 msgstr ""
@@ -1253,6 +1279,11 @@ msgid "Channel"
 msgstr ""
 
 #. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_privacy_consent__bf_recording_refusal_choice
+msgid "Choice made when refusing the recording"
+msgstr ""
+
+#. module: bf_appointment
 #: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_schedule
 #: model_terms:ir.ui.view,arch_db:bf_appointment.bf_appointment_cancel_view_form
 #: model_terms:ir.ui.view,arch_db:bf_appointment.bf_appointment_onetime_wizard_form
@@ -1322,9 +1353,7 @@ msgstr ""
 
 #. module: bf_appointment
 #: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
-msgid ""
-"Consentement à l'enregistrement déjà au dossier (reçu le <span data-bf-"
-"date=\"recording\"/>)."
+msgid "Consentement à l'enregistrement déjà au dossier."
 msgstr ""
 
 #. module: bf_appointment
@@ -1334,6 +1363,7 @@ msgstr ""
 
 #. module: bf_appointment
 #: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_guest__partner_id
+#: model:ir.model,name:bf_appointment.model_res_partner
 msgid "Contact"
 msgstr ""
 
@@ -1672,6 +1702,30 @@ msgid ""
 msgstr ""
 
 #. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_scheduling_calendar
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
+msgid "I do not refuse the recording"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_scheduling_calendar
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
+msgid "I refuse the recording: meeting report written by hand"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_scheduling_calendar
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
+msgid "I refuse the recording: no meeting report"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_scheduling_calendar
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
+msgid "I would rather the meeting not be recorded"
+msgstr ""
+
+#. module: bf_appointment
 #: model:ir.model.fields,field_description:bf_appointment.field_appointment_email_schedule__id
 #: model:ir.model.fields,field_description:bf_appointment.field_appointment_intake_answer__id
 #: model:ir.model.fields,field_description:bf_appointment.field_appointment_intake_field__id
@@ -1689,6 +1743,16 @@ msgstr ""
 #. module: bf_appointment
 #: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_type__is_in_person
 msgid "In-person appointment possible"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking__bf_recording_informed_at
+msgid "Informed of the recording on"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields.selection,name:bf_appointment.selection__resource_booking__bf_consent_state__informed
+msgid "Informed, no refusal"
 msgstr ""
 
 #. module: bf_appointment
@@ -1715,6 +1779,30 @@ msgstr ""
 #. module: bf_appointment
 #: model:mail.template,subject:bf_appointment.mail_template_guest_invitation
 msgid "Invitation: {{ object.booking_id.bf_page_title() }}"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_scheduling_calendar
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
+msgid "Je ne refuse pas l’enregistrement"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_scheduling_calendar
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
+msgid "Je préfère que la rencontre ne soit pas enregistrée"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_scheduling_calendar
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
+msgid "Je refuse l’enregistrement : aucun compte rendu"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_scheduling_calendar
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
+msgid "Je refuse l’enregistrement : compte rendu rédigé à la main"
 msgstr ""
 
 #. module: bf_appointment
@@ -1920,6 +2008,12 @@ msgid ""
 msgstr ""
 
 #. module: bf_appointment
+#: model:ir.model.fields.selection,name:bf_appointment.selection__privacy_consent__bf_recording_refusal_choice__manual_report
+#: model:ir.model.fields.selection,name:bf_appointment.selection__resource_booking__bf_recording_page_refusal_choice__manual_report
+msgid "Meeting report written by hand"
+msgstr ""
+
+#. module: bf_appointment
 #: model:ir.model.fields,field_description:bf_appointment.field_bf_appointment_onetime_wizard__custom_name
 #: model_terms:ir.ui.view,arch_db:bf_appointment.resource_booking_view_list_onetime
 msgid "Meeting title"
@@ -2023,6 +2117,12 @@ msgid "No link matches this filter"
 msgstr ""
 
 #. module: bf_appointment
+#: model:ir.model.fields.selection,name:bf_appointment.selection__privacy_consent__bf_recording_refusal_choice__no_report
+#: model:ir.model.fields.selection,name:bf_appointment.selection__resource_booking__bf_recording_page_refusal_choice__no_report
+msgid "No meeting report"
+msgstr ""
+
+#. module: bf_appointment
 #. odoo-python
 #: code:addons/bf_appointment/models/resource_booking.py:0
 msgid "No one to resend to: this appointment has no reachable attendee."
@@ -2094,6 +2194,17 @@ msgid ""
 "Nothing to ask for \"%s\": either the consent is already on file or pending,"
 " or the requester has no email address, or the type has no notice template "
 "attached."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields.selection,name:bf_appointment.selection__res_company__bf_recording_consent_mode__notice
+msgid "Notice in the invitation and refusal link"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_scheduling_calendar
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
+msgid "Notice version:"
 msgstr ""
 
 #. module: bf_appointment
@@ -2453,14 +2564,28 @@ msgstr ""
 
 #. module: bf_appointment
 #: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
-msgid ""
-"Recording consent already on file (received on <span data-bf-"
-"date=\"recording\"/>)."
+msgid "Recording consent already on file."
 msgstr ""
 
 #. module: bf_appointment
 #: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_type__recording_notice_id
 msgid "Recording consent notice"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking__bf_recording_notice_version_id
+msgid "Recording notice version shown"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_res_company__bf_recording_consent_mode
+#: model:ir.model.fields,field_description:bf_appointment.field_res_config_settings__bf_recording_consent_mode
+msgid "Recording of meetings: consent mode"
+msgstr ""
+
+#. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.res_config_settings_view_form_inherit
+msgid "Recording: consent mode"
 msgstr ""
 
 #. module: bf_appointment
@@ -3277,6 +3402,12 @@ msgid "Unique token for the video room URL."
 msgstr ""
 
 #. module: bf_appointment
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_scheduling_calendar
+#: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
+msgid "Version de l’avis :"
+msgstr ""
+
+#. module: bf_appointment
 #: model:ir.model.fields,field_description:bf_appointment.field_resource_booking_type__video_provider
 msgid "Video call provider"
 msgstr ""
@@ -3326,9 +3457,14 @@ msgstr ""
 
 #. module: bf_appointment
 #: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
+msgid "Vous êtes déjà abonné(e) à l'infolettre."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_privacy_consent__bf_recording_refusal_choice
 msgid ""
-"Vous êtes déjà abonné(e) à l'infolettre (depuis le <span data-bf-"
-"date=\"marketing\"/>)."
+"What the person chose when refusing the recording of a meeting. Empty when "
+"the refusal was given elsewhere, without a choice."
 msgstr ""
 
 #. module: bf_appointment
@@ -3342,6 +3478,13 @@ msgid ""
 "What will show in both calendars and in the invitation. Pre-filled with the "
 "computed title (\"Type - Organization x Brand\"): you can replace it with "
 "the real subject when the meeting is more than its type."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking__bf_recording_informed_at
+msgid ""
+"When the booking page showed the recording notice to the requester, who then"
+" went ahead."
 msgstr ""
 
 #. module: bf_appointment
@@ -3372,9 +3515,7 @@ msgstr ""
 
 #. module: bf_appointment
 #: model_terms:ir.ui.view,arch_db:bf_appointment.appointment_type_page
-msgid ""
-"You're already subscribed to the newsletter (since <span data-bf-"
-"date=\"marketing\"/>)."
+msgid "You're already subscribed to the newsletter."
 msgstr ""
 
 #. module: bf_appointment
@@ -3590,4 +3731,64 @@ msgstr ""
 #. module: bf_appointment
 #: model:ir.module.module,summary:base.module_bf_appointment
 msgid "Public self-service booking pages extending the Symbifox booking core"
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/recording_notice.py:0
+msgid ""
+"A refusal of the recording was received with this booking, from the public "
+"form, in the name of %(name)s, a contact already on file. The meeting is not"
+" to be recorded. Their consent file is unchanged: confirm the refusal with "
+"them. They can record it themselves with the link about the recording in "
+"their e-mails."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking__bf_recording_page_refusal_at
+msgid ""
+"A refusal received from the public booking page for a contact already on "
+"file. The form does not prove who filled it in: the refusal holds for this "
+"meeting only, and the consent file of the person is left unchanged."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking__bf_recording_page_refusal_choice
+msgid "Choice made on the booking page"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking__bf_recording_subject_created
+msgid "Contact created by this booking"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking__bf_recording_page_refusal_proof
+msgid "Proof of the refusal on the booking page"
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/recording_notice.py:0
+msgid ""
+"Recording refused on the booking page in the name of %(name)s: to confirm"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,field_description:bf_appointment.field_resource_booking__bf_recording_page_refusal_at
+msgid "Recording refused on the booking page on"
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking__bf_recording_subject_created
+msgid ""
+"The public booking form created the contact of the requester: nobody had "
+"this address on file before."
+msgstr ""
+
+#. module: bf_appointment
+#: model:ir.model.fields,help:bf_appointment.field_resource_booking__bf_recording_page_refusal_proof
+msgid ""
+"When, through which page, from which address and with which browser the "
+"refusal was received."
 msgstr ""

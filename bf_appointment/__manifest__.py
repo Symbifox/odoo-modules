@@ -631,7 +631,15 @@
     #   vers en_US : un usager réglé en anglais lisait le module en français. L'ancien en_CA.po
     #   est retiré (ses clés étaient françaises). Migration end : catalogue rechargé, gabarits
     #   noupdate basculés s'ils portent encore le texte livré.
-    "version": "18.0.3.4.0",
+    # 18.0.3.5.0 : mode « avis et lien de refus » pour l'enregistrement,
+    #   par société, éteint par défaut (`res.company.bf_recording_consent_mode`,
+    #   Paramètres > Rendez-vous). Dans ce mode, la case obligatoire disparaît
+    #   (B7) : la page montre le texte de la version d'avis que la réservation
+    #   consigne (A3), offre de refuser avec deux choix, et garde la trace de
+    #   l'information ; la demande par courriel ne part pas pour une personne
+    #   que la page a informée. Dans les deux modes, la route publique
+    #   `/appointment/_consent_check` ne rend plus la date du consentement (A12).
+    "version": "18.0.3.5.0",
     "category": "Appointments",
     "summary": "Public self-service booking pages extending the Symbifox booking core",
     'author': 'Les services de consultation Blue Fox, Inc.',

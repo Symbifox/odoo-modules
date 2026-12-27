@@ -10,6 +10,7 @@ from urllib.parse import quote_plus
 import pytz
 from dateutil.parser import isoparse
 from dateutil.relativedelta import relativedelta
+from werkzeug.exceptions import BadRequest
 
 from odoo.exceptions import ValidationError
 from odoo.http import Controller, request, route
@@ -18,6 +19,7 @@ from odoo.tools.mail import single_email_re
 
 from ..models._meeting_link import (
     PROBLEME_HOTE, meeting_link_hosts, meeting_link_problem)
+from ..models.recording_notice import REFUSAL_DECISIONS, normalize_decision
 
 _logger = logging.getLogger(__name__)
 
@@ -575,6 +577,22 @@ def _bf_marquer_mien(booking):
     request.session[_BF_MIENS] = (miens + [booking.id])[-20:]
 
 
+def _bf_recording_choice(kwargs):
+    """Le choix d'enregistrement reçu d'une page en mode « avis », normalisé
+    (espaces, majuscules) et remis dans `kwargs`.
+
+    Vide : pas de refus. Sinon un refus, avec ou sans son choix. Toute autre
+    valeur est une requête mal faite : 400, AVANT de créer quoi que ce soit.
+    Un refus mal écrit qui passerait pour « pas de refus » serait un refus
+    perdu.
+    """
+    choix = normalize_decision(kwargs.get("bf_recording_choice"))
+    if choix and choix not in REFUSAL_DECISIONS:
+        raise BadRequest("Unknown recording choice.")
+    kwargs["bf_recording_choice"] = choix
+    return choix
+
+
 def _bf_consent_valeurs(booking_sudo):
     """Ce que le bloc des consentements montre, et à qui.
 
@@ -640,10 +658,14 @@ class AppointmentController(Controller):
         the booker has already granted (product UX rule). Always
         returns 200 + a uniform shape to avoid email enumeration via
         timing or status code differences.
+
+        La réponse ne porte plus la DATE du consentement. Une
+        route publique n'a pas à dire à qui tape une adresse quand cette
+        personne a consenti ; l'indicateur suffit à cacher la case.
         """
         out = {
-            "recording": {"active": False, "granted_at": False},
-            "marketing": {"active": False, "granted_at": False},
+            "recording": {"active": False},
+            "marketing": {"active": False},
         }
         if not _check_consent_lookup_rate_limit():
             _logger.info("Consent lookup rate limit hit for IP %s", _client_ip())
@@ -663,15 +685,9 @@ class AppointmentController(Controller):
         rec = _lookup_active_consent(request.env, partner, "recording", rec_notice_id)
         mkt = _lookup_active_consent(request.env, partner, "marketing", mkt_notice_id)
         if rec:
-            out["recording"] = {
-                "active": True,
-                "granted_at": rec.granted_at.strftime("%Y-%m-%d") if rec.granted_at else False,
-            }
+            out["recording"] = {"active": True}
         if mkt:
-            out["marketing"] = {
-                "active": True,
-                "granted_at": mkt.granted_at.strftime("%Y-%m-%d") if mkt.granted_at else False,
-            }
+            out["marketing"] = {"active": True}
         return out
 
     @route(
@@ -714,6 +730,7 @@ class AppointmentController(Controller):
         if kwargs.get("website_url"):
             _logger.info("Honeypot triggered on appointment form")
             return request.redirect("/appointment")
+        _bf_recording_choice(kwargs)
         # Per-IP throttle: cap booking creation / intake-ack emails.
         if not _check_book_rate_limit():
             return request.redirect(
@@ -819,6 +836,11 @@ class AppointmentController(Controller):
         # Find or create partner
         Partner = request.env["res.partner"].sudo()
         partner = Partner.search([("email_normalized", "=", email_norm)], limit=1)
+        # La fiche existait-elle avant ce formulaire ? Un refus de
+        # l'enregistrement ne s'écrit au registre que pour une fiche que cette
+        # réservation crée ; une adresse archivée compte comme connue.
+        partner_created = not partner and not Partner.with_context(
+            active_test=False).search_count([("email_normalized", "=", email_norm)])
         if not partner:
             partner_vals = {
                 "name": name,
@@ -863,7 +885,10 @@ class AppointmentController(Controller):
         # the deal (Sync 2FA, support) bypass this entirely via
         # requires_recording_consent=False.
         recording_active = False
-        if booking_type.requires_recording_consent:
+        # En mode « avis », la page informe et offre de refuser.
+        # Il n'y a plus de case, donc plus rien à exiger ici.
+        mode_avis = bool(booking_type._bf_recording_notice_version())
+        if booking_type.requires_recording_consent and not mode_avis:
             existing_rec = _lookup_active_consent(
                 request.env, partner, "recording",
                 booking_type.recording_notice_id.id if booking_type.recording_notice_id else False,
@@ -1031,6 +1056,7 @@ class AppointmentController(Controller):
                 partner=partner,
                 kwargs=kwargs,
                 recording_already_active=recording_active,
+                partner_created=partner_created,
             )
         except Exception as e:
             _logger.exception(
@@ -1065,7 +1091,20 @@ class AppointmentController(Controller):
             schedule_url += f"?tz={tz}"
         return request.redirect(schedule_url)
 
-    def _record_booking_consents(self, booking_type, booking, partner, kwargs, recording_already_active):
+    def _bf_recording_notice_answer(self, booking_sudo, kwargs):
+        """Mode « avis », page de choix de créneau : consigner le
+        refus fait dans la fenêtre de confirmation, ou la trace que l'avis y a
+        été montré. Ne fait rien si la fenêtre ne portait pas l'avis."""
+        if not kwargs.get("bf_recording_notice_version"):
+            return False
+        return booking_sudo._bf_recording_page_answer(
+            kwargs.get("bf_recording_choice"),
+            kwargs.get("bf_recording_notice_version"),
+            source_note="/appointment/b/%d/.../confirm" % booking_sudo.id,
+        )
+
+    def _record_booking_consents(self, booking_type, booking, partner, kwargs,
+                                 recording_already_active, partner_created=False):
         """Consigne les consentements cochés sur le formulaire d'accueil.
 
         L'écriture elle-même est déléguée à `resource.booking._bf_record_consent`,
@@ -1081,10 +1120,22 @@ class AppointmentController(Controller):
         evidence = booking._bf_consent_evidence_from_request()
         collected = {}
 
+        if booking_type._bf_recording_notice_version():
+            # Un refus avec son choix, ou la trace que
+            # la page a informé la personne. Aucune case, aucun accord écrit
+            # ici : l'accord implicite attend que la rencontre ait commencé.
+            if partner_created:
+                booking.sudo().write({"bf_recording_subject_created": True})
+            booking._bf_recording_page_answer(
+                kwargs.get("bf_recording_choice"),
+                kwargs.get("bf_recording_notice_version"),
+                evidence=evidence,
+                source_note="/appointment/%s/book" % booking_type.slug,
+            )
         # Enregistrement : on n'écrit que si le type l'exige ET qu'il n'y a
         # rien d'actif au dossier. Sinon on laisse le consentement existant
         # tranquille (la règle « on ne redemande pas »).
-        if booking_type.requires_recording_consent and not recording_already_active:
+        elif booking_type.requires_recording_consent and not recording_already_active:
             collected["recording"] = bool(kwargs.get("bf_consent_recording"))
 
         booking._bf_ensure_consents(
@@ -1191,7 +1242,13 @@ class AppointmentController(Controller):
         # Rien à afficher quand tout est au dossier, ce qui est le cas le plus
         # fréquent sur un lien envoyé à un client existant.
         consent_asks = [a["code"] for a in booking_sudo._bf_missing_consents()]
+        # L'avis remplace la case, tant que la personne
+        # n'a été ni informée ni n'a refusé.
+        bf_recording_notice = booking_sudo._bf_recording_notice_to_show()
+        if bf_recording_notice:
+            consent_asks = [code for code in consent_asks if code != "recording"]
         values = {
+            "bf_recording_notice": bf_recording_notice,
             "booking_sudo": booking_sudo,
             "access_token": token,
             "error": kwargs.get("error"),
@@ -1233,6 +1290,7 @@ class AppointmentController(Controller):
         booking_sudo = self._bf_reservation_par_jeton(booking_id, token)
         if not booking_sudo:
             return request.redirect("/appointment")
+        _bf_recording_choice(kwargs)
         # Revérifié ICI et pas seulement à l'affichage : une page ouverte avant
         # l'expiration reste postable après, et c'est le POST qui engage.
         if not booking_sudo._link_is_usable():
@@ -1307,6 +1365,7 @@ class AppointmentController(Controller):
             and debut_precedent == instant_choisi
         ):
             try:
+                self._bf_recording_notice_answer(booking_sudo, kwargs)
                 demandes = [a["code"] for a in booking_sudo._bf_missing_consents()]
                 collected = {
                     code: bool(kwargs.get("bf_consent_%s" % code))
@@ -1344,6 +1403,7 @@ class AppointmentController(Controller):
         # été affiché. Jamais bloquant — un consentement manquant empêche
         # l'ENREGISTREMENT, pas le rendez-vous.
         try:
+            self._bf_recording_notice_answer(booking_sudo, kwargs)
             demandes = [a["code"] for a in booking_sudo._bf_missing_consents()]
             collected = {
                 code: bool(kwargs.get("bf_consent_%s" % code))

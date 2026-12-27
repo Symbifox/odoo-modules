@@ -31,6 +31,12 @@ from odoo.exceptions import UserError
 
 _logger = logging.getLogger(__name__)
 
+# La règle RDV-001 n'anonymise que sous une évaluation
+# d'anonymisation valide. Elle la réclame ce nombre de jours avant sa première
+# échéance, pour qu'elle soit prête à temps, comme l'avis des 30 jours d'un
+# consentement.
+ASSESSMENT_LEAD_DAYS = 30
+
 # Catégories qui font d'une question un renseignement sensible au sens de
 # l'art. 12 LPRPSP (haut degré d'attente raisonnable en matière de vie
 # privée). L'identification et « Autre » n'en sont pas.
@@ -302,6 +308,38 @@ class ResourceBooking(models.Model):
         )
 
     @api.model
+    def _bf_privacy_due_domain(self, cutoff):
+        """Les réservations que RDV-001 doit anonymiser à cette date de coupure."""
+        return [
+            ("bf_privacy_anonymized_at", "=", False),
+            "|",
+            ("stop", "<=", cutoff),
+            "&", ("stop", "=", False), ("create_date", "<=", cutoff),
+        ]
+
+    # Où le travail retient le jour de son dernier avertissement « RDV-001 arrêté ».
+    _BF_PRIVACY_STOPPED_KEY = "bf_appointment.rdv001_stopped_logged_on"
+
+    @api.model
+    def _bf_privacy_warn_stopped_once_a_day(self):
+        """Avertit au journal que RDV-001 est arrêté, UNE fois par jour.
+
+        Le travail peut être lancé plusieurs fois par jour (à la
+        main, ou rejoué), et chaque passe écrivait le même avertissement. Rend True
+        quand l'avertissement a été écrit.
+        """
+        Param = self.env["ir.config_parameter"].sudo()
+        today = fields.Date.to_string(fields.Date.today())
+        if Param.get_param(self._BF_PRIVACY_STOPPED_KEY) == today:
+            return False
+        Param.set_param(self._BF_PRIVACY_STOPPED_KEY, today)
+        _logger.warning(
+            "bf_appointment: RDV-001 n'anonymise rien, aucune évaluation "
+            "d'anonymisation valide ne couvre %s", self._name,
+        )
+        return True
+
+    @api.model
     def _cron_bf_privacy_anonymize(self, limit=200):
         """Anonymise les réservations échues selon la règle RDV-001.
 
@@ -341,13 +379,32 @@ class ResourceBooking(models.Model):
             )
             return 0
         cutoff = fields.Datetime.now() - timedelta(days=days)
+        # 🔴 Pas d'anonymisation sans évaluation. Le règlement sur
+        # l'anonymisation demande des fins établies AVANT de commencer, une personne
+        # compétente qui supervise et une analyse des risques de réidentification ;
+        # ce travail anonymisait sans rien lire de tout cela. Il lit maintenant
+        # l'évaluation du modèle, ici, avec les autres conditions de la règle et
+        # AVANT de toucher à une réservation.
+        # ⚠ Sans évaluation valide : il n'anonymise RIEN, ne lève pas (le cron
+        # serait rejoué en échec chaque nuit) et réclame l'évaluation au responsable
+        # dès qu'une réservation arrive à 30 jours de son échéance. La demande est
+        # retenue sur l'évaluation, pas sur la tâche, et elle se relance tous les
+        # 30 jours tant que l'évaluation manque et qu'aucune tâche n'est ouverte
+        # (`_privacy_ask_for`).
+        # 🔴 La société est celle de la règle, sinon la société
+        # courante, JAMAIS aucune. Une règle sans société laissait passer l'évaluation
+        # de n'importe quelle société.
+        Assessment = self.env["privacy.anonymization.assessment"]
+        company = rule.company_id or self.env.company
+        if not Assessment._privacy_valid_for(self._name, company=company):
+            horizon = cutoff + timedelta(days=ASSESSMENT_LEAD_DAYS)
+            if self.sudo().with_context(active_test=False).search_count(
+                    self._bf_privacy_due_domain(horizon), limit=1):
+                Assessment._privacy_ask_for(self._name, company=company, rule=rule)
+                self._bf_privacy_warn_stopped_once_a_day()
+            return 0
         due = self.sudo().with_context(active_test=False).search(
-            [
-                ("bf_privacy_anonymized_at", "=", False),
-                "|",
-                ("stop", "<=", cutoff),
-                "&", ("stop", "=", False), ("create_date", "<=", cutoff),
-            ],
+            self._bf_privacy_due_domain(cutoff),
             limit=limit,
             order="stop asc, id asc",
         )

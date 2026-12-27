@@ -52,6 +52,51 @@ class TestPrivacyAppointment(TransactionCase):
         cls.placeholder = cls.env.ref("bf_appointment.partner_appointment_anonymized")
         cls.Booking = cls.env["resource.booking"]
         cls.Register = cls.env["privacy.destruction.register"].sudo()
+        cls._evaluation_d_anonymisation()
+
+    @classmethod
+    def _evaluation_d_anonymisation(cls):
+        """RDV-001 n'anonymise plus sans évaluation d'anonymisation
+        complétée, approuvée et à jour pour `resource.booking`. Ces essais éprouvent le
+        travail planifié, pas cette garde (tenue dans `privacy_consent` par
+        `test_destruction_rendez_vous`) : on pose l'évaluation.
+
+        ⚠ Sans effet là où `privacy_consent` ne porte pas encore la garde.
+        """
+        Assessment = cls.env["privacy.anonymization.assessment"]
+        if "applies_to_model" not in Assessment._fields:
+            return
+        responsable = cls.env["res.users"].with_context(no_reset_password=True).create({
+            "name": "Responsable vie privée (essai RDV-001)",
+            "login": "responsable-rdv001@test.invalid",
+            "email": "responsable-rdv001@test.invalid",
+            "groups_id": [Command.set([
+                cls.env.ref("base.group_user").id,
+                cls.env.ref("privacy_consent.group_privacy_officer").id])],
+        })
+        superviseur = cls.env["res.partner"].create({
+            "name": "Superviseure (essai RDV-001)", "email": "superviseure-rdv001@test.invalid"})
+        evaluation = Assessment.create({
+            "name": "Évaluation d'essai RDV-001",
+            "dataset_description": "Réservations d'essai",
+            "applies_to_model": "resource.booking",
+            "company_id": False,
+            "intended_purposes": "Statistiques d'essai",
+            "supervisor_partner_id": superviseur.id,
+            "supervisor_competence": "Essai",
+            "direct_identifiers_removed": True,
+            "identifiers_list": "participants, invités, réponses",
+            "individualization_risk": "very_low",
+            "correlation_risk": "very_low",
+            "inference_risk": "very_low",
+            "techniques_used": "suppression",
+            "protection_measures": "droits d'accès",
+            "other_information_analysis": "aucune source publique",
+            "reidentification_means": "hors de portée",
+        })
+        evaluation.action_start_analysis()
+        evaluation.action_complete()
+        evaluation.with_user(responsable).action_approve()
 
     # -- Outils ---------------------------------------------------------------
 

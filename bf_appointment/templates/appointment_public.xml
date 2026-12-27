@@ -380,7 +380,36 @@
                                          "freely given" criterion is satisfied because alternative types
                                          exist (Sync 2FA, support) where requires_recording_consent=False.
                                          Refuse here -> book a different type or contact us another way. -->
-                                    <t t-if="booking_type.requires_recording_consent">
+                                    <t t-set="bf_avis" t-value="booking_type._bf_recording_notice_texts('en' if _en else 'fr')"/>
+                                    <!-- Le texte vient de
+                                         la version d'avis que la réservation consigne (A3) : rien de
+                                         juridique n'est écrit ici. Plus de case obligatoire (B7) : la
+                                         personne est informée, et peut refuser avec l'un des deux choix.
+                                         Les champs sont lus par `_bf_recording_page_answer`. -->
+                                    <t t-if="bf_avis">
+                                        <div class="alert alert-light border mb-2 bf-recording-notice" id="bf_recording_notice_row">
+                                            <input type="hidden" name="bf_recording_notice_version" t-att-value="bf_avis['version'].id"/>
+                                            <div class="small bf-recording-information" t-out="bf_avis['information']"/>
+                                            <details class="small mt-2 bf-recording-refusal">
+                                                <summary><t t-if="_en">I would rather the meeting not be recorded</t><t t-else="">Je préfère que la rencontre ne soit pas enregistrée</t></summary>
+                                                <div class="mt-2" t-out="bf_avis['refusal']"/>
+                                                <div class="form-check mt-2">
+                                                    <input type="radio" class="form-check-input" name="bf_recording_choice" value="" id="bf_recording_notice_row_none" checked="checked"/>
+                                                    <label class="form-check-label" for="bf_recording_notice_row_none"><t t-if="_en">I do not refuse the recording</t><t t-else="">Je ne refuse pas l’enregistrement</t></label>
+                                                </div>
+                                                <div class="form-check">
+                                                    <input type="radio" class="form-check-input" name="bf_recording_choice" value="no_report" id="bf_recording_notice_row_no_report"/>
+                                                    <label class="form-check-label" for="bf_recording_notice_row_no_report"><t t-if="_en">I refuse the recording: no meeting report</t><t t-else="">Je refuse l’enregistrement : aucun compte rendu</t></label>
+                                                </div>
+                                                <div class="form-check">
+                                                    <input type="radio" class="form-check-input" name="bf_recording_choice" value="manual_report" id="bf_recording_notice_row_manual_report"/>
+                                                    <label class="form-check-label" for="bf_recording_notice_row_manual_report"><t t-if="_en">I refuse the recording: meeting report written by hand</t><t t-else="">Je refuse l’enregistrement : compte rendu rédigé à la main</t></label>
+                                                </div>
+                                            </details>
+                                            <p class="small text-muted mb-0 mt-2"><t t-if="_en">Notice version:</t><t t-else="">Version de l’avis :</t> <t t-out="bf_avis['version'].version"/></p>
+                                        </div>
+                                    </t>
+                                    <t t-if="booking_type.requires_recording_consent and not bf_avis">
                                         <div class="form-check mb-2 bf-consent-recording" id="bf_consent_recording_row">
                                             <input type="checkbox"
                                                    class="form-check-input"
@@ -412,11 +441,11 @@
                                         <div class="alert alert-info py-2 small d-none" id="bf_consent_recording_done">
                                             <i class="fa fa-check-circle me-1"/>
                                             <t t-if="_en">
-                                                Recording consent already on file (received on <span data-bf-date="recording"></span>).
+                                                Recording consent already on file.
                                                 <a t-att-href="_privacy_url + '#retrait'" class="ms-1">Manage</a>
                                             </t>
                                             <t t-else="">
-                                                Consentement à l'enregistrement déjà au dossier (reçu le <span data-bf-date="recording"></span>).
+                                                Consentement à l'enregistrement déjà au dossier.
                                                 <a t-att-href="_privacy_url + '#retrait'" class="ms-1">Gérer</a>
                                             </t>
                                         </div>
@@ -444,10 +473,10 @@
                                         <div class="alert alert-info py-2 small d-none" id="bf_consent_newsletter_done">
                                             <i class="fa fa-check-circle me-1"/>
                                             <t t-if="_en">
-                                                You're already subscribed to the newsletter (since <span data-bf-date="marketing"></span>).
+                                                You're already subscribed to the newsletter.
                                             </t>
                                             <t t-else="">
-                                                Vous êtes déjà abonné(e) à l'infolettre (depuis le <span data-bf-date="marketing"></span>).
+                                                Vous êtes déjà abonné(e) à l'infolettre.
                                             </t>
                                         </div>
                                     </t>
@@ -664,7 +693,7 @@
                  aucune confirmation n'était possible de toute façon. -->
             <div t-if="sorted_days" id="bf-modal-confirm" class="modal fade" tabindex="-1"
                  aria-labelledby="bf-modal-confirm-title" aria-hidden="true">
-                <div t-attf-class="modal-dialog modal-dialog-centered#{' modal-dialog-scrollable' if consent_asks else ''}">
+                <div t-attf-class="modal-dialog modal-dialog-centered#{' modal-dialog-scrollable' if (consent_asks or bf_recording_notice) else ''}">
                     <form method="post" t-att-action="bf_adresses['confirmer']"
                           class="modal-content bf-modal">
                         <input type="hidden" name="csrf_token"
@@ -715,6 +744,35 @@
                                  sans lui, une case absente et une case décochée arrivent
                                  identiques au serveur, et on consignerait des refus que
                                  personne n'a exprimés. -->
+                            <t t-set="bf_avis" t-value="bf_recording_notice and booking.type_id._bf_recording_notice_texts('en' if _en else 'fr')"/>
+                            <!-- Le texte vient de
+                                 la version d'avis que la réservation consigne (A3) : rien de
+                                 juridique n'est écrit ici. Plus de case obligatoire (B7) : la
+                                 personne est informée, et peut refuser avec l'un des deux choix.
+                                 Les champs sont lus par `_bf_recording_page_answer`. -->
+                            <t t-if="bf_avis">
+                                <div class="mt-4 pt-3 border-top bf-recording-notice" id="bf_recording_notice_slot">
+                                    <input type="hidden" name="bf_recording_notice_version" t-att-value="bf_avis['version'].id"/>
+                                    <div class="small bf-recording-information" t-out="bf_avis['information']"/>
+                                    <details class="small mt-2 bf-recording-refusal">
+                                        <summary><t t-if="_en">I would rather the meeting not be recorded</t><t t-else="">Je préfère que la rencontre ne soit pas enregistrée</t></summary>
+                                        <div class="mt-2" t-out="bf_avis['refusal']"/>
+                                        <div class="form-check mt-2">
+                                            <input type="radio" class="form-check-input" name="bf_recording_choice" value="" id="bf_recording_notice_slot_none" checked="checked"/>
+                                            <label class="form-check-label" for="bf_recording_notice_slot_none"><t t-if="_en">I do not refuse the recording</t><t t-else="">Je ne refuse pas l’enregistrement</t></label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input type="radio" class="form-check-input" name="bf_recording_choice" value="no_report" id="bf_recording_notice_slot_no_report"/>
+                                            <label class="form-check-label" for="bf_recording_notice_slot_no_report"><t t-if="_en">I refuse the recording: no meeting report</t><t t-else="">Je refuse l’enregistrement : aucun compte rendu</t></label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input type="radio" class="form-check-input" name="bf_recording_choice" value="manual_report" id="bf_recording_notice_slot_manual_report"/>
+                                            <label class="form-check-label" for="bf_recording_notice_slot_manual_report"><t t-if="_en">I refuse the recording: meeting report written by hand</t><t t-else="">Je refuse l’enregistrement : compte rendu rédigé à la main</t></label>
+                                        </div>
+                                    </details>
+                                    <p class="small text-muted mb-0 mt-2"><t t-if="_en">Notice version:</t><t t-else="">Version de l’avis :</t> <t t-out="bf_avis['version'].version"/></p>
+                                </div>
+                            </t>
                             <t t-if="'recording' in consent_asks">
                                 <t t-set="_brand_co" t-value="booking.type_id.company_id or env.company"/>
                                 <t t-set="_privacy_url" t-value="(_brand_co and _brand_co.appointment_brand_privacy_url) or env['ir.config_parameter'].sudo().get_param('bf_appointment.privacy_url', '/r/politique-de-confidentialite')"/>

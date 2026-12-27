@@ -52,7 +52,7 @@
                        invisible="bf_consent_state == 'none'"
                        readonly="1"
                        decoration-success="bf_consent_state == 'granted'"
-                       decoration-info="bf_consent_state == 'requested'"
+                       decoration-info="bf_consent_state in ('requested', 'informed')"
                        decoration-danger="bf_consent_state in ('missing', 'refused')"/>
                 <button name="action_bf_request_consents"
                         type="object"
@@ -74,7 +74,7 @@
             <xpath expr="//field[@name='state']" position="after">
                 <field name="bf_consent_state" widget="badge" optional="show"
                        decoration-success="bf_consent_state == 'granted'"
-                       decoration-info="bf_consent_state == 'requested'"
+                       decoration-info="bf_consent_state in ('requested', 'informed')"
                        decoration-danger="bf_consent_state in ('missing', 'refused')"/>
             </xpath>
         </field>

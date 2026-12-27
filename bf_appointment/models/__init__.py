@@ -18,3 +18,6 @@ from . import res_partner
 from . import resource_booking_guest
 from . import mail_layout
 from . import privacy_appointment
+from . import notice_parts
+from . import recording_notice
+from . import mail_mail
