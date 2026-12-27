@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- A protected mandate's document: its body is not shown on the page
+         (see controllers/portal.py); the reader is sent to the locked PDF. -->
+    <template id="portal_document_detail_locked"
+              inherit_id="bf_document_portal.portal_document_detail">
+        <xpath expr="//div[hasclass('bfd-sections')]" position="before">
+            <p class="text-muted bfd-locked" t-if="bf_doc_locked">
+                This document opens with your mandate's password: download it to read it.
+            </p>
+        </xpath>
+    </template>
+</odoo>
