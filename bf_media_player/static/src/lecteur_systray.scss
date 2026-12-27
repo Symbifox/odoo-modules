@@ -1,0 +1,23 @@
+.o_bf_media_player_menu {
+    width: 340px;
+    max-width: 92vw;
+}
+
+.o_bf_media_player_file {
+    max-height: 240px;
+    overflow-y: auto;
+}
+
+.o_bf_media_player_temps {
+    min-width: 3.2em;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.o_bf_media_player_bouton {
+    background: transparent;
+    border: 0;
+    &.o_bf_media_player_joue {
+        color: $o-brand-primary;
+    }
+}

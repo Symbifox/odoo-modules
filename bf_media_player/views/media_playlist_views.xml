@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_bf_media_playlist_form" model="ir.ui.view">
+        <field name="name">bf.media.playlist.form</field>
+        <field name="model">bf.media.playlist</field>
+        <field name="arch" type="xml">
+            <form string="Listening list">
+                <header>
+                    <button name="action_ecouter" type="object" string="Listen" class="btn-primary o_bf_playlist_ecouter"
+                            icon="fa-play" invisible="not nb_pistes"/>
+                    <button name="action_ajouter_file" type="object" string="Add my queue" class="o_bf_playlist_ajouter_file"
+                            icon="fa-list-ol" invisible="type_liste != 'liste' or not est_proprietaire"/>
+                    <button name="action_ajouter_courante" type="object" string="Add the current track"
+                            class="o_bf_playlist_ajouter_courante" icon="fa-plus"
+                            invisible="type_liste != 'liste' or not est_proprietaire"/>
+                    <button name="action_ajouter_courante" type="object" string="Propose the current track"
+                            class="o_bf_playlist_proposer" icon="fa-hand-paper-o" invisible="type_liste != 'radio'"/>
+                    <button name="action_suivante" type="object" string="Next track" class="o_bf_playlist_suivante"
+                            icon="fa-step-forward" invisible="type_liste != 'radio' or not est_proprietaire or not nb_pistes"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Friday afternoon" readonly="id and not est_proprietaire"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="type_liste" widget="radio" readonly="id"/>
+                            <field name="owner_id" widget="many2one_avatar_user"/>
+                            <field name="max_propositions" invisible="type_liste != 'radio'"
+                                   readonly="id and not est_proprietaire"/>
+                            <field name="est_proprietaire" invisible="1"/>
+                            <field name="nb_pistes" invisible="1"/>
+                        </group>
+                        <group string="Shared with">
+                            <field name="partage_societe" readonly="id and not est_proprietaire"/>
+                            <field name="user_ids" widget="many2many_avatar_user" invisible="partage_societe"
+                                   readonly="id and not est_proprietaire"/>
+                            <field name="group_ids" widget="many2many_tags" invisible="partage_societe"
+                                   readonly="id and not est_proprietaire"/>
+                        </group>
+                    </group>
+                    <div class="text-muted small mb-2">
+                        Each person hears only the tracks they can open themselves; the others are skipped, without their title.
+                    </div>
+                    <field name="item_ids" readonly="not est_proprietaire" mode="list">
+                        <list create="0" delete="0" editable="bottom" class="o_bf_playlist_pistes" default_order="nb_votes desc, sequence, id">
+                            <field name="sequence" widget="handle" column_invisible="parent.type_liste == 'radio'"/>
+                            <field name="jouable" column_invisible="1"/>
+                            <field name="titre_pour_moi" string="Track" decoration-muted="not jouable"
+                                   decoration-it="not jouable"/>
+                            <field name="proposer_id" widget="many2one_avatar_user" optional="show"/>
+                            <field name="nb_votes" column_invisible="parent.type_liste != 'radio'"/>
+                            <field name="a_vote" column_invisible="1"/>
+                            <field name="peut_retirer" column_invisible="1"/>
+                            <button name="action_voter" type="object" icon="fa-thumbs-o-up" title="I like it"
+                                    class="o_bf_playlist_voter" column_invisible="parent.type_liste != 'radio'"
+                                    invisible="a_vote"/>
+                            <button name="action_voter" type="object" icon="fa-thumbs-up" title="I no longer like it"
+                                    class="o_bf_playlist_devoter text-primary"
+                                    column_invisible="parent.type_liste != 'radio'" invisible="not a_vote"/>
+                            <button name="action_retirer" type="object" icon="fa-times" title="Remove"
+                                    class="o_bf_playlist_retirer" invisible="not peut_retirer"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_bf_media_playlist_list" model="ir.ui.view">
+        <field name="name">bf.media.playlist.list</field>
+        <field name="model">bf.media.playlist</field>
+        <field name="arch" type="xml">
+            <list string="Listening lists">
+                <field name="name"/>
+                <field name="type_liste"/>
+                <field name="owner_id" widget="many2one_avatar_user"/>
+                <field name="nb_pistes"/>
+                <button name="action_ecouter" type="object" icon="fa-play" title="Listen" class="o_bf_playlist_ecouter"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_bf_media_playlist_kanban" model="ir.ui.view">
+        <field name="name">bf.media.playlist.kanban</field>
+        <field name="model">bf.media.playlist</field>
+        <field name="arch" type="xml">
+            <kanban class="o_bf_playlist_kanban">
+                <field name="nb_pistes"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex align-items-start gap-2">
+                            <i class="fa fa-2x text-muted" role="img" aria-hidden="true"
+                               t-att-class="record.type_liste.raw_value == 'radio' ? 'fa-podcast' : 'fa-list-ol'"/>
+                            <div class="flex-grow-1 overflow-hidden">
+                                <field name="name" class="fw-bold text-truncate d-block"/>
+                                <div class="text-muted small">
+                                    <field name="type_liste"/> · <field name="nb_pistes"/> track(s)
+                                </div>
+                                <field name="owner_id" widget="many2one_avatar_user"/>
+                            </div>
+                            <button name="action_ecouter" type="object" class="btn btn-sm btn-primary o_bf_playlist_ecouter"
+                                    t-if="record.nb_pistes.raw_value" title="Listen" aria-label="Listen">
+                                <i class="fa fa-play" role="img"/>
+                            </button>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_bf_media_playlist_search" model="ir.ui.view">
+        <field name="name">bf.media.playlist.search</field>
+        <field name="model">bf.media.playlist</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="owner_id"/>
+                <filter name="miennes" string="My lists" domain="[('owner_id', '=', uid)]"/>
+                <filter name="radios" string="Team radios" domain="[('type_liste', '=', 'radio')]"/>
+                <group>
+                    <filter name="par_type" string="Type" context="{'group_by': 'type_liste'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_bf_media_playlist" model="ir.actions.act_window">
+        <field name="name">Listening lists</field>
+        <field name="res_model">bf.media.playlist</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Keep a queue as a list, or open a team radio</p>
+            <p>A list holds references to tracks, never the files themselves: each person hears what they can open. From the player in the top bar, “Save as a list” starts one.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_bf_media_playlist_racine" name="Listening" sequence="95"
+              web_icon="bf_media_player,static/description/icon.png" groups="base.group_user"/>
+    <menuitem id="menu_bf_media_playlist" name="Lists and radios" parent="menu_bf_media_playlist_racine"
+              action="action_bf_media_playlist" sequence="10"/>
+
+</odoo>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-inherit="web.FileViewer" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('o-FileViewer-download')]" position="before">
+            <div t-if="bfPeutEcouter" class="o-FileViewer-headerButton o_bf_media_player_ecouter d-flex align-items-center px-3 cursor-pointer"
+                 role="button" title="Keep playing after closing the viewer" t-on-click.stop="bfEcouter">
+                <span class="text-reset d-flex align-items-baseline">
+                    <i class="fa fa-headphones fa-fw me-1" role="img"/>
+                    <span>Listen in the background</span>
+                </span>
+            </div>
+        </xpath>
+    </t>
+
+</templates>

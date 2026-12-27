@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="bf_media_player.LecteurSystray">
+        <div t-if="etat.pistes.length" class="o_bf_media_player">
+            <Dropdown state="menu" position="'bottom-end'" menuClass="'o_bf_media_player_menu p-3'">
+                <button class="o_bf_media_player_bouton" t-att-title="titreBouton" t-att-aria-label="titreBouton"
+                        t-att-class="{ 'o_bf_media_player_joue': etat.enLecture }">
+                    <i class="fa fa-fw" t-att-class="etat.enLecture ? 'fa-volume-up' : 'fa-headphones'" role="img"/>
+                </button>
+                <t t-set-slot="content">
+                    <div class="o_bf_media_player_courant mb-2">
+                        <div class="fw-bold text-truncate" t-out="piste ? piste.titre : ''"/>
+                        <div t-if="etat.erreur" class="text-danger small">This file cannot be played.</div>
+                        <div t-elif="etat.aReprendre" class="text-muted small">Press play to resume where you left off.</div>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <span class="small text-muted o_bf_media_player_temps" t-out="duree(etat.temps)"/>
+                        <input type="range" class="form-range flex-grow-1" min="0" step="1"
+                               aria-label="Position"
+                               t-att-max="etat.duree || 0" t-att-value="etat.temps"
+                               t-att-disabled="!etat.duree" t-on-change="onChercher"/>
+                        <span class="small text-muted o_bf_media_player_temps" t-out="duree(etat.duree)"/>
+                    </div>
+                    <div class="d-flex align-items-center justify-content-center gap-2 mb-2">
+                        <button class="btn btn-light o_bf_media_player_precedent" title="Previous" aria-label="Previous"
+                                t-on-click="() => lecteur.precedent()">
+                            <i class="fa fa-fw fa-step-backward" role="img"/>
+                        </button>
+                        <button class="btn btn-primary o_bf_media_player_basculer"
+                                t-att-title="libelleBasculer" t-att-aria-label="libelleBasculer"
+                                t-on-click="() => lecteur.basculer()">
+                            <i class="fa fa-fw" t-att-class="etat.enLecture ? 'fa-pause' : 'fa-play'" role="img"/>
+                        </button>
+                        <button class="btn btn-light o_bf_media_player_suivant" title="Next" aria-label="Next"
+                                t-att-disabled="etat.index + 1 >= etat.pistes.length"
+                                t-on-click="() => lecteur.suivant()">
+                            <i class="fa fa-fw fa-step-forward" role="img"/>
+                        </button>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <i class="fa fa-fw fa-volume-down text-muted" role="img" title="Volume"/>
+                        <input type="range" class="form-range" min="0" max="1" step="0.05" aria-label="Volume"
+                               t-att-value="etat.volume" t-on-input="onVolume"/>
+                    </div>
+                    <ol class="list-unstyled o_bf_media_player_file mb-2">
+                        <li t-foreach="etat.pistes" t-as="p" t-key="p.url"
+                            class="d-flex align-items-center gap-2 py-1"
+                            t-att-class="{ 'fw-bold': p_index === etat.index, 'text-danger': p.erreur }">
+                            <button class="btn btn-link p-0 text-start text-truncate flex-grow-1 text-reset o_bf_media_player_piste"
+                                    t-att-title="p.titre" t-on-click="() => lecteur.jouerPiste(p_index)" t-out="p.titre"/>
+                            <button t-if="p.ref" class="btn btn-link p-0 text-muted o_bf_media_player_partager"
+                                    title="Copy a link to share this track" aria-label="Copy a link to share this track"
+                                    t-on-click="() => this.partager(p)">
+                                <i class="fa fa-fw fa-share-alt" role="img"/>
+                            </button>
+                            <button class="btn btn-link p-0 text-muted o_bf_media_player_retirer" title="Remove from the queue"
+                                    aria-label="Remove from the queue" t-on-click="() => lecteur.retirer(p_index)">
+                                <i class="fa fa-fw fa-times" role="img"/>
+                            </button>
+                        </li>
+                    </ol>
+                    <div class="d-flex justify-content-between gap-2">
+                        <span class="d-flex gap-2">
+                            <button t-if="aDesReferences" class="btn btn-link btn-sm p-0 o_bf_media_player_enregistrer"
+                                    t-on-click="enregistrerListe">Save as a list</button>
+                            <button class="btn btn-link btn-sm p-0 o_bf_media_player_listes" t-on-click="ouvrirListes">Lists</button>
+                        </span>
+                        <button class="btn btn-link btn-sm p-0 o_bf_media_player_vider" t-on-click="() => lecteur.vider()">Clear the queue</button>
+                    </div>
+                </t>
+            </Dropdown>
+        </div>
+    </t>
+
+</templates>

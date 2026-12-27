@@ -1,0 +1,8 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_bf_media_playlist_user,bf.media.playlist employé,model_bf_media_playlist,base.group_user,1,1,1,1
+access_bf_media_playlist_item_user,bf.media.playlist.item employé,model_bf_media_playlist_item,base.group_user,1,1,0,1
+access_bf_media_playlist_item_admin,bf.media.playlist.item admin,model_bf_media_playlist_item,base.group_system,1,1,1,1
+access_bf_media_podcast_user,bf.media.podcast employé,model_bf_media_podcast,base.group_user,1,1,1,1
+access_bf_media_podcast_episode_user,bf.media.podcast.episode employé,model_bf_media_podcast_episode,base.group_user,1,1,1,1
+access_bf_media_position_user,bf.media.position employé,model_bf_media_position,base.group_user,1,0,0,1
+access_bf_media_podcast_consentement_user,bf.media.podcast.consentement employé,model_bf_media_podcast_consentement,base.group_user,1,0,1,1

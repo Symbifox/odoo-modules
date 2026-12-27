@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_bf_media_podcast_episode_form" model="ir.ui.view">
+        <field name="name">bf.media.podcast.episode.form</field>
+        <field name="model">bf.media.podcast.episode</field>
+        <field name="arch" type="xml">
+            <form string="Episode">
+                <sheet>
+                    <group>
+                        <field name="name" placeholder="e.g. Welcome to the team"/>
+                        <field name="date_publication"/>
+                        <field name="fichier" filename="fichier_nom"/>
+                        <field name="fichier_nom" invisible="1"/>
+                        <field name="description"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_bf_media_podcast_form" model="ir.ui.view">
+        <field name="name">bf.media.podcast.form</field>
+        <field name="model">bf.media.podcast</field>
+        <field name="arch" type="xml">
+            <form string="Podcast">
+                <header>
+                    <button name="action_ecouter_suite" type="object" string="Listen to what's new" class="btn-primary o_bf_balado_suite"
+                            icon="fa-play" invisible="not nb_episodes"/>
+                    <button name="action_effacer_ma_progression" type="object" string="Erase my progress"
+                            class="o_bf_balado_effacer" icon="fa-eraser" invisible="not nb_episodes"
+                            confirm="Erase where you stopped and which episodes you finished, for this podcast?"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. News from the office" readonly="id and not est_proprietaire"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="owner_id" widget="many2one_avatar_user"/>
+                            <field name="description" readonly="id and not est_proprietaire"/>
+                            <field name="est_proprietaire" invisible="1"/>
+                            <field name="nb_episodes" invisible="1"/>
+                        </group>
+                        <group string="Audience">
+                            <field name="partage_societe" readonly="id and not est_proprietaire"/>
+                            <field name="user_ids" widget="many2many_avatar_user" invisible="partage_societe"
+                                   readonly="id and not est_proprietaire"/>
+                            <field name="group_ids" widget="many2many_tags" invisible="partage_societe"
+                                   readonly="id and not est_proprietaire"/>
+                            <field name="suivi_ecoute" readonly="id and not est_proprietaire"/>
+                        </group>
+                    </group>
+                    <div invisible="not suivi_ecoute or not id" class="alert alert-info o_bf_balado_consentement" role="status">
+                        <field name="mon_consentement" invisible="1"/>
+                        <div invisible="mon_consentement">
+                            The host of this podcast would like to see which episodes each person finished. Your listening stays yours: nobody sees it unless you agree.
+                            <button name="action_consentir" type="object" string="I agree" class="btn btn-sm btn-secondary ms-2 o_bf_balado_consentir"/>
+                        </div>
+                        <div invisible="not mon_consentement">
+                            You let the host see which episodes you finished.
+                            <button name="action_retirer_consentement" type="object" string="Withdraw my consent"
+                                    class="btn btn-sm btn-secondary ms-2 o_bf_balado_retirer_consentement"/>
+                        </div>
+                    </div>
+                    <notebook>
+                        <page string="Episodes" name="episodes">
+                            <field name="episode_ids" readonly="not est_proprietaire">
+                                <list class="o_bf_balado_episodes">
+                                    <field name="date_publication" widget="date"/>
+                                    <field name="name"/>
+                                    <field name="ma_progression" decoration-muted="1"/>
+                                    <button name="action_ecouter" type="object" icon="fa-play" title="Listen"
+                                            class="o_bf_balado_ecouter"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Who finished" name="suivi" invisible="not suivi_ecoute or not est_proprietaire">
+                            <div class="text-muted small mb-2">
+                                Only the people who consented appear here; withdrawing consent removes them at once.
+                            </div>
+                            <field name="suivi_html" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_bf_media_podcast_kanban" model="ir.ui.view">
+        <field name="name">bf.media.podcast.kanban</field>
+        <field name="model">bf.media.podcast</field>
+        <field name="arch" type="xml">
+            <kanban class="o_bf_balado_kanban">
+                <field name="nb_episodes"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex align-items-start gap-2">
+                            <i class="fa fa-2x fa-microphone text-muted" role="img" aria-hidden="true"/>
+                            <div class="flex-grow-1 overflow-hidden">
+                                <field name="name" class="fw-bold text-truncate d-block"/>
+                                <div class="text-muted small"><field name="nb_episodes"/> episode(s)</div>
+                                <field name="owner_id" widget="many2one_avatar_user"/>
+                            </div>
+                            <button name="action_ecouter_suite" type="object" class="btn btn-sm btn-primary o_bf_balado_suite"
+                                    t-if="record.nb_episodes.raw_value" title="Listen to what's new" aria-label="Listen to what's new">
+                                <i class="fa fa-play" role="img"/>
+                            </button>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_bf_media_podcast_list" model="ir.ui.view">
+        <field name="name">bf.media.podcast.list</field>
+        <field name="model">bf.media.podcast</field>
+        <field name="arch" type="xml">
+            <list string="Podcasts">
+                <field name="name"/>
+                <field name="owner_id" widget="many2one_avatar_user"/>
+                <field name="nb_episodes"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_bf_media_podcast" model="ir.actions.act_window">
+        <field name="name">Podcasts</field>
+        <field name="res_model">bf.media.podcast</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Start an internal podcast</p>
+            <p>Upload episodes for the whole company or some groups. Everyone picks up where they stopped, on any computer.</p>
+        </field>
+    </record>
+
+    <record id="view_bf_media_position_list" model="ir.ui.view">
+        <field name="name">bf.media.position.list</field>
+        <field name="model">bf.media.position</field>
+        <field name="arch" type="xml">
+            <list string="My listening progress" create="0" edit="0" delete="1">
+                <field name="podcast_id"/>
+                <field name="episode_id"/>
+                <field name="arret"/>
+                <field name="fini"/>
+                <field name="write_date" string="Last listened"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_bf_media_position" model="ir.actions.act_window">
+        <field name="name">My listening progress</field>
+        <field name="res_model">bf.media.position</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing kept</p>
+            <p>Where you stopped in each episode is kept here, for you alone, so you can resume on another computer. Select lines and delete them to erase them.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_bf_media_podcast" name="Podcasts" parent="menu_bf_media_playlist_racine"
+              action="action_bf_media_podcast" sequence="20"/>
+    <menuitem id="menu_bf_media_position" name="My listening progress" parent="menu_bf_media_playlist_racine"
+              action="action_bf_media_position" sequence="30"/>
+
+</odoo>

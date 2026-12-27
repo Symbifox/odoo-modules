@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Un balado se lit par son audience, s'écrit par son responsable ; ses épisodes suivent.
+         🔴 Loi 25 : la position et le consentement sont des règles GLOBALES, sans groupe :
+         chacun ne lit que les siens, administration comprise (le suivi du responsable passe
+         par un calcul en sudo, borné au consentement). -->
+
+    <record id="regle_balado_societe" model="ir.rule">
+        <field name="name">Podcasts: own companies</field>
+        <field name="model_id" ref="model_bf_media_podcast"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="regle_episode_societe" model="ir.rule">
+        <field name="name">Podcast episodes: own companies</field>
+        <field name="model_id" ref="model_bf_media_podcast_episode"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="regle_balado_lecture" model="ir.rule">
+        <field name="name">Podcasts: read by their audience</field>
+        <field name="model_id" ref="model_bf_media_podcast"/>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="domain_force">['|', '|', '|', ('owner_id', '=', user.id), ('user_ids', 'in', user.id),
+            ('group_ids', 'in', user.groups_id.ids), ('partage_societe', '=', True)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="regle_balado_ecriture" model="ir.rule">
+        <field name="name">Podcasts: written by their host</field>
+        <field name="model_id" ref="model_bf_media_podcast"/>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="domain_force">[('owner_id', '=', user.id)]</field>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <record id="regle_episode_lecture" model="ir.rule">
+        <field name="name">Podcast episodes: read by the podcast's audience</field>
+        <field name="model_id" ref="model_bf_media_podcast_episode"/>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="domain_force">['|', '|', '|', ('podcast_id.owner_id', '=', user.id),
+            ('podcast_id.user_ids', 'in', user.id), ('podcast_id.group_ids', 'in', user.groups_id.ids),
+            ('podcast_id.partage_societe', '=', True)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="regle_episode_ecriture" model="ir.rule">
+        <field name="name">Podcast episodes: written by the podcast's host</field>
+        <field name="model_id" ref="model_bf_media_podcast_episode"/>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="domain_force">[('podcast_id.owner_id', '=', user.id)]</field>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <record id="regle_balado_admin" model="ir.rule">
+        <field name="name">Podcasts: administrators</field>
+        <field name="model_id" ref="model_bf_media_podcast"/>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
+    <record id="regle_episode_admin" model="ir.rule">
+        <field name="name">Podcast episodes: administrators</field>
+        <field name="model_id" ref="model_bf_media_podcast_episode"/>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
+    <record id="regle_position_a_soi" model="ir.rule">
+        <field name="name">Listening positions: one's own only (Law 25)</field>
+        <field name="model_id" ref="model_bf_media_position"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+    </record>
+
+    <record id="regle_consentement_a_soi" model="ir.rule">
+        <field name="name">Listening follow-up consents: one's own only (Law 25)</field>
+        <field name="model_id" ref="model_bf_media_podcast_consentement"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+    </record>
+</odoo>

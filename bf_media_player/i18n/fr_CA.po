@@ -1,0 +1,987 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_media_player
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: bf_media_player 18.0.1.4.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-05 22:57+0000\n"
+"PO-Revision-Date: 2026-12-03 13:39+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: fr_CA\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: bf_media_player
+#. odoo-javascript
+#: code:addons/bf_media_player/static/src/listes.js:0
+msgid ""
+"%(ajoutees)s track(s) added to your queue; %(sautees)s not available to you."
+msgstr ""
+"%(ajoutees)s piste(s) ajoutée(s) à votre file d'écoute; %(sautees)s ne vous "
+"sont pas accessibles."
+
+#. module: bf_media_player
+#. odoo-javascript
+#: code:addons/bf_media_player/static/src/listes.js:0
+msgid ""
+"%(ajoutees)s track(s) added; %(refusees)s skipped (already there, over the "
+"limit, or not available to you)."
+msgstr ""
+"%(ajoutees)s piste(s) ajoutée(s); %(refusees)s écartée(s) (déjà présentes, "
+"au-delà de la limite ou non accessibles pour vous)."
+
+#. module: bf_media_player
+#. odoo-javascript
+#: code:addons/bf_media_player/static/src/lecteur_systray.js:0
+msgid ""
+"%(ajoutees)s track(s) saved; %(refusees)s could not be (not available to "
+"you, or a duplicate)."
+msgstr ""
+"%(ajoutees)s piste(s) enregistrée(s); %(refusees)s n'ont pas pu l'être (non "
+"accessibles pour vous, ou en double)."
+
+#. module: bf_media_player
+#. odoo-javascript
+#: code:addons/bf_media_player/static/src/listes.js:0
+msgid "%s track(s) added."
+msgstr "%s piste(s) ajoutée(s)."
+
+#. module: bf_media_player
+#: model_terms:ir.actions.act_window,help:bf_media_player.action_bf_media_playlist
+msgid ""
+"A list holds references to tracks, never the files themselves: each person "
+"hears what they can open. From the player in the top bar, “Save as a list” "
+"starts one."
+msgstr ""
+"Une liste garde des références de pistes, jamais les fichiers eux-mêmes : "
+"chaque personne entend ce qu'elle peut ouvrir. Dans le lecteur de la barre "
+"du haut, « Enregistrer en liste » en commence une."
+
+#. module: bf_media_player
+#: model:ir.model.fields,help:bf_media_player.field_bf_media_playlist__type_liste
+msgid ""
+"A list is kept by its owner. On a team radio, everyone who has access "
+"proposes tracks and votes; the most liked play first."
+msgstr ""
+"Une liste est tenue par son propriétaire. Sur une radio d'équipe, chaque "
+"personne qui y a accès propose des pistes et vote; les plus aimées jouent en"
+" premier."
+
+#. module: bf_media_player
+#. odoo-python
+#: code:addons/bf_media_player/models/media_podcast.py:0
+msgid "A listening position is erased only by the person it belongs to."
+msgstr ""
+"Une position d'écoute ne s'efface que par la personne à qui elle appartient."
+
+#. module: bf_media_player
+#: model:ir.model.constraint,message:bf_media_player.constraint_bf_media_playlist_max_propositions_positif
+msgid "A person must be able to propose at least one track."
+msgstr "Une personne doit pouvoir proposer au moins une piste."
+
+#. module: bf_media_player
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_playlist_item__active
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_podcast__active
+msgid "Active"
+msgstr "Active"
+
+#. module: bf_media_player
+#: model_terms:ir.ui.view,arch_db:bf_media_player.view_bf_media_playlist_form
+msgid "Add my queue"
+msgstr "Ajouter ma file"
+
+#. module: bf_media_player
+#: model_terms:ir.ui.view,arch_db:bf_media_player.view_bf_media_playlist_form
+msgid "Add the current track"
+msgstr "Ajouter la piste en cours"
+
+#. module: bf_media_player
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_playlist_item__proposer_id
+msgid "Added by"
+msgstr "Ajoutée par"
+
+#. module: bf_media_player
+#. odoo-python
+#: code:addons/bf_media_player/models/media_podcast.py:0
+msgid "An episode is an audio or video file (MP3, OGG, M4A, WAV…)."
+msgstr "Un épisode est un fichier audio ou vidéo (MP3, OGG, M4A, WAV…)."
+
+#. module: bf_media_player
+#. odoo-python
+#: code:addons/bf_media_player/models/media_reference.py:0
+msgid "At most %s tracks at a time."
+msgstr "Au plus %s pistes à la fois."
+
+#. module: bf_media_player
+#: model_terms:ir.ui.view,arch_db:bf_media_player.view_bf_media_podcast_form
+msgid "Audience"
+msgstr "Audience"
+
+#. module: bf_media_player
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_podcast_episode__fichier
+msgid "Audio file"
+msgstr "Fichier audio"
+
+#. module: bf_media_player
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_playlist_item__jouable
+msgid "Available to me"
+msgstr "Accessible pour moi"
+
+#. module: bf_media_player
+#. odoo-javascript
+#: code:addons/bf_media_player/static/src/lecteur_systray.xml:0
+msgid "Clear the queue"
+msgstr "Vider la file"
+
+#. module: bf_media_player
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_playlist__company_id
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_playlist_item__company_id
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_podcast__company_id
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_podcast_episode__company_id
+msgid "Company"
+msgstr "Société"
+
+#. module: bf_media_player
+#: model:ir.model,name:bf_media_player.model_bf_media_podcast_consentement
+msgid "Consent to listening follow-up"
+msgstr "Consentement au suivi d'écoute"
+
+#. module: bf_media_player
+#. odoo-javascript
+#: code:addons/bf_media_player/static/src/lecteur_systray.xml:0
+msgid "Copy a link to share this track"
+msgstr "Copier un lien pour partager cette piste"
+
+#. module: bf_media_player
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_playlist__create_uid
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_playlist_item__create_uid
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_podcast__create_uid
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_podcast_consentement__create_uid
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_podcast_episode__create_uid
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_position__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: bf_media_player
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_playlist__create_date
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_playlist_item__create_date
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_podcast__create_date
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_podcast_consentement__create_date
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_podcast_episode__create_date
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_position__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: bf_media_player
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_podcast__description
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_podcast_episode__description
+msgid "Description"
+msgstr "Description"
+
+#. module: bf_media_player
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_playlist__display_name
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_playlist_item__display_name
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_podcast__display_name
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_podcast_consentement__display_name
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_podcast_episode__display_name
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_position__display_name
+msgid "Display Name"
+msgstr "Nom affiché"
+
+#. module: bf_media_player
+#: model_terms:ir.ui.view,arch_db:bf_media_player.view_bf_media_playlist_form
+msgid ""
+"Each person hears only the tracks they can open themselves; the others are "
+"skipped, without their title."
+msgstr ""
+"Chaque personne n'entend que les pistes qu'elle peut ouvrir elle-même; les "
+"autres sont sautées, sans leur titre."
+
+#. module: bf_media_player
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_position__episode_id
+#: model_terms:ir.ui.view,arch_db:bf_media_player.view_bf_media_podcast_episode_form
+msgid "Episode"
+msgstr "Épisode"
+
+#. module: bf_media_player
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_podcast__episode_ids
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_podcast__nb_episodes
+#: model_terms:ir.ui.view,arch_db:bf_media_player.view_bf_media_podcast_form
+msgid "Episodes"
+msgstr "Épisodes"
+
+#. module: bf_media_player
+#: model_terms:ir.ui.view,arch_db:bf_media_player.view_bf_media_podcast_form
+msgid "Erase my progress"
+msgstr "Effacer ma progression"
+
+#. module: bf_media_player
+#: model_terms:ir.ui.view,arch_db:bf_media_player.view_bf_media_podcast_form
+msgid ""
+"Erase where you stopped and which episodes you finished, for this podcast?"
+msgstr ""
+"Effacer où vous vous êtes arrêté et quels épisodes vous avez terminés, pour "
+"ce balado?"
+
+#. module: bf_media_player
+#: model:ir.model.fields,help:bf_media_player.field_bf_media_playlist__partage_societe
+msgid "Every employee of the company can open it."
+msgstr "Tous les employés de la société peuvent l'ouvrir."
+
+#. module: bf_media_player
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_playlist__partage_societe
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_podcast__partage_societe
+msgid "Everyone in the company"
+msgstr "Toute la société"
+
+#. module: bf_media_player
+#. odoo-python
+#: code:addons/bf_media_player/models/media_playlist.py:0
+#: code:addons/bf_media_player/models/media_reference.py:0
+msgid "Expected a list of tracks."
+msgstr "Une liste de pistes est attendue."
+
+#. module: bf_media_player
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_podcast_episode__fichier_nom
+msgid "File name"
+msgstr "Nom du fichier"
+
+#. module: bf_media_player
+#. odoo-python
+#: code:addons/bf_media_player/models/media_podcast.py:0
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_position__fini
+msgid "Finished"
+msgstr "Terminé"
+
+#. module: bf_media_player
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_podcast__suivi_ecoute
+msgid "Follow who finished each episode"
+msgstr "Suivre qui a terminé chaque épisode"
+
+#. module: bf_media_player
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_podcast__owner_id
+msgid "Host"
+msgstr "Animateur"
+
+#. module: bf_media_player
+#: model_terms:ir.ui.view,arch_db:bf_media_player.view_bf_media_podcast_form
+msgid "I agree"
+msgstr "J'accepte"
+
+#. module: bf_media_player
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_playlist_item__peut_retirer
+msgid "I can remove it"
+msgstr "Je peux la retirer"
+
+#. module: bf_media_player
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_podcast__est_proprietaire
+msgid "I host it"
+msgstr "Je l'anime"
+
+#. module: bf_media_player
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_podcast__mon_consentement
+msgid "I let the host see which episodes I finished"
+msgstr "Je laisse l'animateur voir les épisodes que j'ai terminés"
+
+#. module: bf_media_player
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_playlist_item__a_vote
+#: model_terms:ir.ui.view,arch_db:bf_media_player.view_bf_media_playlist_form
+msgid "I like it"
+msgstr "J'aime"
+
+#. module: bf_media_player
+#: model_terms:ir.ui.view,arch_db:bf_media_player.view_bf_media_playlist_form
+msgid "I no longer like it"
+msgstr "Je n'aime plus"
+
+#. module: bf_media_player
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_playlist__est_proprietaire
+msgid "I own it"
+msgstr "J'en suis propriétaire"
+
+#. module: bf_media_player
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_playlist__id
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_playlist_item__id
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_podcast__id
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_podcast_consentement__id
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_podcast_episode__id
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_position__id
+msgid "ID"
+msgstr "ID"
+
+#. module: bf_media_player
+#: model:ir.model,name:bf_media_player.model_bf_media_podcast
+msgid "Internal podcast"
+msgstr "Balado interne"
+
+#. module: bf_media_player
+#. odoo-python
+#: code:addons/bf_media_player/models/media_reference.py:0
+msgid "Invalid attachment."
+msgstr "Pièce jointe invalide."
+
+#. module: bf_media_player
+#. odoo-python
+#: code:addons/bf_media_player/models/media_reference.py:0
+msgid "Invalid episode."
+msgstr "Épisode invalide."
+
+#. module: bf_media_player
+#: model_terms:ir.actions.act_window,help:bf_media_player.action_bf_media_playlist
+msgid "Keep a queue as a list, or open a team radio"
+msgstr "Gardez une file en liste, ou ouvrez une radio d'équipe"
+
+#. module: bf_media_player
+#. odoo-javascript
+#: code:addons/bf_media_player/static/src/visionneur.xml:0
+msgid "Keep playing after closing the viewer"
+msgstr "Continuer l'écoute après la fermeture du visionneur"
+
+#. module: bf_media_player
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_playlist__write_uid
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_playlist_item__write_uid
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_podcast__write_uid
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_podcast_consentement__write_uid
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_podcast_episode__write_uid
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_position__write_uid
+msgid "Last Updated by"
+msgstr "Dernière mise à jour par"
+
+#. module: bf_media_player
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_playlist__write_date
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_playlist_item__write_date
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_podcast__write_date
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_podcast_consentement__write_date
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_podcast_episode__write_date
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_position__write_date
+msgid "Last Updated on"
+msgstr "Dernière mise à jour le"
+
+#. module: bf_media_player
+#: model_terms:ir.ui.view,arch_db:bf_media_player.view_bf_media_position_list
+msgid "Last listened"
+msgstr "Dernière écoute"
+
+#. module: bf_media_player
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_position__duree
+msgid "Length (s)"
+msgstr "Durée (s)"
+
+#. module: bf_media_player
+#. odoo-javascript
+#: code:addons/bf_media_player/static/src/lecteur_systray.js:0
+msgid ""
+"Link copied. Only people who can open this track will be able to listen to "
+"it."
+msgstr ""
+"Lien copié. Seules les personnes qui ont accès à cette piste pourront "
+"l'écouter."
+
+#. module: bf_media_player
+#. odoo-javascript
+#: code:addons/bf_media_player/static/src/lecteur_systray.js:0
+msgid "Link to share"
+msgstr "Lien à partager"
+
+#. module: bf_media_player
+#: model:ir.model.fields.selection,name:bf_media_player.selection__bf_media_playlist__type_liste__liste
+msgid "List"
+msgstr "Liste"
+
+#. module: bf_media_player
+#. odoo-javascript
+#: code:addons/bf_media_player/static/src/partage.js:0
+#: model_terms:ir.ui.view,arch_db:bf_media_player.view_bf_media_playlist_form
+#: model_terms:ir.ui.view,arch_db:bf_media_player.view_bf_media_playlist_kanban
+#: model_terms:ir.ui.view,arch_db:bf_media_player.view_bf_media_playlist_list
+#: model_terms:ir.ui.view,arch_db:bf_media_player.view_bf_media_podcast_form
+msgid "Listen"
+msgstr "Écouter"
+
+#. module: bf_media_player
+#. odoo-javascript
+#: code:addons/bf_media_player/static/src/visionneur.xml:0
+msgid "Listen in the background"
+msgstr "Écouter en arrière-plan"
+
+#. module: bf_media_player
+#: model_terms:ir.ui.view,arch_db:bf_media_player.view_bf_media_podcast_form
+#: model_terms:ir.ui.view,arch_db:bf_media_player.view_bf_media_podcast_kanban
+msgid "Listen to what's new"
+msgstr "Écouter la suite"
+
+#. module: bf_media_player
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_podcast__group_ids
+msgid "Listener groups"
+msgstr "Groupes d'auditeurs"
+
+#. module: bf_media_player
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_podcast__user_ids
+msgid "Listeners"
+msgstr "Auditeurs"
+
+#. module: bf_media_player
+#: model:ir.ui.menu,name:bf_media_player.menu_bf_media_playlist_racine
+msgid "Listening"
+msgstr "Écoute"
+
+#. module: bf_media_player
+#: model:ir.model,name:bf_media_player.model_bf_media_playlist
+#: model_terms:ir.ui.view,arch_db:bf_media_player.view_bf_media_playlist_form
+msgid "Listening list"
+msgstr "Liste d'écoute"
+
+#. module: bf_media_player
+#: model:ir.actions.act_window,name:bf_media_player.action_bf_media_playlist
+#: model_terms:ir.ui.view,arch_db:bf_media_player.view_bf_media_playlist_list
+msgid "Listening lists"
+msgstr "Listes d'écoute"
+
+#. module: bf_media_player
+#: model:ir.model,name:bf_media_player.model_bf_media_position
+msgid "Listening position"
+msgstr "Position d'écoute"
+
+#. module: bf_media_player
+#. odoo-javascript
+#: code:addons/bf_media_player/static/src/lecteur_systray.xml:0
+msgid "Lists"
+msgstr "Listes"
+
+#. module: bf_media_player
+#: model:ir.ui.menu,name:bf_media_player.menu_bf_media_playlist
+msgid "Lists and radios"
+msgstr "Listes et radios"
+
+#. module: bf_media_player
+#. odoo-javascript
+#: code:addons/bf_media_player/static/src/lecteur_systray.js:0
+msgid "Media player"
+msgstr "Lecteur média"
+
+#. module: bf_media_player
+#: model:ir.model,name:bf_media_player.model_bf_media_player_reference
+msgid "Media player track reference"
+msgstr "Référence de piste du lecteur"
+
+#. module: bf_media_player
+#. odoo-python
+#: code:addons/bf_media_player/models/media_playlist.py:0
+msgid "My list of %s"
+msgstr "Ma liste du %s"
+
+#. module: bf_media_player
+#: model:ir.actions.act_window,name:bf_media_player.action_bf_media_position
+#: model:ir.ui.menu,name:bf_media_player.menu_bf_media_position
+#: model_terms:ir.ui.view,arch_db:bf_media_player.view_bf_media_position_list
+msgid "My listening progress"
+msgstr "Ma progression d'écoute"
+
+#. module: bf_media_player
+#: model_terms:ir.ui.view,arch_db:bf_media_player.view_bf_media_playlist_search
+msgid "My lists"
+msgstr "Mes listes"
+
+#. module: bf_media_player
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_podcast_episode__ma_progression
+msgid "My progress"
+msgstr "Ma progression"
+
+#. module: bf_media_player
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_playlist__name
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_podcast__name
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_podcast_episode__name
+msgid "Name"
+msgstr "Nom"
+
+#. module: bf_media_player
+#. odoo-javascript
+#: code:addons/bf_media_player/static/src/lecteur_systray.xml:0
+msgid "Next"
+msgstr "Suivante"
+
+#. module: bf_media_player
+#: model_terms:ir.ui.view,arch_db:bf_media_player.view_bf_media_playlist_form
+msgid "Next track"
+msgstr "Piste suivante"
+
+#. module: bf_media_player
+#. odoo-javascript
+#: code:addons/bf_media_player/static/src/listes.js:0
+msgid "No track of this list is available to you."
+msgstr "Aucune piste de cette liste ne vous est accessible."
+
+#. module: bf_media_player
+#. odoo-python
+#: code:addons/bf_media_player/models/media_playlist.py:0
+msgid "Not available to you"
+msgstr "Non accessible pour vous"
+
+#. module: bf_media_player
+#. odoo-javascript
+#: code:addons/bf_media_player/static/src/listes.js:0
+msgid "Nothing added: already there, over the limit, or not available to you."
+msgstr ""
+"Rien d'ajouté : déjà présente, au-delà de la limite ou non accessible pour "
+"vous."
+
+#. module: bf_media_player
+#: model_terms:ir.actions.act_window,help:bf_media_player.action_bf_media_position
+msgid "Nothing kept"
+msgstr "Rien n'est gardé"
+
+#. module: bf_media_player
+#. odoo-javascript
+#: code:addons/bf_media_player/static/src/listes.js:0
+msgid "Nothing left to listen to: you finished every episode."
+msgstr "Plus rien à écouter : vous avez terminé tous les épisodes."
+
+#. module: bf_media_player
+#: model:ir.model.fields,help:bf_media_player.field_bf_media_playlist__max_propositions
+msgid ""
+"On a team radio, how many tracks one person can have waiting at a time."
+msgstr ""
+"Sur une radio d'équipe, combien de pistes une personne peut avoir en attente"
+" à la fois."
+
+#. module: bf_media_player
+#: model:ir.model.constraint,message:bf_media_player.constraint_bf_media_podcast_consentement_un_par_personne
+msgid "One consent per person and podcast."
+msgstr "Un seul consentement par personne et par balado."
+
+#. module: bf_media_player
+#: model:ir.model.constraint,message:bf_media_player.constraint_bf_media_position_une_par_personne
+msgid "One position per person and episode."
+msgstr "Une seule position par personne et par épisode."
+
+#. module: bf_media_player
+#. odoo-python
+#: code:addons/bf_media_player/models/media_playlist.py:0
+msgid "Only a team radio moves to the next track."
+msgstr "Seule une radio d'équipe passe à la piste suivante."
+
+#. module: bf_media_player
+#. odoo-python
+#: code:addons/bf_media_player/models/media_playlist.py:0
+msgid ""
+"Only the owner of the list, or the person who added it, can remove this "
+"track."
+msgstr ""
+"Seul le propriétaire de la liste, ou la personne qui l'a ajoutée, peut "
+"retirer cette piste."
+
+#. module: bf_media_player
+#. odoo-python
+#: code:addons/bf_media_player/models/media_playlist.py:0
+msgid "Only the owner of “%s” can add tracks to it."
+msgstr "Seul le propriétaire de « %s » peut y ajouter des pistes."
+
+#. module: bf_media_player
+#. odoo-python
+#: code:addons/bf_media_player/models/media_playlist.py:0
+msgid "Only the owner of “%s” can do this."
+msgstr "Seul le propriétaire de « %s » peut faire cela."
+
+#. module: bf_media_player
+#: model_terms:ir.ui.view,arch_db:bf_media_player.view_bf_media_podcast_form
+msgid ""
+"Only the people who consented appear here; withdrawing consent removes them "
+"at once."
+msgstr ""
+"Seules les personnes qui ont consenti paraissent ici; retirer son "
+"consentement les en retire aussitôt."
+
+#. module: bf_media_player
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_playlist__owner_id
+msgid "Owner"
+msgstr "Propriétaire"
+
+#. module: bf_media_player
+#. odoo-javascript
+#: code:addons/bf_media_player/static/src/lecteur_systray.js:0
+msgid "Pause"
+msgstr "Pause"
+
+#. module: bf_media_player
+#. odoo-javascript
+#: code:addons/bf_media_player/static/src/lecteur_systray.js:0
+msgid "Paused: %s"
+msgstr "En pause : %s"
+
+#. module: bf_media_player
+#. odoo-javascript
+#: code:addons/bf_media_player/static/src/lecteur_systray.js:0
+msgid "Play"
+msgstr "Lire"
+
+#. module: bf_media_player
+#. odoo-javascript
+#: code:addons/bf_media_player/static/src/listes.js:0
+msgid "Play a track first: the current track is the one added."
+msgstr "Lancez d'abord une piste : c'est la piste en cours qui est ajoutée."
+
+#. module: bf_media_player
+#. odoo-javascript
+#: code:addons/bf_media_player/static/src/lecteur_systray.js:0
+msgid "Playing: %s"
+msgstr "En lecture : %s"
+
+#. module: bf_media_player
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_playlist_item__playlist_id
+msgid "Playlist"
+msgstr "Liste"
+
+#. module: bf_media_player
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_podcast_consentement__podcast_id
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_podcast_episode__podcast_id
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_position__podcast_id
+#: model_terms:ir.ui.view,arch_db:bf_media_player.view_bf_media_podcast_form
+msgid "Podcast"
+msgstr "Balado"
+
+#. module: bf_media_player
+#: model:ir.model,name:bf_media_player.model_bf_media_podcast_episode
+msgid "Podcast episode"
+msgstr "Épisode de balado"
+
+#. module: bf_media_player
+#: model:ir.actions.act_window,name:bf_media_player.action_bf_media_podcast
+#: model:ir.ui.menu,name:bf_media_player.menu_bf_media_podcast
+#: model_terms:ir.ui.view,arch_db:bf_media_player.view_bf_media_podcast_list
+msgid "Podcasts"
+msgstr "Balados"
+
+#. module: bf_media_player
+#. odoo-javascript
+#: code:addons/bf_media_player/static/src/lecteur_systray.xml:0
+msgid "Position"
+msgstr "Position"
+
+#. module: bf_media_player
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_position__position
+msgid "Position (s)"
+msgstr "Position (s)"
+
+#. module: bf_media_player
+#. odoo-javascript
+#: code:addons/bf_media_player/static/src/lecteur_systray.xml:0
+msgid "Press play to resume where you left off."
+msgstr "Appuyez sur Lire pour reprendre là où vous en étiez."
+
+#. module: bf_media_player
+#. odoo-javascript
+#: code:addons/bf_media_player/static/src/lecteur_systray.xml:0
+msgid "Previous"
+msgstr "Précédente"
+
+#. module: bf_media_player
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_playlist__max_propositions
+msgid "Proposals per person"
+msgstr "Propositions par personne"
+
+#. module: bf_media_player
+#: model_terms:ir.ui.view,arch_db:bf_media_player.view_bf_media_playlist_form
+msgid "Propose the current track"
+msgstr "Proposer la piste en cours"
+
+#. module: bf_media_player
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_podcast_episode__date_publication
+msgid "Published on"
+msgstr "Publié le"
+
+#. module: bf_media_player
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_playlist_item__ref
+msgid "Reference"
+msgstr "Référence"
+
+#. module: bf_media_player
+#: model_terms:ir.ui.view,arch_db:bf_media_player.view_bf_media_playlist_form
+msgid "Remove"
+msgstr "Retirer"
+
+#. module: bf_media_player
+#. odoo-javascript
+#: code:addons/bf_media_player/static/src/lecteur_systray.xml:0
+msgid "Remove from the queue"
+msgstr "Retirer de la file"
+
+#. module: bf_media_player
+#. odoo-javascript
+#: code:addons/bf_media_player/static/src/lecteur_systray.xml:0
+msgid "Save as a list"
+msgstr "Enregistrer en liste"
+
+#. module: bf_media_player
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_playlist_item__titre
+msgid "Saved title"
+msgstr "Titre enregistré"
+
+#. module: bf_media_player
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_playlist_item__sequence
+msgid "Sequence"
+msgstr "Séquence"
+
+#. module: bf_media_player
+#. odoo-javascript
+#: code:addons/bf_media_player/static/src/partage.js:0
+msgid "Shared track added to your queue: %s"
+msgstr "Piste partagée ajoutée à votre file d'écoute : %s"
+
+#. module: bf_media_player
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_playlist__user_ids
+#: model_terms:ir.ui.view,arch_db:bf_media_player.view_bf_media_playlist_form
+msgid "Shared with"
+msgstr "Partagée avec"
+
+#. module: bf_media_player
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_playlist__group_ids
+msgid "Shared with groups"
+msgstr "Partagée avec les groupes"
+
+#. module: bf_media_player
+#: model_terms:ir.actions.act_window,help:bf_media_player.action_bf_media_podcast
+msgid "Start an internal podcast"
+msgstr "Lancez un balado interne"
+
+#. module: bf_media_player
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_position__arret
+msgid "Stopped at"
+msgstr "Arrêté à"
+
+#. module: bf_media_player
+#. odoo-python
+#: code:addons/bf_media_player/models/media_podcast.py:0
+msgid "Stopped at %(m)s:%(s)02d"
+msgstr "Arrêté à %(m)s:%(s)02d"
+
+#. module: bf_media_player
+#: model:ir.model.fields.selection,name:bf_media_player.selection__bf_media_playlist__type_liste__radio
+msgid "Team radio"
+msgstr "Radio d'équipe"
+
+#. module: bf_media_player
+#: model_terms:ir.ui.view,arch_db:bf_media_player.view_bf_media_playlist_search
+msgid "Team radios"
+msgstr "Radios d'équipe"
+
+#. module: bf_media_player
+#: model_terms:ir.ui.view,arch_db:bf_media_player.view_bf_media_podcast_form
+msgid ""
+"The host of this podcast would like to see which episodes each person "
+"finished. Your listening stays yours: nobody sees it unless you agree."
+msgstr ""
+"L'animateur de ce balado aimerait voir quels épisodes chaque personne a "
+"terminés. Votre écoute vous appartient : personne ne la voit sans votre "
+"accord."
+
+#. module: bf_media_player
+#: model:ir.model.fields,help:bf_media_player.field_bf_media_podcast__suivi_ecoute
+msgid ""
+"The host sees who finished each episode, ONLY for the people who consent to "
+"it on the podcast. Nobody is followed by default, and consent can be "
+"withdrawn at any time."
+msgstr ""
+"L'animateur voit qui a terminé chaque épisode, SEULEMENT pour les personnes "
+"qui y consentent sur le balado. Personne n'est suivi par défaut, et le "
+"consentement se retire en tout temps."
+
+#. module: bf_media_player
+#. odoo-python
+#: code:addons/bf_media_player/models/media_reference.py:0
+msgid "The media player is for employees."
+msgstr "Le lecteur est réservé aux employés."
+
+#. module: bf_media_player
+#. odoo-python
+#: code:addons/bf_media_player/models/media_reference.py:0
+msgid "This episode has no audio file."
+msgstr "Cet épisode n'a pas de fichier audio."
+
+#. module: bf_media_player
+#. odoo-python
+#: code:addons/bf_media_player/models/media_reference.py:0
+msgid "This episode no longer exists."
+msgstr "Cet épisode n'existe plus."
+
+#. module: bf_media_player
+#. odoo-javascript
+#: code:addons/bf_media_player/static/src/lecteur_systray.xml:0
+msgid "This file cannot be played."
+msgstr "Ce fichier ne peut pas être lu."
+
+#. module: bf_media_player
+#. odoo-python
+#: code:addons/bf_media_player/models/media_reference.py:0
+msgid "This file is not audio or video."
+msgstr "Ce fichier n'est ni du son ni de la vidéo."
+
+#. module: bf_media_player
+#. odoo-python
+#: code:addons/bf_media_player/models/media_reference.py:0
+msgid "This file no longer exists."
+msgstr "Ce fichier n'existe plus."
+
+#. module: bf_media_player
+#. odoo-javascript
+#: code:addons/bf_media_player/static/src/listes.js:0
+msgid "This is not available to you."
+msgstr "Ceci ne vous est pas accessible."
+
+#. module: bf_media_player
+#. odoo-python
+#: code:addons/bf_media_player/models/media_podcast.py:0
+msgid "This podcast does not follow its listeners."
+msgstr "Ce balado ne suit pas ses auditeurs."
+
+#. module: bf_media_player
+#. odoo-javascript
+#: code:addons/bf_media_player/static/src/lecteur_service.js:0
+#: code:addons/bf_media_player/static/src/partage.js:0
+msgid "This shared track is not available to you."
+msgstr "Cette piste partagée ne vous est pas accessible."
+
+#. module: bf_media_player
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_playlist_item__titre_pour_moi
+#: model_terms:ir.ui.view,arch_db:bf_media_player.view_bf_media_playlist_form
+msgid "Track"
+msgstr "Piste"
+
+#. module: bf_media_player
+#: model:ir.model,name:bf_media_player.model_bf_media_playlist_item
+msgid "Track of a listening list"
+msgstr "Piste d'une liste d'écoute"
+
+#. module: bf_media_player
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_playlist__item_ids
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_playlist__nb_pistes
+msgid "Tracks"
+msgstr "Pistes"
+
+#. module: bf_media_player
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_playlist__type_liste
+#: model_terms:ir.ui.view,arch_db:bf_media_player.view_bf_media_playlist_search
+msgid "Type"
+msgstr "Type"
+
+#. module: bf_media_player
+#. odoo-python
+#: code:addons/bf_media_player/models/media_podcast.py:0
+msgid "Unknown podcast."
+msgstr "Balado inconnu."
+
+#. module: bf_media_player
+#: model_terms:ir.actions.act_window,help:bf_media_player.action_bf_media_podcast
+msgid ""
+"Upload episodes for the whole company or some groups. Everyone picks up "
+"where they stopped, on any computer."
+msgstr ""
+"Téléversez des épisodes pour toute la société ou certains groupes. Chacun "
+"reprend là où il s'était arrêté, sur n'importe quel ordinateur."
+
+#. module: bf_media_player
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_podcast_consentement__user_id
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_position__user_id
+msgid "User"
+msgstr "Utilisateur"
+
+#. module: bf_media_player
+#. odoo-javascript
+#: code:addons/bf_media_player/static/src/lecteur_systray.xml:0
+msgid "Volume"
+msgstr "Volume"
+
+#. module: bf_media_player
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_playlist_item__vote_ids
+msgid "Vote"
+msgstr "Vote"
+
+#. module: bf_media_player
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_playlist_item__nb_votes
+msgid "Votes"
+msgstr "Votes"
+
+#. module: bf_media_player
+#. odoo-python
+#: code:addons/bf_media_player/models/media_playlist.py:0
+msgid "Votes are only for team radios."
+msgstr "Les votes ne servent qu'aux radios d'équipe."
+
+#. module: bf_media_player
+#: model_terms:ir.actions.act_window,help:bf_media_player.action_bf_media_position
+msgid ""
+"Where you stopped in each episode is kept here, for you alone, so you can "
+"resume on another computer. Select lines and delete them to erase them."
+msgstr ""
+"Où vous vous êtes arrêté dans chaque épisode est gardé ici, pour vous seul, "
+"afin de reprendre sur un autre ordinateur. Sélectionnez des lignes et "
+"supprimez-les pour les effacer."
+
+#. module: bf_media_player
+#: model_terms:ir.ui.view,arch_db:bf_media_player.view_bf_media_podcast_form
+msgid "Who finished"
+msgstr "Qui a terminé"
+
+#. module: bf_media_player
+#: model:ir.model.fields,field_description:bf_media_player.field_bf_media_podcast__suivi_html
+msgid "Who finished (with consent)"
+msgstr "Qui a terminé (avec consentement)"
+
+#. module: bf_media_player
+#: model_terms:ir.ui.view,arch_db:bf_media_player.view_bf_media_podcast_form
+msgid "Withdraw my consent"
+msgstr "Retirer mon consentement"
+
+#. module: bf_media_player
+#: model_terms:ir.ui.view,arch_db:bf_media_player.view_bf_media_podcast_form
+msgid "You let the host see which episodes you finished."
+msgstr "Vous laissez l'animateur voir les épisodes que vous avez terminés."
+
+#. module: bf_media_player
+#. odoo-javascript
+#: code:addons/bf_media_player/static/src/listes.js:0
+msgid "Your queue has no track that can be added to a list."
+msgstr "Votre file d'écoute n'a aucune piste qui puisse aller dans une liste."
+
+#. module: bf_media_player
+#: model_terms:ir.ui.view,arch_db:bf_media_player.view_bf_media_playlist_form
+msgid "e.g. Friday afternoon"
+msgstr "p. ex. Vendredi après-midi"
+
+#. module: bf_media_player
+#: model_terms:ir.ui.view,arch_db:bf_media_player.view_bf_media_podcast_form
+msgid "e.g. News from the office"
+msgstr "p. ex. Nouvelles du bureau"
+
+#. module: bf_media_player
+#: model_terms:ir.ui.view,arch_db:bf_media_player.view_bf_media_podcast_episode_form
+msgid "e.g. Welcome to the team"
+msgstr "p. ex. Bienvenue dans l'équipe"
+
+#. module: bf_media_player
+#: model_terms:ir.ui.view,arch_db:bf_media_player.view_bf_media_podcast_kanban
+msgid "episode(s)"
+msgstr "épisode(s)"
+
+#. module: bf_media_player
+#: model_terms:ir.ui.view,arch_db:bf_media_player.view_bf_media_playlist_kanban
+msgid "track(s)"
+msgstr "piste(s)"
+
+#. module: bf_media_player
+#: model:ir.module.module,shortdesc:base.module_bf_media_player
+msgid "Media Player"
+msgstr "Lecteur multimédia"
+
+#. module: bf_media_player
+#: model:ir.module.module,summary:base.module_bf_media_player
+msgid ""
+"A small player in the top bar: queue audio files and keep listening while "
+"you move around Odoo."
+msgstr ""
+"Un petit lecteur dans la barre du haut : mettez des fichiers audio en file "
+"et continuez d'écouter en naviguant dans Odoo."

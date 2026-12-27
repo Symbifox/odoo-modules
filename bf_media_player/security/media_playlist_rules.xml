@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Une liste se lit par son propriétaire, les personnes et les groupes avec qui
+         elle est partagée, ou toute la société si elle l'est ; elle ne s'écrit que par
+         son propriétaire. Les pistes suivent leur liste. Les règles globales tiennent
+         la société. L'administration voit tout. -->
+
+    <record id="regle_liste_societe" model="ir.rule">
+        <field name="name">Listening lists: own companies</field>
+        <field name="model_id" ref="model_bf_media_playlist"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="regle_piste_societe" model="ir.rule">
+        <field name="name">Listening list tracks: own companies</field>
+        <field name="model_id" ref="model_bf_media_playlist_item"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="regle_liste_lecture" model="ir.rule">
+        <field name="name">Listening lists: read if shared</field>
+        <field name="model_id" ref="model_bf_media_playlist"/>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="domain_force">['|', '|', '|', ('owner_id', '=', user.id), ('user_ids', 'in', user.id),
+            ('group_ids', 'in', user.groups_id.ids), ('partage_societe', '=', True)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="regle_liste_ecriture" model="ir.rule">
+        <field name="name">Listening lists: written by their owner</field>
+        <field name="model_id" ref="model_bf_media_playlist"/>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="domain_force">[('owner_id', '=', user.id)]</field>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <record id="regle_piste_lecture" model="ir.rule">
+        <field name="name">Listening list tracks: read with their list</field>
+        <field name="model_id" ref="model_bf_media_playlist_item"/>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="domain_force">['|', '|', '|', ('playlist_id.owner_id', '=', user.id),
+            ('playlist_id.user_ids', 'in', user.id), ('playlist_id.group_ids', 'in', user.groups_id.ids),
+            ('playlist_id.partage_societe', '=', True)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="regle_piste_ecriture" model="ir.rule">
+        <field name="name">Listening list tracks: ordered and removed by the list's owner</field>
+        <field name="model_id" ref="model_bf_media_playlist_item"/>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="domain_force">[('playlist_id.owner_id', '=', user.id)]</field>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <record id="regle_liste_admin" model="ir.rule">
+        <field name="name">Listening lists: administrators</field>
+        <field name="model_id" ref="model_bf_media_playlist"/>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
+    <record id="regle_piste_admin" model="ir.rule">
+        <field name="name">Listening list tracks: administrators</field>
+        <field name="model_id" ref="model_bf_media_playlist_item"/>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+</odoo>
