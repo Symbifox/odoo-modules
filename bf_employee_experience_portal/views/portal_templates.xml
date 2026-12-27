@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Accueil du portail. placeholder_count est obligatoire : sans lui,
+         portal.portal_docs_entry rend la carte en d-none. Priorités déjà
+         prises : 35, 40, 45, 50 (bf_cx_portal). On prend 55. -->
+    <template id="portal_my_home_ex_benefits" name="Portail : Mes avantages"
+              inherit_id="portal.portal_my_home" customize_show="True" priority="55">
+        <div id="portal_common_category" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="icon" t-value="'/bf_employee_experience_portal/static/src/img/portal_icon.svg'"/>
+                <t t-set="title">Mes avantages</t>
+                <t t-set="url" t-value="'/my/benefits'"/>
+                <t t-set="placeholder_count" t-value="'ex_benefit_count'"/>
+            </t>
+        </div>
+    </template>
+
+    <template id="portal_breadcrumb_ex_benefits" name="Portail : fil d'Ariane Mes avantages"
+              inherit_id="portal.portal_breadcrumbs" priority="55">
+        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+            <li t-if="page_name == 'ex_benefits'" class="breadcrumb-item active">Mes avantages</li>
+        </xpath>
+    </template>
+
+    <template id="portal_my_benefits" name="Mes avantages">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <t t-call="portal.portal_searchbar">
+                <t t-set="title">Mes avantages</t>
+            </t>
+
+            <div t-if="no_employee" class="alert alert-info mt-3" role="status">
+                Aucune fiche employé n'est liée à votre compte. L'administration des
+                avantages peut la relier.
+            </div>
+
+            <t t-else="">
+                <div t-if="message_text" t-attf-class="alert alert-{{ message_kind }} mt-3" role="status"
+                     t-out="message_text"/>
+
+                <div class="d-flex justify-content-end mt-3">
+                    <a href="/my/benefits/statement" class="btn btn-secondary btn-sm" target="_blank">
+                        <i class="fa fa-file-pdf-o me-1"/>Mon relevé personnel
+                    </a>
+                </div>
+
+                <h4 class="mt-3">Ce à quoi j'ai droit</h4>
+                <table t-if="rights" class="table table-sm o_portal_my_doc_table">
+                    <thead><tr><th>Avantage</th><th>Catégorie</th><th>Depuis</th><th>Jusqu'au</th></tr></thead>
+                    <tbody>
+                        <tr t-foreach="rights" t-as="r">
+                            <td t-out="r['name']"/>
+                            <td t-out="r['category']"/>
+                            <td t-out="r['since']"/>
+                            <td><t t-if="r['until']" t-out="r['until']"/><t t-else="">sans terme</t></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p t-else="" class="text-muted">Aucun droit ouvert à ce jour.</p>
+
+                <div class="row mt-4">
+                    <div t-if="claimable" class="col-md-6">
+                        <h5>Faire une demande</h5>
+                        <form action="/my/benefits/claim" method="post">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <select name="benefit_id" class="form-select mb-2" required="required">
+                                <option t-foreach="claimable" t-as="b" t-att-value="b['id']" t-out="b['name']"/>
+                            </select>
+                            <div class="input-group mb-2">
+                                <span class="input-group-text">Quantité</span>
+                                <input type="number" name="quantity" value="1" min="0.01" step="0.01" class="form-control"/>
+                                <span class="input-group-text">Montant</span>
+                                <input type="number" name="amount" min="0" step="0.01" class="form-control"/>
+                            </div>
+                            <textarea name="motivation" maxlength="2000" rows="2" class="form-control mb-2"
+                                      placeholder="Précisions pour la personne qui approuve (facultatif)"/>
+                            <button type="submit" class="btn btn-primary btn-sm">Envoyer la demande</button>
+                        </form>
+                    </div>
+                    <div t-if="declarable" class="col-md-6">
+                        <h5>Déclarer un usage</h5>
+                        <form action="/my/benefits/usage" method="post">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <select name="benefit_id" class="form-select mb-2" required="required">
+                                <option t-foreach="declarable" t-as="b" t-att-value="b['id']" t-out="b['name']"/>
+                            </select>
+                            <div class="input-group mb-2">
+                                <span class="input-group-text">Date</span>
+                                <input type="date" name="date" t-att-value="today" t-att-max="today" class="form-control"/>
+                                <span class="input-group-text">Montant</span>
+                                <input type="number" name="amount" min="0" step="0.01" class="form-control"/>
+                            </div>
+                            <input type="hidden" name="quantity" value="1"/>
+                            <textarea name="note" maxlength="2000" rows="2" class="form-control mb-2"
+                                      placeholder="Note (facultatif)"/>
+                            <button type="submit" class="btn btn-primary btn-sm">Déclarer</button>
+                        </form>
+                    </div>
+                </div>
+
+                <h4 class="mt-4">Mes demandes</h4>
+                <table t-if="claims" class="table table-sm">
+                    <thead><tr><th>Date</th><th>Avantage</th><th>Montant</th><th>État</th></tr></thead>
+                    <tbody>
+                        <t t-foreach="claims" t-as="c">
+                            <tr>
+                                <td t-out="c['date']"/>
+                                <td t-out="c['benefit']"/>
+                                <td t-out="c['amount']"/>
+                                <td><span t-attf-class="badge text-bg-{{ 'danger' if c['key'] == 'refused' else 'success' if c['key'] in ('approved', 'consumed') else 'secondary' }}"
+                                          t-out="c['state']"/></td>
+                            </tr>
+                            <tr t-if="c['refusal']">
+                                <td colspan="4" class="small text-muted border-top-0">Motif du refus : <t t-out="c['refusal']"/></td>
+                            </tr>
+                        </t>
+                    </tbody>
+                </table>
+                <p t-else="" class="text-muted">Aucune demande.</p>
+
+                <h4 class="mt-4">Ce que j'ai pris</h4>
+                <table t-if="usages" class="table table-sm">
+                    <thead><tr><th>Date</th><th>Avantage</th><th>Quantité</th><th>Coût</th><th/></tr></thead>
+                    <tbody>
+                        <tr t-foreach="usages" t-as="u">
+                            <td t-out="u['date']"/>
+                            <td t-out="u['benefit']"/>
+                            <td t-out="u['quantity']"/>
+                            <td t-out="u['amount']"/>
+                            <td><span t-if="u['pending']" class="badge text-bg-secondary">à confirmer</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p t-else="" class="text-muted">Rien pour le moment.</p>
+
+                <h4 class="mt-4">Le reste du catalogue</h4>
+                <ul t-if="others">
+                    <li t-foreach="others" t-as="o">
+                        <t t-out="o['name']"/>
+                        <span t-if="o['rule']" class="text-muted"> : <t t-out="o['rule']"/></span>
+                    </li>
+                </ul>
+                <p t-else="" class="text-muted">Vous avez droit à tout le catalogue.</p>
+            </t>
+        </t>
+    </template>
+
+</odoo>
