@@ -1,4 +1,5 @@
 from odoo import api, fields, models
+from odoo.exceptions import UserError
 
 
 class PrivacyPurpose(models.Model):
@@ -67,6 +68,43 @@ class PrivacyPurpose(models.Model):
         default="general",
         help="Context in which this purpose is usually used",
     )
+    commercial_messages = fields.Boolean(
+        string="Covers commercial messages",
+        help="This purpose IS the consent to receive commercial or promotional messages "
+             "(newsletters, offers, invitations). Withdrawing such a consent puts the "
+             "person's address on the mailing blacklist, and a person who unsubscribes "
+             "withdraws it in the register. A purpose that is merely used in a marketing "
+             "context (a testimonial, a photo) is not one: leave the box unchecked.",
+    )
+    cross_border = fields.Boolean(
+        string="Communicated outside the jurisdiction",
+        help="Personal information collected for this purpose is communicated, or kept "
+             "on the organisation's behalf, outside the jurisdiction (in Québec: outside "
+             "Québec, s. 17). A privacy impact assessment comes BEFORE such a "
+             "communication, which is covered by a written agreement.",
+    )
+    cross_border_details = fields.Char(
+        string="Where and to whom",
+        help="The State (province, country) and the recipient or the provider.",
+    )
+    # Read here, written on the assessment: through this side, a manager
+    # attached a purpose to a COMPLETED assessment, whose `purpose_ids` are frozen, and
+    # the purpose stopped being reported as missing one.
+    impact_assessment_ids = fields.Many2many(
+        comodel_name="privacy.impact.assessment",
+        relation="privacy_impact_assessment_purpose_rel",
+        column1="purpose_id", column2="assessment_id",
+        string="Privacy impact assessments",
+        readonly=True,
+    )
+    impact_assessment_missing = fields.Boolean(
+        string="Assessment missing",
+        compute="_compute_impact_assessment_missing",
+        search="_search_impact_assessment_missing",
+        help="This purpose is communicated outside the jurisdiction and no completed "
+             "assessment of that communication, concluding to an adequate protection, "
+             "covers it.",
+    )
     active = fields.Boolean(default=True)
     sequence = fields.Integer(default=10)
     company_id = fields.Many2one(
@@ -118,6 +156,24 @@ class PrivacyPurpose(models.Model):
         ),
     ]
 
+    def _privacy_refuse_assessment_link(self):
+        raise UserError(self.env._(
+            'A privacy impact assessment is attached to a purpose from the assessment '
+            'itself ("Purposes concerned"), not from the purpose.'))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        if not self.env.su and any(vals.get("impact_assessment_ids") for vals in vals_list):
+            self._privacy_refuse_assessment_link()
+        return super().create(vals_list)
+
+    def write(self, vals):
+        # Lifted only for the system, like the guard of the assessment it protects.
+        if not self.env.su and "impact_assessment_ids" in vals and (
+                vals["impact_assessment_ids"] or self.sudo().impact_assessment_ids):
+            self._privacy_refuse_assessment_link()
+        return super().write(vals)
+
     @api.depends("code", "name")
     def _compute_display_name(self):
         for record in self:
@@ -125,3 +181,33 @@ class PrivacyPurpose(models.Model):
                 record.display_name = f"[{record.code}] {record.name}"
             else:
                 record.display_name = record.name or ""
+
+    # --- communication outside the jurisdiction ---------------------
+
+    def _covered_cross_border_purpose_ids(self):
+        """Ids of the purposes a completed cross-border assessment covers, with an
+        adequate protection found. An assessment in progress, one made for another
+        reason, or one that found the protection inadequate, covers nothing."""
+        assessments = self.env["privacy.impact.assessment"].sudo().search([
+            ("state", "=", "done"),
+            ("trigger", "=", "cross_border"),
+            ("adequate_protection", "=", "yes"),
+        ])
+        return assessments.purpose_ids.ids
+
+    @api.depends("cross_border", "impact_assessment_ids.state",
+                 "impact_assessment_ids.trigger", "impact_assessment_ids.adequate_protection")
+    def _compute_impact_assessment_missing(self):
+        covered = set(self._covered_cross_border_purpose_ids())
+        for purpose in self:
+            purpose.impact_assessment_missing = bool(
+                purpose.cross_border and purpose.id not in covered)
+
+    def _search_impact_assessment_missing(self, operator, value):
+        if operator not in ("=", "!="):
+            raise NotImplementedError
+        missing = (operator == "=") == bool(value)
+        covered = self._covered_cross_border_purpose_ids()
+        if missing:
+            return [("cross_border", "=", True), ("id", "not in", covered)]
+        return ["|", ("cross_border", "=", False), ("id", "in", covered)]

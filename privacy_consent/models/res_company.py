@@ -22,3 +22,12 @@ class ResCompany(models.Model):
     privacy_officer_public_url = fields.Char(
         related="partner_id.privacy_officer_public_url", readonly=False,
         groups="privacy_consent.group_privacy_user")
+    privacy_officer_delegation_date = fields.Date(
+        related="partner_id.privacy_officer_delegation_date", readonly=False,
+        groups="privacy_consent.group_privacy_user")
+    privacy_officer_delegation_file = fields.Binary(
+        related="partner_id.privacy_officer_delegation_file", readonly=False,
+        groups="privacy_consent.group_privacy_user")
+    privacy_officer_delegation_filename = fields.Char(
+        related="partner_id.privacy_officer_delegation_filename", readonly=False,
+        groups="privacy_consent.group_privacy_user")

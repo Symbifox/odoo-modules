@@ -175,6 +175,9 @@ class PrivacyConsentRequestWizard(models.TransientModel):
                     ("subject_partner_id", "=", partner.id),
                     ("purpose_id", "=", purpose.id),
                     ("status", "in", ("draft", "pending", "granted")),
+                    # An entry voided for error does not stand in the way of the
+                    # new entry that replaces it.
+                    ("voided_at", "=", False),
                 ], limit=1)
 
                 if existing:

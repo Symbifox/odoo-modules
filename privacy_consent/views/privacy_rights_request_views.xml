@@ -1,0 +1,384 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Requests from persons concerned. Loaded after menu_views.xml. -->
+<odoo>
+
+    <record id="privacy_rights_request_view_form" model="ir.ui.view">
+        <field name="name">privacy.rights.request.form</field>
+        <field name="model">privacy.rights.request</field>
+        <field name="arch" type="xml">
+            <form string="Request from a person concerned">
+                <header>
+                    <button name="action_verify_identity" type="object" string="Identity verified"
+                            class="btn-primary" invisible="state != 'received'"/>
+                    <button name="action_start" type="object" string="Start processing"
+                            invisible="state not in ('received', 'identity_verified')"/>
+                    <button name="action_answer" type="object" string="Mark as answered"
+                            class="btn-primary"
+                            invisible="state not in ('identity_verified', 'in_progress') or export_attachment_ids"/>
+                    <button name="action_answer" type="object" string="Mark as answered"
+                            class="btn-primary"
+                            invisible="state not in ('identity_verified', 'in_progress') or not export_attachment_ids"
+                            confirm="The export files are removed from the request when it is closed. Download them first if they go with the response. Continue?"/>
+                    <button name="action_refuse" type="object" string="Refuse"
+                            invisible="state not in ('received', 'identity_verified', 'in_progress')"
+                            confirm="A refusal gives its reasons, the provision of the Act it relies on, and the remedies with their time limit. Continue?"/>
+                    <button name="action_cancel" type="object" string="Close without response"
+                            invisible="state not in ('received', 'identity_verified', 'in_progress')"/>
+                    <button name="action_print_response" type="object" string="Response document"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="received,identity_verified,in_progress,answered"/>
+                </header>
+                <div class="alert alert-danger mb-0" role="alert" invisible="not deemed_refused">
+                    The statutory deadline has passed: the request is deemed refused (s. 32). Answer in writing without further delay.
+                </div>
+                <div class="alert alert-warning mb-0" role="alert"
+                     invisible="not is_overdue or deemed_refused">
+                    The internal target for this request has passed.
+                </div>
+                <div class="alert alert-warning mb-0" role="alert"
+                     invisible="user_id or state not in ('received', 'identity_verified', 'in_progress')">
+                    Nobody is in charge of this request. Name the privacy officer on the company, or choose a responsible.
+                </div>
+                <div class="alert alert-info mb-0" role="alert"
+                     invisible="partner_id or identity_verified or state != 'received'">
+                    When the request is about a contact on file, select the person concerned before verifying the identity: once the identity is verified, the person can no longer be changed on this request.
+                </div>
+                <div class="alert alert-info mb-0" role="alert" invisible="channel != 'verbal'">
+                    A request for access or rectification is considered only if made in writing (s. 30). Help the person put it in writing. Its deadline is followed all the same: the strict sense is kept.
+                </div>
+                <div class="alert alert-info mb-0" role="alert" invisible="request_type != 'erasure'">
+                    A request for deletion is handled here as a rectification under s. 28, with the statutory deadline. This is a reading chosen by the organization, not the wording of the Act.
+                </div>
+                <div class="alert alert-warning mb-0" role="alert"
+                     invisible="not export_attachment_ids or state not in ('received', 'identity_verified', 'in_progress')">
+                    Export files are on this request. Download them before closing it: they are removed at closing. Their fingerprints, date, author and summary stay.
+                </div>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_person_consents" type="object" class="oe_stat_button"
+                                icon="fa-shield" invisible="not partner_id">
+                            <span class="o_stat_text">Consents of the person</span>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <field name="is_overdue" invisible="1"/>
+                    <field name="deemed_refused" invisible="1"/>
+                    <field name="privacy_lookup_available" invisible="1"/>
+                    <group>
+                        <group string="Request">
+                            <field name="request_type" readonly="state in ('answered', 'refused', 'cancelled')"/>
+                            <field name="legal_reference"/>
+                            <field name="partner_id" readonly="state in ('answered', 'refused', 'cancelled')"/>
+                            <field name="requester_name" readonly="state in ('answered', 'refused', 'cancelled')"/>
+                            <field name="requester_email" widget="email" readonly="state in ('answered', 'refused', 'cancelled')"/>
+                            <field name="requester_capacity" readonly="state in ('answered', 'refused', 'cancelled')"/>
+                            <field name="channel" readonly="state in ('answered', 'refused', 'cancelled')"/>
+                            <field name="origin"/>
+                            <field name="external_reference" invisible="not external_reference"/>
+                        </group>
+                        <group string="Deadline">
+                            <field name="received_date" readonly="state in ('answered', 'refused', 'cancelled')"/>
+                            <field name="response_deadline"/>
+                            <field name="deadline_basis"/>
+                            <field name="days_left" invisible="state in ('answered', 'refused', 'cancelled')"/>
+                            <field name="user_id"/>
+                            <field name="company_id" groups="base.group_multi_company"
+                                   readonly="state in ('answered', 'refused', 'cancelled')"/>
+                            <field name="correction_reason" groups="privacy_consent.group_privacy_officer"
+                                   invisible="state in ('answered', 'refused', 'cancelled')"
+                                   placeholder="Required before a correction that gives the request more time"/>
+                        </group>
+                    </group>
+                    <group string="What is asked">
+                        <field name="description" nolabel="1" colspan="2"
+                               readonly="state in ('answered', 'refused', 'cancelled')"/>
+                    </group>
+                    <notebook>
+                        <page string="Identity" name="identity">
+                            <div class="text-muted mb-2">
+                                Keep the method and a note only. Never copy, scan or attach an identity document.
+                            </div>
+                            <group>
+                                <group>
+                                    <field name="identity_verified" readonly="state in ('answered', 'refused', 'cancelled')"/>
+                                    <field name="identity_method" readonly="state in ('answered', 'refused', 'cancelled')"/>
+                                </group>
+                                <group>
+                                    <field name="identity_verified_by_id"/>
+                                    <field name="identity_verified_on"/>
+                                </group>
+                            </group>
+                            <field name="identity_note" placeholder="How the identity was established"
+                                   readonly="state in ('answered', 'refused', 'cancelled')"/>
+                        </page>
+                        <page string="Response" name="response">
+                            <group>
+                                <group>
+                                    <field name="response_date" readonly="state in ('answered', 'refused', 'cancelled')"/>
+                                    <field name="response_form" readonly="state in ('answered', 'refused', 'cancelled')"/>
+                                    <field name="response_lang" readonly="state in ('answered', 'refused', 'cancelled')"/>
+                                    <field name="partial_refusal" readonly="state in ('answered', 'refused', 'cancelled')"/>
+                                    <field name="dissemination_action" invisible="request_type != 'dissemination'"
+                                           readonly="state in ('answered', 'refused', 'cancelled')"/>
+                                </group>
+                                <group>
+                                    <field name="fee_amount" readonly="state in ('answered', 'refused', 'cancelled')"/>
+                                    <field name="fee_notified_on" readonly="state in ('answered', 'refused', 'cancelled')"/>
+                                    <field name="closed_on"/>
+                                    <field name="closed_late" invisible="not closed_late"/>
+                                    <field name="answered_late" invisible="not answered_late"/>
+                                </group>
+                            </group>
+                            <separator string="What was done"/>
+                            <field name="response_note" placeholder="What was communicated, rectified or stopped. Printed in the response."
+                                   readonly="state in ('answered', 'refused', 'cancelled')"/>
+                        </page>
+                        <page string="Refusal" name="refusal">
+                            <div class="text-muted mb-2">
+                                Every refusal gives its reasons, the provision of the Act it relies on, the remedies open to the applicant and the time limit to exercise them (s. 34). The module ships no wording for the remedies: the privacy officer writes it.
+                            </div>
+                            <group>
+                                <field name="refusal_reason" readonly="state in ('answered', 'refused', 'cancelled')"/>
+                                <field name="refusal_legal_provision" readonly="state in ('answered', 'refused', 'cancelled')"/>
+                                <field name="refusal_recourse" readonly="state in ('answered', 'refused', 'cancelled')"/>
+                            </group>
+                            <separator string="Closed without response"/>
+                            <group>
+                                <field name="cancel_reason" readonly="state in ('answered', 'refused', 'cancelled')"/>
+                            </group>
+                        </page>
+                        <page string="What was done" name="done">
+                            <group>
+                                <field name="consent_ids" widget="many2many_tags"
+                                       domain="[('subject_partner_id', '=', partner_id)]"
+                                       context="{'active_test': False}"/>
+                                <field name="destruction_request_ids" widget="many2many_tags"
+                                       domain="[('partner_id', '=', partner_id)]"/>
+                            </group>
+                            <button name="action_create_destruction_request" type="object"
+                                    string="Open a destruction request" class="btn-secondary"
+                                    groups="privacy_consent.group_privacy_manager"
+                                    invisible="not partner_id or not identity_verified"
+                                    confirm="A destruction request will be opened for this person. It destroys nothing until it is approved and executed. Continue?"/>
+                        </page>
+                        <page string="Export" name="export">
+                            <div class="text-muted mb-2">
+                                The export holds what the register keeps on this contact, and on nobody else: the contact record, its consents, the evidence of them and its preferences. It is a file: sending it is done by hand. The files are removed when the request is closed.
+                            </div>
+                            <button name="action_generate_export" type="object" string="Produce the export"
+                                    class="btn-primary"
+                                    invisible="not partner_id or not identity_verified or state not in ('received', 'identity_verified', 'in_progress')"/>
+                            <button name="action_remove_export_files" type="object" string="Remove the files"
+                                    class="btn-secondary ms-2" invisible="not export_attachment_ids"
+                                    confirm="The export files will be deleted. Their fingerprints, date, author and summary are kept. Continue?"/>
+                            <group>
+                                <field name="export_generated_on"/>
+                                <field name="export_generated_by_id" invisible="not export_generated_by_id"/>
+                                <field name="export_attachment_ids" widget="many2many_binary" readonly="1"/>
+                                <field name="export_with_response" invisible="not export_with_response"/>
+                                <field name="export_summary" invisible="not export_summary"/>
+                                <field name="export_digest" invisible="not export_digest"/>
+                            </group>
+                            <separator string="Where the person appears"/>
+                            <button name="action_holdings_inventory" type="object" string="Count across the system"
+                                    class="btn-secondary" invisible="not partner_id"
+                                    groups="privacy_consent.group_privacy_manager"/>
+                            <button name="action_open_privacy_lookup" type="object" string="Search by name (lists namesakes too)"
+                                    class="btn-link ms-2" invisible="not privacy_lookup_available"/>
+                            <field name="holdings_inventory" invisible="not holdings_inventory"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="privacy_rights_request_view_list" model="ir.ui.view">
+        <field name="name">privacy.rights.request.list</field>
+        <field name="model">privacy.rights.request</field>
+        <field name="arch" type="xml">
+            <list string="Requests from persons concerned"
+                  decoration-danger="is_overdue"
+                  decoration-warning="not is_overdue and state in ('received', 'identity_verified', 'in_progress') and days_left &lt;= 7"
+                  decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="request_type" widget="badge"/>
+                <field name="partner_id" optional="show"/>
+                <field name="requester_name"/>
+                <field name="received_date"/>
+                <field name="response_deadline"/>
+                <field name="days_left" optional="show"/>
+                <field name="deadline_basis" optional="hide"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="state" widget="badge"
+                       decoration-info="state in ('received', 'identity_verified', 'in_progress')"
+                       decoration-success="state == 'answered'"
+                       decoration-danger="state == 'refused'"/>
+                <field name="is_overdue" column_invisible="1"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="privacy_rights_request_view_search" model="ir.ui.view">
+        <field name="name">privacy.rights.request.search</field>
+        <field name="model">privacy.rights.request</field>
+        <field name="arch" type="xml">
+            <search string="Search requests">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="requester_name"/>
+                <field name="requester_email"/>
+                <field name="user_id"/>
+                <filter string="Open" name="open" domain="[('state', 'in', ['received', 'identity_verified', 'in_progress'])]"/>
+                <filter string="Answered" name="answered" domain="[('state', '=', 'answered')]"/>
+                <filter string="Declined" name="refused" domain="[('state', '=', 'refused')]"/>
+                <filter string="Closed without response" name="cancelled" domain="[('state', '=', 'cancelled')]"/>
+                <!-- In the SAME group as "Open", which is on by default: filters of one
+                     group add up (OR). After a separator, the two would be combined with
+                     AND, and no open request is closed late: the list would be empty. -->
+                <filter string="Closed after the deadline" name="late" domain="[('closed_late', '=', True)]"/>
+                <separator/>
+                <filter string="Overdue" name="overdue" domain="[('is_overdue', '=', True)]"/>
+                <filter string="Due within 7 days" name="due_soon"
+                        domain="[('state', 'in', ['received', 'identity_verified', 'in_progress']), ('response_deadline', '&gt;=', context_today().strftime('%Y-%m-%d')), ('response_deadline', '&lt;=', (context_today() + datetime.timedelta(days=7)).strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <filter string="My requests" name="mine" domain="[('user_id', '=', uid)]"/>
+                <filter string="Nobody in charge" name="unassigned" domain="[('user_id', '=', False)]"/>
+                <group expand="0" string="Group by">
+                    <filter string="State" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Request type" name="group_type" context="{'group_by': 'request_type'}"/>
+                    <filter string="Responsible" name="group_user" context="{'group_by': 'user_id'}"/>
+                    <filter string="Received on" name="group_received" context="{'group_by': 'received_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_privacy_rights_request" model="ir.actions.act_window">
+        <field name="name">Requests from persons concerned</field>
+        <field name="res_model">privacy.rights.request</field>
+        <field name="view_mode">list,form,activity</field>
+        <field name="context">{'search_default_open': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No request to answer
+            </p>
+            <p>
+                Record here every request a person makes about their personal information:
+                access, rectification, portability, withdrawal of consent, cessation of dissemination,
+                deletion or complaint. The response deadline is followed from the date of receipt.
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_privacy_rights_requests"
+              name="Requests from persons"
+              parent="menu_privacy_operations"
+              action="action_privacy_rights_request"
+              sequence="25"/>
+
+    <!-- "New request" from a contact: no view of the contact is inherited. -->
+    <record id="action_new_rights_request_from_partner" model="ir.actions.server">
+        <field name="name">New request from this person (privacy)</field>
+        <field name="model_id" ref="base.model_res_partner"/>
+        <field name="binding_model_id" ref="base.model_res_partner"/>
+        <field name="binding_view_types">form</field>
+        <field name="groups_id" eval="[(4, ref('privacy_consent.group_privacy_user'))]"/>
+        <field name="state">code</field>
+        <field name="code">
+action = {
+    "type": "ir.actions.act_window",
+    "res_model": "privacy.rights.request",
+    "views": [[False, "form"]],
+    "target": "current",
+    "context": {
+        "default_partner_id": record.id,
+        "default_requester_name": record.name,
+        "default_requester_email": record.email or False,
+    },
+}
+        </field>
+    </record>
+
+    <!-- Privacy dashboard: one more section, added by inheritance (the dashboard file is not edited). -->
+    <record id="privacy_dashboard_view_form_rights" model="ir.ui.view">
+        <field name="name">privacy.dashboard.form.rights</field>
+        <field name="model">privacy.dashboard</field>
+        <field name="inherit_id" ref="privacy_dashboard_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/div[1]" position="after">
+                <div class="row mb-4" name="rights_requests">
+                    <div class="col-12 d-flex justify-content-between align-items-center">
+                        <h5 class="text-muted mb-3">
+                            <i class="fa fa-user-o me-2"/> Requests from persons
+                        </h5>
+                        <button name="action_new_rights_request" type="object" class="btn btn-secondary btn-sm mb-3">
+                            <i class="fa fa-plus me-1"/> New request
+                        </button>
+                    </div>
+                    <div class="col-md-3">
+                        <button name="action_view_rights_open" type="object" class="btn w-100 p-0 border-0" style="background: transparent;">
+                            <div class="card" style="background-color: #cfe2ff; border-color: #0d6efd !important;">
+                                <div class="card-body text-center py-3">
+                                    <div class="fw-bold mb-1" style="color: #0d6efd;">
+                                        <i class="fa fa-inbox me-1"/> Open
+                                    </div>
+                                    <div class="display-4" style="color: #0d6efd;">
+                                        <field name="rights_open"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="col-md-3">
+                        <button name="action_view_rights_due_soon" type="object" class="btn w-100 p-0 border-0" style="background: transparent;">
+                            <div class="card" style="background-color: #fff3cd; border-color: #ffc107 !important;">
+                                <div class="card-body text-center py-3">
+                                    <div class="fw-bold mb-1" style="color: #997404;">
+                                        <i class="fa fa-clock-o me-1"/> Due within 7 days
+                                    </div>
+                                    <div class="display-4" style="color: #997404;">
+                                        <field name="rights_due_soon"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="col-md-3">
+                        <button name="action_view_rights_overdue" type="object" class="btn w-100 p-0 border-0" style="background: transparent;">
+                            <div class="card" style="background-color: #f8d7da; border-color: #dc3545 !important;">
+                                <div class="card-body text-center py-3">
+                                    <div class="fw-bold mb-1" style="color: #dc3545;">
+                                        <i class="fa fa-exclamation-triangle me-1"/> Overdue
+                                    </div>
+                                    <div class="display-4" style="color: #dc3545;">
+                                        <field name="rights_overdue"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="col-md-3">
+                        <button name="action_view_rights_closed_late" type="object" class="btn w-100 p-0 border-0" style="background: transparent;">
+                            <div class="card" style="background-color: #e2e3e5; border-color: #6c757d !important;">
+                                <div class="card-body text-center py-3">
+                                    <div class="fw-bold mb-1" style="color: #495057;">
+                                        <i class="fa fa-history me-1"/> Closed late (12 months)
+                                    </div>
+                                    <div class="display-4" style="color: #495057;">
+                                        <field name="rights_closed_late"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

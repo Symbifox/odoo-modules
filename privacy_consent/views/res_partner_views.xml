@@ -43,6 +43,9 @@
                         <field name="privacy_officer_partner_id"/>
                         <field name="privacy_officer_email" widget="email"/>
                         <field name="privacy_officer_public_url" widget="url"/>
+                        <field name="privacy_officer_delegation_date"/>
+                        <field name="privacy_officer_delegation_filename" invisible="1"/>
+                        <field name="privacy_officer_delegation_file" filename="privacy_officer_delegation_filename"/>
                     </group>
                     <group string="Actions">
                         <button name="action_request_consent" type="object"

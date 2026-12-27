@@ -9,6 +9,7 @@
     <record id="purpose_marketing" model="privacy.purpose">
         <field name="code">marketing</field>
         <field name="name">Marketing communications and newsletters</field>
+        <field name="commercial_messages" eval="True"/>
         <field name="plain_language_summary"><![CDATA[
             <p>Nous souhaitons recueillir votre <strong>consentement exprès</strong> à recevoir
             certaines communications de Your Company à des fins d'information et de marketing.

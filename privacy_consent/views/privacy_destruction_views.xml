@@ -12,11 +12,28 @@
                     <button name="action_execute" type="object" string="Execute destruction"
                             class="btn-danger" invisible="state != 'approved'"
                             confirm="This action will permanently destroy the data. Continue?"/>
+                    <!-- L'approbation couvre ce qui a été approuvé. Pour
+                         changer une demande approuvée, on la renvoie en attente. -->
+                    <button name="action_back_to_pending" type="object" string="Send back to pending"
+                            invisible="state != 'approved'"
+                            confirm="The approval will be withdrawn: the request will have to be approved again. Continue?"/>
                     <button name="action_cancel" type="object" string="Cancel"
                             invisible="state in ('executed', 'cancelled')"/>
                     <field name="state" widget="statusbar" statusbar_visible="pending,approved,executed"/>
                 </header>
                 <sheet>
+                    <!-- La preuve ne part pas avant ce qu'elle justifie. -->
+                    <div class="alert alert-warning" role="alert"
+                         invisible="not justification_hold">
+                        <!-- Un terme traduisible tient sur UNE ligne : Odoo l'extrait tel quel. -->
+                        <strong>Consent kept.</strong> <span>The consent this request targets is not destroyed until what it still justifies is destroyed:</span>
+                        <field name="justification_hold" nolabel="1"/>
+                    </div>
+                    <!-- La méthode se lit AVANT l'approbation. -->
+                    <div class="alert alert-warning" role="alert"
+                         invisible="not method_notice">
+                        <strong>Method.</strong> <field name="method_notice" nolabel="1"/>
+                    </div>
                     <div class="oe_title">
                         <h1>
                             <field name="certificate_number" readonly="1"/>
@@ -36,6 +53,11 @@
                             <field name="trigger_date"/>
                             <field name="scheduled_date"/>
                             <field name="document_count" invisible="request_type == 'consent'"/>
+                            <field name="planned_method" invisible="state in ('executed', 'cancelled')"/>
+                            <!-- Écrits par l'approbation, lus par le registre. -->
+                            <field name="approved_by_id" invisible="not approved_by_id"/>
+                            <field name="approved_at" invisible="not approved_at"/>
+                            <field name="approved_method" invisible="not approved_method"/>
                         </group>
                     </group>
                     <group invisible="state != 'executed'">
@@ -129,6 +151,7 @@
                        decoration-warning="state == 'approved'"
                        decoration-success="state == 'executed'"
                        decoration-danger="state == 'cancelled'"/>
+                <field name="approved_by_id" optional="hide"/>
                 <field name="executed_at"/>
                 <field name="credentials_destroyed" optional="show"/>
                 <field name="company_id" groups="base.group_multi_company" optional="hide"/>

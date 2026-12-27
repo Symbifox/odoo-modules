@@ -277,6 +277,97 @@ the shipped value: a tenant that chose its own disposition is left alone, and th
 logged. Without it, a consent classified under that rule failed the same campaign line
 every month, the consent anonymiser always raising, and the obligation was never met.
 
+### The register keeps the person's word (v18.0.6.5.0)
+
+The register of consents is a record of what each person said, and it now behaves
+like one.
+
+- **A refusal or a withdrawal stays the person's last word.** Archiving an entry no
+  longer takes it out of the register: an archived refusal still counts wherever the
+  register is read. An entry recorded by mistake is **voided for error** instead
+  (button *Void for error*, privacy officer and privacy managers only): a reason is
+  required, the entry keeps its status, dates and proofs, and it gains who voided it,
+  when and why. A voided entry stays voided, nothing more is done from it, and what it
+  had set off (blacklist, contact preference) is flagged by a to-do, not undone.
+- **Decided facts are frozen.** Once a consent is granted, refused, withdrawn or
+  expired, who it is about, its purpose and notice, how and when it was collected no
+  longer change; a refused, withdrawn or expired consent never comes back (renew it or
+  make a new request, which creates a new entry). The public link of a consent (token
+  and term) is written by the system only.
+- **"Done by the person" is proven.** A gesture is recorded as the person's own only
+  when it arrives through one of the listed public pages (portal, signed link) and the
+  subject is the person of the session. Unsubscribing from mailings counts as the
+  person's choice only on those pages.
+- **Ticking "marketing" again does not lift the blacklist** when the person's last word
+  is a refusal or a withdrawal: a to-do goes to someone who can act.
+- **Form of the consent.** Each consent records whether it is express or implied
+  (`consent_form`). A purpose that requires express opt-in refuses an implied consent.
+- **A request left unanswered is not an agreement.** An expired request does not lift
+  the refusal before it.
+- **Minors.** A person under 14 never answers alone, by any of the three paths (portal,
+  signed link, staff): the person with parental authority does.
+
+### Expiry set at grant (v18.0.6.4.0)
+
+A consent that is born granted, or becomes granted, receives the expiry of its purpose
+at that moment. The 30-day warning goes to someone who can open the consent: when the
+author is the public account (a booking page, a form), it goes to a responsible user.
+
+### Requests from persons concerned (v18.0.6.5.0)
+
+A register of the requests a person makes about their information
+(`privacy.rights.request`, menu *Privacy > Requests from persons*): access,
+rectification, portability, withdrawal of consent, cessation of dissemination or
+de-indexation, deletion, and complaints.
+
+- A request moves from *Received* to *Identity verified*, *Being processed*, then
+  *Answered*, *Declined* or *Closed without response*. A request is processed or
+  answered only once the applicant's identity is verified and the way it was
+  established is noted (a complaint excepted).
+- The response is due 30 days after receipt; past that date, the Act deems the request
+  refused. A daily job puts someone in charge, reminds them before the deadline
+  (7 days by default) and flags what is overdue, as internal activities only. The
+  dashboard counts open requests, those due within 7 days, and those closed late over
+  the past year.
+- The written response is a report. A refusal states its reasons, the provision it
+  relies on and the remedies open to the person.
+- Computerised information collected from the person can be exported in a structured,
+  commonly used format.
+- An intake route, `POST /privacy/rights/intake`, lets a form service file requests. It
+  is **off by default** and answers 404 until both system parameters are set:
+  `privacy_consent.rights_intake_enabled` to 1 and `privacy_consent.rights_intake_token`
+  to a secret of at least 32 characters. It accepts one JSON object of at most 16 KiB,
+  never links the request to a contact, and opens at most
+  `privacy_consent.rights_intake_hourly_cap` requests an hour (20 by default).
+
+### Privacy impact assessments (v18.0.6.5.0)
+
+A register of the assessments that were made (`privacy.impact.assessment`), not a tool
+to write them: the document is attached, with what shows the assessment was done, when,
+on what and with whom. Two triggers: a project to acquire, develop or overhaul an
+information system or an electronic service involving personal information, and a
+communication of personal information outside the jurisdiction.
+
+### Destruction keeps the proof (v18.0.6.5.0)
+
+- **A consent that still justifies something is not destroyed.** A consent is the
+  proof that a processing was allowed: while a document made under it remains (a
+  meeting record, for instance), the consent and its evidence stay. The rule is held at
+  `unlink()`, for everyone, the system account included; bridges declare what a consent
+  still justifies (`_privacy_still_justifies()`).
+- **The approval is recorded.** A destruction request keeps who approved it and the
+  method approved; it is executed with that method. A request approved before approvals
+  were recorded must be approved again.
+- **Nothing destroyed, nothing certified.** A request that destroyed nothing because a
+  document is held back for a reason that can be lifted (no valid anonymisation
+  assessment, a consent kept as proof) raises and stays approved.
+- **Anonymisation only when it is safe.** A right-to-erasure request without a valid
+  anonymisation assessment deletes instead of anonymising, and says so before approval.
+  An assessment allows anonymisation only when all three criteria are rated *very low*.
+  The reassessment interval is capped at 60 months.
+- Follow-up to-dos of the destruction register go to the privacy officer of the
+  entries' company.
+
 ### Contacts integration
 
 - A new **"Privacy (Law 25)"** tab on the contact record
@@ -727,7 +818,7 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2028-12-14, this version converts automatically to
+- **Change Date**: on 2028-12-27, this version converts automatically to
   **LGPL-3.0-or-later**.
 
 ## Disclaimer
@@ -749,6 +840,9 @@ open a ticket in the repository.
 
 | Version | Date | Description |
 |---------|------|-------------|
+| 18.0.6.5.0 | 2026-12-25 | The register keeps the person's word: an archived refusal or withdrawal still counts, an entry recorded by mistake is voided for error with a reason, decided facts are frozen, "done by the person" is proven, ticking "marketing" again does not lift the blacklist after a refusal, express or implied form recorded, an unanswered request is not an agreement, minors under 14 answer through the person with parental authority. New registers of requests from persons concerned (30-day deadline, written response, export, intake route off by default) and of privacy impact assessments. Destruction keeps a consent while it still justifies something, records the approver and the approved method, and anonymises only with a valid assessment rated very low on all three criteria. |
+| 18.0.6.4.0 | 2026-12-25 | A consent that is born or becomes granted receives the expiry of its purpose; the 30-day warning goes to someone who can open the consent. |
+| 18.0.6.3.0 | 2026-12-16 | A consent request never touches an existing account, archived ones included: it no longer fails on the duplicate login or opens a second, active portal account, nor fails when the address is another contact's login. |
 | 18.0.6.2.0 | 2026-12-14 | Expiry warning: the daily job remembers the expiry date it warned about (`expiry_warning_for`), so a to-do marked done or cancelled no longer comes back the next morning; a new expiry date gets a new warning. A consent whose renewal is already granted is not warned; a renewal still pending, refused or withdrawn leaves the warning in place. A to-do added by hand holds the warning while it is open but does not count as given. The deadline is never in the past, read in the assignee's time zone. The migration marks as warned every consent whose warning to-do already exists, open or done. |
 | 18.0.6.1.0 | 2026-12-03 | English source, French in `i18n/fr_CA.po`: an English-speaking user sees the module in English, company form included. The destruction register, its certificates, the execution log, scheduled actions and tracked values are written in the company's language (else French when installed), whoever runs them. Selection labels are read translated everywhere. The migration moves French values to their language and keeps tenant edits. |
 | 18.0.6.0.2 | 2026-11-29 | Each wizard is readable by its author only (see « Wizards are owner-scoped »). |

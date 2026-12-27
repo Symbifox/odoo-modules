@@ -59,6 +59,26 @@ REMOVAL_METHODS = ("delete", "secure_wipe")
 VALID_METHODS = ("anonymize", "delete", "secure_wipe", "archive", "manual")
 
 
+class AssessmentRequired(UserError):
+    """« Anonymisation » refusée faute d'évaluation d'anonymisation valide.
+
+    Une sous-classe, pour que l'exécuteur sache POURQUOI le document est resté : ce refus-ci
+    tombe le jour où une évaluation est approuvée. Une demande qui n'a rien détruit et dont
+    un document est resté pour cette raison ne se ferme pas « exécutée » : elle reste à
+    exécuter (voir `privacy.destruction.request.action_execute`).
+    """
+
+
+class ProofRetained(UserError):
+    """Un consentement qui justifie encore quelque chose, ou sa preuve, ne se détruit pas.
+
+    Levée par `unlink()` de `privacy.consent` et de
+    `privacy.consent.evidence` (`models/privacy_consent_justification.py`), donc sur TOUT
+    chemin : la demande, la campagne, la primitive appelée par un pont, une suppression à la
+    main. Les exécuteurs la consignent comme « non détruit, retenu ».
+    """
+
+
 class Applied(str):
     """Ce qui a été fait, dans les termes que le registre doit écrire.
 
@@ -141,13 +161,16 @@ def _clear_attachment_payload(record):
     })
 
 
-def destroy_record(record, method):
+def destroy_record(record, method, company=None):
     """Applique `method` à `record` et rend l'étiquette de ce qui a été fait.
 
     Args:
         record: le recordset d'UN enregistrement, déjà contrôlé en droits par
             l'appelant (cette fonction escalade en ``sudo()``).
         method: l'une de ``VALID_METHODS``.
+        company: la société pour le compte de laquelle on anonymise.
+            Sert à lire SON évaluation d'anonymisation. Sans elle, celle de
+            l'enregistrement, puis la société courante.
 
     Returns:
         Un ``Applied`` : l'étiquette pour le journal d'exécution, la portée que
@@ -165,7 +188,8 @@ def destroy_record(record, method):
         UserError: si la méthode affirme la disparition et que l'enregistrement
             est encore là au retour ; ou si « anonymisation » est demandée à un
             modèle qui ne déclare pas ``_privacy_anonymize()``, ou dont
-            l'anonymiseur refuse ce cas précis. ⚠ L'appelant DOIT laisser ces
+            l'anonymiseur refuse ce cas précis, ou qu'aucune évaluation
+            d'anonymisation valide ne couvre. ⚠ L'appelant DOIT laisser ces
             exceptions remonter : c'est le seul moyen d'empêcher la
             certification, les deux exécuteurs écrivant au registre après coup
             sans relire l'état.
@@ -174,7 +198,7 @@ def destroy_record(record, method):
     res_id = record.id
 
     if method == "anonymize":
-        return _anonymize_record(record)
+        return _anonymize_record(record, company=company)
 
     if method == "archive":
         # `archive` ne prétend pas détruire : elle met de côté. C'est le seul
@@ -242,8 +266,30 @@ def destroy_record(record, method):
     return Applied(applied, "full", "")
 
 
-def _anonymize_record(record):
+def _anonymization_company(record, company=None):
+    """La société dont on lit l'évaluation d'anonymisation."""
+    if company:
+        return company
+    if "company_id" in record._fields and record.sudo().company_id:
+        return record.sudo().company_id
+    return record.env.company
+
+
+def _anonymize_record(record, company=None):
     """Demande au modèle de s'anonymiser, et refuse s'il ne sait pas le faire.
+
+    🔴 **Pas d'anonymisation sans évaluation.** L'évaluation
+    d'anonymisation était facultative, aucun exécuteur ne la lisait. La primitive
+    la lit maintenant ICI, par où passent la demande de destruction, son volet
+    consentement et la ligne de campagne, et AVANT d'appeler l'anonymiseur : un
+    refus levé au registre arriverait après l'anonymisation, et l'exécuteur qui
+    l'attrape la laisserait faite et non certifiée.
+
+    ⚠ Après le refus « le modèle ne sait pas s'anonymiser », pas avant : demander
+    une évaluation pour un modèle qui ne s'anonymisera jamais enverrait la
+    personne l'écrire pour rien. Même raison pour un modèle dont l'anonymiseur
+    refuse toujours (``_privacy_anonymize_always_refuses``, le consentement) :
+    son propre refus dit la vraie raison.
 
     Le contrat du crochet ``_privacy_anonymize()`` :
 
@@ -280,6 +326,15 @@ def _anonymize_record(record):
             "does not claim to destroy anything.",
             model=model,
         ))
+    if not getattr(record, "_privacy_anonymize_always_refuses", False):
+        refus = record.env["privacy.anonymization.assessment"]._privacy_refusal_for(
+            model, company=_anonymization_company(record, company))
+        if refus:
+            _logger.warning(
+                "privacy_consent: %s,%s — anonymisation refusée, aucune évaluation "
+                "d'anonymisation valide pour ce modèle.", model, record.id,
+            )
+            raise AssessmentRequired(refus)
     champs = anonymiser()
     if isinstance(champs, str):
         champs = [champs]

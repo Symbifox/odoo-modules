@@ -9,32 +9,32 @@
                 <header>
                     <button name="action_send_request" type="object"
                             string="Send request" class="btn-primary"
-                            invisible="status != 'draft'"/>
+                            invisible="status != 'draft' or voided_at"/>
                     <button name="action_send_portal_link" type="object"
                             string="Send portal link" class="btn-secondary"
                             icon="fa-link"
-                            invisible="status not in ('pending', 'granted')"/>
+                            invisible="status not in ('pending', 'granted') or voided_at"/>
                     <button name="action_send_docuseal" type="object"
                             string="Sign (DocuSeal)" class="btn-secondary"
                             icon="fa-pencil"
-                            invisible="status not in ('draft', 'pending')"/>
+                            invisible="status not in ('draft', 'pending') or voided_at"/>
                     <button name="action_send_libresign" type="object"
                             string="Sign (LibreSign)" class="btn-secondary"
                             icon="fa-pencil-square-o"
-                            invisible="status not in ('draft', 'pending')"/>
+                            invisible="status not in ('draft', 'pending') or voided_at"/>
                     <button name="action_grant" type="object"
                             string="Grant" class="btn-success"
-                            invisible="status not in ('draft', 'pending')"/>
+                            invisible="status not in ('draft', 'pending') or voided_at"/>
                     <button name="action_refuse" type="object"
                             string="Refuse" class="btn-warning"
-                            invisible="status not in ('draft', 'pending')"/>
+                            invisible="status not in ('draft', 'pending') or voided_at"/>
                     <button name="action_withdraw" type="object"
                             string="Withdraw" class="btn-danger"
-                            invisible="status != 'granted'"/>
+                            invisible="status != 'granted' or voided_at"/>
                     <button name="action_renew" type="object"
                             string="Renew" class="btn-secondary"
                             icon="fa-refresh"
-                            invisible="status not in ('granted', 'expired') or renewed_to_id"/>
+                            invisible="status not in ('granted', 'expired') or renewed_to_id or voided_at"/>
                     <!-- Décision de gouvernance du 2026-08-03 : un refus ferme le
                          lien d'origine. Redonner l'occasion de consentir passe par une
                          DEMANDE DISTINCTE — nouvel identifiant, nouveau jeton — et
@@ -42,10 +42,16 @@
                     <button name="action_new_request_after_refusal" type="object"
                             string="Send a new request" class="btn-primary"
                             icon="fa-paper-plane"
-                            invisible="status != 'refused' or renewed_to_id"/>
+                            invisible="status != 'refused' or renewed_to_id or voided_at"/>
                     <button name="action_reset_to_draft" type="object"
                             string="Reset to draft"
-                            invisible="status in ('granted', 'withdrawn', 'refused')"
+                            invisible="status in ('granted', 'withdrawn', 'refused') or requested_at or evidence_count != 0 or voided_at"
+                            groups="privacy_consent.group_privacy_manager"/>
+                    <!-- Une entrée consignée par erreur ne s'archive pas pour la faire
+                         taire : elle s'annule, avec un motif, et reste lisible. -->
+                    <button name="action_void_for_error" type="object"
+                            string="Void for error" icon="fa-ban"
+                            invisible="voided_at"
                             groups="privacy_consent.group_privacy_manager"/>
                     <field name="status" widget="statusbar"
                            statusbar_visible="draft,pending,granted"/>
@@ -62,6 +68,11 @@
                             invisible="status != 'expired'"/>
                     <widget name="web_ribbon" title="Withdrawn" bg_color="bg-warning"
                             invisible="status != 'withdrawn'"/>
+                    <field name="voided_at" invisible="1"/>
+                    <div class="alert alert-danger" role="alert" invisible="not voided_at">
+                        <strong><field name="void_summary" readonly="1"/></strong>
+                        <div>This entry stays as it was (status, dates, proofs). It no longer counts as the word of the person.</div>
+                    </div>
                     <div class="oe_title">
                         <h1>
                             <field name="subject_partner_id" placeholder="Select a contact"/>
@@ -73,6 +84,8 @@
                             <field name="purpose_id" invisible="1"/>
                             <field name="notice_version_id" invisible="1"/>
                             <field name="collection_method"/>
+                            <field name="consent_form"/>
+                            <field name="informed_at" invisible="not informed_at"/>
                         </group>
                         <group string="Context">
                             <field name="project_id"/>
@@ -172,11 +185,11 @@
         <field name="name">privacy.consent.list</field>
         <field name="model">privacy.consent</field>
         <field name="arch" type="xml">
-            <list decoration-muted="status == 'expired'"
-                  decoration-danger="status == 'withdrawn'"
-                  decoration-warning="status == 'refused'"
-                  decoration-success="status == 'granted'"
-                  decoration-info="status == 'pending'">
+            <list decoration-muted="status == 'expired' or voided_at"
+                  decoration-danger="status == 'withdrawn' and not voided_at"
+                  decoration-warning="status == 'refused' and not voided_at"
+                  decoration-success="status == 'granted' and not voided_at"
+                  decoration-info="status == 'pending' and not voided_at">
                 <field name="subject_partner_id"/>
                 <field name="notice_id" string="Model"/>
                 <field name="status" widget="badge"
@@ -185,10 +198,12 @@
                        decoration-warning="status == 'pending'"
                        decoration-muted="status == 'expired'"/>
                 <field name="collection_method"/>
+                <field name="consent_form" optional="show"/>
                 <field name="project_id" optional="show"/>
                 <field name="granted_at"/>
                 <field name="expires_at"/>
                 <field name="evidence_count"/>
+                <field name="voided_at" optional="show"/>
             </list>
         </field>
     </record>
@@ -250,19 +265,49 @@
                 <filter string="Expiring soon (30 days)" name="expiring"
                         domain="[('status', '=', 'granted'), ('expires_at', '&lt;=', (context_today() + relativedelta(days=30)).strftime('%Y-%m-%d')), ('expires_at', '&gt;', context_today().strftime('%Y-%m-%d'))]"/>
                 <separator/>
+                <filter string="Express" name="form_express" domain="[('consent_form', '=', 'express')]"/>
+                <filter string="Implied" name="form_implied" domain="[('consent_form', '=', 'implied')]"/>
+                <filter string="Form not recorded" name="form_unknown" domain="[('consent_form', '=', False), ('status', '=', 'granted')]"/>
+                <separator/>
                 <filter string="Archived" name="archived" domain="[('active', '=', False)]"/>
+                <separator/>
+                <filter string="Voided" name="voided" domain="[('voided_at', '!=', False)]"/>
                 <group expand="0" string="Group by">
                     <filter string="Status" name="group_status" context="{'group_by': 'status'}"/>
                     <filter string="Model" name="group_notice" context="{'group_by': 'notice_id'}"/>
                     <filter string="Contact" name="group_partner" context="{'group_by': 'subject_partner_id'}"/>
                     <filter string="Project" name="group_project" context="{'group_by': 'project_id'}"/>
                     <filter string="Collection method" name="group_method" context="{'group_by': 'collection_method'}"/>
+                    <filter string="Form of consent" name="group_form" context="{'group_by': 'consent_form'}"/>
                 </group>
             </search>
         </field>
     </record>
 
     <!-- Actions -->
+    <!-- Assistant « Annuler pour erreur » : il demande le motif -->
+    <record id="privacy_consent_void_wizard_form" model="ir.ui.view">
+        <field name="name">privacy.consent.void.wizard.form</field>
+        <field name="model">privacy.consent.void.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Void for error">
+                <div class="alert alert-warning" role="alert">This entry will stay in the register as it is, marked as voided, and will no longer count as the word of the person. This cannot be undone: to record the right answer, create a new entry.</div>
+                <group>
+                    <field name="consent_id" invisible="1"/>
+                    <field name="partner_id"/>
+                    <field name="purpose_id"/>
+                    <field name="status"/>
+                </group>
+                <separator string="Reason for voiding"/>
+                <field name="reason" placeholder="Why this entry is an error..."/>
+                <footer>
+                    <button name="action_void" type="object" string="Void for error" class="btn-danger"/>
+                    <button string="Do not void" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
     <record id="action_privacy_consent" model="ir.actions.act_window">
         <field name="name">Consents</field>
         <field name="res_model">privacy.consent</field>

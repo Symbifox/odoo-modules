@@ -8,8 +8,7 @@
             <form string="Destruction register entry" create="0" edit="0" delete="0">
                 <sheet>
                     <div class="alert alert-info" role="alert">
-                        <strong>Immutable register</strong> — This entry is protected under
-                        section 3.2 of the Act respecting the protection of personal information in the private sector. It can be neither modified nor deleted.
+                        <strong>Immutable register.</strong> This entry is kept as written, under the organisation's retention and destruction policy (section 3.2 of the Act respecting the protection of personal information in the private sector). It can be neither modified nor deleted.
                     </div>
                     <div class="oe_title">
                         <h1>
@@ -142,7 +141,7 @@
                 No register entries
             </p>
             <p>
-                The destruction register is filled automatically when destruction requests and campaigns are executed. In accordance with section 3.2 of the ARPPIPS, these entries are immutable.
+                The destruction register is filled automatically when destruction requests and campaigns are executed. These entries are immutable, under the organisation's retention and destruction policy (section 3.2 of the ARPPIPS).
             </p>
         </field>
     </record>

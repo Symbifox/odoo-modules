@@ -25,20 +25,35 @@ class TestPrivacyFramework(TransactionCase):
         self.assertEqual(self.loi25.age_of_majority, 14)
 
     def test_loi25_destruction_citations_byte_identical(self):
-        """Exact strings preserve register legal_basis (and thus the hash)."""
+        """Les citations que le registre de destruction recopie dans chaque entrée.
+
+        18.0.6.5.0 : deux d'entre elles nommaient le mauvais
+        article. L'art. 28.1 vise la cessation de diffusion et la désindexation, pas la
+        destruction à la demande (art. 28 et C.c.Q. art. 40) ; l'art. 3.2 impose des
+        politiques de conservation et de destruction, il n'exige pas un registre immuable.
+        Une entrée déjà scellée garde le fondement qu'elle a stocké.
+        """
         self.assertEqual(
             self.loi25.destruction_basis_template,
             "Art. 23 LPRPSP (obligation de destruction)",
         )
         self.assertEqual(
             self.loi25.erasure_basis_citation,
-            "Art. 28.1 LPRPSP (droit à l'effacement)",
+            "Art. 28 LPRPSP et art. 40 du Code civil du Québec (demande de la personne concernée)",
         )
         self.assertEqual(
             self.loi25.register_immutability_citation,
-            "l'article 3.2 de la Loi sur la protection des renseignements "
-            "personnels dans le secteur privé (LPRPSP)",
+            "la politique de conservation et de destruction de l'organisation "
+            "(art. 3.2 LPRPSP)",
         )
+        self.assertNotIn("28.1", self.loi25.erasure_basis_citation)
+        self.assertIn("A-2.1, r. 0.1", self.loi25.anonymization_citation)
+        self.assertNotIn("P-39.1, r. 0.1", self.loi25.anonymization_citation)
+        self.assertEqual(self.loi25.default_retention_years, 0,
+                         "aucun article ne porte une durée de sept ans")
+        self.assertEqual(
+            self.loi25.with_context(lang="fr_CA").breach_notify_authority_label,
+            "avec diligence", "art. 3.5 : le mot de la loi")
 
     def test_loi25_access_rectify_right(self):
         right = self.env.ref("privacy_consent.right_loi25_access_rectify")

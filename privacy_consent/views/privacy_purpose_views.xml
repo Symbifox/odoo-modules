@@ -23,6 +23,7 @@
                         <group string="Requirements">
                             <field name="requires_consent"/>
                             <field name="requires_express_opt_in"/>
+                            <field name="commercial_messages"/>
                             <field name="default_validity_days"/>
                         </group>
                     </group>
@@ -33,6 +34,16 @@
                         </group>
                         <group string="Company">
                             <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group string="Outside the jurisdiction" name="cross_border">
+                        <group>
+                            <field name="cross_border"/>
+                            <field name="cross_border_details" invisible="not cross_border"/>
+                        </group>
+                        <group invisible="not cross_border">
+                            <field name="impact_assessment_missing" widget="boolean_toggle" readonly="1"/>
+                            <field name="impact_assessment_ids" widget="many2many_tags" readonly="1"/>
                         </group>
                     </group>
                     <separator string="Plain-language summary"/>
@@ -53,6 +64,7 @@
                 <field name="name"/>
                 <field name="requires_consent"/>
                 <field name="requires_express_opt_in"/>
+                <field name="commercial_messages" optional="hide"/>
                 <field name="default_validity_days"/>
                 <field name="channel_scope"/>
                 <field name="context_scope"/>
@@ -71,6 +83,10 @@
                 <field name="code"/>
                 <filter string="Requires consent" name="requires_consent" domain="[('requires_consent', '=', True)]"/>
                 <filter string="Express consent" name="express_opt_in" domain="[('requires_express_opt_in', '=', True)]"/>
+                <filter string="Commercial messages" name="commercial_messages" domain="[('commercial_messages', '=', True)]"/>
+                <separator/>
+                <filter string="Outside the jurisdiction" name="cross_border" domain="[('cross_border', '=', True)]"/>
+                <filter string="Outside the jurisdiction, assessment missing" name="assessment_missing" domain="[('impact_assessment_missing', '=', True)]"/>
                 <separator/>
                 <filter string="Archived" name="archived" domain="[('active', '=', False)]"/>
                 <group expand="0" string="Group by">

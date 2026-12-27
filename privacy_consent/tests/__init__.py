@@ -29,3 +29,13 @@ from . import test_wizard_owner
 from . import test_deux_langues
 from . import test_libelles_et_erreurs
 from . import test_avis_expiration
+from . import test_compte_archive
+from . import test_echeance_a_l_octroi
+from . import test_forme_du_consentement
+from . import test_registre_garde
+from . import test_registre_dernier_mot
+from . import test_efvp
+from . import test_droits_des_personnes
+from . import test_destruction_preuve
+from . import test_destruction_rendez_vous
+from . import test_destruction_regressions

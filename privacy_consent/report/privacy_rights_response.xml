@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Written response to a request from a person concerned.
+
+    PROPOSED WORDING, to be validated by the privacy officer before it is given to anyone.
+    Until `privacy_consent.rights_response_wording_validated` is set to 1, the document
+    says it is a draft. Every statement about the law comes from the excerpt of the Act
+    kept with the project (ss. 27 to 34): the document cites s. 32 (written response),
+    s. 33 (access is free, a charge is announced), s. 34 (what a refusal states) and
+    s. 28.1 (attestation). It states NO remedy and NO time limit of its own: those are
+    typed by the privacy officer on the request. A deletion is answered as a rectification
+    (s. 28): the document says this is how the organization reads the Act. A complaint is
+    answered without "we grant your request", and without section 32.
+
+    Rendered under the account that prints: `_response_document_record` refuses an account
+    that cannot read the request or the contact it names.
+
+    Source in English, French in i18n/*.po, like the rest of the module. One language per
+    document: the person's (`_response_language`). Values sit in table cells and sentences
+    stay whole, so each sentence is one term to translate.
+-->
+<odoo>
+
+    <template id="report_rights_response_document">
+        <t t-call="web.external_layout">
+            <t t-set="doc" t-value="doc.with_context(lang=lang)"/>
+            <t t-set="o" t-value="doc"/>
+            <t t-set="company" t-value="doc.company_id"/>
+            <t t-set="framework" t-value="doc.get_framework()"/>
+            <t t-set="in_french" t-value="(lang or '').startswith('fr')"/>
+            <t t-set="law" t-value="(framework.law_citation_fr if in_french else framework.law_citation_en) or framework.name"/>
+            <t t-set="officer_title" t-value="(framework.officer_title_fr if in_french else framework.officer_title_en) or ''"/>
+            <t t-set="officer" t-value="company.sudo().partner_id"/>
+            <t t-set="refused_part" t-value="doc.state == 'refused' or doc.partial_refusal"/>
+            <t t-set="label_style" t-value="'width: 34%; color: #555; padding: 2px 0; vertical-align: top;'"/>
+            <div class="page" style="font-size: 12px;">
+                <div t-if="not doc._response_wording_is_validated()" name="draft_wording"
+                     style="border: 1px solid #b45309; color: #b45309; padding: 6px 10px; margin-bottom: 14px;">
+                    Draft: the wording of this document has not been validated by the person in charge of the protection of personal information.
+                </div>
+                <div t-if="doc.state in ('received', 'identity_verified', 'in_progress')" name="draft_open"
+                     style="border: 1px solid #b45309; color: #b45309; padding: 6px 10px; margin-bottom: 14px;">
+                    Draft: this request is not closed yet.
+                </div>
+
+                <h3 style="margin-bottom: 8px;" name="title">
+                    <t t-if="doc.state == 'refused'">Response to your request: refusal</t>
+                    <t t-elif="doc.state == 'cancelled'">Your request was closed</t>
+                    <t t-else="">Response to your request</t>
+                </h3>
+                <table style="width: 100%; margin-bottom: 14px;" name="facts">
+                    <tr>
+                        <td t-att-style="label_style">Reference</td>
+                        <td><span t-esc="doc.name"/></td>
+                    </tr>
+                    <tr>
+                        <td t-att-style="label_style">Date of this response</td>
+                        <td><span t-esc="doc._response_print_date()" t-options="{'widget': 'date'}"/></td>
+                    </tr>
+                    <tr>
+                        <td t-att-style="label_style">Addressed to</td>
+                        <td><span t-esc="doc.requester_name or doc.partner_id.name"/></td>
+                    </tr>
+                    <tr t-if="doc.requester_capacity != 'self' and doc.partner_id">
+                        <td t-att-style="label_style">Person concerned by the request</td>
+                        <td><span t-esc="doc.partner_id.name"/></td>
+                    </tr>
+                    <tr>
+                        <td t-att-style="label_style">Request received on</td>
+                        <td><span t-esc="doc.received_date" t-options="{'widget': 'date'}"/></td>
+                    </tr>
+                    <tr>
+                        <td t-att-style="label_style">Your request</td>
+                        <td><span t-esc="doc._selection_label('request_type')"/></td>
+                    </tr>
+                    <tr>
+                        <td t-att-style="label_style">Provision</td>
+                        <td><span t-esc="doc.legal_reference"/>, <span t-esc="law"/></td>
+                    </tr>
+                </table>
+
+                <t t-if="doc.deadline_basis == 'statutory' and doc.state != 'cancelled'">
+                    <p t-if="doc.request_type == 'erasure'" name="written_response_reading">
+                        We handle your request for deletion as a request for rectification under section 28 of the Act, and we answer it in writing as section 32 requires for such a request. This is how we read the Act.
+                    </p>
+                    <p t-else="" name="written_response">
+                        We are answering your request in writing, as section 32 of the Act requires.
+                    </p>
+                </t>
+
+                <t t-if="doc.state == 'cancelled'">
+                    <p name="cancelled">This request was closed without a response, for the following reason.</p>
+                    <p style="white-space: pre-line;" t-esc="doc.cancel_reason"/>
+                </t>
+                <t t-elif="doc.state == 'refused'">
+                    <p name="outcome_refused"><strong>We cannot grant your request.</strong></p>
+                </t>
+                <t t-elif="doc.request_type == 'complaint'">
+                    <p name="outcome_complaint"><strong>We have examined your complaint. Our response follows.</strong></p>
+                </t>
+                <t t-elif="doc.partial_refusal">
+                    <p name="outcome_partial"><strong>We grant part of your request.</strong></p>
+                </t>
+                <t t-else="">
+                    <p name="outcome_granted"><strong>We grant your request.</strong></p>
+                </t>
+
+                <t t-if="doc.state != 'cancelled' and (doc.response_note or '').strip()">
+                    <h5 style="margin-top: 14px;">What was done</h5>
+                    <p style="white-space: pre-line;" t-esc="doc.response_note"/>
+                </t>
+
+                <t t-if="doc.state != 'refused' and doc.request_type == 'dissemination' and doc.dissemination_action">
+                    <p name="attestation">As section 28.1 of the Act provides, we attest the following.</p>
+                    <p><strong t-esc="doc._selection_label('dissemination_action')"/></p>
+                </t>
+
+                <t t-if="doc.state != 'refused' and doc.consent_ids">
+                    <h5 style="margin-top: 14px;">Consents concerned</h5>
+                    <table style="width: 100%;" name="consents">
+                        <tr t-foreach="doc.consent_ids" t-as="consent">
+                            <td style="width: 60%; padding: 2px 0;"><span t-esc="consent.purpose_id.name"/></td>
+                            <td style="padding: 2px 0;"><span t-esc="doc._consent_status_label(consent)"/></td>
+                            <td style="padding: 2px 0;"><span t-if="consent.withdrawn_at" t-esc="consent.withdrawn_at" t-options="{'widget': 'date'}"/></td>
+                        </tr>
+                    </table>
+                </t>
+
+                <p t-if="doc.state == 'answered' and doc.export_with_response" name="export">
+                    The information collected from you is communicated with this response in a structured, commonly used technological format (JSON and CSV files).
+                </p>
+
+                <t t-if="refused_part and doc.state != 'cancelled'">
+                    <h5 style="margin-top: 14px;" name="refusal_title">
+                        <t t-if="doc.state == 'refused'">Refusal</t>
+                        <t t-else="">Part of the request that is refused</t>
+                    </h5>
+                    <p style="margin-bottom: 2px;"><strong>Reasons</strong></p>
+                    <p style="white-space: pre-line;" name="refusal_reason" t-esc="doc.refusal_reason"/>
+                    <p style="margin-bottom: 2px;"><strong>Provision of the Act on which this refusal is based</strong></p>
+                    <p name="refusal_provision" t-esc="doc.refusal_legal_provision"/>
+                    <p style="margin-bottom: 2px;"><strong>Remedies open to you and time limit to exercise them</strong></p>
+                    <p style="white-space: pre-line;" name="refusal_recourse" t-esc="doc.refusal_recourse"/>
+                    <p name="assistance">On request, we will help you understand this refusal.</p>
+                </t>
+
+                <t t-if="doc.state != 'cancelled' and doc.request_type in ('access', 'portability')">
+                    <t t-if="doc.fee_amount">
+                        <p name="fee">A charge for the transcription, reproduction or transmission of this information was announced to you before proceeding.</p>
+                        <table style="width: 100%;">
+                            <tr>
+                                <td t-att-style="label_style">Charge announced</td>
+                                <td><span t-esc="doc.fee_amount" t-options="{'widget': 'monetary', 'display_currency': company.currency_id}"/></td>
+                            </tr>
+                            <tr>
+                                <td t-att-style="label_style">Announced on</td>
+                                <td><span t-esc="doc.fee_notified_on" t-options="{'widget': 'date'}"/></td>
+                            </tr>
+                        </table>
+                    </t>
+                    <p t-else="" name="free">Access to your personal information is free of charge.</p>
+                </t>
+
+                <div style="margin-top: 22px;" name="officer">
+                    <p style="margin-bottom: 2px;">For any question about this response:</p>
+                    <p style="margin-bottom: 2px;"><strong t-esc="officer.privacy_officer_partner_id.name or doc.user_id.name"/></p>
+                    <p t-if="officer_title" style="margin-bottom: 2px;" t-esc="officer_title"/>
+                    <p t-if="officer.privacy_officer_email" style="margin-bottom: 2px;" t-esc="officer.privacy_officer_email"/>
+                    <p t-if="officer.privacy_officer_public_url" style="margin-bottom: 2px;" t-esc="officer.privacy_officer_public_url"/>
+                    <p style="margin-top: 10px;" t-esc="company.name"/>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_rights_response">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-set="doc" t-value="doc._response_document_record()"/>
+                <t t-set="lang" t-value="doc._response_language()"/>
+                <t t-call="privacy_consent.report_rights_response_document" t-lang="lang"/>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_rights_response" model="ir.actions.report">
+        <field name="name">Response to the request</field>
+        <field name="model">privacy.rights.request</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">privacy_consent.report_rights_response</field>
+        <field name="report_file">privacy_consent.report_rights_response</field>
+        <field name="print_report_name">'Response_%s' % (object.name or '').replace('/', '-')</field>
+        <field name="binding_model_id" ref="model_privacy_rights_request"/>
+        <field name="binding_type">report</field>
+    </record>
+
+</odoo>

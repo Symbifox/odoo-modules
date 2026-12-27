@@ -101,10 +101,49 @@ class TestAnonymisationContrat(TransactionCase):
             "semi_active_retention_years": 0,
             "destruction_method": "anonymize",
         })
+        cls._evaluations_d_anonymisation(
+            ("ir.attachment", "res.partner", "privacy.consent.evidence"))
 
     # ------------------------------------------------------------------
     # Outillage
     # ------------------------------------------------------------------
+
+    @classmethod
+    def _evaluations_d_anonymisation(cls, modeles):
+        """Aucune anonymisation sans évaluation complétée, approuvée
+        et à jour pour le modèle. Ces essais éprouvent l'anonymiseur, pas cette garde
+        (tenue par `test_destruction_preuve`) : on pose l'évaluation des modèles qu'ils
+        anonymisent.
+
+        ⚠ Sans effet là où le module ne porte pas encore la garde.
+        """
+        Assessment = cls.env["privacy.anonymization.assessment"]
+        if "applies_to_model" not in Assessment._fields:
+            return
+        superviseur = cls.env["res.partner"].create({
+            "name": "Superviseure (essai)", "email": "superviseure-essai@example.invalid"})
+        for modele in modeles:
+            evaluation = Assessment.create({
+                "name": "Évaluation d'essai %s" % modele,
+                "dataset_description": "Jeu d'essai",
+                "applies_to_model": modele,
+                "company_id": False,
+                "intended_purposes": "Statistiques d'essai",
+                "supervisor_partner_id": superviseur.id,
+                "supervisor_competence": "Essai",
+                "direct_identifiers_removed": True,
+                "identifiers_list": "nom, courriel",
+                "individualization_risk": "very_low",
+                "correlation_risk": "very_low",
+                "inference_risk": "very_low",
+                "techniques_used": "suppression",
+                "protection_measures": "droits d'accès",
+                "other_information_analysis": "aucune source publique",
+                "reidentification_means": "hors de portée",
+            })
+            evaluation.action_start_analysis()
+            evaluation.action_complete()
+            evaluation.with_user(cls.officer).action_approve()
 
     def _contact(self, nom="Cible 27007"):
         """Une fiche NEUVE : elle porte `active` et aucune pièce comptable."""
@@ -826,7 +865,7 @@ class TestAnonymisationContrat(TransactionCase):
         self.assertNotIn("active", entree.res_field or "")
 
     def test_une_demande_ne_scelle_pas_le_nom_efface(self):
-        """Le même constat 3, sur le chemin « demande ».
+        """Le même cas 3, sur le chemin « demande ».
 
         L'instantané du consentement est pris AVANT l'exécution, parce que
         « Suppression » le supprime vraiment. Son `display_name` est « <nom du
@@ -864,8 +903,12 @@ class TestAnonymisationContrat(TransactionCase):
         for texte, ou in (
             (entree.res_name, "le nom de l'entrée"),
             (entree.document_description, "la description de l'entrée"),
+            # Le motif du consentement resté est lu par l'entrée scellée et
+            # par le certificat ; il a été écrit AVANT l'anonymisation de la fiche.
+            (demande.consent_refused_reason, "le motif de la demande"),
         ):
             self.assertNotIn("Lavoie", texte or "", f"Le nom effacé survit dans {ou}.")
+        self.assertTrue(demande.consent_refused_reason, "prérequis : le consentement est resté")
 
     def test_une_preuve_de_consentement_perd_son_instantane(self):
         """L'instantané JSON porte le nom du sujet, en clair.

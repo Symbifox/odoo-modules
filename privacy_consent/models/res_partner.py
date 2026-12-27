@@ -1,4 +1,4 @@
-from odoo import _, api, fields, models
+from odoo import SUPERUSER_ID, _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tools import email_normalize
 
@@ -109,8 +109,34 @@ class ResPartner(models.Model):
              "protection of personal information are published (s. 3.1).",
     )
 
+    # Art. 3.1 : la personne ayant la plus haute autorité exerce la fonction ; elle peut
+    # la déléguer PAR ÉCRIT. La date et l'écrit se gardent ici. Ils
+    # sont dans `_PRIVACY_OFFICER_FIELDS` : une usagère les effaçait.
+    privacy_officer_delegation_date = fields.Date(
+        string="Delegated in writing on",
+        tracking=True,
+        copy=False,
+        groups="privacy_consent.group_privacy_user",
+        help="The person with the highest authority in the organization holds the "
+             "function of person in charge of the protection of personal information, "
+             "and may delegate it in writing (s. 3.1). Leave empty when that person "
+             "holds the function themself.",
+    )
+    privacy_officer_delegation_file = fields.Binary(
+        string="Written delegation",
+        attachment=True,
+        copy=False,
+        groups="privacy_consent.group_privacy_user",
+    )
+    privacy_officer_delegation_filename = fields.Char(
+        string="Delegation file name",
+        copy=False,
+        groups="privacy_consent.group_privacy_user",
+    )
+
     _PRIVACY_OFFICER_FIELDS = ("privacy_officer_partner_id", "privacy_officer_email",
-                               "privacy_officer_public_url")
+                               "privacy_officer_public_url", "privacy_officer_delegation_date",
+                               "privacy_officer_delegation_file", "privacy_officer_delegation_filename")
 
     def _privacy_officer_change(self, vals):
         """Les champs de désignation dont `vals` change vraiment la valeur.
@@ -197,11 +223,12 @@ class ResPartner(models.Model):
         # Allow setting preference via this field
         pass
 
-    @api.depends("consent_ids", "consent_ids.status", "consent_ids.purpose_id")
+    @api.depends("consent_ids", "consent_ids.status", "consent_ids.purpose_id",
+                 "consent_ids.voided_at")
     def _compute_consent_badges(self):
         for partner in self:
             active_consents = partner.consent_ids.filtered(
-                lambda c: c.status == "granted"
+                lambda c: c.status == "granted" and not c.voided_at
             )
             # Check for marketing consent
             partner.has_marketing_consent = any(
@@ -224,6 +251,76 @@ class ResPartner(models.Model):
                 ("company_id", "=", self.env.company.id),
             ], limit=1)
             partner.do_not_contact = preference.do_not_contact if preference else False
+
+    def _privacy_commercial_consents_granted(self):
+        """The consents to commercial messages still granted to these contacts."""
+        return self.env["privacy.consent"].sudo().search([
+            ("subject_partner_id", "in", self.ids),
+            ("status", "=", "granted"),
+            ("voided_at", "=", False),
+            ("purpose_id.commercial_messages", "=", True),
+        ])
+
+    def _privacy_withdraw_marketing_consents(self, request_obj=None):
+        """Withdraw in the register the consents to commercial messages still granted to
+        these contacts: they unsubscribed themselves (`request_obj`: the HTTP request of
+        that gesture, which the proof then describes). Returns the consents withdrawn.
+        """
+        consents = self._privacy_commercial_consents_granted()
+        now = fields.Datetime.now()
+        for consent in consents:
+            reason = self.env._(
+                "Unsubscribed by the person: the address was put on the mailing blacklist.")
+            consent.write({
+                "status": "withdrawn",
+                "withdrawn_at": now,
+                "withdrawal_reason": reason,
+            })
+            self.env["privacy.consent.evidence"].sudo()._privacy_record_unsubscribe(
+                consent, reason, now, request_obj)
+        return consents
+
+    def _privacy_flag_blacklisted_marketing_consents(self, blacklist_entry=None, shared=False):
+        """Staff or the system put the address of these contacts on the mailing blacklist
+        (a request by phone, repeated bounces): nobody knows that the person withdrew.
+        The register is left as it is; whoever keeps it gets ONE to-do on each consent to
+        commercial messages still granted, to withdraw it if the person asked.
+        Returns the consents flagged.
+        """
+        consents = self._privacy_commercial_consents_granted()
+        Consent = consents.browse()
+        todo = self.env.ref("mail.mail_activity_data_todo", raise_if_not_found=False)
+        flagged = Consent
+        for consent in consents:
+            summary = self.env._("Address on the mailing blacklist: check this consent")
+            if todo and self.env["mail.activity"].sudo().search_count([
+                    ("res_model", "=", "privacy.consent"), ("res_id", "=", consent.id),
+                    ("activity_type_id", "=", todo.id), ("summary", "=", summary)], limit=1):
+                continue
+            user = consent._expiry_warning_user()
+            if not user:
+                continue
+            if shared:
+                note = self.env._(
+                    "Someone unsubscribed the address of %(person)s from the mailings, and "
+                    "several contacts share that address (archived ones included): nobody "
+                    "knows which of them asked. This consent is still "
+                    "granted in the register. If this person asked, withdraw it.",
+                    person=consent.subject_partner_id.display_name)
+            else:
+                note = self.env._(
+                    "The address of %(person)s was put on the mailing blacklist by "
+                    "%(user)s. This consent to commercial messages is still granted in the "
+                    "register. If the person asked to stop receiving them, withdraw it.",
+                    person=consent.subject_partner_id.display_name,
+                    user=self.env.user.display_name)
+            # From an unsubscribe page the session is public: the to-do is created by the
+            # system, not by "Public user".
+            record = consent.with_user(SUPERUSER_ID) if self.env.user.share else consent
+            record.activity_schedule(
+                "mail.mail_activity_data_todo", summary=summary, note=note, user_id=user.id)
+            flagged |= consent
+        return flagged
 
     def action_view_consents(self):
         """Open consent records for this partner."""

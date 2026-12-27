@@ -66,3 +66,7 @@ access_privacy_right_officer,privacy.right.officer,model_privacy_right,group_pri
 access_privacy_right_portal,privacy.right.portal,model_privacy_right,base.group_portal,1,0,0,0
 access_privacy_consent_withdraw_wizard_user,privacy.consent.withdraw.wizard.user,model_privacy_consent_withdraw_wizard,group_privacy_user,1,1,1,0
 access_privacy_consent_withdraw_wizard_manager,privacy.consent.withdraw.wizard.manager,model_privacy_consent_withdraw_wizard,group_privacy_manager,1,1,1,1
+access_privacy_impact_assessment_user,privacy.impact.assessment.user,model_privacy_impact_assessment,group_privacy_user,1,0,0,0
+access_privacy_impact_assessment_manager,privacy.impact.assessment.manager,model_privacy_impact_assessment,group_privacy_manager,1,1,1,0
+access_privacy_impact_assessment_officer,privacy.impact.assessment.officer,model_privacy_impact_assessment,group_privacy_officer,1,1,1,1
+access_privacy_consent_void_wizard_manager,privacy.consent.void.wizard.manager,model_privacy_consent_void_wizard,group_privacy_manager,1,1,1,1

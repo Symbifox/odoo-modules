@@ -27,15 +27,21 @@ class TestAvisExpiration(TransactionCase, RefusalFixture):
         super().setUp()
         self._build_fixture()
         self.todo = self.env.ref("mail.mail_activity_data_todo")
+        # Une autrice qui peut ouvrir ses fiches, au fuseau UTC : l'avis va à l'auteur
+        # s'il le peut, sinon au responsable de la base, dont le fuseau n'est pas celui de
+        # l'essai. Sans elle, les échéances comparées ici dépendraient de l'heure de la passe.
+        self.autrice = self.env["res.users"].with_context(no_reset_password=True).create({
+            "name": "Autrice essai", "login": "autrice-essai@example.invalid", "tz": "UTC",
+            "groups_id": [(4, self.env.ref("privacy_consent.group_privacy_user").id)]})
         self.consent = self._accorde(jours=20)
 
     def _accorde(self, jours):
-        return self.Consent.create({
+        return self.Consent.browse(self.Consent.with_user(self.autrice).sudo().create({
             "subject_partner_id": self.partner.id, "purpose_id": self.purpose.id,
             "notice_id": self.notice.id, "status": "granted",
             "granted_at": fields.Datetime.now() - timedelta(days=300),
             "expires_at": fields.Datetime.now() + timedelta(days=jours),
-        })
+        }).id)
 
     def _taches(self, consent):
         return self.env["mail.activity"].search([
@@ -125,7 +131,9 @@ class TestAvisExpiration(TransactionCase, RefusalFixture):
         self.env.user.tz = "UTC"  # l'usager du travail planifié : jour UTC
         kiwi = self.env["res.users"].create({
             "name": "Personne à Auckland", "login": "kiwi-essai@example.invalid",
-            "tz": "Pacific/Auckland"})
+            "tz": "Pacific/Auckland",
+            # Quelqu'un qui peut ouvrir le consentement : sinon l'avis va au responsable.
+            "groups_id": [(4, self.env.ref("privacy_consent.group_privacy_user").id)]})
         with freeze_time("2026-12-14 14:10:00"):
             proche = self.Consent.with_user(kiwi).sudo().create({
                 "subject_partner_id": self.partner.id, "purpose_id": self.purpose.id,

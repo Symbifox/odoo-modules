@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Requests from persons concerned: access rights and company rule.
+
+    The access lines live here and not in ir.model.access.csv so this lot adds nothing to a
+    file three teams edit at once. Same convention as the consent: read, write and create
+    for the Privacy users, no deletion. Deletion is left to the privacy officer alone, and
+    the model refuses it anyway until the request has been closed for the retention period
+    (`_unlink_only_when_old`). No line for the portal or the public group: a person never
+    reads the register of requests by RPC.
+
+    Not in noupdate: an upgrade restores a rule or a line edited by hand.
+-->
+<odoo>
+
+    <record id="access_privacy_rights_request_user" model="ir.model.access">
+        <field name="name">privacy.rights.request.user</field>
+        <field name="model_id" ref="model_privacy_rights_request"/>
+        <field name="group_id" ref="group_privacy_user"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="access_privacy_rights_request_manager" model="ir.model.access">
+        <field name="name">privacy.rights.request.manager</field>
+        <field name="model_id" ref="model_privacy_rights_request"/>
+        <field name="group_id" ref="group_privacy_manager"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="access_privacy_rights_request_officer" model="ir.model.access">
+        <field name="name">privacy.rights.request.officer</field>
+        <field name="model_id" ref="model_privacy_rights_request"/>
+        <field name="group_id" ref="group_privacy_officer"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <!-- Global, like the other company rules of the family: ANDed with everything else. -->
+    <record id="rule_rights_request_company" model="ir.rule">
+        <field name="name">Request from a person concerned: company rule</field>
+        <field name="model_id" ref="model_privacy_rights_request"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+</odoo>

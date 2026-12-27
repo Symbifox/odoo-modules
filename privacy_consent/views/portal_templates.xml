@@ -311,6 +311,13 @@
                     </div>
                 </t>
 
+                <t t-if="request.params.get('error') == 'guardian_required'">
+                    <div class="alert alert-danger">
+<t t-if="is_en">This consent concerns a minor: the person who holds parental authority must answer it.</t><t t-else="">
+                        Ce consentement concerne une personne mineure : c'est la personne titulaire de l'autorité parentale qui doit y répondre.</t>
+                    </div>
+                </t>
+
                 <t t-if="request.params.get('error') == 'cannot_withdraw'">
                     <div class="alert alert-danger">
 <t t-if="is_en">This consent cannot be withdrawn (it may already be expired, refused, or withdrawn).</t><t t-else="">
@@ -560,7 +567,15 @@
                                 </t>
                                 <t t-set="suivant_libelle_fr" t-value="'Voir la nouvelle demande' if consent.status == 'refused' else 'Voir le consentement renouvelé'"/>
                                 <t t-set="suivant_libelle_en" t-value="'View the new request' if consent.status == 'refused' else 'View the renewed consent'"/>
-                                <t t-if="is_public and consent.renewed_to_id.access_token">
+                                <!-- Après un refus, la nouvelle demande porte
+                                     SON jeton, que l'organisation transmet elle-même (par
+                                     courriel, ou autrement quand la fiche n'a pas d'adresse).
+                                     La page du lien refusé ne le donne pas : qui tient
+                                     l'ancien lien ne reçoit pas le nouveau par ricochet. -->
+                                <t t-if="is_public and consent.status == 'refused'">
+                                    <t t-if="is_en">The organization sends you its link separately.</t><t t-else="">L'organisation vous en transmet le lien séparément.</t>
+                                </t>
+                                <t t-elif="is_public and consent.renewed_to_id.access_token">
                                     <a t-attf-href="/privacy/consent/#{consent.renewed_to_id.id}/#{consent.renewed_to_id.access_token}" class="alert-link">
                                         <t t-esc="suivant_libelle_fr"/> / <t t-esc="suivant_libelle_en"/>
                                     </a>

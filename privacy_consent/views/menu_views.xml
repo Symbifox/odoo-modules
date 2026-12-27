@@ -60,6 +60,13 @@
               groups="privacy_consent.group_privacy_manager"
               sequence="45"/>
 
+    <menuitem id="menu_privacy_impact_assessments"
+              name="Privacy impact assessments"
+              parent="menu_privacy_operations"
+              action="action_privacy_impact_assessment"
+              groups="privacy_consent.group_privacy_manager"
+              sequence="47"/>
+
     <!-- Configuration submenu -->
     <menuitem id="menu_privacy_config"
               name="Configuration"

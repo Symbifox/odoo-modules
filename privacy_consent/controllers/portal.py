@@ -26,7 +26,7 @@ def _jeton_valide(consent, access_token):
     Comparaison en octets : compare_digest refuse les chaînes non ASCII, et un
     jeton forgé ne doit pas produire une erreur 500.
     """
-    if not consent.exists() or not consent.access_token or not access_token:
+    if not consent.exists() or not consent.access_token or not access_token or consent.voided_at:
         return False
     return hmac.compare_digest(
         consent.access_token.encode(), str(access_token).encode()
@@ -50,6 +50,7 @@ class PrivacyPortal(CustomerPortal):
         """
         minor_child_ids = partner.minor_child_ids.ids
         domain = [
+            ("voided_at", "=", False),
             "|", "|",
             ("subject_partner_id", "=", partner.id),
             ("given_by_partner_ids", "in", partner.id),
@@ -65,7 +66,7 @@ class PrivacyPortal(CustomerPortal):
         Autorisé si le contact est le sujet, un des responsables assignés,
         ou un responsable légal du sujet mineur.
         """
-        if not consent.exists():
+        if not consent.exists() or consent.voided_at:
             return False
         if consent.subject_partner_id.id == partner.id:
             return True
@@ -81,7 +82,9 @@ class PrivacyPortal(CustomerPortal):
         if "consent_count" in counters:
             partner = request.env.user.partner_id
             domain = self._get_consent_domain_for_partner(partner)
-            values["consent_count"] = request.env["privacy.consent"].search_count(domain)
+            # Like the pages: the portal rule shows a person their OWN consents only, and
+            # a guardian also answers for their children.
+            values["consent_count"] = request.env["privacy.consent"].sudo().search_count(domain)
         return values
 
     @http.route(
@@ -102,9 +105,20 @@ class PrivacyPortal(CustomerPortal):
         ], limit=1)
 
         if not preference:
-            preference = Preference.create({
+            # Opening the page used to CREATE the record, with
+            # "marketing: no". Nothing is written until the person saves; the page shows
+            # an unsaved record, where "marketing" reflects what is true today.
+            preference = Preference.new({
                 "partner_id": partner.id,
+                "company_id": request.env.company.id,
+                "allow_marketing_email": self._marketing_currently_allowed(partner),
             })
+        elif not preference.marketing_choice_at:
+            # A record born when the old page was merely OPENED says
+            # "marketing: no", and nobody chose it. Same display as with no record.
+            preference = Preference.new({
+                "allow_marketing_email": self._marketing_currently_allowed(partner),
+            }, origin=preference)
 
         # Obtenir les consentements (incluant ceux des enfants à charge)
         domain = self._get_consent_domain_for_partner(partner)
@@ -142,11 +156,6 @@ class PrivacyPortal(CustomerPortal):
             ("company_id", "=", request.env.company.id),
         ], limit=1)
 
-        if not preference:
-            preference = Preference.create({
-                "partner_id": partner.id,
-            })
-
         # Mettre à jour les préférences depuis le formulaire
         vals = {
             "allow_service_email": kw.get("allow_service_email") == "on",
@@ -159,9 +168,40 @@ class PrivacyPortal(CustomerPortal):
         if kw.get("preferred_language"):
             vals["preferred_language"] = kw.get("preferred_language")
 
-        preference.write(vals)
+        if preference:
+            if not preference.marketing_choice_at:
+                # The box showed what stands today. Changing THAT is the
+                # choice, whatever the record held; leaving it is none.
+                if vals["allow_marketing_email"] != self._marketing_currently_allowed(partner):
+                    vals["marketing_choice_at"] = fields.Datetime.now()
+                else:
+                    del vals["allow_marketing_email"]
+            preference.write(vals)
+        else:
+            # First save: the marketing box was shown as it stands today. Saving it
+            # unchanged is no choice; changing it is one, and is dated as such.
+            shown = self._marketing_currently_allowed(partner)
+            vals["partner_id"] = partner.id
+            vals["company_id"] = request.env.company.id
+            if vals["allow_marketing_email"] != shown or vals["do_not_contact"]:
+                vals["marketing_choice_at"] = fields.Datetime.now()
+            Preference.create(vals)
 
         return request.redirect("/my/privacy/preferences?saved=1")
+
+    def _marketing_currently_allowed(self, partner):
+        """Is this person receiving marketing today? A consent to commercial messages
+        in force, and an address that is not on the mailing blacklist."""
+        if partner.sudo().is_blacklisted:
+            return False
+        now = fields.Datetime.now()
+        return bool(request.env["privacy.consent"].sudo().search_count([
+            ("subject_partner_id", "=", partner.id),
+            ("status", "=", "granted"),
+            ("voided_at", "=", False),
+            ("purpose_id.commercial_messages", "=", True),
+            "|", ("expires_at", "=", False), ("expires_at", ">", now),
+        ], limit=1))
 
     @http.route(
         "/my/privacy/consents",
@@ -227,12 +267,25 @@ class PrivacyPortal(CustomerPortal):
             return request.redirect(f"/my/privacy/consent/{consent_id}")
 
         action = kw.get("action")
+        # Anything else than an answer is no answer: nothing is recorded.
+        if action not in ("grant", "refuse"):
+            return request.redirect(f"/my/privacy/consent/{consent_id}")
+        # A minor does not answer for themself: the person with parental authority does
+        # (the Act sets the line at 14, the record carries it as `is_minor`).
+        if self._minor_answering_alone(partner, consent):
+            return request.redirect(f"/my/privacy/consent/{consent_id}?error=guardian_required")
 
         # Si un responsable légal agit, s'assurer qu'il est dans given_by_partner_ids
         if consent.is_minor and partner.id not in consent.given_by_partner_ids.ids:
             consent.given_by_partner_ids = [(4, partner.id)]
 
-        # Enregistrer la preuve avec données forensiques complètes
+        # The answer FIRST, the proof after: the proof then carries the
+        # consent as the answer left it, and no proof exists for an answer that failed.
+        if action == "grant":
+            consent.action_grant()
+        else:
+            consent.action_refuse()
+
         Evidence = request.env["privacy.consent.evidence"].sudo()
         Evidence.create_from_http_request(
             consent=consent,
@@ -242,12 +295,16 @@ class PrivacyPortal(CustomerPortal):
             access_type="portal_authenticated",
         )
 
-        if action == "grant":
-            consent.action_grant()
-        elif action == "refuse":
-            consent.action_refuse()
-
         return request.redirect(f"/my/privacy/consent/{consent_id}?responded=1")
+
+    def _minor_answering_alone(self, partner, consent):
+        """True when the signed-in person is the minor the consent is about."""
+        return bool(consent.is_minor and consent.subject_partner_id.id == partner.id)
+
+    def _signed_in_minor_on_public_link(self, consent):
+        """The public link, opened in a session signed in as the minor."""
+        user = request.env.user
+        return not user._is_public() and self._minor_answering_alone(user.partner_id, consent)
 
     @http.route(
         "/my/privacy/consent/<int:consent_id>/withdraw",
@@ -270,11 +327,21 @@ class PrivacyPortal(CustomerPortal):
 
         withdrawal_reason = kw.get("withdrawal_reason", "").strip()
 
+        if self._minor_answering_alone(partner, consent):
+            return request.redirect(f"/my/privacy/consent/{consent_id}?error=guardian_required")
+
         # Si un responsable légal agit, s'assurer qu'il est dans given_by_partner_ids
         if consent.is_minor and partner.id not in consent.given_by_partner_ids.ids:
             consent.given_by_partner_ids = [(4, partner.id)]
 
-        # Enregistrer la preuve avec données forensiques complètes
+        # Le retrait D'ABORD, la preuve ensuite : la preuve porte alors le
+        # consentement tel que le retrait l'a laissé.
+        consent.write({
+            "status": "withdrawn",
+            "withdrawn_at": fields.Datetime.now(),
+            "withdrawal_reason": withdrawal_reason or "Retiré via le portail",
+        })
+
         Evidence = request.env["privacy.consent.evidence"].sudo()
         note = f"Consentement retiré via le portail par {partner.name}"
         if withdrawal_reason:
@@ -287,13 +354,6 @@ class PrivacyPortal(CustomerPortal):
             request_obj=request,
             access_type="portal_authenticated",
         )
-
-        # Mettre à jour le consentement
-        consent.write({
-            "status": "withdrawn",
-            "withdrawn_at": fields.Datetime.now(),
-            "withdrawal_reason": withdrawal_reason or "Retiré via le portail",
-        })
 
         consent.message_post(
             body=f"Consentement retiré via le portail par {partner.name}. Raison : {withdrawal_reason or 'Non spécifiée'}",
@@ -501,7 +561,7 @@ class PrivacyPortal(CustomerPortal):
                 ("access_type", "=", access_type),
                 ("collected_at", ">=", fields.Datetime.to_string(since)),
             ]
-            session_id = getattr(request.session, "sid", None)
+            session_id = Evidence._session_fingerprint(getattr(request.session, "sid", None))
             if session_id:
                 domain.append(("session_id", "=", session_id))
             else:
@@ -693,6 +753,9 @@ class PrivacyPortal(CustomerPortal):
 
         if not self._can_access_consent(partner, consent):
             return request.redirect("/my/privacy/consents")
+        # Renewing GRANTS. A minor does not do it alone either.
+        if self._minor_answering_alone(partner, consent):
+            return request.redirect(f"/my/privacy/consent/{consent_id}?error=guardian_required")
 
         # ⚠ Le refus a son propre message : « ce consentement ne peut pas être
         # renouvelé » laisserait croire à une panne passagère, alors que c'est
@@ -841,13 +904,25 @@ class PrivacyPortal(CustomerPortal):
             })
         if consent._access_token_expired():
             return self._render_lien_echu(consent, access_token)
+        if self._signed_in_minor_on_public_link(consent):
+            return request.redirect(f"/privacy/consent/{consent_id}/{access_token}?error=guardian_required")
 
         if consent.status != "pending":
             return request.redirect(f"/privacy/consent/{consent_id}/{access_token}?already_responded=1")
 
         action = kw.get("action")
+        # Anything else than an answer is no answer: nothing is recorded.
+        if action not in ("grant", "refuse"):
+            return request.redirect(f"/privacy/consent/{consent_id}/{access_token}")
 
-        # Enregistrer la preuve avec données forensiques complètes (exigences judiciaires canadiennes)
+        # The answer FIRST, the proof after: the proof then carries the
+        # consent as the answer left it, and no proof exists for an answer that failed.
+        if action == "grant":
+            consent.action_grant()
+        else:
+            consent.action_refuse()
+
+        # Preuve avec données forensiques complètes (exigences judiciaires canadiennes)
         Evidence = request.env["privacy.consent.evidence"].sudo()
         Evidence.create_from_http_request(
             consent=consent,
@@ -856,11 +931,6 @@ class PrivacyPortal(CustomerPortal):
             request_obj=request,
             access_type="portal_public",
         )
-
-        if action == "grant":
-            consent.action_grant()
-        elif action == "refuse":
-            consent.action_refuse()
 
         return request.redirect(f"/privacy/consent/{consent_id}/{access_token}?responded=1")
 
@@ -882,6 +952,8 @@ class PrivacyPortal(CustomerPortal):
             })
         if consent._access_token_expired():
             return self._render_lien_echu(consent, access_token)
+        if self._signed_in_minor_on_public_link(consent):
+            return request.redirect(f"/privacy/consent/{consent_id}/{access_token}?error=guardian_required")
 
         # Seuls les consentements accordés peuvent être retirés
         if consent.status != "granted":
@@ -889,7 +961,13 @@ class PrivacyPortal(CustomerPortal):
 
         withdrawal_reason = kw.get("withdrawal_reason", "").strip()
 
-        # Enregistrer la preuve avec données forensiques complètes
+        # Le retrait D'ABORD, la preuve ensuite.
+        consent.write({
+            "status": "withdrawn",
+            "withdrawn_at": fields.Datetime.now(),
+            "withdrawal_reason": withdrawal_reason or "Retiré via le lien public",
+        })
+
         Evidence = request.env["privacy.consent.evidence"].sudo()
         note = f"Consentement retiré via le lien public pour {consent.subject_partner_id.name}"
         if withdrawal_reason:
@@ -902,13 +980,6 @@ class PrivacyPortal(CustomerPortal):
             request_obj=request,
             access_type="portal_public",
         )
-
-        # Mettre à jour le consentement
-        consent.write({
-            "status": "withdrawn",
-            "withdrawn_at": fields.Datetime.now(),
-            "withdrawal_reason": withdrawal_reason or "Retiré via le lien public",
-        })
 
         consent.message_post(
             body=f"Consentement retiré via le lien public. Raison : {withdrawal_reason or 'Non spécifiée'}",
@@ -952,6 +1023,8 @@ class PrivacyPortal(CustomerPortal):
             })
         if consent._access_token_expired():
             return self._render_lien_echu(consent, access_token)
+        if self._signed_in_minor_on_public_link(consent):
+            return request.redirect(f"/privacy/consent/{consent_id}/{access_token}?error=guardian_required")
 
         if consent.status == "refused":
             return request.redirect(

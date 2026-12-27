@@ -13,7 +13,7 @@
                     </div>
                     <group>
                         <group string="Contact">
-                            <field name="partner_id"/>
+                            <field name="partner_id" readonly="id"/>
                             <field name="company_id" groups="base.group_multi_company"/>
                         </group>
                         <group string="Main control">

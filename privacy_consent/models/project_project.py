@@ -27,11 +27,13 @@ class ProjectProject(models.Model):
         help="Overall consent status for this project",
     )
 
-    @api.depends("consent_ids", "consent_ids.status")
+    @api.depends("consent_ids", "consent_ids.status", "consent_ids.voided_at")
     def _compute_consent_stats(self):
         for project in self:
             consents = project.consent_ids
             project.consent_count = len(consents)
+            # An entry voided for error is listed, and says nothing of the project.
+            consents = consents.filtered(lambda c: not c.voided_at)
 
             if not consents:
                 project.consent_status = "none"

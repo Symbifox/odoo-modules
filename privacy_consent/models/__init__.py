@@ -10,6 +10,7 @@ from . import privacy_notice_version
 from . import privacy_consent
 from . import privacy_consent_group
 from . import privacy_consent_evidence
+from . import privacy_consent_justification
 from . import privacy_contact_preference
 from . import privacy_dashboard
 from . import privacy_retention
@@ -20,6 +21,7 @@ from . import privacy_destruction
 from . import privacy_destruction_register
 from . import privacy_destruction_campaign
 from . import privacy_anonymization_assessment
+from . import privacy_impact_assessment
 from . import privacy_url_guard
 from . import privacy_docuseal_config
 from . import privacy_docuseal_interface
@@ -32,3 +34,5 @@ from . import res_partner
 from . import project_project
 from . import mail_blacklist
 from . import base_partner_merge
+from . import privacy_rights_request
+from . import privacy_rights_dashboard

@@ -2099,6 +2099,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_campaign__message_needaction
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_request__message_needaction
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_retention_calendar__message_needaction
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__message_needaction
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__message_needaction
 msgid "Action Needed"
 msgstr ""
 
@@ -2149,6 +2151,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_consent__activity_ids
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_campaign__activity_ids
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_request__activity_ids
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__activity_ids
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__activity_ids
 msgid "Activities"
 msgstr ""
 
@@ -2157,6 +2161,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_consent__activity_exception_decoration
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_campaign__activity_exception_decoration
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_request__activity_exception_decoration
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__activity_exception_decoration
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__activity_exception_decoration
 msgid "Activity Exception Decoration"
 msgstr ""
 
@@ -2165,6 +2171,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_consent__activity_state
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_campaign__activity_state
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_request__activity_state
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__activity_state
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__activity_state
 msgid "Activity State"
 msgstr ""
 
@@ -2173,6 +2181,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_consent__activity_type_icon
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_campaign__activity_type_icon
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_request__activity_type_icon
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__activity_type_icon
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__activity_type_icon
 msgid "Activity Type Icon"
 msgstr ""
 
@@ -2356,6 +2366,8 @@ msgstr ""
 #: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_retention_calendar__final_disposition__anonymize
 #: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_destruction_register_view_search
 #: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_retention_calendar_view_search
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_destruction_request__approved_method__anonymize
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_destruction_request__planned_method__anonymize
 msgid "Anonymization"
 msgstr ""
 
@@ -2429,6 +2441,8 @@ msgstr ""
 #: model:ir.model.fields,help:privacy_consent.field_privacy_notice__framework_id
 #: model:ir.model.fields,help:privacy_consent.field_privacy_purpose__framework_id
 #: model:ir.model.fields,help:privacy_consent.field_privacy_retention_calendar__framework_id
+#: model:ir.model.fields,help:privacy_consent.field_privacy_impact_assessment__framework_id
+#: model:ir.model.fields,help:privacy_consent.field_privacy_rights_request__framework_id
 msgid ""
 "Applicable privacy regulatory framework (Law 25, GDPR, etc.). Inherited from"
 " the company if empty."
@@ -2495,6 +2509,7 @@ msgstr ""
 
 #. module: privacy_consent
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_register__approved_by_id
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_request__approved_by_id
 msgid "Approved by"
 msgstr ""
 
@@ -2556,6 +2571,8 @@ msgstr ""
 
 #. module: privacy_consent
 #: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_destruction_register__destruction_method__archive
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_destruction_request__approved_method__archive
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_destruction_request__planned_method__archive
 msgid "Archiving"
 msgstr ""
 
@@ -2628,6 +2645,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_campaign__message_attachment_count
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_request__message_attachment_count
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_retention_calendar__message_attachment_count
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__message_attachment_count
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__message_attachment_count
 msgid "Attachment Count"
 msgstr ""
 
@@ -2935,6 +2954,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_destruction_request_view_form
 #: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_docuseal_send_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_libresign_send_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:privacy_consent.portal_consent_renew_confirm
 msgid "Cancel"
 msgstr ""
 
@@ -3319,6 +3339,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_right__company_id
 #: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_purpose_form_view
 #: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_retention_policy_view_form
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__company_id
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__company_id
 msgid "Company"
 msgstr ""
 
@@ -3330,6 +3352,8 @@ msgstr ""
 #. module: privacy_consent
 #: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_consent__docuseal_status__completed
 #: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_consent__libresign_status__completed
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_impact_assessment__state__done
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_impact_assessment_view_search
 msgid "Completed"
 msgstr ""
 
@@ -3359,6 +3383,7 @@ msgstr ""
 
 #. module: privacy_consent
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_campaign__completed_at
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__completed_on
 msgid "Completed on"
 msgstr ""
 
@@ -3444,6 +3469,7 @@ msgstr ""
 
 #. module: privacy_consent
 #: model_terms:ir.ui.view,arch_db:privacy_consent.portal_consent_detail
+#: model_terms:ir.ui.view,arch_db:privacy_consent.portal_consent_renew_confirm
 msgid "Consent Notice"
 msgstr ""
 
@@ -3644,26 +3670,31 @@ msgstr ""
 
 #. module: privacy_consent
 #: model:privacy.notice,name:privacy_consent.notice_transport
+#: model:privacy.purpose,name:privacy_consent.purpose_transport
 msgid "Consent: Child transportation"
 msgstr ""
 
 #. module: privacy_consent
 #: model:privacy.notice,name:privacy_consent.notice_sorties
+#: model:privacy.purpose,name:privacy_consent.purpose_sorties
 msgid "Consent: Educational outings and excursions"
 msgstr ""
 
 #. module: privacy_consent
 #: model:privacy.notice,name:privacy_consent.notice_medicaments
+#: model:privacy.purpose,name:privacy_consent.purpose_medicaments
 msgid "Consent: Medication administration"
 msgstr ""
 
 #. module: privacy_consent
 #: model:privacy.notice,name:privacy_consent.notice_autorisation_depart
+#: model:privacy.purpose,name:privacy_consent.purpose_autorisation_depart
 msgid "Consent: Persons authorized to pick up the child"
 msgstr ""
 
 #. module: privacy_consent
 #: model:privacy.notice,name:privacy_consent.notice_baignades
+#: model:privacy.purpose,name:privacy_consent.purpose_baignades
 msgid "Consent: Swimming and water activities"
 msgstr ""
 
@@ -3700,6 +3731,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_contact_preference__partner_id
 #: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_consent_search_view
 #: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_contact_preference_form_view
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_consent_void_wizard__partner_id
 msgid "Contact"
 msgstr ""
 
@@ -3908,6 +3940,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_retention_calendar__create_uid
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_retention_policy__create_uid
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_right__create_uid
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_consent_void_wizard__create_uid
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__create_uid
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__create_uid
 msgid "Created by"
 msgstr ""
 
@@ -3946,6 +3981,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_retention_calendar__create_date
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_retention_policy__create_date
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_right__create_date
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_consent_void_wizard__create_date
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__create_date
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__create_date
 msgid "Created on"
 msgstr ""
 
@@ -4151,6 +4189,9 @@ msgstr ""
 #: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_anonymization_assessment__removal_technique__deletion
 #: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_destruction_register__destruction_method__delete
 #: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_destruction_register_view_search
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_destruction_request__approved_method__delete
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_destruction_request__planned_method__delete
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_rights_request__request_type__erasure
 msgid "Deletion"
 msgstr ""
 
@@ -4328,6 +4369,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_retention_policy__destruction_request_count
 #: model:ir.ui.menu,name:privacy_consent.menu_privacy_destructions
 #: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_destruction_request_view_list
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__destruction_request_ids
 msgid "Destruction requests"
 msgstr ""
 
@@ -4427,6 +4469,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_retention_calendar__display_name
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_retention_policy__display_name
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_right__display_name
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_consent_void_wizard__display_name
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__display_name
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -4723,6 +4768,8 @@ msgstr ""
 #: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_consent__collection_method__email
 #: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_consent_request_wizard__collection_method__email
 #: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_purpose__channel_scope__email
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_rights_request__channel__email
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_rights_request__response_form__email
 msgid "Email"
 msgstr ""
 
@@ -4833,6 +4880,7 @@ msgstr ""
 
 #. module: privacy_consent
 #: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_contact_preference__preferred_language__en_ca
+#: model_terms:ir.ui.view,arch_db:privacy_consent.portal_privacy_preferences
 msgid "English (Canada)"
 msgstr ""
 
@@ -5028,6 +5076,7 @@ msgstr ""
 
 #. module: privacy_consent
 #: model_terms:ir.ui.view,arch_db:privacy_consent.portal_privacy_consents
+#: model_terms:ir.ui.view,arch_db:privacy_consent.portal_consent_detail
 msgid "Expires"
 msgstr ""
 
@@ -5069,6 +5118,8 @@ msgstr ""
 
 #. module: privacy_consent
 #: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_consent_group_form_view
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_consent__consent_form__express
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_consent_search_view
 msgid "Express"
 msgstr ""
 
@@ -5090,16 +5141,19 @@ msgstr ""
 
 #. module: privacy_consent
 #: model:privacy.notice,name:privacy_consent.notice_marketing
+#: model:privacy.purpose,name:privacy_consent.purpose_marketing
 msgid "F-01: Consent to marketing communications and newsletters"
 msgstr ""
 
 #. module: privacy_consent
 #: model:privacy.notice,name:privacy_consent.notice_recording
+#: model:privacy.purpose,name:privacy_consent.purpose_recording
 msgid "F-02: Consent to the occasional recording of meetings"
 msgstr ""
 
 #. module: privacy_consent
 #: model:privacy.notice,name:privacy_consent.notice_high_risk
+#: model:privacy.purpose,name:privacy_consent.purpose_high_risk
 msgid "F-07: Consent for high-risk processing and sensitive data"
 msgstr ""
 
@@ -5115,6 +5169,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_campaign__failed_message_ids
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_request__failed_message_ids
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_retention_calendar__failed_message_ids
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__failed_message_ids
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__failed_message_ids
 msgid "Failed Messages"
 msgstr ""
 
@@ -5183,6 +5239,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_campaign__message_follower_ids
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_request__message_follower_ids
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_retention_calendar__message_follower_ids
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__message_follower_ids
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__message_follower_ids
 msgid "Followers"
 msgstr ""
 
@@ -5193,6 +5251,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_campaign__message_partner_ids
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_request__message_partner_ids
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_retention_calendar__message_partner_ids
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__message_partner_ids
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__message_partner_ids
 msgid "Followers (Partners)"
 msgstr ""
 
@@ -5201,6 +5261,8 @@ msgstr ""
 #: model:ir.model.fields,help:privacy_consent.field_privacy_consent__activity_type_icon
 #: model:ir.model.fields,help:privacy_consent.field_privacy_destruction_campaign__activity_type_icon
 #: model:ir.model.fields,help:privacy_consent.field_privacy_destruction_request__activity_type_icon
+#: model:ir.model.fields,help:privacy_consent.field_privacy_impact_assessment__activity_type_icon
+#: model:ir.model.fields,help:privacy_consent.field_privacy_rights_request__activity_type_icon
 msgid "Font awesome icon e.g. fa-tasks"
 msgstr ""
 
@@ -5291,6 +5353,8 @@ msgstr ""
 #: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_consent__status__granted
 #: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_consent_evidence__consent_action__grant
 #: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_consent_search_view
+#: model_terms:ir.ui.view,arch_db:privacy_consent.portal_consent_detail
+#: model_terms:ir.ui.view,arch_db:privacy_consent.portal_privacy_consents
 msgid "Granted"
 msgstr ""
 
@@ -5327,6 +5391,8 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_purpose_search_view
 #: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_retention_calendar_view_search
 #: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_retention_policy_view_search
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_impact_assessment_view_search
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_search
 msgid "Group by"
 msgstr ""
 
@@ -5357,6 +5423,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_campaign__has_message
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_request__has_message
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_retention_calendar__has_message
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__has_message
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__has_message
 msgid "Has Message"
 msgstr ""
 
@@ -5468,6 +5536,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_retention_calendar__id
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_retention_policy__id
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_right__id
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_consent_void_wizard__id
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__id
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__id
 msgid "ID"
 msgstr ""
 
@@ -5491,6 +5562,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_consent__activity_exception_icon
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_campaign__activity_exception_icon
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_request__activity_exception_icon
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__activity_exception_icon
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__activity_exception_icon
 msgid "Icon"
 msgstr ""
 
@@ -5499,6 +5572,8 @@ msgstr ""
 #: model:ir.model.fields,help:privacy_consent.field_privacy_consent__activity_exception_icon
 #: model:ir.model.fields,help:privacy_consent.field_privacy_destruction_campaign__activity_exception_icon
 #: model:ir.model.fields,help:privacy_consent.field_privacy_destruction_request__activity_exception_icon
+#: model:ir.model.fields,help:privacy_consent.field_privacy_impact_assessment__activity_exception_icon
+#: model:ir.model.fields,help:privacy_consent.field_privacy_rights_request__activity_exception_icon
 msgid "Icon to indicate an exception activity."
 msgstr ""
 
@@ -5525,6 +5600,7 @@ msgstr ""
 
 #. module: privacy_consent
 #: model_terms:ir.ui.view,arch_db:privacy_consent.view_privacy_framework_form
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_form
 msgid "Identity"
 msgstr ""
 
@@ -5547,6 +5623,8 @@ msgstr ""
 #: model:ir.model.fields,help:privacy_consent.field_privacy_destruction_campaign__message_needaction
 #: model:ir.model.fields,help:privacy_consent.field_privacy_destruction_request__message_needaction
 #: model:ir.model.fields,help:privacy_consent.field_privacy_retention_calendar__message_needaction
+#: model:ir.model.fields,help:privacy_consent.field_privacy_impact_assessment__message_needaction
+#: model:ir.model.fields,help:privacy_consent.field_privacy_rights_request__message_needaction
 msgid "If checked, new messages require your attention."
 msgstr ""
 
@@ -5563,6 +5641,10 @@ msgstr ""
 #: model:ir.model.fields,help:privacy_consent.field_privacy_destruction_request__message_has_sms_error
 #: model:ir.model.fields,help:privacy_consent.field_privacy_retention_calendar__message_has_error
 #: model:ir.model.fields,help:privacy_consent.field_privacy_retention_calendar__message_has_sms_error
+#: model:ir.model.fields,help:privacy_consent.field_privacy_impact_assessment__message_has_error
+#: model:ir.model.fields,help:privacy_consent.field_privacy_impact_assessment__message_has_sms_error
+#: model:ir.model.fields,help:privacy_consent.field_privacy_rights_request__message_has_error
+#: model:ir.model.fields,help:privacy_consent.field_privacy_rights_request__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
 msgstr ""
 
@@ -5594,6 +5676,8 @@ msgstr ""
 #. module: privacy_consent
 #: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_destruction_campaign__state__executing
 #: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_destruction_campaign_view_search
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_impact_assessment__state__draft
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_impact_assessment_view_search
 msgid "In progress"
 msgstr ""
 
@@ -5720,6 +5804,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_campaign__message_is_follower
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_request__message_is_follower
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_retention_calendar__message_is_follower
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__message_is_follower
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__message_is_follower
 msgid "Is Follower"
 msgstr ""
 
@@ -5850,6 +5936,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_retention_calendar__write_uid
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_retention_policy__write_uid
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_right__write_uid
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_consent_void_wizard__write_uid
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__write_uid
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__write_uid
 msgid "Last Updated by"
 msgstr ""
 
@@ -5882,6 +5971,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_retention_calendar__write_date
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_retention_policy__write_date
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_right__write_date
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_consent_void_wizard__write_date
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__write_date
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__write_date
 msgid "Last Updated on"
 msgstr ""
 
@@ -6005,6 +6097,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_purpose__framework_id
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_retention_calendar__framework_id
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_right__framework_id
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__framework_id
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__framework_id
 msgid "Legal framework"
 msgstr ""
 
@@ -6171,6 +6265,8 @@ msgstr ""
 #: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_destruction_campaign_line__destruction_method__manual
 #: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_destruction_register__destruction_method__manual
 #: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_destruction_request__destruction_method_used__manual
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_destruction_request__approved_method__manual
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_destruction_request__planned_method__manual
 msgid "Manual"
 msgstr ""
 
@@ -6283,6 +6379,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_campaign__message_content
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_request__message_content
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_retention_calendar__message_content
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__message_content
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__message_content
 msgid "Message Content"
 msgstr ""
 
@@ -6293,6 +6391,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_campaign__message_has_error
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_request__message_has_error
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_retention_calendar__message_has_error
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__message_has_error
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__message_has_error
 msgid "Message Delivery error"
 msgstr ""
 
@@ -6303,6 +6403,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_campaign__message_search
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_request__message_search
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_retention_calendar__message_search
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__message_search
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__message_search
 msgid "Message Search"
 msgstr ""
 
@@ -6313,6 +6415,8 @@ msgstr ""
 #: model:ir.model.fields,help:privacy_consent.field_privacy_destruction_campaign__message_content
 #: model:ir.model.fields,help:privacy_consent.field_privacy_destruction_request__message_content
 #: model:ir.model.fields,help:privacy_consent.field_privacy_retention_calendar__message_content
+#: model:ir.model.fields,help:privacy_consent.field_privacy_impact_assessment__message_content
+#: model:ir.model.fields,help:privacy_consent.field_privacy_rights_request__message_content
 msgid "Message content, to be used only in searches"
 msgstr ""
 
@@ -6323,6 +6427,8 @@ msgstr ""
 #: model:ir.model.fields,help:privacy_consent.field_privacy_destruction_campaign__message_search
 #: model:ir.model.fields,help:privacy_consent.field_privacy_destruction_request__message_search
 #: model:ir.model.fields,help:privacy_consent.field_privacy_retention_calendar__message_search
+#: model:ir.model.fields,help:privacy_consent.field_privacy_impact_assessment__message_search
+#: model:ir.model.fields,help:privacy_consent.field_privacy_rights_request__message_search
 msgid "Message search, to be used only in searches"
 msgstr ""
 
@@ -6338,6 +6444,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_campaign__message_ids
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_request__message_ids
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_retention_calendar__message_ids
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__message_ids
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__message_ids
 msgid "Messages"
 msgstr ""
 
@@ -6351,6 +6459,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_campaign_line__destruction_method
 #: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_destruction_register_view_search
 #: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_retention_policy_view_search
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_request__planned_method
 msgid "Method"
 msgstr ""
 
@@ -6406,6 +6515,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_consent__my_activity_date_deadline
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_campaign__my_activity_date_deadline
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_request__my_activity_date_deadline
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__my_activity_date_deadline
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__my_activity_date_deadline
 msgid "My Activity Deadline"
 msgstr ""
 
@@ -6476,6 +6587,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_consent__activity_calendar_event_id
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_campaign__activity_calendar_event_id
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_request__activity_calendar_event_id
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__activity_calendar_event_id
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__activity_calendar_event_id
 msgid "Next Activity Calendar Event"
 msgstr ""
 
@@ -6484,6 +6597,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_consent__activity_date_deadline
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_campaign__activity_date_deadline
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_request__activity_date_deadline
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__activity_date_deadline
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__activity_date_deadline
 msgid "Next Activity Deadline"
 msgstr ""
 
@@ -6492,6 +6607,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_consent__activity_summary
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_campaign__activity_summary
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_request__activity_summary
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__activity_summary
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__activity_summary
 msgid "Next Activity Summary"
 msgstr ""
 
@@ -6500,6 +6617,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_consent__activity_type_id
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_campaign__activity_type_id
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_request__activity_type_id
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__activity_type_id
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__activity_type_id
 msgid "Next Activity Type"
 msgstr ""
 
@@ -6669,41 +6788,49 @@ msgstr ""
 
 #. module: privacy_consent
 #: model:privacy.notice,name:privacy_consent.notice_recording_audio
+#: model:privacy.purpose,name:privacy_consent.purpose_recording_audio
 msgid "Notice: Audio recording"
 msgstr ""
 
 #. module: privacy_consent
 #: model:privacy.notice,name:privacy_consent.notice_case_study
+#: model:privacy.purpose,name:privacy_consent.purpose_case_study
 msgid "Notice: Case study"
 msgstr ""
 
 #. module: privacy_consent
 #: model:privacy.notice,name:privacy_consent.notice_logo
+#: model:privacy.purpose,name:privacy_consent.purpose_logo
 msgid "Notice: Logo use"
 msgstr ""
 
 #. module: privacy_consent
 #: model:privacy.notice,name:privacy_consent.notice_service
+#: model:privacy.purpose,name:privacy_consent.purpose_service
 msgid "Notice: Service communications (informational)"
 msgstr ""
 
 #. module: privacy_consent
 #: model:privacy.notice,name:privacy_consent.notice_third_party
+#: model:privacy.purpose,name:privacy_consent.purpose_third_party
 msgid "Notice: Sharing with third parties"
 msgstr ""
 
 #. module: privacy_consent
 #: model:privacy.notice,name:privacy_consent.notice_transcription
+#: model:privacy.purpose,name:privacy_consent.purpose_transcription
 msgid "Notice: Transcription of communications"
 msgstr ""
 
 #. module: privacy_consent
 #: model:privacy.notice,name:privacy_consent.notice_reference
+#: model:privacy.purpose,name:privacy_consent.purpose_reference
 msgid "Notice: Use as a client reference"
 msgstr ""
 
 #. module: privacy_consent
 #: model:privacy.notice,name:privacy_consent.notice_surveillance
+#: model:privacy.purpose,name:privacy_consent.purpose_surveillance
 msgid "Notice: Video surveillance of the premises"
 msgstr ""
 
@@ -6809,6 +6936,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_campaign__message_needaction_counter
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_request__message_needaction_counter
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_retention_calendar__message_needaction_counter
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__message_needaction_counter
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__message_needaction_counter
 msgid "Number of Actions"
 msgstr ""
 
@@ -6845,6 +6974,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_campaign__message_has_error_counter
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_request__message_has_error_counter
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_retention_calendar__message_has_error_counter
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__message_has_error_counter
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__message_has_error_counter
 msgid "Number of errors"
 msgstr ""
 
@@ -6855,6 +6986,8 @@ msgstr ""
 #: model:ir.model.fields,help:privacy_consent.field_privacy_destruction_campaign__message_needaction_counter
 #: model:ir.model.fields,help:privacy_consent.field_privacy_destruction_request__message_needaction_counter
 #: model:ir.model.fields,help:privacy_consent.field_privacy_retention_calendar__message_needaction_counter
+#: model:ir.model.fields,help:privacy_consent.field_privacy_impact_assessment__message_needaction_counter
+#: model:ir.model.fields,help:privacy_consent.field_privacy_rights_request__message_needaction_counter
 msgid "Number of messages requiring action"
 msgstr ""
 
@@ -6865,6 +6998,8 @@ msgstr ""
 #: model:ir.model.fields,help:privacy_consent.field_privacy_destruction_campaign__message_has_error_counter
 #: model:ir.model.fields,help:privacy_consent.field_privacy_destruction_request__message_has_error_counter
 #: model:ir.model.fields,help:privacy_consent.field_privacy_retention_calendar__message_has_error_counter
+#: model:ir.model.fields,help:privacy_consent.field_privacy_impact_assessment__message_has_error_counter
+#: model:ir.model.fields,help:privacy_consent.field_privacy_rights_request__message_has_error_counter
 msgid "Number of messages with delivery error"
 msgstr ""
 
@@ -6983,6 +7118,9 @@ msgstr ""
 #: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_contact_preference__opt_out_reason__other
 #: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_document_classification__pi_category__other
 #: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_retention_calendar__document_type__other
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_impact_assessment__trigger__other
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_rights_request__channel__other
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_rights_request__response_form__other
 msgid "Other"
 msgstr ""
 
@@ -7004,6 +7142,8 @@ msgstr ""
 
 #. module: privacy_consent
 #: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_destruction_request_view_search
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__is_overdue
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_search
 msgid "Overdue"
 msgstr ""
 
@@ -7308,6 +7448,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:privacy_consent.field_res_partner__privacy_officer_partner_id
 #: model:ir.model.fields,field_description:privacy_consent.field_res_users__privacy_officer_partner_id
 #: model_terms:ir.ui.view,arch_db:privacy_consent.view_partner_form_privacy
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_impact_assessment_view_form
 msgid "Privacy officer"
 msgstr ""
 
@@ -7381,6 +7522,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_consent_request_wizard__project_id
 #: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_purpose__context_scope__project
 #: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_consent_search_view
+#: model_terms:ir.ui.view,arch_db:privacy_consent.portal_consent_detail
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_impact_assessment_view_form
 msgid "Project"
 msgstr ""
 
@@ -7453,6 +7596,9 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_libresign_template_view_search
 #: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_purpose_form_view
 #: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_retention_policy_view_search
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_consent_void_wizard__purpose_id
+#: model_terms:ir.ui.view,arch_db:privacy_consent.portal_consent_detail
+#: model_terms:ir.ui.view,arch_db:privacy_consent.portal_privacy_consents
 msgid "Purpose"
 msgstr ""
 
@@ -7517,11 +7663,14 @@ msgstr ""
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_campaign__rating_ids
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_request__rating_ids
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_retention_calendar__rating_ids
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__rating_ids
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__rating_ids
 msgid "Ratings"
 msgstr ""
 
 #. module: privacy_consent
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_consent_withdraw_wizard__withdrawal_reason
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_impact_assessment_view_search
 msgid "Reason"
 msgstr ""
 
@@ -7621,6 +7770,8 @@ msgstr ""
 
 #. module: privacy_consent
 #: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_consent_form_view
+#: model_terms:ir.ui.view,arch_db:privacy_consent.portal_consent_detail
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_form
 msgid "Refuse"
 msgstr ""
 
@@ -7767,6 +7918,7 @@ msgstr ""
 
 #. module: privacy_consent
 #: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_destruction_request_view_form
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_form
 msgid "Request"
 msgstr ""
 
@@ -7807,6 +7959,8 @@ msgstr ""
 
 #. module: privacy_consent
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_request__request_type
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__request_type
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_search
 msgid "Request type"
 msgstr ""
 
@@ -7855,6 +8009,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_consent__activity_user_id
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_campaign__activity_user_id
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_request__activity_user_id
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__activity_user_id
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__activity_user_id
 msgid "Responsible User"
 msgstr ""
 
@@ -7922,6 +8078,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_request__retention_calendar_id
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_document_classification__retention_calendar_id
 #: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_document_classification_view_search
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_anonymization_assessment__retention_calendar_id
 msgid "Retention rule"
 msgstr ""
 
@@ -7967,6 +8124,7 @@ msgstr ""
 
 #. module: privacy_consent
 #: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_retention_calendar_view_search
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_impact_assessment_view_search
 msgid "Review due"
 msgstr ""
 
@@ -8044,6 +8202,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_campaign__message_has_sms_error
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_request__message_has_sms_error
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_retention_calendar__message_has_sms_error
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__message_has_sms_error
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__message_has_sms_error
 msgid "SMS Delivery error"
 msgstr ""
 
@@ -8097,6 +8257,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_notice_form_view
 #: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_purpose_form_view
 #: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_retention_calendar_view_form
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_anonymization_assessment_view_form
 msgid "Scope"
 msgstr ""
 
@@ -8176,6 +8337,8 @@ msgstr ""
 #: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_destruction_request__destruction_method_used__secure_wipe
 #: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_retention_calendar__destruction_method__secure_wipe
 #: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_destruction_register_view_search
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_destruction_request__approved_method__secure_wipe
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_destruction_request__planned_method__secure_wipe
 msgid "Secure erasure"
 msgstr ""
 
@@ -8420,6 +8583,10 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_anonymization_assessment_view_search
 #: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_destruction_campaign_view_search
 #: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_destruction_request_view_search
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__state
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__state
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_impact_assessment_view_search
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_search
 msgid "State"
 msgstr ""
 
@@ -8427,6 +8594,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_consent__status
 #: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_consent_search_view
 #: model_terms:ir.ui.view,arch_db:privacy_consent.view_project_form_privacy
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_consent_void_wizard__status
+#: model_terms:ir.ui.view,arch_db:privacy_consent.portal_privacy_consents
 msgid "Status"
 msgstr ""
 
@@ -8435,6 +8604,8 @@ msgstr ""
 #: model:ir.model.fields,help:privacy_consent.field_privacy_consent__activity_state
 #: model:ir.model.fields,help:privacy_consent.field_privacy_destruction_campaign__activity_state
 #: model:ir.model.fields,help:privacy_consent.field_privacy_destruction_request__activity_state
+#: model:ir.model.fields,help:privacy_consent.field_privacy_impact_assessment__activity_state
+#: model:ir.model.fields,help:privacy_consent.field_privacy_rights_request__activity_state
 msgid ""
 "Status based on activities\n"
 "Overdue: Due date is already passed\n"
@@ -8730,6 +8901,7 @@ msgstr ""
 #: model:ir.model.fields,help:privacy_consent.field_privacy_consent_withdraw_wizard__partner_id
 #: model:ir.model.fields,help:privacy_consent.field_privacy_docuseal_send_wizard__partner_id
 #: model:ir.model.fields,help:privacy_consent.field_privacy_libresign_send_wizard__partner_id
+#: model:ir.model.fields,help:privacy_consent.field_privacy_consent_void_wizard__partner_id
 msgid "The person whose consent is being tracked"
 msgstr ""
 
@@ -8969,6 +9141,8 @@ msgstr ""
 #: model:ir.model.fields,help:privacy_consent.field_privacy_consent__activity_exception_decoration
 #: model:ir.model.fields,help:privacy_consent.field_privacy_destruction_campaign__activity_exception_decoration
 #: model:ir.model.fields,help:privacy_consent.field_privacy_destruction_request__activity_exception_decoration
+#: model:ir.model.fields,help:privacy_consent.field_privacy_impact_assessment__activity_exception_decoration
+#: model:ir.model.fields,help:privacy_consent.field_privacy_rights_request__activity_exception_decoration
 msgid "Type of the exception activity on record."
 msgstr ""
 
@@ -9356,6 +9530,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_campaign__website_message_ids
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_request__website_message_ids
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_retention_calendar__website_message_ids
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__website_message_ids
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__website_message_ids
 msgid "Website Messages"
 msgstr ""
 
@@ -9366,6 +9542,8 @@ msgstr ""
 #: model:ir.model.fields,help:privacy_consent.field_privacy_destruction_campaign__website_message_ids
 #: model:ir.model.fields,help:privacy_consent.field_privacy_destruction_request__website_message_ids
 #: model:ir.model.fields,help:privacy_consent.field_privacy_retention_calendar__website_message_ids
+#: model:ir.model.fields,help:privacy_consent.field_privacy_impact_assessment__website_message_ids
+#: model:ir.model.fields,help:privacy_consent.field_privacy_rights_request__website_message_ids
 msgid "Website communication history"
 msgstr ""
 
@@ -9431,6 +9609,7 @@ msgstr ""
 
 #. module: privacy_consent
 #: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_consent_form_view
+#: model_terms:ir.ui.view,arch_db:privacy_consent.portal_consent_detail
 msgid "Withdraw"
 msgstr ""
 
@@ -10369,5 +10548,3416 @@ msgstr ""
 
 #. module: privacy_consent
 #: model:ir.model.fields,help:privacy_consent.field_privacy_consent__expiry_warning_for
-msgid "Expiry date for which the 30-day warning was already issued. The warning is not repeated for that date."
+msgid ""
+"Expiry date for which the 30-day warning was already issued. The warning is "
+"not repeated for that date."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_anonymization_assessment.py:0
+msgid ""
+"\"%(name)s\" is not a model of this database. Give the technical name of the"
+" model whose records are anonymized, for example \"resource.booking\"."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_destruction_register.py:0
+msgid ""
+"%(count)s entry(ies) of the destruction register no longer match their "
+"fingerprint: %(numbers)s. Urgent manual check required."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_destruction_register.py:0
+msgid "%(named)s and %(more)s more"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_consent.py:0
+msgid ""
+"%(person)s withdrew the consent \"%(purpose)s\". The processing covered by "
+"this consent must stop."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid ""
+"%(user)s cannot be put in charge of this request: the responsible is an "
+"active internal account that can open it."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.actions.report,print_report_name:privacy_consent.action_report_rights_response
+msgid "'Response_%s' % (object.name or '').replace('/', '-')"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_dashboard_view_form_rights
+msgid "<i class=\"fa fa-clock-o me-1\"/> Due within 7 days"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_dashboard_view_form_rights
+msgid "<i class=\"fa fa-exclamation-triangle me-1\"/> Overdue"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_dashboard_view_form_rights
+msgid "<i class=\"fa fa-history me-1\"/> Closed late (12 months)"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_dashboard_view_form_rights
+msgid "<i class=\"fa fa-inbox me-1\"/> Open"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_dashboard_view_form_rights
+msgid "<i class=\"fa fa-plus me-1\"/> New request"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_dashboard_view_form_rights
+msgid "<i class=\"fa fa-user-o me-2\"/> Requests from persons"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_form
+msgid "<span class=\"o_stat_text\">Consents of the person</span>"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.report_destruction_certificate_document
+msgid "<strong>Approuvé par / Approved By:</strong>"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_destruction_request_view_form
+msgid ""
+"<strong>Consent kept.</strong> <span>The consent this request targets is not"
+" destroyed until what it still justifies is destroyed:</span>"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_destruction_register_view_form
+msgid ""
+"<strong>Immutable register.</strong> This entry is kept as written, under "
+"the organisation's retention and destruction policy (section 3.2 of the Act "
+"respecting the protection of personal information in the private sector). It"
+" can be neither modified nor deleted."
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_destruction_request_view_form
+msgid "<strong>Method.</strong>"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_anonymization_assessment_view_form
+msgid ""
+"<strong>No anonymization may rely on this assessment yet. Missing:</strong>"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_consent_form_view_justification
+msgid ""
+"<strong>Proof kept.</strong> <span>This consent is not proposed for "
+"destruction until what it still justifies is destroyed:</span>"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.report_rights_response_document
+msgid "<strong>Provision of the Act on which this refusal is based</strong>"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.report_rights_response_document
+msgid "<strong>Reasons</strong>"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.report_rights_response_document
+msgid "<strong>Remedies open to you and time limit to exercise them</strong>"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_anonymization_assessment_view_form
+msgid ""
+"<strong>Sections 3 and 4 of Regulation A-2.1, r. 0.1.</strong> Before the "
+"process starts, establish the purposes for which the anonymized information "
+"will be used. The process is carried out under the supervision of a person "
+"competent in the field."
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_anonymization_assessment_view_form
+msgid ""
+"<strong>Sections 5 and 7 of Regulation A-2.1, r. 0.1.</strong> The analysis "
+"also considers the other information reasonably available, in particular in "
+"the public space, and the means needed to re-identify the persons."
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_anonymization_assessment_view_form
+msgid ""
+"<strong>This assessment allows the anonymization of the model covered, until"
+" its next reassessment.</strong>"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.report_rights_response_document
+msgid "<strong>We cannot grant your request.</strong>"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.report_rights_response_document
+msgid "<strong>We grant part of your request.</strong>"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.report_rights_response_document
+msgid "<strong>We grant your request.</strong>"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.report_rights_response_document
+msgid ""
+"<strong>We have examined your complaint. Our response follows.</strong>"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.report_rights_response_document
+msgid ""
+"A charge for the transcription, reproduction or transmission of this "
+"information was announced to you before proceeding."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_impact_assessment.py:0
+msgid ""
+"A completed assessment is kept, even reopened: it shows the assessment was "
+"made. Only an assessment that was never completed can be deleted."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_consent.py:0
+msgid ""
+"A consent cannot go from \"%(old)s\" to \"%(new)s\" by hand. To give the "
+"person another chance to consent, renew the consent or send a new request: a"
+" separate record is created and this one stays as it was."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_consent.py:0
+msgid ""
+"A consent that was sent or answered is part of the register: it cannot be "
+"deleted. Use a destruction request, which leaves a certificate."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_destruction_register.py:0
+msgid ""
+"A destruction register entry is written by the execution of a destruction "
+"request, of a campaign or of a retention rule. It cannot be created by hand."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_destruction.py:0
+msgid ""
+"A destruction request is not created already executed: it is executed by its"
+" \"Execute destruction\" action, which destroys, certifies and writes the "
+"register."
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_form
+msgid ""
+"A destruction request will be opened for this person. It destroys nothing "
+"until it is approved and executed. Continue?"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_purpose.py:0
+msgid ""
+"A privacy impact assessment is attached to a purpose from the assessment "
+"itself (\"Purposes concerned\"), not from the purpose."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_consent_evidence.py:0
+msgid ""
+"A proof of consent cannot be changed (%(field)s). Add a new proof instead: "
+"both stay in the register."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_consent_evidence.py:0
+msgid ""
+"A proof of consent cannot be deleted by hand. It leaves with its consent, "
+"through a destruction request, which leaves a certificate."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_consent.py:0
+msgid "A reason is required to void an entry of the register."
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_form
+msgid ""
+"A refusal gives its reasons, the provision of the Act it relies on, and the "
+"remedies with their time limit. Continue?"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid "A request cannot be received in the future."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid "A request cannot go from \"%(old)s\" to \"%(new)s\"."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_rights_request__channel
+msgid ""
+"A request for access or rectification is considered only if made in writing "
+"(s. 30). A verbal request is recorded so the person can be helped to put it "
+"in writing. Its deadline is followed all the same, and shown as deemed "
+"refused once passed: the strict sense is kept, so that nobody waits on a "
+"formality."
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_form
+msgid ""
+"A request for access or rectification is considered only if made in writing "
+"(s. 30). Help the person put it in writing. Its deadline is followed all the"
+" same: the strict sense is kept."
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_form
+msgid ""
+"A request for deletion is handled here as a rectification under s. 28, with "
+"the statutory deadline. This is a reading chosen by the organization, not "
+"the wording of the Act."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_destruction.py:0
+msgid ""
+"A request is changed first and approved after: an approval covers what the "
+"request says when it is given."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid "A request is moved only to a company you belong to."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid "A response cannot be dated in the future."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_anonymization_assessment.py:0
+msgid ""
+"A scheduled job is due to anonymize \"%(label)s\" (%(model)s) and no "
+"anonymization assessment allows it. It anonymizes nothing until this "
+"assessment is completed and approved by the privacy officer. This task comes"
+" back every %(days)s days as long as the assessment is missing."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_request__method_notice
+msgid "About the method"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_rights_request__request_type__access
+msgid "Access"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_rights_request__fee_amount
+msgid ""
+"Access is free. A reasonable charge for transcription, reproduction or "
+"transmission is announced before proceeding (s. 33)."
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_anonymization_assessment_view_form
+msgid "Access rights, logging, separation from other datasets..."
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.report_rights_response_document
+msgid "Access to your personal information is free of charge."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_rights_request__request_type
+msgid ""
+"Access, rectification, portability and cessation of dissemination are given "
+"a response time by the Act (ss. 27 to 32). A deletion is handled here as a "
+"rectification under s. 28: a reading chosen by the organization, not the "
+"wording of the Act. A withdrawal of consent and a complaint follow an "
+"internal target set by the organization: no time limit of the Act is shown "
+"for them."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__requester_capacity
+msgid "Acting as"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/res_partner.py:0
+msgid "Address on the mailing blacklist: check this consent"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.report_rights_response_document
+msgid "Addressed to"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_impact_assessment__adequate_protection__yes
+msgid "Adequate"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__agreement_filename
+msgid "Agreement file name"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_anonymization_assessment__anonymization_ready
+msgid "Allows anonymization"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_destruction_request__held_back_count
+msgid ""
+"Among the skipped documents, those left in place for a reason that can be "
+"lifted: no valid anonymization assessment, or a consent kept as proof."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_impact_assessment.py:0
+msgid "An assessment is created in progress, then completed with its button."
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.actions.act_window,help:privacy_consent.action_privacy_impact_assessment
+msgid ""
+"An assessment is made before a project that involves personal information (a"
+" new system, a new online service) and before personal information is "
+"communicated or kept outside the jurisdiction. This register shows that it "
+"was made, when, on what, and with whom."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_consent.py:0
+msgid ""
+"An entry of the register is voided for error with its button, and stays "
+"voided: these fields cannot be written by hand. To record the right answer, "
+"create a new entry."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_consent.py:0
+msgid ""
+"An entry voided for error is kept: it shows what was recorded, and why it no"
+" longer counts."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_consent.py:0
+msgid ""
+"An implied consent is deduced from information the person received before "
+"going ahead: the date the person was informed is required, and it cannot be "
+"later than the consent."
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.report_rights_response_document
+msgid "Announced on"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_anonymization_assessment.py:0
+msgid "Anonymization of %(label)s (%(rule)s)"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_anonymization_assessment.py:0
+msgid "Anonymization stopped: assessment required"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_anonymization_assessment.py:0
+msgid ""
+"Anonymizing \"%(label)s\" (%(model)s) is refused: no anonymization "
+"assessment covers this model. The Regulation respecting the anonymization of"
+" personal information (sections 3 to 7) asks for purposes set beforehand, a "
+"competent supervisor and an analysis of the re-identification risks; this "
+"module reads them in an assessment that is completed and that the privacy "
+"officer has approved. Nothing was anonymized. Write the assessment under "
+"Privacy, Anonymization assessments, or choose \"Deletion\"."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_anonymization_assessment.py:0
+msgid ""
+"Anonymizing \"%(label)s\" (%(model)s) is refused: the anonymization "
+"assessment \"%(name)s\" does not allow it yet. Missing: %(gaps)s. Nothing "
+"was anonymized."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid "Answer request %(ref)s by %(date)s"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid "Answer request %(ref)s by %(date)s (internal target)"
+msgstr ""
+
+#. module: privacy_consent
+#: model:mail.activity.type,summary:privacy_consent.mail_activity_type_rights_request
+msgid "Answer the request before its deadline"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_rights_request__state__answered
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_search
+msgid "Answered"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__answered_late
+msgid "Answered after the deadline"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__requester_name
+msgid "Applicant (as written)"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__requester_email
+msgid "Applicant's email"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_anonymization_assessment.py:0
+msgid ""
+"Approval withdrawn: the assessment was changed after it was approved. It no "
+"longer allows any anonymization until the privacy officer approves it again."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_request__approved_method
+msgid "Approved method"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_request__approved_at
+msgid "Approved on"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.report_rights_response_document
+msgid "As section 28.1 of the Act provides, we attest the following."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_anonymization_assessment__job_request_date
+msgid "Asked for by a scheduled job on"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_impact_assessment_view_form
+msgid "Assessment"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__document_file
+msgid "Assessment document"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_purpose__impact_assessment_missing
+msgid "Assessment missing"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_impact_assessment.py:0
+msgid "Assessment reopened by %(user)s. It had been completed on %(date)s."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__dissemination_action
+msgid "Attested action"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_rights_request__state__in_progress
+msgid "Being processed"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_rights_request__requester_capacity__beneficiary
+msgid "Beneficiary of life insurance or of a death benefit"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_destruction.py:0
+msgid "CONSENT %(nom)s NOT destroyed: still the proof for %(quoi)s"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_rights_request__identity_method__callback
+msgid "Call back to a number already on file"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_rights_request__request_type__dissemination
+msgid "Cessation of dissemination or de-indexation"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__fee_amount
+#: model_terms:ir.ui.view,arch_db:privacy_consent.report_rights_response_document
+msgid "Charge announced"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__fee_notified_on
+msgid "Charge announced on"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_form
+msgid "Close without response"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__closed_late
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_search
+msgid "Closed after the deadline"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__closed_on
+msgid "Closed on"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_rights_request__state__cancelled
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_form
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_search
+msgid "Closed without response"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_impact_assessment__description
+msgid "Collection, use, communication, keeping and destruction involved."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_impact_assessment__recipient_role__processor
+msgid "Collects, uses, communicates or keeps it on our behalf"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_purpose_search_view
+msgid "Commercial messages"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_contact_preference.py:0
+#: code:addons/privacy_consent/tests/test_registre_dernier_mot.py:0
+msgid "Commercial messages asked again: send a consent request"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_purpose__cross_border
+msgid "Communicated outside the jurisdiction"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_impact_assessment__trigger__cross_border
+msgid "Communication outside the jurisdiction"
+msgstr ""
+
+#. module: privacy_consent
+#: model:privacy.lawful.basis,description:privacy_consent.lawful_basis_loi25_legal
+msgid ""
+"Communication the Act allows without the person's consent, in the cases it "
+"lists, or processing required by another statute."
+msgstr ""
+
+#. module: privacy_consent
+#: model:privacy.lawful.basis,name:privacy_consent.lawful_basis_loi25_legitimate
+msgid "Compatible purposes"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_anonymization_assessment__supervisor_competence
+msgid "Competence of the supervising person"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_rights_request__request_type__complaint
+msgid "Complaint"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_impact_assessment_view_form
+msgid "Complete"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__completed_by
+msgid "Completed by"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__conclusion
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_impact_assessment_view_form
+msgid "Conclusion"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_consent_justification.py:0
+msgid ""
+"Consent \"%(name)s\" is not deleted: it is still the proof for %(what)s. The"
+" consent and its evidence stay until what they justify is destroyed."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_destruction_register.py:0
+msgid "Consent NOT destroyed: %(name)s. %(reason)s"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_request__justification_hold
+msgid "Consent still needed for"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_consent.py:0
+msgid "Consent to commercial messages withdrawn (consent no. %s)."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_consent.py:0
+msgid "Consent withdrawn: make sure the processing stops"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__consent_ids
+#: model_terms:ir.ui.view,arch_db:privacy_consent.report_rights_response_document
+msgid "Consents concerned"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid "Consents of the person"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/base_partner_merge.py:0
+msgid ""
+"Contacts merged by %(user)s: \"%(old)s\" (contact no. %(old_id)s), who gave "
+"this consent, is now %(new)s."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/base_partner_merge.py:0
+msgid ""
+"Contacts merged by %(user)s: the person concerned by this consent was "
+"\"%(old)s\" (contact no. %(old_id)s) and is now %(new)s."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid "Correction made by the privacy officer: %(what)s. Reason: %(reason)s"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_form
+msgid "Count across the system"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_rights_request__holdings_inventory
+msgid ""
+"Count, model by model, of the records that point to this contact. An aid to "
+"answer an access request beyond the register: no content."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_purpose__commercial_messages
+msgid "Covers commercial messages"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.report_rights_response_document
+msgid "Date of this response"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__days_left
+msgid "Days left"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_form
+msgid "Deadline"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__deadline_basis
+msgid "Deadline basis"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_rights_request__state__refused
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_search
+msgid "Declined"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__deemed_refused
+msgid "Deemed refused"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_res_company__privacy_officer_delegation_date
+#: model:ir.model.fields,field_description:privacy_consent.field_res_partner__privacy_officer_delegation_date
+#: model:ir.model.fields,field_description:privacy_consent.field_res_users__privacy_officer_delegation_date
+msgid "Delegated in writing on"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_res_company__privacy_officer_delegation_filename
+#: model:ir.model.fields,field_description:privacy_consent.field_res_partner__privacy_officer_delegation_filename
+#: model:ir.model.fields,field_description:privacy_consent.field_res_users__privacy_officer_delegation_filename
+msgid "Delegation file name"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__destination
+msgid "Destination"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_destruction_register.py:0
+msgid "Destruction register: integrity check failed"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_destruction.py:0
+msgid "Destruction request on hold"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_rights_request__dissemination_action__ceased
+msgid "Dissemination ceased"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_consent_void_wizard_form
+msgid "Do not void"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__document_filename
+msgid "Document file name"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_request__held_back_count
+msgid "Documents held back"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.report_rights_response_document
+msgid ""
+"Draft: the wording of this document has not been validated by the person in "
+"charge of the protection of personal information."
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.report_rights_response_document
+msgid "Draft: this request is not closed yet."
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_search
+msgid "Due within 7 days"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_anonymization_assessment_view_form
+msgid "Effort, resources and know-how required..."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_rights_request__origin__backoffice
+msgid "Entered by the team"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_consent_void_wizard__consent_id
+msgid "Entry"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_consent.py:0
+#: code:addons/privacy_consent/tests/test_registre_dernier_mot.py:0
+msgid ""
+"Entry voided: review the mailing blacklist and the contact preferences of "
+"the person"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_form
+msgid ""
+"Every refusal gives its reasons, the provision of the Act it relies on, the "
+"remedies open to the applicant and the time limit to exercise them (s. 34). "
+"The module ships no wording for the remedies: the privacy officer writes it."
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_form
+msgid "Export"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__export_with_response
+msgid "Export communicated with the response"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__export_attachment_ids
+msgid "Export files"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_form
+msgid ""
+"Export files are on this request. Download them before closing it: they are "
+"removed at closing. Their fingerprints, date, author and summary stay."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid ""
+"Export files removed at closing. Their fingerprints, date, author and "
+"summary are kept."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid ""
+"Export files removed. Their fingerprints, date, author and summary are kept."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_rights_request__export_with_response
+msgid ""
+"Export files were on the request the day it was answered. They are removed "
+"at closing: their fingerprints, date, author and summary stay."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid ""
+"Export files were produced for the person and the company now on request "
+"%(ref)s: remove them before changing either."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__export_digest
+msgid "Export fingerprints"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__export_generated_by_id
+msgid "Export produced by"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__export_generated_on
+msgid "Export produced on"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid ""
+"Export produced: %(consents)s consent(s), %(evidence)s evidence record(s), "
+"%(preferences)s preference record(s). Nothing was sent."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid "Export: a bridge returned an invalid or reserved section name."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid "Export: a value is not a plain scalar (%(kind)s)."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid "Export: section \"%(key)s\" is not a list of rows."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_consent__consent_form
+msgid ""
+"Express: the person made a positive gesture (a box ticked, a signature, a "
+"click). Implied: the person was informed and went ahead without refusing. "
+"Empty when the form was not recorded."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__external_reference
+msgid "External reference"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_consent_evidence__session_id
+msgid ""
+"Fingerprint (SHA-256) of the visitor's session for this interaction. The "
+"session identifier itself is never kept: it would let whoever reads it take "
+"over the session."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_destruction_register__approved_by_id
+msgid ""
+"For an entry written by a destruction request: the person who approved the "
+"request. Entries written before version 18.0.6.5.0 carry instead the account"
+" that executed it. For a campaign: the person who approved the campaign. For"
+" an automatic retention rule: the account under which the rule ran."
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.report_rights_response_document
+msgid "For any question about this response:"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_impact_assessment_view_form
+msgid "For example: new client portal, hosting of backups abroad"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_rights_request__channel__form
+msgid "Form"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_consent_search_view
+msgid "Form not recorded"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_consent__consent_form
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_consent_search_view
+msgid "Form of consent"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_consent.py:0
+msgid ""
+"Granted, withdrawn or expired consents cannot be reset. To ask again, renew "
+"the consent: a separate record is created."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_rights_request__channel__in_person
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_rights_request__response_form__in_person
+msgid "Handed in person"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_rights_request__requester_capacity__heir
+msgid "Heir or successor"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_request__job_block_logged
+msgid "Hold recorded in the thread"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_form
+msgid "How the identity was established"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_rights_request__identity_note
+msgid ""
+"How the identity was established. Never copy, scan or attach an identity "
+"document, and never write its number here."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_rights_request__response_form
+msgid ""
+"How the written response was given. The module produces the document, a "
+"person sends it."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_rights_request__dissemination_action__deindexed
+msgid "Hyperlink de-indexed"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_rights_request__dissemination_action__reindexed
+msgid "Hyperlink re-indexed"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_rights_request__external_reference
+msgid ""
+"Identifier given by the form that sent the request. A second delivery with "
+"the same identifier does not open a second request."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid ""
+"Identity check withdrawn: the export files were removed. Their fingerprints,"
+" date, author and summary are kept."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_rights_request__identity_method__in_person
+msgid "Identity document shown, not copied"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__identity_verified
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_rights_request__state__identity_verified
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_form
+msgid "Identity verified"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_consent__consent_form__implied
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_consent_search_view
+msgid "Implied"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_consent.py:0
+msgid ""
+"Information given before the consent (notice version: %(version)s). The "
+"person went ahead without refusing: implied consent."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_consent__collection_method__notice
+msgid "Information notice"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_consent_evidence__evidence_type__notice_sent
+msgid "Information notice given"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_impact_assessment__trigger__system
+msgid "Information system or electronic service project"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_consent_evidence__consent_action__inform
+msgid "Informed"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_consent__informed_at
+msgid "Informed on"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_rights_request__deadline_basis__internal
+msgid "Internal target"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid "Internal target passed: request %(ref)s, %(date)s"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_form
+msgid ""
+"Keep the method and a note only. Never copy, scan or attach an identity "
+"document."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_destruction.py:0
+msgid ""
+"Kept: this consent is still the proof for %s. It stays until what it "
+"justifies is destroyed."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__response_lang
+msgid "Language of the response"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_rights_request__response_lang
+msgid ""
+"Language of the response document. Empty: the language of the person, "
+"otherwise of the company."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__legal_regime
+msgid "Legal regime of the destination"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_rights_request__channel__mail
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_rights_request__response_form__mail
+msgid "Letter"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_rights_request__requester_capacity__liquidator
+msgid "Liquidator of the succession"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_destruction.py:0
+msgid "MANUAL REVIEW: nobody to assign it to. Name a privacy officer."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_rights_request__identity_method__mandate
+msgid "Mandate or proof of capacity shown, not copied"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_form
+msgid "Mark as answered"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_contact_preference__marketing_choice_at
+msgid "Marketing choice made on"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_anonymization_assessment__reidentification_means
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_anonymization_assessment_view_form
+msgid "Means needed to re-identify"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_consent.py:0
+#: code:addons/privacy_consent/tests/test_registre_dernier_mot.py:0
+msgid "Minor under 14: nobody on file to answer for them"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_anonymization_assessment__anonymization_gaps
+msgid "Missing before anonymizing"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_anonymization_assessment__applies_to_model
+msgid "Model covered"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_search
+msgid "My requests"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_destruction.py:0
+msgid ""
+"NEXTCLOUD: the client folder was NOT scheduled for deletion, nobody could be"
+" assigned the task. Name a privacy officer, then delete the folder by hand."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid "Name the applicant, or select the person concerned."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_dashboard.py:0
+msgid "New request from a person"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.actions.server,name:privacy_consent.action_new_rights_request_from_partner
+msgid "New request from this person (privacy)"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_consent.py:0
+msgid ""
+"No message was sent about this consent: %(person)s is under 14, and no "
+"parent or tutor with an email address is on file. The consent of a minor "
+"under 14 is given by the person having parental authority or by the tutor. "
+"Add that person under \"Given by\", then send the request again."
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.actions.act_window,help:privacy_consent.action_privacy_rights_request
+msgid "No request to answer"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_destruction.py:0
+msgid ""
+"No valid anonymization assessment covers these documents (%(models)s): they "
+"will be DELETED, not anonymized. To anonymize them, have an anonymization "
+"assessment approved first, then approve this request."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_destruction.py:0
+msgid ""
+"No valid anonymization assessment covers what this request targets "
+"(%(models)s): nothing will be anonymized, and the execution will be refused "
+"until an anonymization assessment is approved."
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_search
+msgid "Nobody in charge"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_form
+msgid ""
+"Nobody is in charge of this request. Name the privacy officer on the "
+"company, or choose a responsible."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_impact_assessment__adequate_protection__no
+msgid "Not adequate"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid "Nothing found."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid "OVERDUE: request %(ref)s was due on %(date)s"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__officer_consulted_on
+msgid "Officer consulted on"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.report_rights_response_document
+msgid "On request, we will help you understand this refusal."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_impact_assessment.py:0
+msgid "Only a completed assessment can be reopened."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_impact_assessment.py:0
+msgid "Only a completed assessment can be superseded."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_impact_assessment.py:0
+msgid "Only an assessment in progress can be completed."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_destruction.py:0
+msgid "Only approved requests can be sent back to pending."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_consent.py:0
+msgid ""
+"Only the privacy officer can archive or restore a consent the person has "
+"answered."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_impact_assessment.py:0
+msgid "Only the privacy officer can reopen a completed assessment."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid ""
+"Only the privacy officer makes this correction to request %(ref)s, with a "
+"reason, because it gives more time: %(what)s."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_consent.py:0
+msgid ""
+"Only the privacy officer or a privacy manager can void an entry of the "
+"register."
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_search
+msgid "Open"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_form
+msgid "Open a destruction request"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_destruction_register.py:0
+msgid "Open entry %s"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_dashboard.py:0
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_dashboard__rights_open
+msgid "Open requests from persons"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__origin
+msgid "Origin"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_anonymization_assessment__other_information_analysis
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_anonymization_assessment_view_form
+msgid "Other reasonably available information"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_rights_request__identity_method__other
+msgid "Other, described in the note"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_impact_assessment_view_form
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_impact_assessment_view_search
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_purpose_form_view
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_purpose_search_view
+msgid "Outside the jurisdiction"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_purpose_search_view
+msgid "Outside the jurisdiction, assessment missing"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__overdue_notified_for
+msgid "Overdue notice given for"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_dashboard.py:0
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_dashboard__rights_overdue
+msgid "Overdue requests from persons"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__partial_refusal
+msgid "Part of the request is refused"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.report_rights_response_document
+msgid "Part of the request that is refused"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__partner_id
+#: model_terms:ir.ui.view,arch_db:privacy_consent.report_rights_response_document
+msgid "Person concerned by the request"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_rights_request__requester_capacity__parental_authority
+msgid "Person having parental authority"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_purpose__cross_border
+msgid ""
+"Personal information collected for this purpose is communicated, or kept on "
+"the organisation's behalf, outside the jurisdiction (in Québec: outside "
+"Québec, s. 17). A privacy impact assessment comes BEFORE such a "
+"communication, which is covered by a written agreement."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__information_categories
+msgid "Personal information concerned"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_rights_request__request_type__portability
+msgid "Portability"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_rights_request__response_note
+msgid "Printed in the response: what was communicated, rectified or stopped."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__privacy_lookup_available
+msgid "Privacy Lookup Available"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model,name:privacy_consent.model_privacy_impact_assessment
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_impact_assessment_view_form
+msgid "Privacy impact assessment"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.actions.act_window,name:privacy_consent.action_privacy_impact_assessment
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_purpose__impact_assessment_ids
+#: model:ir.ui.menu,name:privacy_consent.menu_privacy_impact_assessments
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_impact_assessment_view_list
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_impact_assessment_view_search
+msgid "Privacy impact assessments"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__officer_partner_id
+msgid "Privacy officer consulted"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.actions.server,name:privacy_consent.cron_rights_deadlines_ir_actions_server
+msgid "Privacy: Deadlines of the requests from persons concerned"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_form
+msgid "Produce the export"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__name
+msgid "Project or communication assessed"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_consent__destruction_hold_reason
+msgid "Proof still needed for"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__proportionality
+msgid "Proportionality"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_anonymization_assessment__protection_measures
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_anonymization_assessment_view_form
+msgid "Protection and security measures"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__adequate_protection
+msgid "Protection found"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__measures
+msgid "Protection measures retained"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__protection_measures
+msgid "Protection the information would have"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__legal_reference
+#: model_terms:ir.ui.view,arch_db:privacy_consent.report_rights_response_document
+msgid "Provision"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__refusal_legal_provision
+msgid "Provision relied on"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_anonymization_assessment_view_form
+msgid "Purposes and supervision"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__purpose_ids
+msgid "Purposes concerned"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_anonymization_assessment__intended_purposes
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_anonymization_assessment_view_form
+msgid "Purposes of the anonymized information"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__cancel_reason
+msgid "Reason for closing"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__trigger
+msgid "Reason for the assessment"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__correction_reason
+msgid "Reason for the correction"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_consent__void_reason
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_consent_void_wizard__reason
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_consent_void_wizard_form
+msgid "Reason for voiding"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__refusal_reason
+msgid "Reasons for the refusal"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_rights_request__state__received
+msgid "Received"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__channel
+msgid "Received by"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_rights_request__origin__intake
+msgid "Received by the intake route"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__received_date
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_search
+msgid "Received on"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_impact_assessment__recipient_role__recipient
+msgid "Receives the information for its own purposes"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__recipient_partner_id
+msgid "Recipient"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.actions.act_window,help:privacy_consent.action_privacy_impact_assessment
+msgid "Record a privacy impact assessment"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.actions.act_window,help:privacy_consent.action_privacy_rights_request
+msgid ""
+"Record here every request a person makes about their personal information:\n"
+"                access, rectification, portability, withdrawal of consent, cessation of dissemination,\n"
+"                deletion or complaint. The response deadline is followed from the date of receipt."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_consent.py:0
+msgid ""
+"Recorded by hand as \"%(status)s\" by %(user)s, not answered through the "
+"portal. Dates entered: %(dates)s."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_anonymization_assessment.py:0
+msgid ""
+"Records of \"%(label)s\" (%(model)s) that a scheduled job anonymizes at the "
+"end of their retention. To be completed: what these records contain and what"
+" remains once anonymized."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_rights_request__request_type__rectification
+msgid "Rectification"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__name
+#: model_terms:ir.ui.view,arch_db:privacy_consent.report_rights_response_document
+msgid "Reference"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_form
+#: model_terms:ir.ui.view,arch_db:privacy_consent.report_rights_response_document
+msgid "Refusal"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_consent.py:0
+msgid "Register amended by %(user)s: %(fields)s."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__refusal_recourse
+msgid "Remedies and time limit"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid ""
+"Reminder before the internal target. This target is the organization's own: "
+"it is not a time limit set by the Act."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid "Reminder before the response deadline."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__reminder_for
+msgid "Reminder given for"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_form
+msgid "Remove the files"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_impact_assessment_view_form
+msgid "Reopen"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_impact_assessment_view_form
+msgid "Reopen this completed assessment? The reopening is recorded."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_rights_request__identity_method__known_address
+msgid "Reply from an address already on file"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_rights_request__requester_capacity__representative
+msgid "Representative"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_destruction.py:0
+msgid ""
+"Request %(num)s cannot be approved: the consent it targets is still the "
+"proof for %(what)s. The consent and its evidence stay until what they "
+"justify is destroyed."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_destruction.py:0
+msgid ""
+"Request %(num)s cannot be executed: the consent it targets is still the "
+"proof for %(what)s. Nothing was destroyed."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_destruction.py:0
+msgid ""
+"Request %(num)s destroyed nothing: %(count)s targeted document(s) stayed in place for a reason that can be lifted (no valid anonymization assessment, or a consent kept as proof). No certificate is issued for a destruction that destroyed nothing; the request stays approved.\n"
+"\n"
+"Execution log:\n"
+"%(journal)s"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_destruction.py:0
+msgid ""
+"Request %(num)s has no recorded approver: it was approved before approvals "
+"were recorded. The register would have to name one, and it cannot be "
+"corrected. Send this request back to pending and have it approved again."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_destruction_register.py:0
+msgid ""
+"Request %(num)s has no recorded approver: nothing can be entered in the "
+"register, which cannot be corrected."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_destruction.py:0
+msgid ""
+"Request %(num)s is approved: what its approval covers (the consent, the "
+"person concerned, the request type, the targeted documents, the retention "
+"policy, the retention rule, the company) cannot be changed. Send the request"
+" back to pending, change it, then have it approved again."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_destruction.py:0
+msgid ""
+"Request %(num)s was submitted by a person: the system account does not "
+"approve it. A privacy manager or the privacy officer does."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid "Request %(ref)s"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid ""
+"Request %(ref)s is being processed or answered: unless it is a complaint, "
+"the identity of the applicant must be verified (s. 30)."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid ""
+"Request %(ref)s is closed: what it was answered on can no longer be changed."
+" Add a note in the discussion instead."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid "Request %(ref)s is due on %(date)s"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid ""
+"Request %(ref)s is kept as proof for %(days)s days after it was closed: it "
+"cannot be deleted yet."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid ""
+"Request %(ref)s is still open: it is answered, refused or closed, never "
+"deleted."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid "Request %(ref)s: internal target on %(date)s"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid ""
+"Request %(ref)s: only the consents of the person concerned can be linked to "
+"it."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid ""
+"Request %(ref)s: only the destruction requests of the person concerned can "
+"be linked to it."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model,name:privacy_consent.model_privacy_rights_request
+#: model:mail.activity.type,name:privacy_consent.mail_activity_type_rights_request
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_form
+msgid "Request from a person concerned"
+msgstr ""
+
+#. module: privacy_consent
+#: model:mail.activity.type,name:privacy_consent.mail_activity_type_rights_overdue
+msgid "Request from a person concerned: overdue"
+msgstr ""
+
+#. module: privacy_consent
+#: model:mail.activity.type,name:privacy_consent.mail_activity_type_rights_reminder
+msgid "Request from a person concerned: reminder"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_destruction.py:0
+msgid ""
+"Request not executed: it has no recorded approver (it was approved before "
+"approvals were recorded, or its approval could not be attributed to a "
+"person). Send it back to pending and have it approved again."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_destruction.py:0
+msgid ""
+"Request on hold: the consent it targets is still the proof for %s. No "
+"approval is asked for and nothing is executed until what it justifies is "
+"destroyed."
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.report_rights_response_document
+msgid "Request received on"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_dashboard.py:0
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_dashboard__rights_closed_late
+msgid "Requests closed after their deadline (12 months)"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_dashboard.py:0
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_dashboard__rights_due_soon
+msgid "Requests due within 7 days"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.ui.menu,name:privacy_consent.menu_privacy_rights_requests
+msgid "Requests from persons"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.actions.act_window,name:privacy_consent.action_privacy_rights_request
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_list
+msgid "Requests from persons concerned"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_form
+msgid "Required before a correction that gives the request more time"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_anonymization_assessment_view_form
+msgid "Residual risk"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_form
+msgid "Response"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__response_date
+msgid "Response date"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__response_deadline
+msgid "Response deadline"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_form
+msgid "Response document"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__response_form
+msgid "Response sent by"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.actions.report,name:privacy_consent.action_report_rights_response
+msgid "Response to the request"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.report_rights_response_document
+msgid "Response to your request"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.report_rights_response_document
+msgid "Response to your request: refusal"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__user_id
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_search
+msgid "Responsible"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__review_date
+msgid "Review by"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_impact_assessment_view_form
+msgid "Risks and measures"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__risks
+msgid "Risks identified"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__recipient_role
+msgid "Role of the recipient"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_rights_request__export_digest
+msgid ""
+"SHA-256 of each export file produced. Kept when the files are removed, so "
+"what was communicated can still be told apart."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid ""
+"Say how the identity was verified. No identity document is copied or "
+"attached: only the method and a note are kept."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid ""
+"Say why in \"Reason for the correction\": this gives request %(ref)s more "
+"time (%(what)s)."
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_form
+msgid "Search by name (lists namesakes too)"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_search
+msgid "Search requests"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_anonymization_assessment__intended_purposes
+msgid ""
+"Section 3 of the Regulation: the purposes for which the organization intends"
+" to use the anonymized information, established before the anonymization "
+"process starts."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_anonymization_assessment__supervisor_partner_id
+msgid ""
+"Section 4 of the Regulation: the person competent in the field under whose "
+"supervision the anonymization process is carried out."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_anonymization_assessment__protection_measures
+msgid ""
+"Section 6 of the Regulation: the reasonable protection and security measures"
+" established to reduce the re-identification risks."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_anonymization_assessment__reidentification_means
+msgid ""
+"Section 7 of the Regulation: the means needed to re-identify the persons, "
+"considering in particular the effort, the resources and the know-how they "
+"require."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_anonymization_assessment__other_information_analysis
+msgid ""
+"Sections 5 and 7 of the Regulation: the risk that other reasonably available"
+" information, in particular in the public space, be used to identify a "
+"person directly or indirectly."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_rights_request__export_summary
+msgid ""
+"Sections of the last export and the number of records in each. No content."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_rights_request__response_form__secure_transfer
+msgid "Secure transfer"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid "Select the person concerned first."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid ""
+"Select the person concerned: the export is built from one contact, never "
+"from a name or an address."
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_destruction_request_view_form
+msgid "Send back to pending"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_destruction.py:0
+msgid ""
+"Sent back to pending by %(user)s. The approval given by %(approver)s on "
+"%(date)s no longer holds: the request must be approved again."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_consent_evidence__session_id
+msgid "Session fingerprint"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_impact_assessment__was_completed
+msgid ""
+"Set when the assessment is completed, and kept if it is reopened: an "
+"assessment that was completed once cannot be deleted."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_rights_request__identity_method__portal_account
+msgid "Signed-in account of the person"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/res_partner.py:0
+msgid ""
+"Someone unsubscribed the address of %(person)s from the mailings, and "
+"several contacts share that address (archived ones included): nobody knows "
+"which of them asked. This consent is still granted in the register. If this "
+"person asked, withdraw it."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_rights_request__requester_capacity__relative_deceased
+msgid "Spouse or close relative of a deceased person"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_form
+msgid "Start processing"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_rights_request__deadline_basis__statutory
+msgid "Statutory (s. 32)"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_rights_request__deemed_refused
+msgid ""
+"Statutory deadline passed without a response: the request is deemed refused "
+"(s. 32, 2nd para.). Shown for a verbal request too, although s. 30 considers"
+" only a written one: the strict sense is kept. Never shown for an internal "
+"target."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_rights_request__response_deadline
+msgid ""
+"Statutory types: 30 days after the date of receipt (s. 32), counted in "
+"calendar days and never extended. Other types: the internal target."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_rights_request__is_overdue
+msgid "Still open after its deadline."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__portability_ok
+msgid "Structured format available"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_impact_assessment_view_form
+msgid "Supersede with a new one"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_impact_assessment__state__superseded
+msgid "Superseded"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__superseded_by_id
+msgid "Superseded by"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_anonymization_assessment__supervisor_partner_id
+msgid "Supervised by"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_anonymization_assessment_view_form
+msgid "Supervision"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_request__hold_activity_id
+msgid "Task that tells of the hold"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_anonymization_assessment__applies_to_model
+msgid ""
+"Technical name of the model whose records this assessment covers, for "
+"example \"resource.booking\". An anonymization reads the assessment of the "
+"model it is about to anonymize, and is refused when none is valid."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_purpose__cross_border_details
+msgid "The State (province, country) and the recipient or the provider."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_impact_assessment__destination
+msgid ""
+"The State (province, country) where the information would be communicated or"
+" kept."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/res_partner.py:0
+msgid ""
+"The address of %(person)s was put on the mailing blacklist by %(user)s. This"
+" consent to commercial messages is still granted in the register. If the "
+"person asked to stop receiving them, withdraw it."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_consent.py:0
+msgid ""
+"The address was NOT put on the mailing blacklist: a consent to other "
+"commercial messages is still granted at this address. Take the person off "
+"the lists this consent covered."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_consent.py:0
+#: code:addons/privacy_consent/tests/test_efvp.py:0
+msgid "The address was added to the mailing blacklist."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_consent.py:0
+msgid "The address was already on the mailing blacklist."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_anonymization_assessment.py:0
+msgid ""
+"The approval of an anonymization assessment is given with the \"Approve\" "
+"button, by the privacy officer: the approver and the approval date cannot be"
+" set by hand."
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_destruction_request_view_form
+msgid ""
+"The approval will be withdrawn: the request will have to be approved again. "
+"Continue?"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_destruction_campaign.py:0
+msgid ""
+"The approver and the approval date of a campaign are written by the approval"
+" itself: they cannot be set by hand."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_destruction.py:0
+msgid ""
+"The approver and the approval date of a destruction request are written by "
+"the approval itself: they cannot be set by hand."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_impact_assessment__proportionality
+msgid ""
+"The assessment is proportionate to the sensitivity of the information, the "
+"purpose of its use, its quantity, its distribution and its medium. Say here "
+"how each was weighed."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_rights_request__requester_capacity
+msgid "The capacity in which the applicant proves their identity (s. 30)."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_impact_assessment__agreement_date
+msgid ""
+"The communication is covered by a written agreement that takes the results "
+"of the assessment into account."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_impact_assessment__adequate_protection
+msgid ""
+"The communication may take place only if the assessment shows the "
+"information would have adequate protection."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_rights_request__consent_ids
+msgid "The consents withdrawn or corrected in response to this request."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_contact_preference.py:0
+msgid ""
+"The contact of a preference record cannot be changed. Create the preferences"
+" of the other contact instead."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_rights_request__received_date
+msgid ""
+"The date the request was received. For the types the Act gives a response "
+"time to, that time runs from it (s. 32). For a withdrawal of consent or a "
+"complaint, the internal target of the organization does."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_anonymization_assessment__job_request_date
+msgid ""
+"The day a scheduled job that anonymizes this model found no valid assessment"
+" and asked for this one. It asks once."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_rights_request__closed_on
+msgid ""
+"The day the request was really closed, whatever date the response bears."
+msgstr ""
+
+#. module: privacy_consent
+#: model:mail.activity.type,summary:privacy_consent.mail_activity_type_rights_overdue
+msgid "The deadline of the request has passed"
+msgstr ""
+
+#. module: privacy_consent
+#: model:mail.activity.type,summary:privacy_consent.mail_activity_type_rights_reminder
+msgid "The deadline of the request is near"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_destruction_request__approved_method
+msgid ""
+"The destruction method as it stood when the request was approved. The "
+"execution applies this one."
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.actions.act_window,help:privacy_consent.action_privacy_destruction_register
+msgid ""
+"The destruction register is filled automatically when destruction requests "
+"and campaigns are executed. These entries are immutable, under the "
+"organisation's retention and destruction policy (section 3.2 of the "
+"ARPPIPS)."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_consent.py:0
+msgid ""
+"The entry \"%(status)s\" of %(person)s (%(purpose)s) was voided for error. "
+"What it had set off was NOT undone: the mailing blacklist, the contact "
+"preferences and the follow-up to-dos stay as they are. Check each of them "
+"and put it right by hand."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_consent_justification.py:0
+msgid ""
+"The evidence of consent \"%(name)s\" is not deleted: that consent is still "
+"the proof for %(what)s. The consent and its evidence stay until what they "
+"justify is destroyed."
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_form
+msgid ""
+"The export files are removed from the request when it is closed. Download "
+"them first if they go with the response. Continue?"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_form
+msgid ""
+"The export files will be deleted. Their fingerprints, date, author and "
+"summary are kept. Continue?"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_form
+msgid ""
+"The export holds what the register keeps on this contact, and on nobody "
+"else: the contact record, its consents, the evidence of them and its "
+"preferences. It is a file: sending it is done by hand. The files are removed"
+" when the request is closed."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/ir_attachment.py:0
+msgid ""
+"The file of a proof of consent cannot be changed or deleted. Add a new proof"
+" instead: both stay in the register."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid "The identity check cannot be withdrawn once the request has moved on."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid ""
+"The identity of the applicant is not verified: no copy is produced before it"
+" is (s. 30)."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid ""
+"The identity of the applicant is not verified: nothing is destroyed on the "
+"strength of an unverified request."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid ""
+"The identity of the applicant is not verified: tick the box and say how it "
+"was established before going further (s. 30)."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid ""
+"The identity was verified for the person now on request %(ref)s: withdraw "
+"the verification before selecting another person. Once the request has moved"
+" on, close it and open another."
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.report_rights_response_document
+msgid ""
+"The information collected from you is communicated with this response in a "
+"structured, commonly used technological format (JSON and CSV files)."
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_form
+msgid "The internal target for this request has passed."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid ""
+"The internal target for this request has passed. This target is the "
+"organization's own: it is not a time limit set by the Act, and the request "
+"is not deemed refused."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid ""
+"The inventory counts records across the whole system: it requires the "
+"Privacy Manager role."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_impact_assessment__legal_regime
+msgid ""
+"The legal regime applicable in the State of destination, in particular the "
+"personal information protection principles that apply there."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid "The lookup tool is not installed."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_destruction_request__planned_method
+msgid ""
+"The method this request will apply: the one of its retention policy or of "
+"its retention rule. A right-to-erasure request deletes when no valid "
+"anonymization assessment covers what it targets."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_rights_request__requester_name
+msgid "The name given by whoever made the request."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_contact_preference.py:0
+msgid ""
+"The person asked for commercial messages again while a withdrawal is in the "
+"register: send them a consent request; the mailing blacklist was not lifted."
+" (Asked on the contact preferences of %(person)s.)"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_rights_request__requester_capacity__self
+msgid "The person concerned"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_rights_request__user_id
+msgid ""
+"The person in charge of the protection of personal information, to whom the "
+"request is addressed (s. 30). Named on the company, otherwise a member of "
+"the privacy officer group."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_rights_request__partner_id
+msgid ""
+"The person the information is about. Left empty until the person is "
+"identified: a request received from a public form is never linked to a "
+"contact on the strength of a typed address."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_destruction_request__approved_by_id
+msgid ""
+"The person who approved this request. Written by the approval; the "
+"destruction register reads it."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_res_company__privacy_officer_delegation_date
+#: model:ir.model.fields,help:privacy_consent.field_res_partner__privacy_officer_delegation_date
+#: model:ir.model.fields,help:privacy_consent.field_res_users__privacy_officer_delegation_date
+msgid ""
+"The person with the highest authority in the organization holds the function"
+" of person in charge of the protection of personal information, and may "
+"delegate it in writing (s. 3.1). Leave empty when that person holds the "
+"function themself."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_impact_assessment__officer_consulted_on
+msgid "The privacy officer is consulted from the start of the project."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_impact_assessment__portability_ok
+msgid ""
+"The project lets a person receive the computerised information collected "
+"from them in a structured, commonly used technological format."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_impact_assessment__protection_measures
+msgid ""
+"The protection measures, including contractual ones, the information would "
+"benefit from."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_rights_request__legal_reference
+msgid "The provision of the Act this type of request is read under."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_consent.py:0
+msgid ""
+"The public link of a consent (its token and its expiry) is set by the "
+"system: it cannot be written by hand. To give the person a new link, send "
+"the link again."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_consent.py:0
+msgid ""
+"The purpose \"%(purpose)s\" requires an express consent: an implied consent,"
+" deduced from a notice, cannot be recorded for it."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid "The reason for a correction is written by the privacy officer."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_anonymization_assessment.py:0
+msgid ""
+"The reassessment interval must be between 1 and %(max)s months: an "
+"anonymization is reassessed periodically (section 8 of the Regulation), and "
+"this module does not let the period exceed %(max)s months."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_rights_request__description
+msgid "The request in the person's own words, and what it covers."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid "The request is closed: its inventory is no longer redone."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid "The request is closed: no new export is produced."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_rights_request__closed_late
+msgid ""
+"The request was still open after its deadline. Set on the day it is closed, "
+"whatever its final state and whatever date the response bears."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_rights_request__answered_late
+msgid "The response bears a date after the deadline."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid "The response cannot be dated before the request."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_rights_request__partial_refusal
+msgid ""
+"The response grants only part of what was asked. The refused part is "
+"reasoned like any refusal (s. 34)."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_anonymization_assessment__retention_calendar_id
+msgid "The retention rule that anonymizes these records, when there is one."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_impact_assessment.py:0
+msgid "The state of an assessment changes through its buttons only."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_form
+msgid ""
+"The statutory deadline has passed: the request is deemed refused (s. 32). "
+"Answer in writing without further delay."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_destruction_request__hold_activity_id
+msgid ""
+"The task by which the privacy officer was told, once, that this request is "
+"on hold. It is removed the day the hold lifts."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid "These fields are written by the system only: %(fields)s."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_impact_assessment.py:0
+msgid "This assessment cannot be completed yet. Missing: %s."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_impact_assessment.py:0
+msgid ""
+"This assessment is completed: it can no longer be changed (%(fields)s). The "
+"privacy officer can reopen it, or a new assessment can supersede it."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_consent.py:0
+msgid ""
+"This consent is %(status)s: its facts (%(fields)s) can no longer be changed."
+" Only the privacy officer can amend the register, and the amendment is "
+"recorded."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_consent.py:0
+msgid ""
+"This entry is already voided. A voided entry stays voided: to record the "
+"right answer, create a new entry."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_consent.py:0
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_consent_form_view
+msgid ""
+"This entry stays as it was (status, dates, proofs). It no longer counts as "
+"the word of the person."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_consent.py:0
+msgid ""
+"This entry was voided for error: it stays as it was, and nothing more is "
+"done from it. To record the right answer, create a new entry."
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_consent_void_wizard_form
+msgid ""
+"This entry will stay in the register as it is, marked as voided, and will no"
+" longer count as the word of the person. This cannot be undone: to record "
+"the right answer, create a new entry."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_purpose__commercial_messages
+msgid ""
+"This purpose IS the consent to receive commercial or promotional messages "
+"(newsletters, offers, invitations). Withdrawing such a consent puts the "
+"person's address on the mailing blacklist, and a person who unsubscribes "
+"withdraws it in the register. A purpose that is merely used in a marketing "
+"context (a testimonial, a photo) is not one: leave the box unchecked."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_purpose__impact_assessment_missing
+msgid ""
+"This purpose is communicated outside the jurisdiction and no completed "
+"assessment of that communication, concluding to an adequate protection, "
+"covers it."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_destruction.py:0
+msgid ""
+"This request targets no classified document, and a consent cannot be "
+"anonymized: what it targets will be DELETED, not anonymized."
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.report_rights_response_document
+msgid "This request was closed without a response, for the following reason."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_consent.py:0
+msgid ""
+"This request was sent, or a proof is attached to it: it cannot go back to "
+"draft, where it could be deleted. It stays in the register as it is."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid "To close the request as \"%(state)s\", fill in: %(fields)s."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_anonymization_assessment__is_effectively_anonymous
+msgid ""
+"True only if all 3 criteria are rated very low risk, which is what section 7"
+" of the Regulation asks the analysis to show"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_anonymization_assessment__anonymization_ready
+msgid ""
+"True when an anonymization of the model covered may rely on this assessment:"
+" completed, approved, up to date and with nothing missing."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid "Unknown origin for a request."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/res_partner.py:0
+msgid ""
+"Unsubscribed by the person: the address was put on the mailing blacklist."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid "Unsupported search on the overdue flag."
+msgstr ""
+
+#. module: privacy_consent
+#: model:privacy.lawful.basis,description:privacy_consent.lawful_basis_loi25_legitimate
+msgid ""
+"Use for purposes compatible with those of the collection: a relevant and "
+"direct link is required. Commercial or philanthropic prospecting is never a "
+"compatible purpose."
+msgstr ""
+
+#. module: privacy_consent
+#: model:privacy.lawful.basis,description:privacy_consent.lawful_basis_loi25_contract
+msgid ""
+"Use necessary to supply or deliver a product, or to provide a service, "
+"requested by the person concerned."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_rights_request__channel__verbal
+msgid "Verbal, not yet in writing"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__identity_method
+msgid "Verification method"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__identity_note
+msgid "Verification note"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__identity_verified_by_id
+msgid "Verified by"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__identity_verified_on
+msgid "Verified on"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid ""
+"Verify the identity of the applicant, then answer in writing. Nothing is "
+"sent to the person by the system."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_anonymization_assessment__correlation_risk__very_low
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_anonymization_assessment__individualization_risk__very_low
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_anonymization_assessment__inference_risk__very_low
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_anonymization_assessment__overall_risk__very_low
+msgid "Very low"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model,name:privacy_consent.model_privacy_consent_void_wizard
+msgid "Void a register entry recorded by mistake"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_consent.py:0
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_consent_form_view
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_consent_void_wizard_form
+msgid "Void for error"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_consent_search_view
+msgid "Voided"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_consent__voided_by_id
+msgid "Voided by"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_consent__void_summary
+msgid "Voided for error"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_consent.py:0
+msgid "Voided for error on %(date)s by %(user)s: %(reason)s"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_consent__voided_at
+msgid "Voided on"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_consent_evidence__evidence_type__void_note
+msgid "Voiding note"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__was_completed
+msgid "Was completed once"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.report_rights_response_document
+msgid ""
+"We are answering your request in writing, as section 32 of the Act requires."
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.report_rights_response_document
+msgid ""
+"We handle your request for deletion as a request for rectification under "
+"section 28 of the Act, and we answer it in writing as section 32 requires "
+"for such a request. This is how we read the Act."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__description
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_form
+msgid "What is asked"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_anonymization_assessment__supervisor_competence
+msgid ""
+"What makes this person competent in the field: function, training, "
+"experience."
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_anonymization_assessment_view_form
+msgid "What the anonymized information will be used for..."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__export_summary
+msgid "What the export held"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__description
+msgid "What the project does with personal information"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_destruction_request__justification_hold
+msgid ""
+"What the targeted consent still justifies. While this is not empty, the "
+"consent and its evidence cannot be deleted, by this request or by any other "
+"path: a request that targets nothing else is put on hold, and a right-to-"
+"erasure request destroys the rest and keeps them."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_rights_request__dissemination_action
+msgid ""
+"What the written response attests when the request is granted (s. 28.1)."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_consent__destruction_hold_reason
+msgid ""
+"What this consent still justifies. As long as this is not empty, the consent"
+" and its evidence cannot be deleted, by a destruction request, by a campaign"
+" or by hand, and the consent is not proposed for destruction."
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_form
+msgid "What was communicated, rectified or stopped. Printed in the response."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__response_note
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_form
+#: model_terms:ir.ui.view,arch_db:privacy_consent.report_rights_response_document
+msgid "What was done"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_impact_assessment__review_date
+msgid ""
+"When the assessment should be looked at again (a change to the project, to "
+"the recipient or to the law of the destination)."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_contact_preference__marketing_choice_at
+msgid ""
+"When the contact, or staff on their behalf, last chose whether to receive "
+"marketing emails. Empty: no choice was ever made, and the mailing blacklist "
+"is left alone."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_consent__informed_at
+msgid ""
+"When the person received the information that comes before the consent "
+"(purposes, means, rights). For an implied consent, this is the notice the "
+"consent is deduced from."
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_form
+msgid ""
+"When the request is about a contact on file, select the person concerned "
+"before verifying the identity: once the identity is verified, the person can"
+" no longer be changed on this request."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_purpose__cross_border_details
+msgid "Where and to whom"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_rights_request__holdings_inventory
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_rights_request_view_form
+msgid "Where the person appears"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_rights_request__cancel_reason
+msgid ""
+"Why the request is closed without a response: withdrawn by the applicant, "
+"duplicate, entered by mistake."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_destruction_request__job_block_logged
+msgid ""
+"Why the scheduled job last left this request alone. The reason is written to"
+" the thread once, not at every run."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_impact_assessment__trigger
+msgid ""
+"Why this assessment is made. In Québec: a project to acquire, develop or "
+"overhaul an information system or an electronic service delivery (s. 3.3), "
+"or a communication of personal information outside Québec (s. 17)."
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_consent_void_wizard_form
+msgid "Why this entry is an error..."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_consent_void_wizard__reason
+msgid ""
+"Why this entry is an error: recorded on the wrong contact, never said by the"
+" person, a test. The reason is kept with the entry."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_rights_request__request_type__withdrawal
+msgid "Withdrawal of consent"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__agreement_file
+msgid "Written agreement"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_impact_assessment__agreement_date
+msgid "Written agreement signed on"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_rights_request__correction_reason
+msgid ""
+"Written by the privacy officer before a correction that gives the request "
+"more time: a later date of receipt, another type once the deadline has "
+"passed or one that moves it later, a response dated on or before a deadline "
+"already missed. Logged in the discussion with the correction, then emptied."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_res_company__privacy_officer_delegation_file
+#: model:ir.model.fields,field_description:privacy_consent.field_res_partner__privacy_officer_delegation_file
+#: model:ir.model.fields,field_description:privacy_consent.field_res_users__privacy_officer_delegation_file
+msgid "Written delegation"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.report_rights_response_document
+msgid "Your request"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.report_rights_response_document
+msgid "Your request was closed"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_destruction.py:0
+msgid "a consent, which cannot be anonymized"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_anonymization_assessment.py:0
+msgid "a reassessment interval between 1 and %s months (section 8)"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid "date of receipt moved from %(old)s to %(new)s"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid "deadline moved from %(old)s to %(new)s"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_consent.py:0
+msgid "none"
+msgstr ""
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_anonymization_assessment_view_form
+msgid "resource.booking"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid ""
+"response dated %(date)s, on or before a deadline (%(deadline)s) that had "
+"passed when the request was closed"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid "s. 27"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid "s. 27, 3rd para."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid "s. 28"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid "s. 28.1"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid "s. 3.2"
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_rights_request__refusal_reason
+msgid "s. 34: every refusal gives its reasons."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_rights_request__refusal_legal_provision
+msgid "s. 34: the provision of the Act on which the refusal is based."
+msgstr ""
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_rights_request__refusal_recourse
+msgid ""
+"s. 34: the remedies open to the applicant under the Act and the time limit "
+"for exercising them. Written by the privacy officer: the module ships no "
+"wording for them."
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid "s. 8, 1st para., (4)"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_anonymization_assessment.py:0
+msgid "the anonymization techniques (section 6)"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_anonymization_assessment.py:0
+msgid "the assessment is not completed"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_anonymization_assessment.py:0
+msgid "the date of the next periodic reassessment (section 8)"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_anonymization_assessment.py:0
+msgid "the date the analysis was completed (section 9)"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_anonymization_assessment.py:0
+msgid "the means needed to re-identify (section 7)"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_anonymization_assessment.py:0
+msgid "the model covered"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_anonymization_assessment.py:0
+msgid "the other reasonably available information (sections 5 and 7)"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_anonymization_assessment.py:0
+msgid "the periodic reassessment is due since %s (section 8)"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_anonymization_assessment.py:0
+msgid "the person who supervises the process (section 4)"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_anonymization_assessment.py:0
+msgid "the privacy officer has not approved it"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_anonymization_assessment.py:0
+msgid "the protection and security measures (section 6)"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_anonymization_assessment.py:0
+msgid "the purposes of the anonymized information (section 3)"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_anonymization_assessment.py:0
+msgid "the removal of the direct identifiers (section 5)"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_anonymization_assessment.py:0
+msgid ""
+"the three criteria are not all rated very low risk (section 7 asks the "
+"analysis to show very low residual risks)"
+msgstr ""
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_rights_request.py:0
+msgid "type changed from \"%(old)s\" to \"%(new)s\", deadline %(deadline)s"
 msgstr ""

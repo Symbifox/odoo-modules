@@ -2,10 +2,14 @@
 <odoo noupdate="1">
     <!--
         Cadre Loi 25 (Québec) — pack de référence du noyau.
-        Les chaînes reproduisent À L'IDENTIQUE les textes auparavant codés en dur,
-        afin que les installations Loi 25 existantes ne subissent AUCUN changement
-        de comportement (et que les empreintes du registre de destruction restent
-        identiques). XML id stable : privacy_consent.framework_loi25
+        Les chaînes reproduisaient À L'IDENTIQUE les textes auparavant codés en dur.
+        18.0.6.5.0 : six citations ou libellés ne
+        correspondaient pas au texte de la loi et sont corrigés ici ; la migration
+        `18.0.6.5.0/post-registre.py` reporte la correction sur une base existante,
+        valeur par valeur, seulement là où l'ancienne valeur livrée est encore en
+        place. Les entrées déjà scellées du registre de destruction gardent leur
+        fondement tel qu'il a été écrit (il est stocké dans chaque entrée).
+        XML id stable : privacy_consent.framework_loi25
     -->
     <record id="framework_loi25" model="privacy.framework">
         <field name="code">loi25</field>
@@ -36,11 +40,11 @@
         <field name="assessment_name_fr">Évaluation des facteurs relatifs à la vie privée (ÉFVP)</field>
         <field name="assessment_name_en">Privacy Impact Assessment (PIA)</field>
         <field name="assessment_citation">Art. 3.3 LPRPSP</field>
-        <field name="anonymization_citation">Règlement sur l'anonymisation des renseignements personnels (RLRQ, c. P-39.1, r. 0.1)</field>
-        <field name="default_retention_years" eval="7"/>
+        <field name="anonymization_citation">Règlement sur l'anonymisation des renseignements personnels (RLRQ, c. A-2.1, r. 0.1)</field>
+        <field name="default_retention_years" eval="0"/>
         <field name="destruction_basis_template">Art. 23 LPRPSP (obligation de destruction)</field>
-        <field name="erasure_basis_citation">Art. 28.1 LPRPSP (droit à l'effacement)</field>
-        <field name="register_immutability_citation">l'article 3.2 de la Loi sur la protection des renseignements personnels dans le secteur privé (LPRPSP)</field>
+        <field name="erasure_basis_citation">Art. 28 LPRPSP et art. 40 du Code civil du Québec (demande de la personne concernée)</field>
+        <field name="register_immutability_citation">la politique de conservation et de destruction de l'organisation (art. 3.2 LPRPSP)</field>
         <field name="notes">Cadre de référence du noyau. Conserve les textes Loi 25 d'origine.</field>
     </record>
 
@@ -58,24 +62,24 @@
         <field name="framework_id" ref="framework_loi25"/>
         <field name="code">contract_necessity</field>
         <field name="name">Contractual necessity</field>
-        <field name="description">Use necessary for the conclusion or performance of a contract.</field>
-        <field name="citation">Art. 12 LPRPSP</field>
+        <field name="description">Use necessary to supply or deliver a product, or to provide a service, requested by the person concerned.</field>
+        <field name="citation">Art. 12, al. 2, par. 4° LPRPSP</field>
         <field name="sequence" eval="20"/>
     </record>
     <record id="lawful_basis_loi25_legal" model="privacy.lawful.basis">
         <field name="framework_id" ref="framework_loi25"/>
         <field name="code">legal_authorization</field>
         <field name="name">Legal obligation or authorization</field>
-        <field name="description">Use provided for or authorized by law.</field>
-        <field name="citation">Art. 18 LPRPSP</field>
+        <field name="description">Communication the Act allows without the person's consent, in the cases it lists, or processing required by another statute.</field>
+        <field name="citation">Art. 18 LPRPSP (communication sans consentement) ; loi particulière applicable</field>
         <field name="sequence" eval="30"/>
     </record>
     <record id="lawful_basis_loi25_legitimate" model="privacy.lawful.basis">
         <field name="framework_id" ref="framework_loi25"/>
         <field name="code">legitimate_interest</field>
-        <field name="name">Consistent purposes / serious and legitimate interest</field>
-        <field name="description">Use for purposes consistent with those for which the information was collected.</field>
-        <field name="citation">Art. 12 LPRPSP</field>
+        <field name="name">Compatible purposes</field>
+        <field name="description">Use for purposes compatible with those of the collection: a relevant and direct link is required. Commercial or philanthropic prospecting is never a compatible purpose.</field>
+        <field name="citation">Art. 12, al. 2, par. 1° LPRPSP</field>
         <field name="sequence" eval="40"/>
     </record>
 

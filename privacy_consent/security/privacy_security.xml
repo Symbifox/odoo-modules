@@ -67,6 +67,14 @@
             <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
         </record>
 
+        <!-- Évaluation des facteurs relatifs à la vie privée : Règle de société -->
+        <record id="rule_impact_assessment_company" model="ir.rule">
+            <field name="name">Évaluation des facteurs relatifs à la vie privée : Règle de société</field>
+            <field name="model_id" ref="model_privacy_impact_assessment"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+        </record>
+
         <!-- Règles d'accès portail -->
         <record id="rule_consent_portal" model="ir.rule">
             <field name="name">Consentement : Accès portail</field>

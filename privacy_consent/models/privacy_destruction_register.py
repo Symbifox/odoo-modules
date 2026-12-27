@@ -2,6 +2,8 @@ import hashlib
 import json
 import logging
 
+from markupsafe import Markup
+
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 
@@ -71,6 +73,13 @@ class PrivacyDestructionRegister(models.Model):
         string="Approved by",
         required=True,
         readonly=True,
+        # The sealed entries are not rewritten: this says how to
+        # read the ones written before the approval was recorded.
+        help="For an entry written by a destruction request: the person who approved "
+             "the request. Entries written before version 18.0.6.5.0 carry instead the "
+             "account that executed it. For a campaign: the person who approved the "
+             "campaign. For an automatic retention rule: the account under which the "
+             "rule ran.",
     )
 
     # Destroyed record snapshot
@@ -235,8 +244,8 @@ class PrivacyDestructionRegister(models.Model):
         """Citation backing the register's immutability, sourced from the
         applicable framework (Loi 25 fallback keeps the historical wording)."""
         loi25_default = (
-            "l'article 3.2 de la Loi sur la protection des renseignements "
-            "personnels dans le secteur privé (LPRPSP)"
+            "la politique de conservation et de destruction de l'organisation "
+            "(art. 3.2 LPRPSP)"
         )
         framework = self[:1].get_framework() if self else False
         return (framework and framework.register_immutability_citation) or loi25_default
@@ -244,6 +253,17 @@ class PrivacyDestructionRegister(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         """Generate register number and chained verification hash on creation."""
+        # 🔴 Une entrée ne se crée pas à la main. Le droit de création
+        # du registre laissait une personne écrire, par l'interface ou par RPC, une entrée
+        # scellée qui nommait comme approbateur quelqu'un qui n'avait rien approuvé. Seul
+        # le code du serveur écrit au registre : l'exécution d'une demande, celle d'une
+        # campagne et les règles de conservation des ponts, qui passent toutes par
+        # `sudo()`. Un appel RPC ne l'a jamais.
+        if not self.env.su:
+            raise UserError(self.env._(
+                "A destruction register entry is written by the execution of a "
+                "destruction request, of a campaign or of a retention rule. It cannot be "
+                "created by hand."))
         # Prevent callers from injecting a forged hash via create vals.
         for vals in vals_list:
             vals.pop("verification_hash", None)
@@ -472,19 +492,105 @@ class PrivacyDestructionRegister(models.Model):
                 "Register integrity failure on %s: %s",
                 entry.register_number, reason,
             )
-        if broken:
-            self.env["mail.activity"].sudo().create({
-                "res_model_id": self.env.ref("privacy_consent.model_privacy_destruction_register").id,
-                "res_id": broken[0][0].id,
-                "activity_type_id": self.env.ref("mail.mail_activity_data_todo").id,
-                "summary": "Intégrité du registre compromise",
-                "note": (
-                    f"{len(broken)} entrée(s) du registre de destruction présentent "
-                    f"une incohérence d'empreinte. Vérification manuelle urgente requise."
-                ),
-                "user_id": self.env.ref("base.user_admin").id,
-            })
+        self._privacy_alert_integrity([entry for entry, _reason in broken])
         return len(broken)
+
+    # Where the alert remembers what it has already told (one fingerprint per company).
+    _INTEGRITY_ALERT_KEY = "privacy_consent.register_integrity_alerted"
+    # How many register numbers the alert spells out.
+    _INTEGRITY_ALERT_NAMES = 10
+
+    @api.model
+    def _privacy_alert_integrity(self, broken_entries):
+        """Tell, per company, the person in charge that the chain is broken.
+
+        🔴 The alert named the FIRST broken entry and remembered itself
+        by a message on that entry: a second break further down the chain told nobody, and
+        the person read "1 entry" when there were several. It now names every broken entry
+        (their number and the first register numbers), and it is sent again whenever the
+        SET of broken entries changes. The memory is a fingerprint of that set, kept in a
+        system parameter: nothing can be written on a sealed entry.
+
+        It goes to the privacy officer of the entries' company; the
+        administration account comes last, and only when a person reads it.
+        """
+        Param = self.env["ir.config_parameter"].sudo()
+        try:
+            memory = json.loads(Param.get_param(self._INTEGRITY_ALERT_KEY) or "{}")
+        except ValueError:
+            memory = {}
+        by_company = {}
+        for entry in broken_entries:
+            by_company[entry.company_id.id] = by_company.get(
+                entry.company_id.id, self.browse()) | entry
+        told = {}
+        Request = self.env["privacy.destruction.request"]
+        for company_id, entries in by_company.items():
+            entries = entries.sorted("id")
+            key = str(company_id or 0)
+            digest = hashlib.sha256(
+                ",".join(str(i) for i in entries.ids).encode()).hexdigest()
+            if memory.get(key) == digest:
+                told[key] = digest
+                continue
+            user = Request._privacy_responsible_user(entries[:1]) or Request._privacy_person(
+                self.env.ref("base.user_admin", raise_if_not_found=False))
+            if not user:
+                # Not remembered: told at the first run after a privacy officer is named.
+                _logger.error(
+                    "Register integrity failure and nobody to tell: name a privacy officer")
+                continue
+            if self._notify_integrity_failure(user, entries):
+                told[key] = digest
+        if told != memory:
+            Param.set_param(
+                self._INTEGRITY_ALERT_KEY, json.dumps(told, sort_keys=True) if told else False)
+
+    def _notify_integrity_failure(self, user, entries):
+        """Tell `user` which entries of the chain are broken. Returns the message sent.
+
+        🔴 The alert was a task (`mail.activity`) on the register entry. The
+        register carries no thread, and creating an activity always calls
+        `message_subscribe` on its record: the creation raised, the daily job failed and
+        the alert reached nobody (measured on a broken chain). The alert is now a
+        notification linked to the first broken entry, which a record without a thread
+        allows, and its body carries a link: the notification layout offers no button
+        for a record without a thread.
+
+        Empty when the notification failed (logged: the job must go on and report its
+        count; the alert is then tried again at the next run).
+        """
+        Message = self.env["mail.message"].sudo()
+        first = entries[:1]
+        # In the language of the person who reads it, not the one of the register.
+        env = self.with_context(lang=user.lang or self.env.lang).env
+        numbers = [entry.register_number or str(entry.id) for entry in entries]
+        named = ", ".join(numbers[:self._INTEGRITY_ALERT_NAMES])
+        if len(numbers) > self._INTEGRITY_ALERT_NAMES:
+            named = env._(
+                "%(named)s and %(more)s more", named=named,
+                more=len(numbers) - self._INTEGRITY_ALERT_NAMES)
+        text = env._(
+            "%(count)s entry(ies) of the destruction register no longer match their "
+            "fingerprint: %(numbers)s. Urgent manual check required.",
+            count=len(numbers), numbers=named)
+        url = "%s/odoo/privacy.destruction.register/%s" % (first.get_base_url(), first.id)
+        body = Markup('<p>%s</p><p><a href="%s">%s</a></p>') % (
+            text, url, env._("Open entry %s", numbers[0]))
+        try:
+            with self.env.cr.savepoint():
+                return env["mail.thread"].sudo().message_notify(
+                    model="privacy.destruction.register",
+                    res_id=first.id,
+                    partner_ids=user.partner_id.ids,
+                    subject=env._("Destruction register: integrity check failed"),
+                    body=body,
+                )
+        except Exception:
+            _logger.exception(
+                "Register integrity failure on %s: user %s could not be notified",
+                first.register_number, user.id)
+            return Message
 
     def _compute_display_name(self):
         for record in self:
@@ -540,8 +646,19 @@ class PrivacyDestructionRegister(models.Model):
         Returns:
             Created privacy.destruction.register record
         """
-        # Determine who approved (look for approval in tracking)
-        approved_by = request.env.user
+        # 🔴 "Approved by" received the CURRENT user: whoever was
+        # executing, so the system account for every request executed by the scheduled
+        # job. The approval now writes who approved and when on the request, and the
+        # register reads it. The executor stays `executed_by_id`.
+        # ⚠ No fallback to the current user: an entry that names the wrong approver is
+        # sealed for good. `action_execute` refuses a request without an approver BEFORE
+        # it destroys anything; this second refusal only guards a caller that skipped it.
+        approved_by = request.approved_by_id
+        if not approved_by:
+            raise UserError(self._env_appelant()._(
+                "Request %(num)s has no recorded approver: nothing can be entered in "
+                "the register, which cannot be corrected.",
+                num=request.certificate_number or request.id))
 
         framework = self._resolve_framework_for_request(request)
         vals = {
@@ -585,7 +702,19 @@ class PrivacyDestructionRegister(models.Model):
             # refuse l'anonymisation, son sujet étant une clé obligatoire),
             # l'entrée ne DÉSIGNE plus le consentement comme sa cible : elle le
             # nomme dans sa description, sans affirmer l'avoir touché.
-            if request.destruction_method_used in _SURVIVING_METHODS:
+            if self._request_kept_its_consent(request):
+                # 🔴 A right-to-erasure request destroys the person's
+                # documents and KEEPS a consent that is still the proof for something.
+                # The entry then attests the documents: naming the consent as its
+                # target would seal the destruction of a record that is still there
+                # (and the guard of `create` refuses it, which rolled the whole
+                # execution back). The description names it as kept.
+                # 🔴 Whatever the method. Under "anonymize" the entry kept the
+                # NAME of the consent and its description read "Consentement : ...", as
+                # if it had been reached.
+                for key in ("res_model", "res_id", "res_name", "pi_categories"):
+                    vals.pop(key, None)
+            elif request.destruction_method_used in _SURVIVING_METHODS:
                 champs = (getattr(request, "anonymized_fields", "") or "").strip()
                 if champs:
                     vals["destruction_scope"] = "partial"
@@ -641,14 +770,34 @@ class PrivacyDestructionRegister(models.Model):
         if hasattr(request, "retention_calendar_id") and request.retention_calendar_id:
             vals["retention_calendar_id"] = request.retention_calendar_id.id
 
-        return self.create(vals)
+        # `sudo()` : seul le code du serveur écrit au registre (voir `create`). L'exécutant
+        # reste la personne : `sudo()` garde l'usager.
+        return self.sudo().create(vals)
+
+    @api.model
+    def _request_kept_its_consent(self, request):
+        """True when the execution left the request's consent in place, whatever the method.
+
+        `consent_applied` is only filled by an operation that removed
+        something from the consent, and a deleted consent leaves `consent_id` empty: a
+        consent still there with nothing applied lost nothing. The sealed entry then says
+        so, under "anonymize" as under "delete" (the method condition that
+        stood here let an "anonymize" entry name the consent as if it had been reached).
+        """
+        return bool(request.consent_id.exists() and not request.consent_applied)
 
     def _build_description_from_request(self, request):
         """Build a description string from a destruction request."""
         parts = []
         if request.partner_id:
             parts.append(f"Sujet : {request.partner_id.name}")
-        if request.consent_id:
+        if self._request_kept_its_consent(request):
+            # The consent is named as KEPT, with why.
+            parts.append(self.env._(
+                "Consent NOT destroyed: %(name)s. %(reason)s",
+                name=request.consent_id.display_name,
+                reason=(request.consent_refused_reason or "").strip()))
+        elif request.consent_id:
             parts.append(f"Consentement : {request.consent_id.display_name}")
         if request.credentials_destroyed:
             parts.append(f"Identifiants détruits : {request.credentials_destroyed}")
@@ -682,7 +831,8 @@ class PrivacyDestructionRegister(models.Model):
         parts = [base]
         if hasattr(request, "request_type") and request.request_type == "erasure_right":
             erasure = (framework and framework.erasure_basis_citation) \
-                or "Art. 28.1 LPRPSP (droit à l'effacement)"
+                or ("Art. 28 LPRPSP et art. 40 du Code civil du Québec "
+                    "(demande de la personne concernée)")
             parts.append(erasure)
         if request.policy_id:
             parts.append(f"Politique : {request.policy_id.display_name}")

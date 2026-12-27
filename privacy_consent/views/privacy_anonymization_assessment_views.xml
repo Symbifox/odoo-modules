@@ -24,6 +24,19 @@
                            statusbar_visible="draft,analysis,completed"/>
                 </header>
                 <sheet>
+                    <!-- Ce que l'anonymisation lira avant de toucher à
+                         quoi que ce soit. -->
+                    <field name="anonymization_ready" invisible="1"/>
+                    <div class="alert alert-success" role="alert"
+                         invisible="not anonymization_ready">
+                        <!-- Un terme traduisible neuf tient sur UNE ligne : Odoo l'extrait tel quel. -->
+                        <strong>This assessment allows the anonymization of the model covered, until its next reassessment.</strong>
+                    </div>
+                    <div class="alert alert-warning" role="alert"
+                         invisible="anonymization_ready">
+                        <strong>No anonymization may rely on this assessment yet. Missing:</strong>
+                        <field name="anonymization_gaps" nolabel="1"/>
+                    </div>
                     <div class="oe_title">
                         <label for="name"/>
                         <h1>
@@ -31,19 +44,24 @@
                         </h1>
                     </div>
                     <group>
-                        <group string="Result" invisible="state == 'draft'">
-                            <field name="overall_risk" widget="badge"
-                                   decoration-danger="overall_risk == 'high'"
-                                   decoration-warning="overall_risk == 'medium'"
-                                   decoration-success="overall_risk == 'low'"/>
-                            <field name="is_effectively_anonymous"/>
+                        <group string="Scope">
+                            <field name="applies_to_model" placeholder="resource.booking"/>
+                            <field name="retention_calendar_id"/>
+                            <field name="job_request_date" invisible="not job_request_date"/>
                         </group>
                         <group string="Metadata">
                             <field name="assessed_by_id"/>
                             <field name="assessment_date"/>
-                            <field name="approved_by_id"/>
-                            <field name="approval_date"/>
+                            <field name="approved_by_id" readonly="1"/>
+                            <field name="approval_date" readonly="1"/>
                             <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Result" invisible="state == 'draft'">
+                            <field name="overall_risk" widget="badge"
+                                   decoration-danger="overall_risk == 'high'"
+                                   decoration-warning="overall_risk in ('medium', 'low')"
+                                   decoration-success="overall_risk == 'very_low'"/>
+                            <field name="is_effectively_anonymous"/>
                         </group>
                     </group>
 
@@ -52,6 +70,20 @@
                             <group string="Dataset description">
                                 <field name="dataset_description" nolabel="1"
                                        placeholder="Describe the dataset to anonymize..."/>
+                            </group>
+                        </page>
+
+                        <page string="Purposes and supervision" name="purposes">
+                            <div class="alert alert-info" role="alert">
+                                <strong>Sections 3 and 4 of Regulation A-2.1, r. 0.1.</strong> Before the process starts, establish the purposes for which the anonymized information will be used. The process is carried out under the supervision of a person competent in the field.
+                            </div>
+                            <group string="Purposes of the anonymized information">
+                                <field name="intended_purposes" nolabel="1"
+                                       placeholder="What the anonymized information will be used for..."/>
+                            </group>
+                            <group string="Supervision">
+                                <field name="supervisor_partner_id"/>
+                                <field name="supervisor_competence"/>
                             </group>
                         </page>
 
@@ -130,6 +162,23 @@
                                 <field name="techniques_used" nolabel="1"
                                        placeholder="k-anonymity, l-diversity, differential privacy, noise, aggregation..."/>
                             </group>
+                            <group string="Protection and security measures">
+                                <field name="protection_measures" nolabel="1"
+                                       placeholder="Access rights, logging, separation from other datasets..."/>
+                            </group>
+                        </page>
+
+                        <page string="Residual risk" name="residual">
+                            <div class="alert alert-info" role="alert">
+                                <strong>Sections 5 and 7 of Regulation A-2.1, r. 0.1.</strong> The analysis also considers the other information reasonably available, in particular in the public space, and the means needed to re-identify the persons.
+                            </div>
+                            <group string="Other reasonably available information">
+                                <field name="other_information_analysis" nolabel="1"/>
+                            </group>
+                            <group string="Means needed to re-identify">
+                                <field name="reidentification_means" nolabel="1"
+                                       placeholder="Effort, resources and know-how required..."/>
+                            </group>
                         </page>
 
                         <page string="Reassessment" name="reassessment">
@@ -160,6 +209,7 @@
             <list string="Anonymization assessments"
                   decoration-danger="state == 'reassessment_due'">
                 <field name="name"/>
+                <field name="applies_to_model" optional="show"/>
                 <field name="state" widget="badge"
                        decoration-info="state == 'draft'"
                        decoration-warning="state == 'analysis'"
@@ -167,8 +217,8 @@
                        decoration-danger="state == 'reassessment_due'"/>
                 <field name="overall_risk" widget="badge"
                        decoration-danger="overall_risk == 'high'"
-                       decoration-warning="overall_risk == 'medium'"
-                       decoration-success="overall_risk == 'low'"
+                       decoration-warning="overall_risk in ('medium', 'low')"
+                       decoration-success="overall_risk == 'very_low'"
                        optional="show"/>
                 <field name="is_effectively_anonymous" optional="show"/>
                 <field name="assessed_by_id"/>
@@ -188,6 +238,7 @@
             <search string="Search">
                 <field name="name"/>
                 <field name="dataset_description"/>
+                <field name="applies_to_model"/>
                 <separator/>
                 <filter string="Draft" name="draft" domain="[('state', '=', 'draft')]"/>
                 <filter string="Under analysis" name="analysis" domain="[('state', '=', 'analysis')]"/>

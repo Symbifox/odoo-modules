@@ -59,7 +59,9 @@ class TestLienProlongeEtDestinataires(HttpCase, RefusalFixture):
 
         def capter(mails, *a, **k):
             # Le module envoie puis efface son mail.mail : on le capte à l'envoi.
-            envois.extend((m.email_to, m.subject or "", m.body_html or "") for m in mails)
+            # L'avis d'une activité à un usager interne n'est pas un envoi à la personne.
+            envois.extend((m.email_to, m.subject or "", m.body_html or "") for m in mails
+                          if m.mail_message_id.message_type != "user_notification")
             return True
 
         return patch.object(type(self.env["mail.mail"]), "send", autospec=True, side_effect=capter)

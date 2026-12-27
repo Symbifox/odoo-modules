@@ -67,6 +67,16 @@
                                 <td><strong>Exécuté le / Executed At:</strong></td>
                                 <td><t t-esc="o.executed_at" t-options="{'widget': 'datetime'}"/></td>
                             </tr>
+                            <!-- Qui a approuvé, écrit par l'approbation. -->
+                            <tr>
+                                <td><strong>Approuvé par / Approved By:</strong></td>
+                                <td>
+                                    <t t-esc="o.approved_by_id.name or 'N/A'"/>
+                                    <t t-if="o.approved_at">
+                                        (<t t-esc="o.approved_at" t-options="{'widget': 'datetime'}"/>)
+                                    </t>
+                                </td>
+                            </tr>
                             <tr>
                                 <td><strong>Exécuté par / Executed By:</strong></td>
                                 <td><t t-esc="o.executed_by_id.name or 'N/A'"/></td>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- La preuve ne part pas avant ce qu'elle justifie.
+         La fiche du consentement dit pourquoi il n'est pas proposé à la destruction.
+         Vue héritée dans un fichier à part : `privacy_consent_views.xml` appartient
+         à une autre équipe, et l'ancre (`sheet`) existe dans tout formulaire. Le
+         bandeau se pose entre l'en-tête et la feuille. -->
+    <record id="privacy_consent_form_view_justification" model="ir.ui.view">
+        <field name="name">privacy.consent.form.justification</field>
+        <field name="model">privacy.consent</field>
+        <field name="inherit_id" ref="privacy_consent.privacy_consent_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <div class="alert alert-info mb-0" role="alert"
+                     invisible="not destruction_hold_reason or status not in ('expired', 'withdrawn')">
+                    <!-- Un terme traduisible tient sur UNE ligne : Odoo l'extrait tel quel. -->
+                    <strong>Proof kept.</strong> <span>This consent is not proposed for destruction until what it still justifies is destroyed:</span>
+                    <field name="destruction_hold_reason" nolabel="1"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

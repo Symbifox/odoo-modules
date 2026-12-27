@@ -196,11 +196,21 @@ class TestRefusalClosesLinkHttp(HttpCase, RefusalFixture):
         nouveau = consent.renewed_to_id
 
         html = self.url_open(self._url_detail(consent)).text
-        self.assertIn("nouvelle demande", html)
-        self.assertIn(
-            f"/privacy/consent/{nouveau.id}/{nouveau.access_token}", html,
-            "La page du refus doit mener à la nouvelle demande.",
+        # La page suit la langue de la visite : française ou anglaise selon la base.
+        self.assertTrue("nouvelle demande" in html or "new consent request" in html, html[:300])
+        # La page du lien refusé annonce la nouvelle demande, elle
+        # n'en donne pas le jeton. Qui tient l'ancien lien ne reçoit pas le nouveau.
+        self.assertTrue(nouveau.access_token, "prérequis : la nouvelle demande a son jeton")
+        self.assertNotIn(
+            nouveau.access_token, html,
+            "La page du refus ne doit pas donner le jeton de la nouvelle demande.",
         )
+        self.assertTrue(
+            "vous en transmet le lien séparément" in html
+            or "sends you its link separately" in html,
+            "La page dit par où la nouvelle demande arrive, sans en donner le lien.",
+        )
+        self.assertNotIn(f"/privacy/consent/{nouveau.id}/", html)
         self.assertNotIn(
             "a été renouvelé", html,
             "Après un refus ce n'est pas un renouvellement : le dire ainsi "

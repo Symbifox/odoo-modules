@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Privacy impact assessments (Québec: EFVP). -->
+    <record id="privacy_impact_assessment_view_form" model="ir.ui.view">
+        <field name="name">privacy.impact.assessment.form</field>
+        <field name="model">privacy.impact.assessment</field>
+        <field name="arch" type="xml">
+            <form string="Privacy impact assessment">
+                <header>
+                    <button name="action_complete" type="object" string="Complete"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_supersede" type="object" string="Supersede with a new one"
+                            invisible="state != 'done'"/>
+                    <button name="action_reopen" type="object" string="Reopen"
+                            invisible="state != 'done'"
+                            groups="privacy_consent.group_privacy_officer"
+                            confirm="Reopen this completed assessment? The reopening is recorded."/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" readonly="state != 'draft'"
+                                   placeholder="For example: new client portal, hosting of backups abroad"/></h1>
+                    </div>
+                    <group>
+                        <group string="Assessment">
+                            <field name="trigger" readonly="state != 'draft'"/>
+                            <field name="purpose_ids" widget="many2many_tags" readonly="state != 'draft'"/>
+                            <field name="framework_id" readonly="state != 'draft'"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                        </group>
+                        <group string="Privacy officer">
+                            <field name="officer_partner_id" readonly="state != 'draft'"/>
+                            <field name="officer_consulted_on" readonly="state != 'draft'"/>
+                            <field name="completed_on"/>
+                            <field name="completed_by"/>
+                            <field name="review_date"/>
+                            <field name="superseded_by_id" invisible="not superseded_by_id" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Project" name="project">
+                            <group>
+                                <field name="description" readonly="state != 'draft'"/>
+                                <field name="information_categories" readonly="state != 'draft'"/>
+                                <field name="proportionality" readonly="state != 'draft'"/>
+                                <field name="portability_ok" readonly="state != 'draft'"/>
+                            </group>
+                        </page>
+                        <page string="Outside the jurisdiction" name="cross_border"
+                              invisible="trigger != 'cross_border'">
+                            <group>
+                                <group>
+                                    <field name="destination" readonly="state != 'draft'"/>
+                                    <field name="recipient_partner_id" readonly="state != 'draft'"/>
+                                    <field name="recipient_role" readonly="state != 'draft'"/>
+                                </group>
+                                <group>
+                                    <field name="adequate_protection" readonly="state != 'draft'"/>
+                                    <field name="agreement_date" readonly="state != 'draft'"/>
+                                    <field name="agreement_filename" invisible="1"/>
+                                    <field name="agreement_file" filename="agreement_filename" readonly="state != 'draft'"/>
+                                </group>
+                            </group>
+                            <group>
+                                <field name="legal_regime" readonly="state != 'draft'"/>
+                                <field name="protection_measures" readonly="state != 'draft'"/>
+                            </group>
+                        </page>
+                        <page string="Risks and measures" name="risks">
+                            <group>
+                                <field name="risks" readonly="state != 'draft'"/>
+                                <field name="measures" readonly="state != 'draft'"/>
+                            </group>
+                        </page>
+                        <page string="Conclusion" name="conclusion">
+                            <group>
+                                <field name="conclusion" readonly="state != 'draft'"/>
+                                <field name="document_filename" invisible="1"/>
+                                <field name="document_file" filename="document_filename" readonly="state != 'draft'"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="privacy_impact_assessment_view_list" model="ir.ui.view">
+        <field name="name">privacy.impact.assessment.list</field>
+        <field name="model">privacy.impact.assessment</field>
+        <field name="arch" type="xml">
+            <list string="Privacy impact assessments"
+                  decoration-muted="state == 'superseded'">
+                <field name="name"/>
+                <field name="trigger"/>
+                <field name="destination" optional="show"/>
+                <field name="purpose_ids" widget="many2many_tags" optional="show"/>
+                <field name="officer_consulted_on" optional="hide"/>
+                <field name="completed_on"/>
+                <field name="review_date" optional="show"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'done'"
+                       decoration-info="state == 'draft'"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="privacy_impact_assessment_view_search" model="ir.ui.view">
+        <field name="name">privacy.impact.assessment.search</field>
+        <field name="model">privacy.impact.assessment</field>
+        <field name="arch" type="xml">
+            <search string="Privacy impact assessments">
+                <field name="name"/>
+                <field name="purpose_ids"/>
+                <field name="destination"/>
+                <filter string="In progress" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Completed" name="done" domain="[('state', '=', 'done')]"/>
+                <separator/>
+                <filter string="Outside the jurisdiction" name="cross_border"
+                        domain="[('trigger', '=', 'cross_border')]"/>
+                <separator/>
+                <filter string="Review due" name="review_due"
+                        domain="[('state', '=', 'done'), ('review_date', '&lt;=', context_today().strftime('%Y-%m-%d'))]"/>
+                <group expand="0" string="Group by">
+                    <filter string="Reason" name="group_trigger" context="{'group_by': 'trigger'}"/>
+                    <filter string="State" name="group_state" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_privacy_impact_assessment" model="ir.actions.act_window">
+        <field name="name">Privacy impact assessments</field>
+        <field name="res_model">privacy.impact.assessment</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Record a privacy impact assessment</p>
+            <p>An assessment is made before a project that involves personal information (a new system, a new online service) and before personal information is communicated or kept outside the jurisdiction. This register shows that it was made, when, on what, and with whom.</p>
+        </field>
+    </record>
+</odoo>

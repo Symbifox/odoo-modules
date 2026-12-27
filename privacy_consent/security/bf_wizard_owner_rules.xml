@@ -43,6 +43,16 @@
         <field name="perm_unlink" eval="True"/>
     </record>
 
+    <record id="privacy_consent_void_wizard_rule_owner" model="ir.rule">
+        <field name="name">Void a register entry: its author only</field>
+        <field name="model_id" ref="model_privacy_consent_void_wizard"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
     <record id="privacy_dashboard_rule_owner" model="ir.rule">
         <field name="name">Privacy dashboard: its author only</field>
         <field name="model_id" ref="model_privacy_dashboard"/>

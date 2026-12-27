@@ -1,6 +1,6 @@
 import logging
 
-from odoo import _, api, fields, models
+from odoo import SUPERUSER_ID, _, api, fields, models
 from odoo.exceptions import UserError
 
 from . import privacy_destruction_ops as destruction_ops
@@ -96,13 +96,22 @@ class PrivacyDestructionCampaign(models.Model):
         string="Created by",
         default=lambda self: self.env.user,
     )
+    # 🔴 Written by the approval and by nothing else (see `write`):
+    # every register entry of the campaign names this person as its approver, and a
+    # sealed entry cannot be corrected. `restrict`: the account that approved is not
+    # deleted from under its approval.
     approved_by_id = fields.Many2one(
         comodel_name="res.users",
         string="Approved by",
         tracking=True,
+        readonly=True,
+        copy=False,
+        ondelete="restrict",
     )
     approved_date = fields.Datetime(
         string="Approval date",
+        readonly=True,
+        copy=False,
     )
 
     # Execution timestamps
@@ -120,6 +129,60 @@ class PrivacyDestructionCampaign(models.Model):
         default=lambda self: self.env.company,
     )
     notes = fields.Text(string="Notes")
+
+    _APPROVAL_FIELDS = ("approved_by_id", "approved_date")
+
+    def _privacy_check_approver(self):
+        """Who may approve a campaign: the privacy officer, in person.
+
+        The group is read on the person, not on the access rights that `sudo()` lifts;
+        only the system account itself goes without it.
+        """
+        if self.env.uid == SUPERUSER_ID:
+            return
+        if not self.env.user.has_group("privacy_consent.group_privacy_officer"):
+            raise UserError(
+                self.env._('Only the privacy officer can approve a destruction campaign.')
+            )
+
+    def _privacy_stamp_approval(self):
+        return {"approved_by_id": self.env.user.id, "approved_date": fields.Datetime.now()}
+
+    def write(self, vals):
+        # The approver is whoever approves, at that moment. By hand
+        # (the key alone: emptying it erases who approved), it is refused.
+        if any(name in vals for name in self._APPROVAL_FIELDS):
+            raise UserError(self.env._(
+                "The approver and the approval date of a campaign are written by the "
+                "approval itself: they cannot be set by hand."))
+        if vals.get("state") == "approved":
+            fresh = self.filtered(lambda c: c.state != "approved")
+            if fresh:
+                fresh._privacy_check_approver()
+                super(PrivacyDestructionCampaign, fresh).write(
+                    dict(vals, **self._privacy_stamp_approval()))
+            if self - fresh:
+                super(PrivacyDestructionCampaign, self - fresh).write(vals)
+            return True
+        return super().write(vals)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        if any(vals.get(name) for vals in vals_list for name in self._APPROVAL_FIELDS):
+            raise UserError(self.env._(
+                "The approver and the approval date of a campaign are written by the "
+                "approval itself: they cannot be set by hand."))
+        for vals in vals_list:
+            # Explicit: a context default would fill what the refusal above reads in `vals`.
+            vals.update(approved_by_id=False, approved_date=False)
+        campaigns = super().create(vals_list)
+        # The RECORDS are judged: a state can come from a context default.
+        born_approved = campaigns.filtered(lambda c: c.state == "approved")
+        if born_approved:
+            born_approved._privacy_check_approver()
+            super(PrivacyDestructionCampaign, born_approved).write(
+                self._privacy_stamp_approval())
+        return campaigns
 
     def _compute_line_stats(self):
         for record in self:
@@ -191,22 +254,14 @@ class PrivacyDestructionCampaign(models.Model):
 
     def action_approve(self):
         """Approve campaign for execution (Privacy Officer only)."""
-        if not self.env.su and not self.env.user.has_group(
-            "privacy_consent.group_privacy_officer"
-        ):
-            raise UserError(
-                self.env._('Only the privacy officer can approve a destruction campaign.')
-            )
+        self._privacy_check_approver()
         for campaign in self:
             if campaign.state != "review":
                 raise UserError(self.env._('Only campaigns under review can be approved.'))
             if not campaign.line_ids:
                 raise UserError(self.env._('The campaign contains no document to destroy.'))
-            campaign.write({
-                "state": "approved",
-                "approved_by_id": self.env.user.id,
-                "approved_date": fields.Datetime.now(),
-            })
+            # `write` names the approver and the date.
+            campaign.write({"state": "approved"})
             campaign.message_post(
                 body=f"Campagne approuvée par {self.env.user.name}.",
                 message_type="notification",
@@ -234,7 +289,9 @@ class PrivacyDestructionCampaign(models.Model):
                 "started_at": fields.Datetime.now(),
             })
 
-            Register = self.env["privacy.destruction.register"]
+            # `sudo()` : seul le code du serveur écrit au registre (voir
+            # `privacy.destruction.register.create`). L'exécutant reste la personne.
+            Register = self.env["privacy.destruction.register"].sudo()
 
             for line in campaign.line_ids.filtered(lambda l: l.state == "pending"):
                 # 🔴 Ce qu'il faut savoir avant de toucher à cette boucle.
@@ -319,6 +376,16 @@ class PrivacyDestructionCampaign(models.Model):
                         campaign.name, line.id, line.res_model, line.res_id,
                         outcome["state"],
                     )
+                except destruction_ops.ProofRetained as e:
+                    # 🔴 La ligne vise un consentement qui justifie encore
+                    # quelque chose, ou sa preuve. Refus motivé, pas un échec : la ligne est
+                    # « ignorée », sa classification reste à traiter, et la revue des
+                    # lignes ignorées la porte au responsable.
+                    _logger.info(
+                        "Campaign %s: line %s (%s,%s) held, still a proof",
+                        campaign.name, line.id, line.res_model, line.res_id)
+                    outcome["state"] = "skipped"
+                    outcome["error"] = "Non détruit, retenu : %s" % e
                 except Exception as e:
                     _logger.exception(
                         "Campaign %s: failed to destroy line %s (%s,%s): %s",
@@ -381,6 +448,22 @@ class PrivacyDestructionCampaign(models.Model):
                 motifs.append(motif)
         regles = ", ".join(sorted(set(
             ignorees.mapped("retention_calendar_id.name")))) or "(aucune règle nommée)"
+        # ⚠ Au responsable qui a APPROUVÉ la campagne, pas à l'exécutant : sous cron,
+        # `env.user` est le compte système, et une activité qui lui est assignée n'est
+        # lue par personne.
+        # 🔴 L'approbateur lui-même peut être le compte système
+        # (campagne approuvée par un automatisme) ou un compte archivé depuis. On retombe
+        # alors sur le responsable de la société, puis sur la personne qui exécute si
+        # c'en est une ; sinon aucune tâche n'est créée et le journal le dit.
+        Request = self.env["privacy.destruction.request"]
+        reviewer = (Request._privacy_person(self.approved_by_id)
+                    or Request._privacy_responsible_user(self)
+                    or Request._privacy_person(self.env.user))
+        if not reviewer:
+            _logger.warning(
+                "privacy.destruction.campaign %s: %s line(s) skipped and nobody to tell, "
+                "name a privacy officer", self.id, len(ignorees))
+            return True
         self.activity_schedule(
             "mail.mail_activity_data_todo",
             summary=_("Destruction: %s document(s) skipped, nothing was "
@@ -401,10 +484,7 @@ class PrivacyDestructionCampaign(models.Model):
                 nom=self.name, n=len(ignorees), regles=regles,
                 motifs="".join("<li>%s</li>" % m for m in motifs[:10]),
             ),
-            # ⚠ Au responsable qui a APPROUVÉ la campagne, pas à l'exécutant :
-            # sous cron, `env.user` est le compte système, et une activité qui
-            # lui est assignée n'est lue par personne.
-            user_id=(self.approved_by_id or self.env.user).id,
+            user_id=reviewer.id,
         )
         return True
 
@@ -555,7 +635,9 @@ class PrivacyDestructionCampaignLine(models.Model):
         # contentait d'archiver dès que le modèle avait un champ `active`. La
         # primitive partagée supprime pour de bon, contrôle après coup, et lève
         # si l'enregistrement survit. Voir models/privacy_destruction_ops.py.
-        applied = destruction_ops.destroy_record(record, self.destruction_method)
+        applied = destruction_ops.destroy_record(
+            record, self.destruction_method,
+            company=self.campaign_id.company_id)
 
         # 🔴 La ligne garde la portée rendue par la primitive. Sans
         # elle, l'entrée de registre retombait sur la portée par défaut,

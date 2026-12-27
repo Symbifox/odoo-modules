@@ -86,6 +86,13 @@ class PrivacyConsentWithdrawWizard(models.TransientModel):
         """Update contact preferences based on purpose type."""
         partner = self.consent_id.subject_partner_id
         purpose_code = self.consent_id.purpose_id.code
+        # A withdrawn consent to commercial messages is handled by
+        # `privacy.consent._privacy_withdrawal_effects`, which looks at the person's
+        # OTHER consents before touching the mailing blacklist and the preference.
+        # Writing "marketing: no" here as well blacklisted the address even when the
+        # to-do of the withdrawal said it had been kept off.
+        if purpose_code not in ("recording", "reference"):
+            return
 
         Preference = self.env["privacy.contact.preference"]
         preference = Preference.search([
@@ -100,13 +107,7 @@ class PrivacyConsentWithdrawWizard(models.TransientModel):
             })
 
         # Update based on purpose
-        if purpose_code == "marketing":
-            preference.write({
-                "allow_marketing_email": False,
-                "opt_out_reason": "privacy",
-                "opt_out_date": fields.Date.today(),
-            })
-        elif purpose_code in ("recording", "reference"):
+        if purpose_code in ("recording", "reference"):
             # Just add a note
             note = f"Consentement pour {purpose_code} retiré le {fields.Date.today()}"
             existing_notes = preference.notes or ""

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Requests from persons concerned.
+
+    noupdate: an upgrade never switches the job back on once a client has turned it off,
+    and never renames what the client renamed. No system parameter is created here: each
+    one has its default in the code, so an upgrade cannot overwrite a setting.
+      privacy_consent.rights_internal_target_days   (30)  types without a statutory time limit
+      privacy_consent.rights_reminder_days          (7)   reminder before the deadline
+      privacy_consent.rights_request_retention_days (1095, never under 365)
+      privacy_consent.rights_response_wording_validated (absent: the document says "draft")
+      privacy_consent.rights_intake_enabled, _token, _hourly_cap (intake route, off)
+-->
+<odoo noupdate="1">
+
+    <record id="seq_privacy_rights_request" model="ir.sequence">
+        <field name="name">Requests from persons concerned (privacy)</field>
+        <field name="code">privacy.rights.request</field>
+        <field name="prefix">DP-%(year)s-</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <record id="mail_activity_type_rights_request" model="mail.activity.type">
+        <field name="name">Request from a person concerned</field>
+        <field name="summary">Answer the request before its deadline</field>
+        <field name="res_model">privacy.rights.request</field>
+        <field name="icon">fa-user-o</field>
+        <field name="delay_count">0</field>
+        <field name="delay_unit">days</field>
+        <field name="delay_from">previous_activity</field>
+    </record>
+
+    <!-- One type per kind of notice: when a deadline moves, the open activities of a
+         request are told apart by their type and follow the new date. -->
+    <record id="mail_activity_type_rights_reminder" model="mail.activity.type">
+        <field name="name">Request from a person concerned: reminder</field>
+        <field name="summary">The deadline of the request is near</field>
+        <field name="res_model">privacy.rights.request</field>
+        <field name="icon">fa-clock-o</field>
+        <field name="delay_count">0</field>
+        <field name="delay_unit">days</field>
+        <field name="delay_from">previous_activity</field>
+    </record>
+
+    <record id="mail_activity_type_rights_overdue" model="mail.activity.type">
+        <field name="name">Request from a person concerned: overdue</field>
+        <field name="summary">The deadline of the request has passed</field>
+        <field name="res_model">privacy.rights.request</field>
+        <field name="icon">fa-exclamation-triangle</field>
+        <field name="delay_count">0</field>
+        <field name="delay_unit">days</field>
+        <field name="delay_from">previous_activity</field>
+    </record>
+
+    <!-- Internal activities only: nothing is ever sent to the person concerned. -->
+    <record id="cron_rights_deadlines" model="ir.cron">
+        <field name="name">Privacy: Deadlines of the requests from persons concerned</field>
+        <field name="model_id" ref="model_privacy_rights_request"/>
+        <field name="state">code</field>
+        <field name="code">model.cron_rights_deadlines()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active" eval="True"/>
+    </record>
+
+</odoo>

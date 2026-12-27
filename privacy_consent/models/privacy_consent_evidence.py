@@ -4,6 +4,7 @@ import json
 import logging
 
 from odoo import _, api, fields, models
+from odoo.exceptions import UserError
 
 _logger = logging.getLogger(__name__)
 
@@ -41,6 +42,8 @@ class PrivacyConsentEvidence(models.Model):
             ("consent_refused", "Consent refused"),
             ("consent_withdrawn", "Consent withdrawn"),
             ("consent_renewed", "Consent renewed"),
+            ("notice_sent", "Information notice given"),
+            ("void_note", "Voiding note"),
             ("other", "Other"),
         ],
         string="Evidence type",
@@ -77,8 +80,10 @@ class PrivacyConsentEvidence(models.Model):
     )
     # Additional forensic fields
     session_id = fields.Char(
-        string="Session ID",
-        help="Unique session ID for this interaction",
+        string="Session fingerprint",
+        help="Fingerprint (SHA-256) of the visitor's session for this interaction. The "
+             "session identifier itself is never kept: it would let whoever reads it take "
+             "over the session.",
     )
     accept_language = fields.Char(
         string="Accepted language",
@@ -99,6 +104,7 @@ class PrivacyConsentEvidence(models.Model):
             ("withdraw", "Withdrawn"),
             ("renew", "Renewed"),
             ("view", "Viewed"),
+            ("inform", "Informed"),
         ],
         string="Action performed",
         help="The specific consent action performed by the user",
@@ -150,12 +156,96 @@ class PrivacyConsentEvidence(models.Model):
             date_str = record.collected_at.strftime("%Y-%m-%d") if record.collected_at else ""
             record.display_name = f"{type_label} ({date_str})"
 
+    #: What only the system records, from an HTTP request or a signature: never typed in.
+    _SYSTEM_ONLY_AT_CREATION = ("evidence_hash", "digital_signature")
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        """Record a proof: who records it by hand is named, and the hash is the system's.
+
+        * Anyone who may create a proof can do it (a note of a call, a scanned form): the
+          integrity hash is then written as the system, since the write guard below
+          refuses every change to an existing proof, the first hash included (until
+          18.0.6.5.0 this made every creation by a user fail).
+        * A proof created by a user says so: it is attributed to that user and marked
+          "Manual entry", whatever the values sent. Only the system (the portal routes,
+          the bridges) records a proof "by the public link" or in someone else's name.
+        * The session identifier is never kept: a value that is not already a
+          fingerprint is replaced by its fingerprint, whoever sends it (a bridge used to
+          send the raw identifier).
+        """
+        prepared = []
+        for vals in vals_list:
+            vals = dict(vals)
+            if vals.get("session_id"):
+                vals["session_id"] = self._session_fingerprint(vals["session_id"])
+            if not self.env.su:
+                vals["collected_by_user_id"] = self.env.uid
+                vals["access_type"] = "manual"
+                for name in self._SYSTEM_ONLY_AT_CREATION:
+                    vals.pop(name, None)
+            prepared.append(vals)
+        records = super().create(prepared)
+        records.sudo()._compute_evidence_hash()
+        return records
+
+    # ------------------------------------------------------------------
+    # A proof is not rewritten
+    # ------------------------------------------------------------------
+    #: What a user may still fill on an existing proof, and only while it is empty: the
+    #: signed form found after the fact. Neither enters `evidence_hash`.
+    _USER_FILLABLE = ("attachment_file", "attachment_filename")
+
+    def write(self, vals):
+        self._privacy_check_evidence_write(vals)
+        return super().write(vals)
+
+    def _privacy_check_evidence_write(self, vals):
+        """Refuse any change to an existing proof, judged on values, at the ORM.
+
+        Lifted only for the system (`env.su`): the certificate signed at creation, the
+        anonymisation and the destruction primitives write that way. Never by a context
+        key. Does not hold against a superuser, a `sudo()` in another module, or SQL.
+        """
+        if self.env.su:
+            return
+        for record in self:
+            for name, new in vals.items():
+                field = record._fields.get(name)
+                if field is None:
+                    continue
+                if name in self._USER_FILLABLE:
+                    if not record[name]:
+                        continue
+                elif field.type == 'many2one':
+                    if (new or False) == (record[name].id or False):
+                        continue
+                elif field.type == 'datetime':
+                    if fields.Datetime.to_datetime(new or None) == (record[name] or None):
+                        continue
+                elif field.type not in ('binary', 'many2many', 'one2many'):
+                    if (new or False) == (record[name] or False):
+                        continue
+                raise UserError(self.env._(
+                    'A proof of consent cannot be changed (%(field)s). Add a new proof '
+                    'instead: both stay in the register.',
+                    field=field._description_string(self.env)))
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_never_by_hand(self):
+        if not self.env.su:
+            raise UserError(self.env._(
+                'A proof of consent cannot be deleted by hand. It leaves with its consent, '
+                'through a destruction request, which leaves a certificate.'))
+
     @api.model
-    def create(self, vals):
-        """Compute evidence hash on creation for integrity verification."""
-        record = super().create(vals)
-        record._compute_evidence_hash()
-        return record
+    def _session_fingerprint(self, sid):
+        """What is kept of a visitor's session: a fingerprint, never the identifier."""
+        if not sid:
+            return False
+        if str(sid).startswith("sha256:"):
+            return sid
+        return "sha256:" + hashlib.sha256(str(sid).encode()).hexdigest()[:40]
 
     def _compute_evidence_hash(self):
         """Generate SHA-256 hash of evidence data for integrity verification."""
@@ -244,8 +334,11 @@ class PrivacyConsentEvidence(models.Model):
             "access_type": access_type,
             # Forensic data - use real client IP
             "ip_address": client_ip,
-            "user_agent": str(httprequest.user_agent)[:512] if httprequest.user_agent else None,
-            "session_id": request_obj.session.sid if hasattr(request_obj.session, 'sid') else None,
+            # The header as received: the parsed object is falsy for an agent it does not
+            # recognise (a mail client posting a one-click unsubscribe), and the proof
+            # then kept nothing of it.
+            "user_agent": (httprequest.headers.get("User-Agent") or "")[:512] or None,
+            "session_id": self._session_fingerprint(getattr(request_obj.session, 'sid', None)),
             "accept_language": httprequest.headers.get("Accept-Language", "")[:255],
             "referer_url": httprequest.headers.get("Referer", "")[:512],
             "request_method": httprequest.method,
@@ -259,6 +352,31 @@ class PrivacyConsentEvidence(models.Model):
         if action in ("grant", "refuse", "withdraw", "renew"):
             record._generate_signed_certificate()
         return record
+
+    @api.model
+    def _privacy_record_unsubscribe(self, consent, reason, when, request_obj=None):
+        """The proof of a withdrawal made by unsubscribing.
+
+        With the request of the gesture, the proof carries what is known of it: how the
+        person came (signed in, or by the link of an email), the page, the IP address,
+        the browser, the fingerprint of the session, and the signed certificate. Without
+        one, only what the caller knows.
+        """
+        if request_obj is not None:
+            return self.create_from_http_request(
+                consent, "withdraw",
+                "%s (%s)" % (reason, request_obj.httprequest.path),
+                request_obj,
+                access_type=("portal_authenticated" if request_obj.session.uid
+                             else "email_link"))
+        return self.sudo().create({
+            "consent_id": consent.id,
+            "evidence_type": "consent_withdrawn",
+            "consent_action": "withdraw",
+            "collected_at": when,
+            "timestamp_utc": when.isoformat() + "Z",
+            "note": reason,
+        })
 
     def _generate_signed_certificate(self):
         """Generate a branded PDF certificate and digitally sign it.

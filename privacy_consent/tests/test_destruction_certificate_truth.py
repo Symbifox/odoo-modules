@@ -84,6 +84,44 @@ class TestDestructionCertificateTruth(TransactionCase):
             "active_retention_years": 0,
             "destruction_method": "anonymize",
         })
+        cls._evaluations_d_anonymisation(("ir.attachment",))
+
+    @classmethod
+    def _evaluations_d_anonymisation(cls, modeles):
+        """Aucune anonymisation sans évaluation complétée, approuvée
+        et à jour pour le modèle. Ces essais éprouvent l'anonymiseur, pas cette garde
+        (tenue par `test_destruction_preuve`) : on pose l'évaluation des modèles qu'ils
+        anonymisent.
+
+        ⚠ Sans effet là où le module ne porte pas encore la garde.
+        """
+        Assessment = cls.env["privacy.anonymization.assessment"]
+        if "applies_to_model" not in Assessment._fields:
+            return
+        superviseur = cls.env["res.partner"].create({
+            "name": "Superviseure (essai)", "email": "superviseure-essai@example.invalid"})
+        for modele in modeles:
+            evaluation = Assessment.create({
+                "name": "Évaluation d'essai %s" % modele,
+                "dataset_description": "Jeu d'essai",
+                "applies_to_model": modele,
+                "company_id": False,
+                "intended_purposes": "Statistiques d'essai",
+                "supervisor_partner_id": superviseur.id,
+                "supervisor_competence": "Essai",
+                "direct_identifiers_removed": True,
+                "identifiers_list": "nom, courriel",
+                "individualization_risk": "very_low",
+                "correlation_risk": "very_low",
+                "inference_risk": "very_low",
+                "techniques_used": "suppression",
+                "protection_measures": "droits d'accès",
+                "other_information_analysis": "aucune source publique",
+                "reidentification_means": "hors de portée",
+            })
+            evaluation.action_start_analysis()
+            evaluation.action_complete()
+            evaluation.with_user(cls.officer).action_approve()
 
     # ------------------------------------------------------------------
     # Outillage

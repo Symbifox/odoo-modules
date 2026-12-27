@@ -5,13 +5,53 @@ Avant ce fichier, le cas de la pièce jointe vivait en dur dans
 vraiment, et ça ne se voyait pas depuis le modèle. Le crochet le rend lisible là
 où on le cherche, et l'étiquette rendue au journal nomme la substitution.
 """
-from odoo import models
+from odoo import api, models
+from odoo.exceptions import UserError
 
 from .privacy_destruction_ops import _clear_attachment_payload
+
+#: The model whose stored files are proofs: a proof is not rewritten.
+PROOF_MODEL = "privacy.consent.evidence"
 
 
 class IrAttachment(models.Model):
     _inherit = "ir.attachment"
+
+    # ------------------------------------------------------------------
+    # The file of a proof is not rewritten through its attachment
+    # ------------------------------------------------------------------
+    # `privacy.consent.evidence` guards its own fields, but its file lives in an
+    # `ir.attachment` row that any user with access to the proof could write, delete or
+    # shadow directly. Lifted only for the system (`env.su`), which is how the binary
+    # field of the proof, the anonymisation and the destruction primitives write; never
+    # by a context key.
+
+    def _privacy_refuse_proof_file_change(self):
+        raise UserError(self.env._(
+            'The file of a proof of consent cannot be changed or deleted. Add a new '
+            'proof instead: both stay in the register.'))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        # A second attachment on the FIELD of a proof would be read in place of the
+        # first: the field itself creates its file as the system.
+        if not self.env.su and any(
+                vals.get("res_model") == PROOF_MODEL and vals.get("res_field")
+                for vals in vals_list):
+            self._privacy_refuse_proof_file_change()
+        return super().create(vals_list)
+
+    def write(self, vals):
+        if not self.env.su and (
+                vals.get("res_model") == PROOF_MODEL
+                or any(att.res_model == PROOF_MODEL for att in self.sudo())):
+            self._privacy_refuse_proof_file_change()
+        return super().write(vals)
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_never_a_proof_file(self):
+        if not self.env.su and any(att.res_model == PROOF_MODEL for att in self.sudo()):
+            self._privacy_refuse_proof_file_change()
 
     def _privacy_anonymize(self):
         """Vide la charge utile ET le nom du fichier, puis les nomme.

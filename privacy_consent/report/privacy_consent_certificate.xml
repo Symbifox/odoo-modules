@@ -41,6 +41,26 @@
                         </div>
                     </div>
 
+                    <!-- Entr&#233;e annul&#233;e pour erreur : le certificat le dit en clair -->
+                    <div t-if="o.consent_id.voided_at" class="o_privacy_voided" style="border: 2px solid #b91c1c; background-color: #fef2f2; color: #7f1d1d; padding: 10px 14px; margin-bottom: 20px; font-size: 12px;">
+                        <div style="font-weight: 700; font-size: 13px; margin-bottom: 6px;">ENTR&#201;E ANNUL&#201;E POUR ERREUR / ENTRY VOIDED FOR ERROR</div>
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <tr>
+                                <td style="width: 35%; padding: 3px 0;">Annul&#233;e le / Voided on</td>
+                                <td style="padding: 3px 0; font-weight: 600;"><span t-field="o.consent_id.voided_at"/></td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 3px 0;">Annul&#233;e par / Voided by</td>
+                                <td style="padding: 3px 0; font-weight: 600;"><t t-esc="o.consent_id.voided_by_id.name"/></td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 3px 0;">Motif / Reason</td>
+                                <td style="padding: 3px 0; font-weight: 600;"><t t-esc="o.consent_id.void_reason"/></td>
+                            </tr>
+                        </table>
+                        <div style="margin-top: 6px;">Cette entr&#233;e du registre ne compte plus comme la parole de la personne. / This register entry no longer counts as the word of the person.</div>
+                    </div>
+
                     <!-- R&#233;f&#233;rence -->
                     <div style="text-align: center; margin-bottom: 24px;">
                         <div style="display: inline-block; background-color: #f3f4f6; padding: 10px 20px; border-radius: 6px; border: 1px solid #e5e7eb;">
@@ -157,7 +177,7 @@
                                 <td style="padding: 4px 0; font-family: monospace; font-size: 9px; word-break: break-all;"><t t-esc="o.user_agent"/></td>
                             </tr>
                             <tr t-if="o.session_id">
-                                <td style="padding: 4px 0; color: #6B7280;">Session</td>
+                                <td style="padding: 4px 0; color: #6B7280;">Session (empreinte)</td>
                                 <td style="padding: 4px 0; font-family: monospace; font-size: 9px;"><t t-esc="o.session_id"/></td>
                             </tr>
                         </table>

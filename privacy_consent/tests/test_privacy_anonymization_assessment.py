@@ -74,13 +74,16 @@ class TestPrivacyAnonymizationAssessment(TransactionCase):
         self.assertEqual(a.overall_risk, "medium")
 
     def test_is_effectively_anonymous_only_if_all_low(self):
-        """is_effectively_anonymous True only if all three are low."""
+        """is_effectively_anonymous True only if all three are VERY low."""
         a = self.Assessment.create(self._base_vals(
-            individualization_risk="low",
-            correlation_risk="low",
-            inference_risk="low",
+            individualization_risk="very_low",
+            correlation_risk="very_low",
+            inference_risk="very_low",
         ))
         self.assertTrue(a.is_effectively_anonymous)
+
+        a.inference_risk = "low"
+        self.assertFalse(a.is_effectively_anonymous, "« faible » ne suffit pas")
 
         a.inference_risk = "medium"
         self.assertFalse(a.is_effectively_anonymous)

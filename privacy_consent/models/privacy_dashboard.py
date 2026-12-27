@@ -3,6 +3,10 @@ from datetime import timedelta
 from odoo import api, fields, models
 
 
+#: An entry voided for error is not counted, and not listed behind a counter.
+NOT_VOIDED = ("voided_at", "=", False)
+
+
 class PrivacyDashboard(models.TransientModel):
     """Tableau de bord des consentements de vie privée avec KPIs."""
 
@@ -124,25 +128,25 @@ class PrivacyDashboard(models.TransientModel):
         date_90 = now + timedelta(days=90)
 
         # Consent status counts
-        pending_requests = Consent.search_count([("status", "=", "pending")])
-        expired_consents = Consent.search_count([("status", "=", "expired")])
-        granted_consents = Consent.search_count([("status", "=", "granted")])
-        refused_consents = Consent.search_count([("status", "=", "refused")])
-        withdrawn_consents = Consent.search_count([("status", "=", "withdrawn")])
+        pending_requests = Consent.search_count([("status", "=", "pending"), NOT_VOIDED])
+        expired_consents = Consent.search_count([("status", "=", "expired"), NOT_VOIDED])
+        granted_consents = Consent.search_count([("status", "=", "granted"), NOT_VOIDED])
+        refused_consents = Consent.search_count([("status", "=", "refused"), NOT_VOIDED])
+        withdrawn_consents = Consent.search_count([("status", "=", "withdrawn"), NOT_VOIDED])
 
         # Expiring consents (granted only)
         expiring_30 = Consent.search_count([
-            ("status", "=", "granted"),
+            ("status", "=", "granted"), NOT_VOIDED,
             ("expires_at", ">", now),
             ("expires_at", "<=", date_30),
         ])
         expiring_60 = Consent.search_count([
-            ("status", "=", "granted"),
+            ("status", "=", "granted"), NOT_VOIDED,
             ("expires_at", ">", date_30),
             ("expires_at", "<=", date_60),
         ])
         expiring_90 = Consent.search_count([
-            ("status", "=", "granted"),
+            ("status", "=", "granted"), NOT_VOIDED,
             ("expires_at", ">", date_60),
             ("expires_at", "<=", date_90),
         ])
@@ -154,7 +158,7 @@ class PrivacyDashboard(models.TransientModel):
         # Evidence rate (consents with evidence / total granted)
         if granted_consents > 0:
             with_evidence = Consent.search_count([
-                ("status", "=", "granted"),
+                ("status", "=", "granted"), NOT_VOIDED,
                 ("evidence_ids", "!=", False),
             ])
             evidence_rate = with_evidence / granted_consents * 100
@@ -173,7 +177,7 @@ class PrivacyDashboard(models.TransientModel):
 
         # Renewal emails pending (consents expiring within 90 days, not yet renewed)
         renewal_emails_pending = Consent.search_count([
-            ("status", "=", "granted"),
+            ("status", "=", "granted"), NOT_VOIDED,
             ("expires_at", ">", now),
             ("expires_at", "<=", date_90),
             ("renewed_to_id", "=", False),
@@ -290,7 +294,7 @@ class PrivacyDashboard(models.TransientModel):
             "name": self.env._("Pending requests"),
             "res_model": "privacy.consent",
             "views": [[False, "list"], [False, "form"]],
-            "domain": [("status", "=", "pending")],
+            "domain": [("status", "=", "pending"), NOT_VOIDED],
             "context": {"default_status": "pending"},
         }
 
@@ -304,7 +308,7 @@ class PrivacyDashboard(models.TransientModel):
             "res_model": "privacy.consent",
             "views": [[False, "list"], [False, "form"]],
             "domain": [
-                ("status", "=", "granted"),
+                ("status", "=", "granted"), NOT_VOIDED,
                 ("expires_at", ">", now),
                 ("expires_at", "<=", date_30),
             ],
@@ -321,7 +325,7 @@ class PrivacyDashboard(models.TransientModel):
             "res_model": "privacy.consent",
             "views": [[False, "list"], [False, "form"]],
             "domain": [
-                ("status", "=", "granted"),
+                ("status", "=", "granted"), NOT_VOIDED,
                 ("expires_at", ">", date_30),
                 ("expires_at", "<=", date_60),
             ],
@@ -338,7 +342,7 @@ class PrivacyDashboard(models.TransientModel):
             "res_model": "privacy.consent",
             "views": [[False, "list"], [False, "form"]],
             "domain": [
-                ("status", "=", "granted"),
+                ("status", "=", "granted"), NOT_VOIDED,
                 ("expires_at", ">", date_60),
                 ("expires_at", "<=", date_90),
             ],
@@ -351,7 +355,7 @@ class PrivacyDashboard(models.TransientModel):
             "name": self.env._("Expired consents"),
             "res_model": "privacy.consent",
             "views": [[False, "list"], [False, "form"]],
-            "domain": [("status", "=", "expired")],
+            "domain": [("status", "=", "expired"), NOT_VOIDED],
         }
 
     def action_view_granted(self):
@@ -361,7 +365,7 @@ class PrivacyDashboard(models.TransientModel):
             "name": self.env._("Granted consents"),
             "res_model": "privacy.consent",
             "views": [[False, "list"], [False, "form"]],
-            "domain": [("status", "=", "granted")],
+            "domain": [("status", "=", "granted"), NOT_VOIDED],
         }
 
     def action_view_refused(self):
@@ -371,7 +375,7 @@ class PrivacyDashboard(models.TransientModel):
             "name": self.env._("Refused consents"),
             "res_model": "privacy.consent",
             "views": [[False, "list"], [False, "form"]],
-            "domain": [("status", "=", "refused")],
+            "domain": [("status", "=", "refused"), NOT_VOIDED],
         }
 
     def action_view_withdrawn(self):
@@ -381,7 +385,7 @@ class PrivacyDashboard(models.TransientModel):
             "name": self.env._("Withdrawn consents"),
             "res_model": "privacy.consent",
             "views": [[False, "list"], [False, "form"]],
-            "domain": [("status", "=", "withdrawn")],
+            "domain": [("status", "=", "withdrawn"), NOT_VOIDED],
         }
 
     def action_view_dnc(self):
@@ -480,7 +484,7 @@ class PrivacyDashboard(models.TransientModel):
             "res_model": "privacy.consent",
             "views": [[False, "list"], [False, "form"]],
             "domain": [
-                ("status", "=", "granted"),
+                ("status", "=", "granted"), NOT_VOIDED,
                 ("expires_at", ">", now),
                 ("expires_at", "<=", date_90),
                 ("renewed_to_id", "=", False),

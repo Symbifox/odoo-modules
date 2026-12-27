@@ -1,6 +1,7 @@
 import logging
 
-from odoo import api, fields, models
+from odoo import SUPERUSER_ID, api, fields, models
+from odoo.exceptions import UserError
 
 _logger = logging.getLogger(__name__)
 
@@ -89,6 +90,18 @@ class PrivacyContactPreference(models.Model):
     opt_out_date = fields.Date(
         string="Unsubscribe date",
     )
+    # A preference record used to be created, with "marketing: no",
+    # the moment the person OPENED the preference centre. Synchronising that default
+    # with the mailing blacklist would unsubscribe people who never asked. The blacklist
+    # now follows only a choice somebody actually made, dated here.
+    marketing_choice_at = fields.Datetime(
+        string="Marketing choice made on",
+        readonly=True,
+        copy=False,
+        help="When the contact, or staff on their behalf, last chose whether to receive "
+             "marketing emails. Empty: no choice was ever made, and the mailing blacklist "
+             "is left alone.",
+    )
 
     notes = fields.Text(string="Notes")
 
@@ -123,8 +136,15 @@ class PrivacyContactPreference(models.Model):
         return True
 
     def action_reset_preferences(self):
-        """Reset to default preferences."""
-        self.write({
+        """Reset to default preferences: the record goes back to "no choice was made".
+
+        The reset wrote "marketing: no" through `write`, which dated it as
+        a choice and put the address on the mailing blacklist. A reset by staff is not
+        the person's word: it neither dates a choice nor touches the blacklist, which
+        stays as it was. The change itself is in the history of the record (tracked
+        fields).
+        """
+        super().write({
             "do_not_contact": False,
             "allow_service_email": True,
             "allow_marketing_email": False,
@@ -132,6 +152,7 @@ class PrivacyContactPreference(models.Model):
             "allow_sms": False,
             "opt_out_reason": False,
             "opt_out_date": False,
+            "marketing_choice_at": False,
         })
         return True
 
@@ -141,107 +162,160 @@ class PrivacyContactPreference(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        """Create preferences and sync with marketing blacklist."""
+        """Create preferences; the blacklist follows only a choice that was made.
+
+        A record created with "do not contact" or with "marketing: yes" carries a
+        choice. A bare record, or one created with the default "marketing: no", does
+        not: nobody said no.
+        """
+        now = fields.Datetime.now()
+        for vals in vals_list:
+            if 'marketing_choice_at' not in vals and (
+                    vals.get('do_not_contact') or vals.get('allow_marketing_email')):
+                vals['marketing_choice_at'] = now
         records = super().create(vals_list)
         if not self.env.context.get('skip_blacklist_sync'):
             records._sync_marketing_blacklist()
         return records
 
     def write(self, vals):
-        """Update preferences and sync with marketing blacklist if needed."""
+        """Update preferences; a marketing choice that is MADE is dated, then synced.
+
+        Three ways a write carries a choice:
+
+        * the value changes (staff ticks the box, the person unticks it);
+        * the caller dates it (`marketing_choice_at` in `vals`): the preference centre
+          does, when the person changes what the page SHOWED on a record that had no
+          choice yet, even if the stored value stays the same;
+        * the write says "no" again on a record whose dated choice already was "no"
+: the address goes back on the blacklist if somebody took it off
+          since, and nothing else happens.
+
+        Saving anything else leaves the blacklist alone. `skip_blacklist_sync` only
+        avoids a loop with `mail.blacklist`: it guards nothing.
+        """
+        if 'partner_id' in vals and not self.env.su and self.filtered(
+                lambda p: p.partner_id.id != vals['partner_id']):
+            # A portal account may write ITS preferences, and moved the
+            # record onto somebody else's contact.
+            raise UserError(self.env._(
+                'The contact of a preference record cannot be changed. Create the '
+                'preferences of the other contact instead.'))
+        changed = self.filtered(lambda p: any(
+            name in vals and bool(vals[name]) != p[name]
+            for name in ('allow_marketing_email', 'do_not_contact')))
+        dated = 'marketing_choice_at' in vals
+        says_no = bool(vals.get('do_not_contact')) or (
+            'allow_marketing_email' in vals and not vals['allow_marketing_email'])
+        restated = self.browse()
+        if says_no and not dated:
+            restated = (self - changed).filtered(
+                lambda p: p.marketing_choice_at and p._marketing_refused())
         result = super().write(vals)
-        # Only sync if relevant fields changed and not already syncing
-        if (any(f in vals for f in ['allow_marketing_email', 'do_not_contact'])
-                and not self.env.context.get('skip_blacklist_sync')):
-            self._sync_marketing_blacklist()
+        if changed and not dated:
+            super(PrivacyContactPreference, changed).write(
+                {'marketing_choice_at': fields.Datetime.now()})
+        if not self.env.context.get('skip_blacklist_sync'):
+            chosen = (self if dated and vals['marketing_choice_at'] else changed)
+            chosen._sync_marketing_blacklist()
+            (restated - chosen)._sync_marketing_blacklist(restated=True)
         return result
 
-    def _sync_marketing_blacklist(self):
-        """Sync privacy preferences with email marketing blacklist.
+    def _marketing_refused(self):
+        """Does this record say no to marketing emails?"""
+        self.ensure_one()
+        return bool(self.do_not_contact or not self.allow_marketing_email)
 
-        When a contact opts out of marketing:
-        - Add their email to mail.blacklist (global blacklist)
-        - Set opt_out on any mailing.contact records
+    def _sync_marketing_blacklist(self, restated=False):
+        """Make the mailing blacklist follow the marketing choice of these contacts.
 
-        When a contact opts back in:
-        - Remove from mail.blacklist
-        - Clear opt_out on mailing.contact records
+        Opting out (or "do not contact") puts the address on `mail.blacklist`, which
+        every mass mailing reads; opting back in takes it off, unless a withdrawal or
+        a refusal stands in the register (`_remove_from_blacklist`). A preference where
+        no choice was ever made (`marketing_choice_at` empty) is skipped.
+
+        `restated`: the same "no" said again. The address is put back if it is not on
+        the blacklist; when it already is, nothing is replayed.
+
+        Until 18.0.6.5.0 this method never ran: `self.env.get('mail.blacklist')` returned
+        an EMPTY recordset, which `if not Blacklist` read as "model absent".
+        It also tried to write `opt_out` on mailing contacts, a field that moved to the
+        subscriptions; the mailing lists are left to their own bridge.
         """
-        Blacklist = self.env.get('mail.blacklist')
-        MailingContact = self.env.get('mailing.contact')
-
-        if not Blacklist:
-            _logger.debug("mail.blacklist not available, skipping sync")
+        if 'mail.blacklist' not in self.env:
             return
-
         for pref in self:
-            email = pref.partner_id.email
+            if not pref.marketing_choice_at:
+                continue
+            email = pref.partner_id.email_normalized
             if not email:
                 continue
-
-            # Determine if should be blacklisted
-            should_blacklist = pref.do_not_contact or not pref.allow_marketing_email
-
-            if should_blacklist:
-                # Add to blacklist
-                self._add_to_blacklist(email)
-                # Also opt-out from mailing contacts
-                if MailingContact:
-                    self._optout_mailing_contacts(email)
-                _logger.info(
-                    "Added %s to marketing blacklist (do_not_contact=%s, allow_marketing=%s)",
-                    email, pref.do_not_contact, pref.allow_marketing_email
-                )
+            if pref._marketing_refused():
+                pref._add_to_blacklist(email, restated=restated)
             else:
-                # Remove from blacklist (only if explicitly allowing marketing)
-                if pref.allow_marketing_email:
-                    self._remove_from_blacklist(email)
-                    if MailingContact:
-                        self._optin_mailing_contacts(email)
-                    _logger.info("Removed %s from marketing blacklist", email)
+                pref._remove_from_blacklist(email)
 
-    def _add_to_blacklist(self, email):
-        """Add email to global mail blacklist."""
+    def _add_to_blacklist(self, email, restated=False):
+        """Add a normalised address to the global mailing blacklist.
+
+        Through `mail.blacklist._add`: when the address is ALREADY there and the person
+        is the one saying no (the preference centre), the register still hears it
+. A "no" merely said again does not replay that.
+        """
         Blacklist = self.env['mail.blacklist'].sudo()
-        existing = Blacklist.search([('email', '=ilike', email)], limit=1)
-        if not existing:
-            Blacklist.create({'email': email})
-        elif not existing.active:
-            # Re-activate if was removed
-            existing.write({'active': True})
+        if restated and Blacklist.search_count([('email', '=', email)], limit=1):
+            return
+        Blacklist._add(email)
 
     def _remove_from_blacklist(self, email):
-        """Remove email from global mail blacklist."""
-        Blacklist = self.env['mail.blacklist'].sudo()
-        existing = Blacklist.search([('email', '=ilike', email)], limit=1)
-        if existing:
-            # Use the remove wizard method or just deactivate
-            existing.write({'active': False})
+        """Take a normalised address off the global mailing blacklist, if nothing in the
+        register says no.
 
-    def _optout_mailing_contacts(self, email):
-        """Set opt_out on all mailing.contact records with this email."""
-        MailingContact = self.env['mailing.contact'].sudo()
-        contacts = MailingContact.search([('email', '=ilike', email)])
-        if contacts:
-            # Opt-out from all subscriptions
-            contacts.write({'opt_out': True})
-            # Also update subscription records if they exist
-            if 'mailing.contact.subscription' in self.env:
-                subs = self.env['mailing.contact.subscription'].sudo().search([
-                    ('contact_id', 'in', contacts.ids)
-                ])
-                if subs:
-                    subs.write({'opt_out': True})
+        Ticking "marketing" again lifted the blacklist, whoever ticked
+        (staff, or another contact sharing the address), while the register still held
+        the person's withdrawal. A box is not a consent. When a withdrawal or a refusal
+        of commercial messages is the latest word of ANY contact holding this address,
+        the choice stays dated, the blacklist stays, and staff is asked to send a
+        consent request.
+        """
+        existing = self.env['mail.blacklist'].sudo().search([('email', '=', email)], limit=1)
+        if not existing:
+            return
+        refusals = self._privacy_standing_marketing_refusals(email)
+        if refusals:
+            self._privacy_flag_marketing_asked_again(refusals)
+            return
+        existing.write({'active': False})
 
-    def _optin_mailing_contacts(self, email):
-        """Clear opt_out on all mailing.contact records with this email."""
-        MailingContact = self.env['mailing.contact'].sudo()
-        contacts = MailingContact.search([('email', '=ilike', email)])
-        if contacts:
-            contacts.write({'opt_out': False})
-            if 'mailing.contact.subscription' in self.env:
-                subs = self.env['mailing.contact.subscription'].sudo().search([
-                    ('contact_id', 'in', contacts.ids)
-                ])
-                if subs:
-                    subs.write({'opt_out': False})
+    @api.model
+    def _privacy_standing_marketing_refusals(self, email):
+        """Consents to commercial messages whose withdrawal or refusal is the latest
+        word of a contact holding this address (archived contacts and purposes read)."""
+        Consent = self.env['privacy.consent'].sudo()
+        purposes = self.env['privacy.purpose'].sudo().with_context(
+            active_test=False).search([('commercial_messages', '=', True)])
+        return Consent._privacy_standing_refusals(
+            Consent._privacy_partners_at(email), purposes)
+
+    def _privacy_flag_marketing_asked_again(self, refusals):
+        """One to-do, on the consent that carries the latest "no": the person asked for
+        commercial messages again, and that takes a consent."""
+        self.ensure_one()
+        own = refusals.filtered(lambda c: c.subject_partner_id == self.partner_id)
+        consent = (own or refusals).sorted(
+            lambda c: (c._privacy_decision_date(), c.id))[-1:]
+        todo = self.env.ref('mail.mail_activity_data_todo', raise_if_not_found=False)
+        user = consent._expiry_warning_user()
+        summary = self.env._('Commercial messages asked again: send a consent request')
+        if not todo or not user or self.env['mail.activity'].sudo().search_count([
+                ('res_model', '=', 'privacy.consent'), ('res_id', '=', consent.id),
+                ('activity_type_id', '=', todo.id), ('summary', '=', summary)], limit=1):
+            return
+        record = consent.with_user(SUPERUSER_ID) if self.env.user.share else consent
+        record.activity_schedule(
+            'mail.mail_activity_data_todo', summary=summary, user_id=user.id,
+            note=self.env._(
+                'The person asked for commercial messages again while a withdrawal is '
+                'in the register: send them a consent request; the mailing blacklist '
+                'was not lifted. (Asked on the contact preferences of %(person)s.)',
+                person=self.partner_id.display_name))
