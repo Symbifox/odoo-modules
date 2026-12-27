@@ -13,7 +13,7 @@ modules — the UI fixes, the shared helpers, the Nextcloud integrations, the
 productivity pack. They are free because they are more useful to us being
 widely used than being held.
 
-**369 modules are BUSL-1.1.** The source is published and auditable, and **you
+**373 modules are BUSL-1.1.** The source is published and auditable, and **you
 may run them in production for your own internal business operations** — as a
 company, as a freelancer, as one person on a laptop. What needs an agreement is
 using them to provide a product or service to someone else: hosting them for a
@@ -49,7 +49,7 @@ Seven modules self-host fonts rather than calling a font CDN, so no visitor IP e
 | `bf_document_protection_document_portal` | BF Document Protection - Distributed documents portal | 18.0.1.0.1 | LGPL-3 | Distributed documents of a protected mandate leave the portal locked with its password |
 | `bf_document_protection_process_portal` | BF Document Protection - Process map portal | 18.0.1.0.0 | LGPL-3 | Step files of a protected mandate's process map leave the client portal locked |
 | `bf_echeancier_hosting` | Échéancier : porte Hébergement | 18.0.1.0.1 | BUSL-1.1 | The schedule ahead under Hosting > Maintenance. |
-| `bf_media_player_babillard` | Media Player - Noticeboard | 18.0.1.1.1 | BUSL-1.1 | Share a track on the noticeboard: a Music post with a Listen button, played by each reader under their own rights. |
+| `bf_media_player_babillard` | Media Player - Noticeboard | 18.0.1.1.2 | BUSL-1.1 | Share a track on the noticeboard: a Music post with a Listen button, played by each reader under their own rights. |
 | `bf_media_player_jellyfin` | Media Player - Jellyfin Library | 18.0.1.2.0 | LGPL-3 | Let employees browse the organization's Jellyfin music library and listen to it in the background, without ever seeing the API key. |
 | `bf_media_player_nextcloud` | Media Player - Nextcloud Files | 18.0.1.1.0 | LGPL-3 | Listen in the background to audio files from the Nextcloud panel. |
 | `bf_sign` | Caveat, Dancing Script, Great Vibes |
@@ -272,6 +272,8 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_federation_discuss` | Fédération : canal de discussion | 18.0.1.1.2 | BUSL-1.1 | Un canal Discuss par objet fédéré, adossé au chatter qui fait foi |
 | `bf_federation_document` | Fédération : livrables remis | 18.0.1.2.3 | BUSL-1.1 | Remettre un document à un pair fédéré, daté et versionné, et savoir qu'il l'a lu |
 | `bf_federation_gantt` | Fédération : échéanciers | 18.0.1.0.2 | BUSL-1.1 | L'échéancier d'un chantier commun vit chez les deux firmes, et une date déplacée l'est des deux côtés |
+| `bf_federation_incident` | Federation: instant ticket | 18.0.1.0.1 | BUSL-1.1 | An error on a managed instance becomes a ticket at its IT provider in one click, personal data stripped before it leaves |
+| `bf_federation_incident_helpdesk` | Federation: instant ticket, helpdesk bridge | 18.0.1.0.2 | BUSL-1.1 | On the IT provider's side, each instant ticket becomes a helpdesk ticket, one per distinct error, and its progress goes back to the reporter |
 | `bf_federation_meeting` | Fédération : ordres du jour | 18.0.1.2.1 | BUSL-1.1 | L'ordre du jour d'une rencontre paraît chez le pair, qui peut y proposer un sujet |
 | `bf_federation_outreach` | Fédération : suivis de démarchage | 18.0.1.0.5 | BUSL-1.1 | L'agence qui démarche pour son client lui montre ses cibles et ses touches, et le client peut en écarter |
 | `bf_federation_privacy` | Fédération : avis de violation | 18.0.1.0.1 | BUSL-1.1 | A provider's breach notice lands in the incident register of its paired client, and the acknowledgement comes back with the fingerprint of the version read |
@@ -369,6 +371,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_music_licensing` | Licences musicales : conformité en établissement | 18.0.1.3.0 | BUSL-1.1 | Tracks the SOCAN and Re:Sound royalties an establishment owes, holding the proposed rate beside the certified one so a retroactive Copyright Board ruling is priced, not discovered |
 | `bf_nextcloud_browser` | Nextcloud File Browser | 18.0.4.4.10 | LGPL-3 | Embedded + standalone Nextcloud WebDAV file browser on companies, contacts, projects and tasks, each person on their own Nextcloud account (Login Flow v2, SSO-friendly): client folders linked or created from a template, chatter attachments filed to the client folder, folder tree, modal preview, drag-and-drop upload/move, configurable share presets, open-in-Nextcloud for office files, Knowledge Matrix linking, systray launcher |
 | `bf_nfc` | Gestes par pastille NFC | 18.0.2.6.7 | BUSL-1.1 | NFC tags that play a gesture in Odoo: three doors (app token, browser session, NTAG 424 signed tag), menus and questions, bounded offline taps, QR label twin, tag templates and a setup wizard. Signed chips are written from the app with the server driving, so the AES keys never leave Odoo |
+| `bf_nfc_devices` | Pastilles NFC : appareils appariés | 18.0.1.0.1 | BUSL-1.1 | The tag phones appear on My devices, next to the others, and are revoked from there |
 | `bf_nfc_event` | Pastilles NFC : la présence à une séance | 18.0.1.0.2 | BUSL-1.1 | Tap the room's tag to record attendance at the session in progress, registration created if missing |
 | `bf_nfc_gen` | Pastilles NFC : les skills de Gen | 18.0.1.0.3 | BUSL-1.1 | A tag that asks Gen to prepare a meeting's agenda or refine its minutes, from a list the administrator ticks |
 | `bf_nfc_helpdesk` | Pastilles NFC : signaler un problème | 18.0.1.1.1 | LGPL-3 | A tag on a customer's equipment opens a ticket already filled in: customer, place, reporter, time |
@@ -550,6 +553,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_timesheet_reminder` | Symbifox — Rappel de feuille de temps | 18.0.1.1.0 | LGPL-3 | End-of-day e-mail listing a client's active projects, as a reminder to fill in the timesheet. |
 | `bf_timesheet_timer` | BF Timer - Feuilles de temps | 18.0.1.15.0 | LGPL-3 | Global timesheet timer with multi-timer support and an OWL UI |
 | `bf_timesheet_timer_mobile` | Chronomètre : application Android | 18.0.1.3.2 | BUSL-1.1 | API for the Symbifox Chronomètre Android app: PKCE device pairing and timer gestures, stop and log in one request |
+| `bf_timesheet_timer_devices` | Chronomètre : appareils appariés | 18.0.1.0.0 | BUSL-1.1 | The timer app's phones appear on My devices, next to the others, and are revoked from there |
 | `bf_timezone` | Symbifox Timezone Utilities | 18.0.1.2.0 | LGPL-3 | Shared timezone helpers and a configurable default timezone for Symbifox modules |
 | `bf_training` | Registre de formation | 18.0.1.4.3 | BUSL-1.1 | Qui doit quelle formation, pour quand, prouvé par quelle pièce, valide jusqu'à quand. Le registre nominatif que le lecteur eLearning ne tient pas |
 | `bf_training_budget` | Registre de formation : ce qu'elle coûte vraiment | 18.0.1.0.1 | BUSL-1.1 | Le coût des formations suivies porté au budget, et les heures dont le coût manque comptées comme manquantes plutôt que comme zéro |
@@ -655,7 +659,7 @@ Three regimes — see [Licensing](#licensing) above for the details, and the
 `License` column of the table for the module you care about. The `LICENSE`
 file inside each module governs and carries its exact parameters.
 
-- **369 modules: BUSL-1.1.** Production use for your own internal business
+- **373 modules: BUSL-1.1.** Production use for your own internal business
   operations is permitted; providing them as a product or service to third
   parties requires an agreement. Each version converts to
   **LGPL-3.0-or-later two years after its release** (four years until
