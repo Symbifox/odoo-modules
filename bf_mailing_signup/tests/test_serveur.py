@@ -242,12 +242,17 @@ class TestServeurDEnvoi(HttpCase):
 
     def test_un_mailing_aux_contacts_qui_garde_la_liste_d_un_ancien_choix_n_est_pas_vise(self):
         """Destinataires « Contact de mailing » (par domaine) : `contact_list_ids` peut garder
-        la liste d'un choix précédent sans viser ses abonnés."""
+        la liste d'un choix précédent sans viser ses abonnés.
+
+        Le filtre nomme la liste : `bf_mailing_list_guard`, s'il est installé, refuse un
+        envoi aux contacts dont le filtre ne borne pas les listes. Le cas reste entier :
+        le modèle est celui des contacts, pas celui de la liste."""
         self._regler(str(self.relais.id))
         mailing = self._mailing(self.liste)
         mailing.write({
             "mailing_model_id": self.env.ref("mass_mailing.model_mailing_contact").id,
-            "mailing_domain": repr([("email", "=like", f"abonne%.{self.liste.id}@example.com")]),
+            "mailing_domain": repr(["&", ("list_ids", "in", [self.liste.id]),
+                                    ("email", "=like", f"abonne%.{self.liste.id}@example.com")]),
         })
         self.assertEqual(mailing.contact_list_ids, self.liste)
         self.assertFalse(mailing.mailing_on_mailing_list)
