@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="cron_ntfy_reconcile" model="ir.cron">
+        <field name="name">Symbifox Mobile: remove orphan ntfy accounts</field>
+        <field name="model_id" ref="bf_sms_archive.model_sms_archive_mobile_device"/>
+        <field name="state">code</field>
+        <field name="code">model._bf_ntfy_cron_reconcile()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

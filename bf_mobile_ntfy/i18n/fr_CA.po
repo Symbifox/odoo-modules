@@ -1,0 +1,52 @@
+# Translation of Symbifox Mobile ntfy accounts - French (Canada).
+# The module's source strings are written in English: this catalogue carries
+# the French that users of fr_CA read.
+msgid ""
+msgstr ""
+"Project-Id-Version: bf_mobile_ntfy 18.0.1.0.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 00:00+0000\n"
+"PO-Revision-Date: 2026-12-26 00:00+0000\n"
+"Last-Translator: \n"
+"Language-Team: French (Canada)\n"
+"Language: fr_CA\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: bf_mobile_ntfy
+#. odoo-python
+#: code:addons/bf_mobile_ntfy/models/mobile_device.py:0
+msgid "A device's ntfy account cannot be changed by hand."
+msgstr "Le compte ntfy d'un appareil ne se change pas à la main."
+
+#. module: bf_mobile_ntfy
+#: model:ir.model,name:bf_mobile_ntfy.model_sms_archive_mobile_device
+msgid "Mobile device (SMS messaging)"
+msgstr "Appareil mobile — messagerie SMS"
+
+#. module: bf_mobile_ntfy
+#: model:ir.model.fields,field_description:bf_mobile_ntfy.field_sms_archive_mobile_device__ntfy_provisioned_at
+msgid "Ntfy Provisioned At"
+msgstr "Compte ntfy créé le"
+
+#. module: bf_mobile_ntfy
+#: model:ir.actions.server,name:bf_mobile_ntfy.cron_ntfy_reconcile_ir_actions_server
+msgid "Symbifox Mobile: remove orphan ntfy accounts"
+msgstr "Symbifox Mobile : retirer les comptes ntfy orphelins"
+
+#. module: bf_mobile_ntfy
+#: model:ir.model,name:bf_mobile_ntfy.model_res_users
+msgid "User"
+msgstr "Utilisateur"
+
+#. module: bf_mobile_ntfy
+#: model:ir.model.fields,field_description:bf_mobile_ntfy.field_sms_archive_mobile_device__ntfy_username
+msgid "ntfy account"
+msgstr "Compte ntfy"
+
+#. module: bf_mobile_ntfy
+#: model:ir.model.fields,field_description:bf_mobile_ntfy.field_sms_archive_mobile_device__ntfy_topic
+msgid "ntfy topic"
+msgstr "Sujet ntfy"
