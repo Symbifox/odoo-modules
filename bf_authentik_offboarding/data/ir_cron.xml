@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- ⚠️ Livré ACTIF mais inoffensif : sans base_url ni jeton, la passe
+             sort tout de suite, et sans `archive_enabled` elle se contente de
+             journaliser. Un cron livré inactif se serait fait oublier, et on
+             aurait cru le pont en place. -->
+        <record id="cron_departs_authentik" model="ir.cron">
+            <field name="name">Départs : lire les comptes désactivés chez Authentik</field>
+            <field name="model_id" ref="model_bf_authentik_offboarding"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_synchroniser()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">hours</field>
+            <field name="active" eval="True"/>
+        </record>
+    </data>
+</odoo>
