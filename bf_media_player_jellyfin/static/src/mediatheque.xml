@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="bf_media_player_jellyfin.Mediatheque">
+        <div class="o_bf_mediatheque o_action h-100 overflow-auto p-3">
+            <form class="d-flex flex-wrap gap-2 align-items-center mb-3" t-on-submit="onChercher">
+                <div class="input-group o_bf_mediatheque_recherche">
+                    <input type="search" class="form-control" t-model="state.terme"
+                           placeholder="Search for an album, an artist or a track"
+                           aria-label="Search the music library"/>
+                    <button type="submit" class="btn btn-primary" title="Search">
+                        <i class="fa fa-search"/>
+                    </button>
+                </div>
+                <select t-if="state.serveurs.length > 1" class="form-select w-auto"
+                        aria-label="Jellyfin server" t-on-change="choisirServeur">
+                    <t t-foreach="state.serveurs" t-as="s" t-key="s.id">
+                        <option t-att-value="s.id" t-att-selected="s.id === state.serveurId" t-esc="s.nom"/>
+                    </t>
+                </select>
+                <i t-if="state.charge" class="fa fa-circle-o-notch fa-spin text-muted" title="Loading"/>
+            </form>
+
+            <div t-if="!state.charge and !state.serveurs.length" class="o_bf_mediatheque_vide alert alert-info">
+                No Jellyfin server is open to employees yet. An administrator can open one in
+                Settings, Jellyfin Servers.
+            </div>
+
+            <t t-elif="state.serveurs.length">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <button t-if="state.album or state.artiste" class="btn btn-link px-0 o_bf_mediatheque_retour"
+                            t-on-click="retour" title="Back">
+                        <i class="fa fa-arrow-left"/>
+                    </button>
+                    <h2 class="h4 m-0" t-esc="titre"/>
+                    <t t-if="state.album">
+                        <t t-if="state.album.artistes and state.album.artistes.length">
+                            <t t-foreach="state.album.artistes" t-as="ar" t-key="ar.id">
+                                <a href="#" class="o_bf_mediatheque_artiste"
+                                   t-on-click.prevent="() => this.ouvrirArtiste(ar)" t-esc="ar.nom"/>
+                            </t>
+                        </t>
+                        <span t-elif="state.album.artiste" class="text-muted" t-esc="state.album.artiste"/>
+                    </t>
+                    <button t-if="!state.album and !state.artiste and !state.cherche and !state.charge"
+                            class="btn btn-secondary btn-sm ms-auto o_bf_mediatheque_melanger_tout"
+                            t-on-click="melangerBibliotheque" title="Play tracks drawn at random from the library">
+                        <i class="fa fa-random me-1"/>Shuffle the library
+                    </button>
+                </div>
+
+                <div t-if="(state.album or state.artiste) and state.pistes.length" class="d-flex gap-2 mb-3">
+                    <button class="btn btn-primary o_bf_mediatheque_jouer_tout" t-on-click="jouerTout">
+                        <i class="fa fa-play me-1"/>Play all
+                    </button>
+                    <button class="btn btn-secondary o_bf_mediatheque_melanger" t-on-click="jouerMelange">
+                        <i class="fa fa-random me-1"/>Shuffle
+                    </button>
+                    <button class="btn btn-secondary o_bf_mediatheque_ajouter_tout" t-on-click="ajouterTout">
+                        <i class="fa fa-list me-1"/>Add to the queue
+                    </button>
+                </div>
+
+                <div t-if="state.albums.length" class="o_bf_mediatheque_albums mb-4">
+                    <t t-foreach="state.albums" t-as="a" t-key="a.id">
+                        <button class="o_bf_mediatheque_album btn btn-light text-start p-2"
+                                t-on-click="() => this.ouvrirAlbum(a)" t-att-title="a.nom">
+                            <div class="o_bf_mediatheque_pochette mb-2">
+                                <img t-if="a.image" t-att-src="a.image" alt="" loading="lazy"/>
+                                <i t-else="" class="fa fa-music fa-3x text-muted"/>
+                            </div>
+                            <div class="fw-bold text-truncate" t-esc="a.nom"/>
+                            <div class="small text-muted text-truncate">
+                                <t t-esc="a.artiste"/><t t-if="a.annee"> · <t t-esc="a.annee"/></t>
+                            </div>
+                        </button>
+                    </t>
+                </div>
+                <div t-if="state.encore" class="mb-4">
+                    <button class="btn btn-light o_bf_mediatheque_plus" t-on-click="plusDAlbums"
+                            t-att-disabled="state.charge">
+                        <i class="fa fa-chevron-down me-1"/>More albums
+                    </button>
+                </div>
+
+                <table t-if="state.pistes.length" class="table table-sm table-hover align-middle o_bf_mediatheque_pistes">
+                    <tbody>
+                        <t t-foreach="state.pistes" t-as="p" t-key="p.id">
+                            <tr>
+                                <td class="text-nowrap" style="width: 1%">
+                                    <button class="btn btn-sm btn-link p-0 me-2 o_bf_mediatheque_jouer"
+                                            t-on-click="() => this.jouer(p)" title="Play">
+                                        <i class="fa fa-play"/>
+                                    </button>
+                                    <button class="btn btn-sm btn-link p-0 o_bf_mediatheque_ajouter"
+                                            t-on-click="() => this.ajouter(p)" title="Add to the queue">
+                                        <i class="fa fa-plus"/>
+                                    </button>
+                                </td>
+                                <td>
+                                    <div t-esc="p.nom"/>
+                                    <div class="small text-muted">
+                                        <t t-if="p.artistes and p.artistes.length and !state.artiste">
+                                            <t t-foreach="p.artistes" t-as="ar" t-key="ar.id">
+                                                <t t-if="!ar_first">, </t>
+                                                <a href="#" class="text-muted o_bf_mediatheque_artiste"
+                                                   t-on-click.prevent="() => this.ouvrirArtiste(ar)" t-esc="ar.nom"/>
+                                            </t>
+                                        </t>
+                                        <t t-elif="!state.artiste" t-esc="p.artiste"/>
+                                        <t t-if="p.album and !state.album"><t t-if="!state.artiste"> · </t><t t-esc="p.album"/></t>
+                                    </div>
+                                </td>
+                                <td class="text-end text-muted small text-nowrap" t-esc="p.duree ? duree(p.duree) : ''"/>
+                            </tr>
+                        </t>
+                    </tbody>
+                </table>
+
+                <p t-if="!state.charge and !state.albums.length and !state.pistes.length"
+                   class="text-muted o_bf_mediatheque_rien">Nothing found.</p>
+            </t>
+        </div>
+    </t>
+
+</templates>

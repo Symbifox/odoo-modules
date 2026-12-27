@@ -1,0 +1,247 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_media_player_jellyfin
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0-20261124\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-04 09:40+0000\n"
+"PO-Revision-Date: 2026-12-03 13:39+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: fr_CA\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: bf_media_player_jellyfin
+#. odoo-javascript
+#: code:addons/bf_media_player_jellyfin/static/src/mediatheque.js:0
+msgid "%s track(s) added to the queue"
+msgstr "%s piste(s) ajoutée(s) à la file"
+
+#. module: bf_media_player_jellyfin
+#. odoo-javascript
+#: code:addons/bf_media_player_jellyfin/static/src/mediatheque.xml:0
+msgid "Add to the queue"
+msgstr "Ajouter à la file"
+
+#. module: bf_media_player_jellyfin
+#. odoo-javascript
+#: code:addons/bf_media_player_jellyfin/static/src/mediatheque.js:0
+msgid "Added to the queue: %s"
+msgstr "Ajoutée à la file : %s"
+
+#. module: bf_media_player_jellyfin
+#. odoo-javascript
+#: code:addons/bf_media_player_jellyfin/static/src/mediatheque.xml:0
+msgid "Back"
+msgstr "Retour"
+
+#. module: bf_media_player_jellyfin
+#: model_terms:ir.ui.view,arch_db:bf_media_player_jellyfin.view_bf_jellyfin_server_form_employees
+msgid "Employees"
+msgstr "Employés"
+
+#. module: bf_media_player_jellyfin
+#: model:ir.model.fields,help:bf_media_player_jellyfin.field_bf_jellyfin_server__employee_access
+msgid "Employees of this server's company can browse its music in the Music menu and listen to it in the background."
+msgstr "Les employés de la société de ce serveur peuvent parcourir sa musique dans le menu Musique et l'écouter en arrière-plan."
+
+#. module: bf_media_player_jellyfin
+#: model:ir.model.fields,help:bf_media_player_jellyfin.field_bf_jellyfin_server__employee_library
+msgid "Identifier of the Jellyfin library employees can browse, or the address of its page in Jellyfin. Empty: the whole server, including every library the API key can read."
+msgstr "Identifiant de la bibliothèque Jellyfin que les employés peuvent parcourir, ou l'adresse de sa page dans Jellyfin. Vide : tout le serveur, y compris chaque bibliothèque que la clé d'API peut lire."
+
+#. module: bf_media_player_jellyfin
+#: model_terms:ir.ui.view,arch_db:bf_media_player_jellyfin.view_bf_jellyfin_server_form_employees
+msgid "Identifier, or address of the library's page"
+msgstr "Identifiant, ou adresse de la page de la bibliothèque"
+
+#. module: bf_media_player_jellyfin
+#. odoo-python
+#: code:addons/bf_media_player_jellyfin/models/jellyfin_server.py:0
+msgid "Invalid Jellyfin item."
+msgstr "Élément Jellyfin invalide."
+
+#. module: bf_media_player_jellyfin
+#. odoo-python
+#: code:addons/bf_media_player_jellyfin/models/media_reference.py:0
+msgid "Invalid Jellyfin server."
+msgstr "Serveur Jellyfin invalide."
+
+#. module: bf_media_player_jellyfin
+#. odoo-python
+#: code:addons/bf_media_player_jellyfin/models/jellyfin_server.py:0
+msgid "Jellyfin does not answer."
+msgstr "Jellyfin ne répond pas."
+
+#. module: bf_media_player_jellyfin
+#. odoo-javascript
+#: code:addons/bf_media_player_jellyfin/static/src/mediatheque.xml:0
+#: model:ir.model,name:bf_media_player_jellyfin.model_bf_jellyfin_server
+msgid "Jellyfin server"
+msgstr "Serveur Jellyfin"
+
+#. module: bf_media_player_jellyfin
+#. odoo-javascript
+#: code:addons/bf_media_player_jellyfin/static/src/mediatheque.xml:0
+msgid "Loading"
+msgstr "Chargement"
+
+#. module: bf_media_player_jellyfin
+#: model:ir.model,name:bf_media_player_jellyfin.model_bf_media_player_reference
+msgid "Media player track reference"
+msgstr "Référence de piste du lecteur"
+
+#. module: bf_media_player_jellyfin
+#. odoo-javascript
+#: code:addons/bf_media_player_jellyfin/static/src/mediatheque.xml:0
+msgid "More albums"
+msgstr "Plus d'albums"
+
+#. module: bf_media_player_jellyfin
+#: model:ir.actions.client,name:bf_media_player_jellyfin.action_bf_mediatheque
+#: model:ir.ui.menu,name:bf_media_player_jellyfin.menu_bf_mediatheque
+msgid "Music"
+msgstr "Musique"
+
+#. module: bf_media_player_jellyfin
+#: model:ir.model.fields,field_description:bf_media_player_jellyfin.field_bf_jellyfin_server__employee_library
+msgid "Music library"
+msgstr "Bibliothèque musicale"
+
+#. module: bf_media_player_jellyfin
+#. odoo-javascript
+#: code:addons/bf_media_player_jellyfin/static/src/mediatheque.xml:0
+msgid ""
+"No Jellyfin server is open to employees yet. An administrator can open one in\n"
+"                Settings, Jellyfin Servers."
+msgstr "Aucun serveur Jellyfin n'est encore ouvert aux employés. L'administration peut en ouvrir un dans Paramètres, Serveurs Jellyfin."
+
+#. module: bf_media_player_jellyfin
+#. odoo-python
+#: code:addons/bf_media_player_jellyfin/models/jellyfin_server.py:0
+#: code:addons/bf_media_player_jellyfin/models/media_reference.py:0
+msgid "No Jellyfin server is open to you."
+msgstr "Aucun serveur Jellyfin ne vous est ouvert."
+
+#. module: bf_media_player_jellyfin
+#. odoo-javascript
+#: code:addons/bf_media_player_jellyfin/static/src/mediatheque.js:0
+msgid "No track to play in this library."
+msgstr "Aucune piste à écouter dans cette bibliothèque."
+
+#. module: bf_media_player_jellyfin
+#. odoo-javascript
+#: code:addons/bf_media_player_jellyfin/static/src/mediatheque.xml:0
+msgid "Nothing found."
+msgstr "Aucun résultat."
+
+#. module: bf_media_player_jellyfin
+#: model:ir.model.fields,field_description:bf_media_player_jellyfin.field_bf_jellyfin_server__employee_access
+msgid "Open to employees"
+msgstr "Ouvert aux employés"
+
+#. module: bf_media_player_jellyfin
+#: model:ir.model.fields,help:bf_media_player_jellyfin.field_bf_jellyfin_server__employee_salt
+msgid "Part of every signed address. Renewed whenever access, library, address or key change: the addresses already given stop playing."
+msgstr "Entre dans chaque adresse signée. Il est renouvelé dès que l'accès, la bibliothèque, l'adresse ou la clé change : les adresses déjà données cessent de jouer."
+
+#. module: bf_media_player_jellyfin
+#. odoo-javascript
+#: code:addons/bf_media_player_jellyfin/static/src/mediatheque.xml:0
+msgid "Play"
+msgstr "Lire"
+
+#. module: bf_media_player_jellyfin
+#. odoo-javascript
+#: code:addons/bf_media_player_jellyfin/static/src/mediatheque.xml:0
+msgid "Play all"
+msgstr "Tout écouter"
+
+#. module: bf_media_player_jellyfin
+#. odoo-javascript
+#: code:addons/bf_media_player_jellyfin/static/src/mediatheque.xml:0
+msgid "Play tracks drawn at random from the library"
+msgstr "Écouter des pistes tirées au hasard dans la bibliothèque"
+
+#. module: bf_media_player_jellyfin
+#. odoo-javascript
+#: code:addons/bf_media_player_jellyfin/static/src/mediatheque.js:0
+msgid "Recently added"
+msgstr "Ajouts récents"
+
+#. module: bf_media_player_jellyfin
+#. odoo-javascript
+#: code:addons/bf_media_player_jellyfin/static/src/mediatheque.js:0
+msgid "Results for “%s”"
+msgstr "Résultats pour « %s »"
+
+#. module: bf_media_player_jellyfin
+#. odoo-javascript
+#: code:addons/bf_media_player_jellyfin/static/src/mediatheque.xml:0
+msgid "Search"
+msgstr "Rechercher"
+
+#. module: bf_media_player_jellyfin
+#. odoo-javascript
+#: code:addons/bf_media_player_jellyfin/static/src/mediatheque.xml:0
+msgid "Search for an album, an artist or a track"
+msgstr "Rechercher un album, un artiste ou une piste"
+
+#. module: bf_media_player_jellyfin
+#. odoo-javascript
+#: code:addons/bf_media_player_jellyfin/static/src/mediatheque.xml:0
+msgid "Search the music library"
+msgstr "Rechercher dans la bibliothèque musicale"
+
+#. module: bf_media_player_jellyfin
+#. odoo-javascript
+#: code:addons/bf_media_player_jellyfin/static/src/mediatheque.xml:0
+msgid "Shuffle"
+msgstr "Mélanger"
+
+#. module: bf_media_player_jellyfin
+#. odoo-javascript
+#: code:addons/bf_media_player_jellyfin/static/src/mediatheque.xml:0
+msgid "Shuffle the library"
+msgstr "Mélanger la bibliothèque"
+
+#. module: bf_media_player_jellyfin
+#: model:ir.model.fields,field_description:bf_media_player_jellyfin.field_bf_jellyfin_server__employee_salt
+msgid "Signing salt"
+msgstr "Sel de signature"
+
+#. module: bf_media_player_jellyfin
+#. odoo-python
+#: code:addons/bf_media_player_jellyfin/models/jellyfin_server.py:0
+msgid "This album is not open to you."
+msgstr "Cet album ne vous est pas ouvert."
+
+#. module: bf_media_player_jellyfin
+#. odoo-python
+#: code:addons/bf_media_player_jellyfin/models/jellyfin_server.py:0
+msgid "This artist is not open to you."
+msgstr "Cet artiste ne vous est pas ouvert."
+
+#. module: bf_media_player_jellyfin
+#. odoo-python
+#: code:addons/bf_media_player_jellyfin/models/jellyfin_server.py:0
+msgid "This track is not available."
+msgstr "Cette piste n'est pas disponible."
+
+#. module: bf_media_player_jellyfin
+#: model_terms:ir.ui.view,arch_db:bf_media_player_jellyfin.view_bf_jellyfin_server_form_employees
+msgid ""
+"Without a music library, employees can search everything the API key\n"
+"                    reads, including the videos of a waiting room and every user's library."
+msgstr "Sans bibliothèque musicale, les employés peuvent chercher dans tout ce que lit la clé d'API, y compris les vidéos d'une salle d'attente et la bibliothèque de chaque usager."
+
+#. module: bf_media_player_jellyfin
+#. odoo-python
+#: code:addons/bf_media_player_jellyfin/models/jellyfin_server.py:0
+msgid "“%s” is not a Jellyfin library identifier. Paste the identifier, or the address of the library's page in Jellyfin."
+msgstr "« %s » n'est pas un identifiant de bibliothèque Jellyfin. Collez l'identifiant, ou l'adresse de la page de la bibliothèque dans Jellyfin."

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_bf_jellyfin_server_form_employees" model="ir.ui.view">
+        <field name="name">bf.jellyfin.server.form.employees</field>
+        <field name="model">bf.jellyfin.server</field>
+        <field name="inherit_id" ref="bf_jellyfin.view_bf_jellyfin_server_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='server']" position="after">
+                <group name="employees" string="Employees">
+                    <field name="employee_access"/>
+                    <field name="employee_library" invisible="not employee_access"
+                           placeholder="Identifier, or address of the library's page"/>
+                </group>
+                <div class="alert alert-info" role="status"
+                     invisible="not employee_access or employee_library">
+                    Without a music library, employees can search everything the API key
+                    reads, including the videos of a waiting room and every user's library.
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_bf_jellyfin_server_list_employees" model="ir.ui.view">
+        <field name="name">bf.jellyfin.server.list.employees</field>
+        <field name="model">bf.jellyfin.server</field>
+        <field name="inherit_id" ref="bf_jellyfin.view_bf_jellyfin_server_list"/>
+        <field name="arch" type="xml">
+            <field name="url" position="after">
+                <field name="employee_access" widget="boolean_toggle" readonly="1"/>
+            </field>
+        </field>
+    </record>
+</odoo>
