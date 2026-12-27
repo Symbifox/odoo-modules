@@ -1,0 +1,365 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: fr_CA\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: bf_meeting_privacy
+#. odoo-python
+#: code:addons/bf_meeting_privacy/models/meeting_record.py:0
+msgid ""
+"\n"
+"Motif : %s"
+msgstr ""
+"\n"
+"Motif : %s"
+
+#. module: bf_meeting_privacy
+#. odoo-python
+#: code:addons/bf_meeting_privacy/models/meeting_record.py:0
+msgid ""
+"\n"
+"⚠️ Matière encore détenue HORS d'Odoo, non visée par cette entrée : fichier « %(file)s » au chemin Nextcloud « %(path)s ». Sa destruction se fait sur le stockage, pas ici, et n'est pas certifiée par la présente."
+msgstr ""
+"\n"
+"⚠️ Matière encore détenue HORS d'Odoo, non visée par cette entrée : fichier « %(file)s » au chemin Nextcloud « %(path)s ». Sa destruction se fait sur le stockage, pas ici, et n'est pas certifiée par la présente."
+
+#. module: bf_meeting_privacy
+#. odoo-python
+#: code:addons/bf_meeting_privacy/models/meeting_record.py:0
+msgid "(inconnu)"
+msgstr "(inconnu)"
+
+#. module: bf_meeting_privacy
+#. odoo-python
+#: code:addons/bf_meeting_privacy/models/meeting_record.py:0
+msgid "(non renseigné)"
+msgstr "(non renseigné)"
+
+#. module: bf_meeting_privacy
+#. odoo-python
+#: code:addons/bf_meeting_privacy/models/privacy_destruction_campaign.py:0
+msgid "(vide)"
+msgstr "(vide)"
+
+#. module: bf_meeting_privacy
+#: model_terms:ir.ui.view,arch_db:bf_meeting_privacy.meeting_record_view_form_privacy
+msgid ""
+"<strong>RENC-001 — le compte rendu</strong> : 5 ans\n"
+"                                actifs, plus 1 an semi-actif, avec le dossier de\n"
+"                                projet. Sa destruction passe par une campagne\n"
+"                                approuvée."
+msgstr ""
+"<strong>RENC-001 — le compte rendu</strong> : 5 ans\n"
+"                                actifs, plus 1 an semi-actif, avec le dossier de\n"
+"                                projet. Sa destruction passe par une campagne\n"
+"                                approuvée."
+
+#. module: bf_meeting_privacy
+#: model_terms:ir.ui.view,arch_db:bf_meeting_privacy.meeting_record_view_form_privacy
+msgid ""
+"<strong>RENC-002 — la matière première</strong> :\n"
+"                                1 an. La transcription brute n'a plus de fin à\n"
+"                                servir une fois le compte rendu écrit et transmis."
+msgstr ""
+"<strong>RENC-002 — la matière première</strong> :\n"
+"                                1 an. La transcription brute n'a plus de fin à\n"
+"                                servir une fois le compte rendu écrit et transmis."
+
+#. module: bf_meeting_privacy
+#. odoo-python
+#: code:addons/bf_meeting_privacy/models/meeting_record.py:0
+msgid "Art. 23 LPRPSP : le renseignement personnel est détruit lorsque la fin pour laquelle il a été recueilli est accomplie. La fin de la transcription brute est accomplie lorsque le compte rendu est rédigé et transmis."
+msgstr "Art. 23 LPRPSP : le renseignement personnel est détruit lorsque la fin pour laquelle il a été recueilli est accomplie. La fin de la transcription brute est accomplie lorsque le compte rendu est rédigé et transmis."
+
+#. module: bf_meeting_privacy
+#. odoo-python
+#: code:addons/bf_meeting_privacy/models/meeting_record.py:0
+msgid "Aucune transcription brute à purger : ces comptes rendus n'en portent plus."
+msgstr "Aucune transcription brute à purger : ces comptes rendus n'en portent plus."
+
+#. module: bf_meeting_privacy
+#: model:privacy.purpose,name:bf_meeting_privacy.purpose_meeting_minutes
+msgid "Compte rendu de rencontre"
+msgstr "Compte rendu de rencontre"
+
+#. module: bf_meeting_privacy
+#: model:ir.model,name:bf_meeting_privacy.model_meeting_record
+msgid "Compte rendu de réunion"
+msgstr "Compte rendu de réunion"
+
+#. module: bf_meeting_privacy
+#. odoo-python
+#: code:addons/bf_meeting_privacy/models/meeting_record.py:0
+msgid ""
+"Compte rendu « %(meeting)s » (%(date)s) — %(what)s effacée(s) du compte rendu, soit environ %(chars)s caractères.\n"
+"Le compte rendu lui-même — résumé, sujets, décisions, présences — est CONSERVÉ : il documente le mandat et relève de la règle RENC-001."
+msgstr ""
+"Compte rendu « %(meeting)s » (%(date)s) — %(what)s effacée(s) du compte rendu, soit environ %(chars)s caractères.\n"
+"Le compte rendu lui-même — résumé, sujets, décisions, présences — est CONSERVÉ : il documente le mandat et relève de la règle RENC-001."
+
+#. module: bf_meeting_privacy
+#: model:ir.model.fields.selection,name:bf_meeting_privacy.selection__meeting_record__privacy_consent_state__missing
+msgid "Consentement manquant"
+msgstr "Consentement manquant"
+
+#. module: bf_meeting_privacy
+#: model:ir.model.fields,field_description:bf_meeting_privacy.field_meeting_record__privacy_consent_state model_terms:ir.ui.view,arch_db:bf_meeting_privacy.meeting_record_view_form_privacy
+msgid "Consentement à l'enregistrement"
+msgstr "Consentement à l'enregistrement"
+
+#. module: bf_meeting_privacy
+#: model:ir.model,name:bf_meeting_privacy.model_res_partner
+msgid "Contact"
+msgstr "Contact"
+
+#. module: bf_meeting_privacy
+#: model:ir.model.fields.selection,name:bf_meeting_privacy.selection__meeting_record__privacy_consent_state__ok
+msgid "Couvert"
+msgstr "Couvert"
+
+#. module: bf_meeting_privacy
+#: model:ir.model,name:bf_meeting_privacy.model_privacy_destruction_campaign_line
+msgid "Destruction campaign line"
+msgstr "Destruction campaign line"
+
+#. module: bf_meeting_privacy
+#: model_terms:ir.ui.view,arch_db:bf_meeting_privacy.meeting_record_view_form_privacy
+msgid ""
+"Deux régimes s'appliquent à cette rencontre, et ils\n"
+"                            n'ont pas la même durée."
+msgstr ""
+"Deux régimes s'appliquent à cette rencontre, et ils\n"
+"                            n'ont pas la même durée."
+
+#. module: bf_meeting_privacy
+#: model:ir.model,name:bf_meeting_privacy.model_privacy_document_classification
+msgid "Document classification (PI)"
+msgstr "Document classification (PI)"
+
+#. module: bf_meeting_privacy
+#: model_terms:ir.ui.view,arch_db:bf_meeting_privacy.meeting_record_view_form_privacy
+msgid "Effacer la transcription brute de ce compte rendu ? Le compte rendu lui-même — résumé, sujets, décisions, présences — est conservé. L'opération est inscrite au registre de destruction, qui ne se corrige pas."
+msgstr "Effacer la transcription brute de ce compte rendu ? Le compte rendu lui-même — résumé, sujets, décisions, présences — est conservé. L'opération est inscrite au registre de destruction, qui ne se corrige pas."
+
+#. module: bf_meeting_privacy
+#: model:ir.model.fields,help:bf_meeting_privacy.field_meeting_record__privacy_consent_state
+msgid "Indicateur de lecture, calculé à l'affichage sur le dossier de consentement tel qu'il était LE JOUR de la rencontre : un accord échu ou retiré depuis couvre toujours la rencontre, un accord donné après ne la couvre pas, et un refus en vigueur ce jour-là s'affiche comme un refus."
+msgstr "Indicateur de lecture, calculé à l'affichage sur le dossier de consentement tel qu'il était LE JOUR de la rencontre : un accord échu ou retiré depuis couvre toujours la rencontre, un accord donné après ne la couvre pas, et un refus en vigueur ce jour-là s'affiche comme un refus."
+
+#. module: bf_meeting_privacy
+#: model_terms:ir.ui.view,arch_db:bf_meeting_privacy.meeting_record_view_form_privacy
+msgid ""
+"L'indicateur de consentement se lit au jour de la\n"
+"                            rencontre : un accord échu ou retiré depuis la couvre\n"
+"                            toujours, un accord donné après ne la couvre pas, et\n"
+"                            un refus en vigueur ce jour-là s'affiche comme un\n"
+"                            refus. Les participants internes n'y figurent\n"
+"                            pas — pour l'équipe, le fondement est le lien d'emploi\n"
+"                            et l'exécution du mandat, pas le consentement."
+msgstr ""
+"L'indicateur de consentement se lit au jour de la\n"
+"                            rencontre : un accord échu ou retiré depuis la couvre\n"
+"                            toujours, un accord donné après ne la couvre pas, et\n"
+"                            un refus en vigueur ce jour-là s'affiche comme un\n"
+"                            refus. Les participants internes n'y figurent\n"
+"                            pas — pour l'équipe, le fondement est le lien d'emploi\n"
+"                            et l'exécution du mandat, pas le consentement."
+
+#. module: bf_meeting_privacy
+#. odoo-python
+#: code:addons/bf_meeting_privacy/models/privacy_destruction_campaign.py:0
+msgid ""
+"La règle RENC-002 n'efface que la transcription brute et laisse le compte rendu en place. La campagne ne sait pas consigner cette nuance : elle inscrirait au registre immuable la destruction du compte rendu entier.\n"
+"\n"
+"Passez par « Purger la transcription brute » sur le compte rendu, ou par le cron « Rencontres — purge de la matière première ». Les deux écrivent une entrée qui dit exactement ce qui a été effacé."
+msgstr ""
+"La règle RENC-002 n'efface que la transcription brute et laisse le compte rendu en place. La campagne ne sait pas consigner cette nuance : elle inscrirait au registre immuable la destruction du compte rendu entier.\n"
+"\n"
+"Passez par « Purger la transcription brute » sur le compte rendu, ou par le cron « Rencontres — purge de la matière première ». Les deux écrivent une entrée qui dit exactement ce qui a été effacé."
+
+#. module: bf_meeting_privacy
+#: model_terms:privacy.purpose,plain_language_summary:bf_meeting_privacy.purpose_meeting_minutes
+msgid ""
+"Le compte rendu est distinct de l'enregistrement et de sa\n"
+"                transcription : ceux-là servent à l'écrire, et sont détruits\n"
+"                plus tôt."
+msgstr ""
+"Le compte rendu est distinct de l'enregistrement et de sa\n"
+"                transcription : ceux-là servent à l'écrire, et sont détruits\n"
+"                plus tôt."
+
+#. module: bf_meeting_privacy
+#: model_terms:ir.ui.view,arch_db:bf_meeting_privacy.meeting_record_view_form_privacy
+msgid ""
+"Le fichier audio déposé sur Nextcloud n'est pas\n"
+"                            atteignable depuis Odoo. La purge efface la\n"
+"                            transcription, garde le chemin pour qu'on puisse\n"
+"                            retrouver le fichier, et ne certifie pas sa\n"
+"                            destruction."
+msgstr ""
+"Le fichier audio déposé sur Nextcloud n'est pas\n"
+"                            atteignable depuis Odoo. La purge efface la\n"
+"                            transcription, garde le chemin pour qu'on puisse\n"
+"                            retrouver le fichier, et ne certifie pas sa\n"
+"                            destruction."
+
+#. module: bf_meeting_privacy
+#: model_terms:ir.ui.view,arch_db:bf_meeting_privacy.meeting_record_view_form_privacy
+msgid "Matière première"
+msgstr "Matière première"
+
+#. module: bf_meeting_privacy
+#: model:ir.model.fields,field_description:bf_meeting_privacy.field_meeting_record__privacy_raw_material_purged
+msgid "Matière première purgée"
+msgstr "Matière première purgée"
+
+#. module: bf_meeting_privacy
+#. odoo-python
+#: code:addons/bf_meeting_privacy/models/privacy_destruction_campaign.py:0
+msgid "Méthode « %(method)s » non prise en charge sur %(model)s. Une rencontre ne s'anonymise pas : les propos rapportés nomment leurs auteurs d'un bout à l'autre du verbatim, et un effacement sécurisé n'a pas de sens sur une ligne de table. Seule la suppression réelle est offerte."
+msgstr "Méthode « %(method)s » non prise en charge sur %(model)s. Une rencontre ne s'anonymise pas : les propos rapportés nomment leurs auteurs d'un bout à l'autre du verbatim, et un effacement sécurisé n'a pas de sens sur une ligne de table. Seule la suppression réelle est offerte."
+
+#. module: bf_meeting_privacy
+#: model:ir.model.fields,field_description:bf_meeting_privacy.field_meeting_record__privacy_external_partner_ids
+msgid "Participants externes"
+msgstr "Participants externes"
+
+#. module: bf_meeting_privacy
+#: model:ir.model.fields,help:bf_meeting_privacy.field_meeting_record__privacy_external_partner_ids
+msgid "Participants qui ne sont pas des utilisateurs internes. Le consentement à l'enregistrement les concerne ; l'équipe, elle, relève du lien d'emploi et du mandat."
+msgstr "Participants qui ne sont pas des utilisateurs internes. Le consentement à l'enregistrement les concerne ; l'équipe, elle, relève du lien d'emploi et du mandat."
+
+#. module: bf_meeting_privacy
+#. odoo-python
+#: code:addons/bf_meeting_privacy/models/meeting_record.py:0
+msgid "Propos tenus en rencontre, attribués à des personnes nommées (identification). Contenu non classifié : une transcription porte ce que les personnes ont choisi de dire."
+msgstr "Propos tenus en rencontre, attribués à des personnes nommées (identification). Contenu non classifié : une transcription porte ce que les personnes ont choisi de dire."
+
+#. module: bf_meeting_privacy
+#: model_terms:ir.ui.view,arch_db:bf_meeting_privacy.meeting_record_view_form_privacy
+msgid "Purger la transcription brute"
+msgstr "Purger la transcription brute"
+
+#. module: bf_meeting_privacy
+#: model_terms:privacy.purpose,plain_language_summary:bf_meeting_privacy.purpose_meeting_minutes
+msgid ""
+"Quand nous tenons une rencontre dans le cadre d'un mandat,\n"
+"                nous en rédigeons un compte rendu : les sujets abordés, les\n"
+"                décisions prises, qui était présent, et les suites à donner.\n"
+"                Ce document fait la mémoire du mandat — il sert à savoir ce qui\n"
+"                a été convenu, et à le prouver."
+msgstr ""
+"Quand nous tenons une rencontre dans le cadre d'un mandat,\n"
+"                nous en rédigeons un compte rendu : les sujets abordés, les\n"
+"                décisions prises, qui était présent, et les suites à donner.\n"
+"                Ce document fait la mémoire du mandat — il sert à savoir ce qui\n"
+"                a été convenu, et à le prouver."
+
+#. module: bf_meeting_privacy
+#: model:ir.model.fields.selection,name:bf_meeting_privacy.selection__meeting_record__privacy_consent_state__refused
+msgid "Refus en vigueur"
+msgstr "Refus en vigueur"
+
+#. module: bf_meeting_privacy
+#: model:ir.model.fields,field_description:bf_meeting_privacy.field_meeting_record__privacy_refused_consent_partner_ids
+msgid "Refus en vigueur le jour de la rencontre"
+msgstr "Refus en vigueur le jour de la rencontre"
+
+#. module: bf_meeting_privacy
+#: model:ir.model.fields,field_description:bf_meeting_privacy.field_meeting_record__privacy_is_recorded
+msgid "Rencontre captée"
+msgstr "Rencontre captée"
+
+#. module: bf_meeting_privacy
+#: model:ir.actions.server,name:bf_meeting_privacy.cron_privacy_purge_raw_material_ir_actions_server
+msgid "Rencontres — purge de la matière première (RENC-002)"
+msgstr "Rencontres — purge de la matière première (RENC-002)"
+
+#. module: bf_meeting_privacy
+#: model:ir.model.fields,field_description:bf_meeting_privacy.field_meeting_record__privacy_missing_consent_partner_ids
+msgid "Sans consentement d'enregistrement"
+msgstr "Sans consentement d'enregistrement"
+
+#. module: bf_meeting_privacy
+#: model:ir.model.fields.selection,name:bf_meeting_privacy.selection__meeting_record__privacy_consent_state__na
+msgid "Sans objet"
+msgstr "Sans objet"
+
+#. module: bf_meeting_privacy
+#. odoo-python
+#: code:addons/bf_meeting_privacy/models/meeting_record.py:0
+msgid "Seul le responsable de la vie privée peut purger une transcription brute."
+msgstr "Seul le responsable de la vie privée peut purger une transcription brute."
+
+#. module: bf_meeting_privacy
+#: model_terms:ir.ui.view,arch_db:bf_meeting_privacy.meeting_record_view_form_privacy
+msgid "Vie privée"
+msgstr "Vie privée"
+
+#. module: bf_meeting_privacy
+#: model_terms:privacy.purpose,plain_language_summary:bf_meeting_privacy.purpose_meeting_minutes
+msgid ""
+"Votre nom y apparaît si vous étiez à la rencontre, de même\n"
+"                que les décisions qui vous sont attribuées. Le compte rendu est\n"
+"                conservé avec le dossier de projet, puis détruit selon le\n"
+"                calendrier de conservation."
+msgstr ""
+"Votre nom y apparaît si vous étiez à la rencontre, de même\n"
+"                que les décisions qui vous sont attribuées. Le compte rendu est\n"
+"                conservé avec le dossier de projet, puis détruit selon le\n"
+"                calendrier de conservation."
+
+#. module: bf_meeting_privacy
+#: model:ir.model.fields,help:bf_meeting_privacy.field_meeting_record__privacy_is_recorded
+msgid "Vrai lorsque la rencontre porte une transcription ou provient d'un enregistrement : c'est là que le régime du consentement à l'enregistrement s'applique."
+msgstr "Vrai lorsque la rencontre porte une transcription ou provient d'un enregistrement : c'est là que le régime du consentement à l'enregistrement s'applique."
+
+#. module: bf_meeting_privacy
+#: model:ir.model.fields,help:bf_meeting_privacy.field_meeting_record__privacy_raw_material_purged
+msgid "Vrai lorsque la transcription brute a été effacée du compte rendu alors que la rencontre provenait d'une captation."
+msgstr "Vrai lorsque la transcription brute a été effacée du compte rendu alors que la rencontre provenait d'une captation."
+
+#. module: bf_meeting_privacy
+#. odoo-python
+#: code:addons/bf_meeting_privacy/models/meeting_record.py:0
+msgid "purge manuelle par le responsable de la vie privée"
+msgstr "purge manuelle par le responsable de la vie privée"
+
+#. module: bf_meeting_privacy
+#. odoo-python
+#: code:addons/bf_meeting_privacy/models/meeting_record.py:0
+msgid "règle de conservation RENC-002 (%s jours)"
+msgstr "règle de conservation RENC-002 (%s jours)"
+
+#. module: bf_meeting_privacy
+#. odoo-python
+#: code:addons/bf_meeting_privacy/models/meeting_record.py:0
+msgid "sans date"
+msgstr "sans date"
+
+#. module: bf_meeting_privacy
+#. odoo-python
+#: code:addons/bf_meeting_privacy/models/meeting_record.py:0
+msgid "transcription brute"
+msgstr "transcription brute"
+
+#. module: bf_meeting_privacy
+#. odoo-python
+#: code:addons/bf_meeting_privacy/models/meeting_record.py:0
+msgid "transcription mise en forme"
+msgstr "transcription mise en forme"
+
+#. module: bf_meeting_privacy
+#. odoo-python
+#: code:addons/bf_meeting_privacy/models/privacy_destruction_campaign.py:0
+msgid "« %(name)s » n'existe plus : rien à détruire, et rien à inscrire au registre."
+msgstr "« %(name)s » n'existe plus : rien à détruire, et rien à inscrire au registre."
+

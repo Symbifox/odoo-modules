@@ -14,15 +14,21 @@
                             <field name="privacy_is_recorded" readonly="1"/>
                             <field name="privacy_consent_state" widget="badge"
                                    decoration-success="privacy_consent_state == 'ok'"
-                                   decoration-danger="privacy_consent_state == 'missing'"
+                                   decoration-danger="privacy_consent_state in ('missing', 'refused')"
                                    decoration-muted="privacy_consent_state == 'na'"
                                    readonly="1"/>
                             <field name="privacy_external_partner_ids"
                                    widget="many2many_tags" readonly="1"
                                    invisible="not privacy_external_partner_ids"/>
+                            <!-- « Sans objet » (rencontre non captée, ou sans
+                                 participant externe) : personne n'a de
+                                 consentement à donner, la liste ne s'affiche pas. -->
                             <field name="privacy_missing_consent_partner_ids"
                                    widget="many2many_tags" readonly="1"
-                                   invisible="privacy_consent_state != 'missing'"/>
+                                   invisible="not privacy_missing_consent_partner_ids or privacy_consent_state == 'na'"/>
+                            <field name="privacy_refused_consent_partner_ids"
+                                   widget="many2many_tags" readonly="1"
+                                   invisible="not privacy_refused_consent_partner_ids"/>
                         </group>
                         <group string="Matière première">
                             <field name="privacy_raw_material_purged" readonly="1"/>
@@ -55,9 +61,11 @@
                             </li>
                         </ul>
                         <p>
-                            L'indicateur de consentement se lit maintenant, pas au
-                            jour de la rencontre : il dit l'état du dossier
-                            aujourd'hui. Les participants internes n'y figurent
+                            L'indicateur de consentement se lit au jour de la
+                            rencontre : un accord échu ou retiré depuis la couvre
+                            toujours, un accord donné après ne la couvre pas, et
+                            un refus en vigueur ce jour-là s'affiche comme un
+                            refus. Les participants internes n'y figurent
                             pas — pour l'équipe, le fondement est le lien d'emploi
                             et l'exécution du mandat, pas le consentement.
                         </p>

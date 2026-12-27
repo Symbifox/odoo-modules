@@ -245,6 +245,10 @@ class TestMeetingPrivacyBridge(TransactionCase):
             "subject_partner_id": self.externe.id,
             "purpose_id": self.env.ref("privacy_consent.purpose_recording").id,
             "status": "granted",
+            # #avis (A15) : l'accord doit être en vigueur LE JOUR de la
+            # rencontre (2026-01-15). Sans date, il naissait aujourd'hui, et
+            # l'essai tenait pour couverte une rencontre antérieure à l'accord.
+            "granted_at": "2026-01-10 12:00:00",
         })
         self.meeting.invalidate_recordset()
         self.assertEqual(self.meeting.privacy_consent_state, "ok")

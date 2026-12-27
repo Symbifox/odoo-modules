@@ -1,5 +1,7 @@
 import logging
-from datetime import timedelta
+from datetime import datetime, time, timedelta
+
+import pytz
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
@@ -10,6 +12,11 @@ _logger = logging.getLogger(__name__)
 # main n'a jamais été enregistré, et le régime de l'enregistrement ne lui
 # est pas opposable.
 _RECORDED_SOURCES = ("audio", "talk_recording")
+# L'accord qui couvre une rencontre captée est celui de la finalité
+# `recording`. Un refus de l'une OU de l'autre de ces finalités, en vigueur le
+# jour de la rencontre, s'affiche comme un refus.
+_CONSENT_CODE = "recording"
+_REFUSAL_CODES = ("recording", "transcription")
 
 
 class MeetingRecord(models.Model):
@@ -48,17 +55,28 @@ class MeetingRecord(models.Model):
         string="Sans consentement d'enregistrement",
         compute="_compute_privacy_consent",
     )
+    privacy_refused_consent_partner_ids = fields.Many2many(
+        "res.partner",
+        "bf_meeting_privacy_refused_rel",
+        "meeting_id",
+        "partner_id",
+        string="Refus en vigueur le jour de la rencontre",
+        compute="_compute_privacy_consent",
+    )
     privacy_consent_state = fields.Selection(
         [
             ("na", "Sans objet"),
             ("ok", "Couvert"),
             ("missing", "Consentement manquant"),
+            ("refused", "Refus en vigueur"),
         ],
         string="Consentement à l'enregistrement",
         compute="_compute_privacy_consent",
-        help="⚠️ Indicateur de lecture, calculé à l'affichage. Il rapporte "
-             "l'état du dossier de consentement au moment où on le regarde, "
-             "pas celui qui prévalait le jour de la rencontre.",
+        help="Indicateur de lecture, calculé à l'affichage sur le dossier de "
+             "consentement tel qu'il était LE JOUR de la rencontre : un accord "
+             "échu ou retiré depuis couvre toujours la rencontre, un accord "
+             "donné après ne la couvre pas, et un refus en vigueur ce jour-là "
+             "s'affiche comme un refus.",
     )
     privacy_raw_material_purged = fields.Boolean(
         string="Matière première purgée",
@@ -67,19 +85,130 @@ class MeetingRecord(models.Model):
              "rendu alors que la rencontre provenait d'une captation.",
     )
 
-    @api.depends("verbatim", "verbatim_html", "source_type",
+    def _privacy_meeting_day(self):
+        """Le début de la rencontre et la fin de son jour civil, en UTC.
+
+        Le jour est celui de la société (sinon de l'organisateur de la
+        rencontre d'agenda, sinon UTC) : un refus de vive voix consigné en fin
+        d'après-midi appartient au jour de la rencontre, pas au lendemain du
+        serveur.
+        """
+        self.ensure_one()
+        debut = self.date or self.create_date or fields.Datetime.now()
+        nom = (self.sudo().company_id.partner_id.tz
+               or self.sudo().calendar_event_id.user_id.tz or "UTC")
+        try:
+            fuseau = pytz.timezone(nom)
+        except pytz.UnknownTimeZoneError:
+            fuseau = pytz.utc
+        jour = pytz.utc.localize(debut).astimezone(fuseau).date()
+        fin = fuseau.localize(datetime.combine(jour, time.max)).astimezone(pytz.utc)
+        return debut, fin.replace(tzinfo=None)
+
+    def _privacy_word_counts(self, consent, oui):
+        """Ce mot compte-t-il pour CETTE rencontre, selon la société qui l'a
+        reçu ? La règle de société tient dans cette seule méthode.
+
+        Un ACCORD ne couvre que la société à qui il a été donné (ou aucune) :
+        celui qu'une autre société de la base a reçu ne dit rien de nos
+        rencontres. Un REFUS ou un retrait compte d'où qu'il vienne : la
+        personne a dit non à l'enregistrement, et c'est aussi la règle du
+        blocage dans `bf_calendar_privacy`.
+        """
+        self.ensure_one()
+        if not oui:
+            return True
+        societe = self.sudo().company_id
+        return not societe or not consent.company_id or consent.company_id == societe
+
+    def _privacy_recording_state_on_the_day(self, partners):
+        """Ce que le dossier de chaque personne disait LE JOUR de la rencontre.
+
+        Rend ``{partner_id: "ok" | "refused" | "missing"}``. Pour chaque
+        finalité, le dernier mot dit jusqu'à la fin du jour de la rencontre
+        décide : un accord (encore en vigueur au DÉBUT de la rencontre), un
+        refus ou un retrait. Ce qui s'est dit après ce jour ne change rien à
+        ce jour-là : un accord échu ou retiré depuis couvre toujours la
+        rencontre, et un accord donné après coup ne la couvre pas.
+
+        Un refus de l'enregistrement ou de la transcription l'emporte ; sinon
+        il faut un accord à l'enregistrement.
+
+        ⚠️ Le socle ne sait dire que le dernier mot d'AUJOURD'HUI
+        (`_privacy_latest_decisions`) : l'historique est donc relu ici. La
+        date d'un refus ou d'un retrait est celle du socle
+        (`_privacy_decision_date`), et les entrées LUES sont celles que lit le
+        socle : une entrée archivée compte comme les
+        autres (archiver n'efface pas un refus), une entrée annulée pour
+        erreur n'est la parole de personne, et une demande échue sans réponse
+        (« expired » sans `granted_at`) n'a jamais été un accord.
+        """
+        self.ensure_one()
+        etats = dict.fromkeys(partners.ids, "missing")
+        if not partners:
+            return etats
+        debut, fin_du_jour = self._privacy_meeting_day()
+        domaine = [
+            ("subject_partner_id", "in", partners.ids),
+            ("purpose_id.code", "in", _REFUSAL_CODES),
+            "|", ("status", "in", ("granted", "refused", "withdrawn")),
+            "&", ("status", "=", "expired"), ("granted_at", "!=", False),
+        ]
+        # Les archivés sont NOMMÉS dans le domaine (un critère sur `active` lève le filtre
+        # implicite) : aucun contexte n'est ajouté, donc rien ne se propage aux autres
+        # lectures.
+        domaine.append(("active", "in", (True, False)))
+        Consent = self.env["privacy.consent"]
+        if "voided_at" in Consent._fields:
+            domaine.append(("voided_at", "=", False))
+        # `sudo()` : les ACL de `privacy.consent` sont réservées aux groupes vie
+        # privée. Sans lui, un usager « Rencontres » hors de ces groupes ne
+        # peut plus OUVRIR un compte rendu : `web_read` charge tous les champs
+        # de l'arch. Vérifié, pas déduit.
+        consents = Consent.sudo().search(domaine)
+        # Par personne et par finalité : le dernier mot dit ce jour-là au plus tard.
+        dernier = {}
+        for consent in consents:
+            mots = []
+            if consent.status == "refused":
+                mots.append((consent._privacy_decision_date(), False))
+            else:
+                mots.append((consent.granted_at or consent.create_date, True))
+                if consent.status == "withdrawn":
+                    mots.append((consent._privacy_decision_date(), False))
+            cle = (consent.subject_partner_id.id, consent.purpose_id.code)
+            for quand, oui in mots:
+                if not quand or quand > fin_du_jour:
+                    continue
+                if not self._privacy_word_counts(consent, oui):
+                    continue
+                en_vigueur = oui and (not consent.expires_at or consent.expires_at > debut)
+                rang = (quand, consent.id, not oui)
+                if cle not in dernier or rang > dernier[cle][0]:
+                    dernier[cle] = (rang, oui, en_vigueur)
+        for partner in partners:
+            mots = {code: dernier.get((partner.id, code)) for code in _REFUSAL_CODES}
+            if any(mot and not mot[1] for mot in mots.values()):
+                etats[partner.id] = "refused"
+            elif mots[_CONSENT_CODE] and mots[_CONSENT_CODE][2]:
+                etats[partner.id] = "ok"
+        return etats
+
+    @api.depends("verbatim", "verbatim_html", "source_type", "date",
                  "attendance_ids.partner_id", "participant_ids")
     def _compute_privacy_consent(self):
-        """Nomme les participants externes sans consentement d'enregistrement.
+        """Nomme les participants externes sans consentement d'enregistrement,
+        et ceux dont un refus était en vigueur, LE JOUR de la rencontre.
 
         ⚠️ Champ NON stocké, donc invisible aux domaines de recherche : on ne
-        peut pas filtrer une liste dessus. C'est délibéré — le consentement
-        change dans le temps, et un état gelé à la création du compte rendu
-        vieillirait mal.
+        peut pas filtrer une liste dessus. Délibéré : le dossier d'une
+        personne se corrige (un consentement saisi en retard, une date
+        rectifiée), et l'indicateur doit suivre.
 
-        On réutilise `has_recording_consent` de `privacy_consent` plutôt que
-        de refaire la lecture : un seul endroit décide de ce qui compte comme
-        consentement accordé.
+        Avant la 18.0.1.3.0, la lecture se faisait sur l'accord d'AUJOURD'HUI
+        (`has_recording_consent`) : un accord échu ou retiré depuis faisait
+        afficher « manquant » sur toutes les rencontres passées de la personne,
+        et un refus ne se distinguait pas d'une absence.
         """
         for record in self:
             recorded = bool(record.verbatim or record.verbatim_html) or (
@@ -91,17 +220,16 @@ class MeetingRecord(models.Model):
             external = partners.filtered(lambda p: not p._bf_privacy_is_internal())
             record.privacy_external_partner_ids = external
 
-            # `sudo()` : les ACL de `privacy.consent` sont réservées aux
-            # groupes vie privée, et `has_recording_consent` calcule sur
-            # `partner.consent_ids`. Sans lui, un usager « Rencontres » hors
-            # de ces groupes ne peut plus OUVRIR un compte rendu — `web_read`
-            # charge tous les champs de l'arch. Vérifié, pas déduit.
-            missing = external.filtered(
-                lambda p: not p.sudo().has_recording_consent)
+            etats = record._privacy_recording_state_on_the_day(external)
+            refused = external.filtered(lambda p: etats[p.id] == "refused")
+            missing = external.filtered(lambda p: etats[p.id] == "missing")
+            record.privacy_refused_consent_partner_ids = refused
             record.privacy_missing_consent_partner_ids = missing
 
             if not recorded or not external:
                 record.privacy_consent_state = "na"
+            elif refused:
+                record.privacy_consent_state = "refused"
             elif missing:
                 record.privacy_consent_state = "missing"
             else:

@@ -113,3 +113,20 @@ d'enregistrement accordé. Il réutilise `has_recording_consent` de
 remplacée au lieu de composée, purge vide qui certifie quand même, garde de
 campagne retirée, `delete` qui archive (le défaut d'origine du socle), cron
 livré allumé. Chacune doit faire **tomber** son contrôle.
+
+## L'état du consentement au jour de la rencontre (18.0.1.3.0)
+
+L'état du consentement d'un compte rendu ne se lit plus sur l'accord en vigueur
+aujourd'hui, mais sur le dossier tel qu'il était le jour de la rencontre (jour
+civil de la société, sinon de la personne qui organise, sinon UTC) :
+
+- le dernier mot de chaque participant externe, dit au plus tard à la fin de ce
+  jour, sur les finalités `recording` et `transcription` ;
+- « couvert » si ce dernier mot est un accord à l'enregistrement encore en
+  vigueur au début de la rencontre. Un accord échu ou retiré depuis couvre
+  toujours la rencontre ;
+- « refus en vigueur » si ce dernier mot est un refus ou un retrait, de l'une ou
+  l'autre finalité. Les personnes sont listées dans
+  `privacy_refused_consent_partner_ids` ;
+- « manquant » sinon. Un accord donné après le jour de la rencontre ne la couvre
+  pas.

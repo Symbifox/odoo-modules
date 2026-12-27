@@ -3,7 +3,12 @@
     "summary": "Déclarer au registre des traitements ce que les comptes rendus "
                "collectent, rendre les rencontres classifiables, et poser une "
                "règle de conservation sur les transcriptions et les enregistrements",
-    "version": "18.0.1.2.0",
+    # 18.0.1.3.0 : l'état du consentement d'un compte rendu se lit
+    #   sur le dossier tel qu'il était LE JOUR de la rencontre, plus sur l'accord
+    #   d'aujourd'hui. Un accord échu ou retiré depuis couvre toujours la
+    #   rencontre ; un refus en vigueur ce jour-là s'affiche comme un refus
+    #   (état « refused », champ `privacy_refused_consent_partner_ids`).
+    "version": "18.0.1.3.0",
     "category": "Services/Privacy",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",
