@@ -4,6 +4,18 @@ from odoo.exceptions import UserError
 from odoo.addons.bf_document_protection.models.pdf_tools import pdf_state, rewritten
 
 
+def _header_says_pdf(content):
+    """A PDF header in the first kilobyte, outside an archive: what a reader
+    opens whatever the file's name says. Same rule as the client portal of
+    documents (bf_document_protection_portal)."""
+    return (
+        bool(content)
+        and content[:4] != b"PK\x03\x04"
+        and content[257:262] != b"ustar"
+        and b"%PDF-" in content[:1024]
+    )
+
+
 class BfDocumentProtection(models.AbstractModel):
     _inherit = "bf.document.protection"
 
@@ -28,6 +40,13 @@ class BfDocumentProtection(models.AbstractModel):
         if not plan:
             return content
         state, clear = pdf_state(content, name, mimetype)
+        if state == "not_pdf" and _header_says_pdf(content):
+            # A PDF under another name or type (« notes.txt », « procedure.docx »)
+            # still opens in a reader: locked like any PDF. Bytes that only
+            # quote a header and do not read as a PDF stay what their name says.
+            second, second_clear = pdf_state(content, "", "application/pdf")
+            if second != "unreadable":
+                state, clear = second, second_clear
         if state in ("not_pdf", "encrypted", "signed"):
             return content
         if state != "pdf":

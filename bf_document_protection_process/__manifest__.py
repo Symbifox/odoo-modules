@@ -5,7 +5,11 @@
     #   by the profile of the « Process map » type: downloads, RPC exports,
     #   the client portal, the workshop QR pages; and the e-mails of a process
     #   map follow the e-mail attachment rules of bf_document_protection.
-    "version": "18.0.1.0.0",
+    # 18.0.1.0.1: a PDF under another name or type (« notes.txt »,
+    #   « procedure.docx ») is recognised by its header and leaves locked, as
+    #   on the client portal of documents; the file of a step is judged on the
+    #   piece the route serves (_piece_publique), not on the resource's own.
+    "version": "18.0.1.0.1",
     "category": "Productivity",
     "summary": "Process map PDFs of a protected mandate leave with its "
     "password, watermark and restrictions",

@@ -300,7 +300,7 @@ class TestTypes(ProcessCase):
 
 class TestStepFiles(ProcessCase):
     def _served(self, resource):
-        piece = resource.attachment_id or resource._piece_publique()
+        piece = resource._piece_publique()
         return resource._bf_doc_served(
             piece.raw, name=piece.name, mimetype=piece.mimetype
         )
@@ -323,6 +323,24 @@ class TestStepFiles(ProcessCase):
                 self.map, name=name, attachment_id=self._file(name, raw).id
             )
             self.assertEqual(self._served(resource), raw, name)
+
+    def test_a_pdf_under_another_name_is_served_locked(self):
+        """A PDF named or typed as something else still opens in a reader."""
+        cases = {
+            "notes.txt": "text/plain",
+            "procedure.docx": "application/vnd.openxmlformats-officedocument"
+            ".wordprocessingml.document",
+        }
+        # (An ``application/octet-stream`` upload is retyped from its content by
+        # Odoo: it already arrives as a PDF.)
+        for name, mimetype in cases.items():
+            raw = plain_pdf()
+            piece = self._file(name, raw, mimetype=mimetype)
+            self.assertNotEqual(piece.mimetype, "application/pdf", name)
+            resource = self._resource(self.map, name=name, attachment_id=piece.id)
+            served = self._served(resource)
+            self.assertNotEqual(served, raw, name)
+            self.assertTrue(opens_with(served, self.password), name)
 
     def test_an_unreadable_pdf_is_refused(self):
         resource = self._resource(

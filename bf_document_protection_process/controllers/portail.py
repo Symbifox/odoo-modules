@@ -24,7 +24,9 @@ def protect_served_file(response, res_id):
     )
     if not resource:
         return response
-    piece = resource.attachment_id or resource._piece_publique()
+    # The file the route served: the resource's own only when it is admitted
+    # (``_piece_publique``), otherwise the body rendered in its place.
+    piece = resource._piece_publique()
     if piece:
         name, mimetype = piece.name or "", piece.mimetype or ""
     else:

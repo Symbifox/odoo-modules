@@ -42,6 +42,8 @@ of `bf_process_portal`.
   that is not a PDF, or a PDF already locked, or signed over the whole file,
   leaves as it is (no note: a QR code is scanned many times). A PDF that
   cannot be read or locked is not served (403, the reason in plain text).
+  A PDF is recognised by its header too: one filed as `notes.txt` or
+  `procedure.docx` still opens in a reader, so it leaves locked.
 - **E-mails sent from a process map, or from one of its steps,** of a
   protected mandate protect their PDF attachments like those of a project or
   a task
