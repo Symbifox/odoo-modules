@@ -72,6 +72,10 @@ runs:
         clone mail     34ff63a913bc5399283fbb87a0046465ee39f6d3 mail_tracking                        # 18.0.1.0.2
         clone calendar 737966814ffab280957677bdf0cc5a002c3284c6 resource_booking                     # 18.0.1.0.2
         clone web      6a57da6d8a381142f16df2ea1e3491e94d7b444a web_calendar_slot_duration           # 18.0.1.0.0
+        # auth_oidc: 057606b0 carries the same files as the tenants' 18.0.1.1.0 (the two later
+        # commits on 18.0 only add a Galician catalogue). Needs python-jose, and `responses`
+        # for its own tests.
+        clone server-auth 057606b0f3d8dde0a1ea9735f649fe886e730705 auth_oidc                     # 18.0.1.1.0
         # Odoo Mates publishes no tag. ad420986 carries the same code as the
         # tenants' 1.0.1; only the translation files differ (theirs came from
         # the Apps Store archive). bluefox_branding rebrands its templates.

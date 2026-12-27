@@ -41,6 +41,10 @@ cssselect~=1.2
 defusedxml~=0.7               # safe XML parsing
 openpyxl~=3.1                 # XLSX deliverables
 PyJWT~=2.15                   # collabora_odoo (third party, under bf_collabora_online): WOPI tokens; bf_bi: Google Sheets (optional)
+python-jose~=3.5             # auth_oidc (OCA server-auth, under bf_sso_session_stability)
+# auth_oidc's own tests import `responses`, and Odoo imports the tests of every module
+# it loads under --test-enable: without it, a chunk with auth_oidc dies before any test.
+responses~=0.26
 pywebpush~=2.0                # bf_sms_archive Web Push notifications
 
 # ── Optional, per feature ────────────────────────────────────────────────────
