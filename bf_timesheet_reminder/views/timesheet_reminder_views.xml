@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_bf_timesheet_reminder_form" model="ir.ui.view">
+        <field name="name">bf.timesheet.reminder.form</field>
+        <field name="model">bf.timesheet.reminder</field>
+        <field name="arch" type="xml">
+            <form string="Rappel de feuille de temps">
+                <header>
+                    <button name="action_send_now" type="object"
+                            string="Envoyer maintenant" class="btn-primary"
+                            icon="fa-paper-plane"/>
+                    <button name="action_send_test" type="object"
+                            string="Test (moi seul)" class="btn-secondary"
+                            icon="fa-user"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="toggle_active" type="object" class="oe_stat_button" icon="fa-archive">
+                            <field name="active" widget="boolean_button"
+                                   options='{"terminology": "archive"}'/>
+                        </button>
+                    </div>
+                    <group>
+                        <group string="Général">
+                            <field name="name"/>
+                            <field name="company_id"/>
+                            <field name="last_sent"/>
+                        </group>
+                        <group string="Envoi">
+                            <field name="send_hour"/>
+                            <field name="tz"/>
+                            <field name="weekdays_only"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Destinataires">
+                            <field name="partner_ids" widget="many2many_tags"/>
+                        </group>
+                        <group string="Projets énumérés">
+                            <field name="client_partner_id"/>
+                            <field name="stage_ids" widget="many2many_tags"/>
+                            <field name="excluded_project_ids" widget="many2many_tags"/>
+                        </group>
+                    </group>
+                    <div class="alert alert-info" role="alert">
+                        <p class="mb-1">
+                            La tâche planifiée vérifie à chaque heure. Le rappel part à
+                            l'<strong>heure d'envoi</strong>, lue dans le <strong>fuseau horaire</strong>
+                            ci-dessus, une seule fois par jour local.
+                        </p>
+                        <p class="mb-0">
+                            Les projets énumérés sont ceux rattachés au <strong>client</strong>
+                            (ou à ses contacts enfants) qui sont dans une des <strong>étapes actives</strong>
+                            et qui ne figurent pas dans les <strong>projets exclus</strong>. Laisser les
+                            étapes vides prend toutes les étapes.
+                        </p>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_bf_timesheet_reminder_list" model="ir.ui.view">
+        <field name="name">bf.timesheet.reminder.list</field>
+        <field name="model">bf.timesheet.reminder</field>
+        <field name="arch" type="xml">
+            <list string="Rappels de feuille de temps">
+                <field name="name"/>
+                <field name="client_partner_id"/>
+                <field name="partner_ids" widget="many2many_tags"/>
+                <field name="send_hour"/>
+                <field name="tz"/>
+                <field name="last_sent"/>
+                <field name="active" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_bf_timesheet_reminder" model="ir.actions.act_window">
+        <field name="name">Rappels de feuille de temps</field>
+        <field name="res_model">bf.timesheet.reminder</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Créer un rappel de feuille de temps
+            </p>
+            <p>
+                Un courriel de fin de journée qui énumère les projets actifs d'un client,
+                pour lui rappeler de remplir sa feuille de temps.
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_bf_timesheet_reminder"
+              name="Rappels de feuille de temps"
+              parent="base.menu_custom"
+              action="action_bf_timesheet_reminder"
+              sequence="55"/>
+
+</odoo>

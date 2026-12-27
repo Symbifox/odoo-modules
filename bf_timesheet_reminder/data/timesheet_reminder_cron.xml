@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Vérifie à chaque heure : chaque rappel part à son heure locale. -->
+        <record id="ir_cron_bf_timesheet_reminder" model="ir.cron">
+            <field name="name">Feuille de temps : rappel de fin de journée</field>
+            <field name="model_id" ref="model_bf_timesheet_reminder"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_send_reminders()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">hours</field>
+            <field name="active">True</field>
+        </record>
+    </data>
+</odoo>
