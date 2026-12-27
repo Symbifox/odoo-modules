@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_bf_tax_return" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.bf.tax.return</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="account.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='default_taxes_setting_container']" position="inside">
+                <setting id="bf_tax_return" string="GST/QST returns" company_dependent="1"
+                         help="The taxes whose entries make the lines of the return, and the numbers shown on it.">
+                    <div class="content-group">
+                        <div class="row mt8">
+                            <label for="tax_return_gst_sale_tax_ids" class="col-lg-5 o_light_label"/>
+                            <field name="tax_return_gst_sale_tax_ids" widget="many2many_tags"/>
+                        </div>
+                        <div class="row">
+                            <label for="tax_return_qst_sale_tax_ids" class="col-lg-5 o_light_label"/>
+                            <field name="tax_return_qst_sale_tax_ids" widget="many2many_tags"/>
+                        </div>
+                        <div class="row">
+                            <label for="tax_return_gst_purchase_tax_ids" class="col-lg-5 o_light_label"/>
+                            <field name="tax_return_gst_purchase_tax_ids" widget="many2many_tags"/>
+                        </div>
+                        <div class="row">
+                            <label for="tax_return_qst_purchase_tax_ids" class="col-lg-5 o_light_label"/>
+                            <field name="tax_return_qst_purchase_tax_ids" widget="many2many_tags"/>
+                        </div>
+                        <div class="row">
+                            <label for="tax_return_exempt_tax_ids" class="col-lg-5 o_light_label"/>
+                            <field name="tax_return_exempt_tax_ids" widget="many2many_tags"/>
+                        </div>
+                        <div class="row">
+                            <label for="tax_return_gst_number" class="col-lg-5 o_light_label"/>
+                            <field name="tax_return_gst_number"/>
+                        </div>
+                        <div class="row">
+                            <label for="tax_return_qst_number" class="col-lg-5 o_light_label"/>
+                            <field name="tax_return_qst_number"/>
+                        </div>
+                        <div class="row">
+                            <label for="tax_return_folder" class="col-lg-5 o_light_label"/>
+                            <field name="tax_return_folder"/>
+                        </div>
+                        <div class="mt8">
+                            <button name="action_tax_return_suggest" type="object"
+                                    string="Suggest the GST/HST and QST taxes" icon="oi-arrow-right"
+                                    class="btn-link"/>
+                        </div>
+                    </div>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>

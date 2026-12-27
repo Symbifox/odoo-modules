@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_bf_tax_return_manager,bf.tax.return manager,model_bf_tax_return,account.group_account_manager,1,1,1,1
+access_bf_tax_return_readonly,bf.tax.return readonly,model_bf_tax_return,account.group_account_readonly,1,0,0,0
+access_bf_tax_return_check_manager,bf.tax.return.check manager,model_bf_tax_return_check,account.group_account_manager,1,1,1,1
+access_bf_tax_return_check_readonly,bf.tax.return.check readonly,model_bf_tax_return_check,account.group_account_readonly,1,0,0,0

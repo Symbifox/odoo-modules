@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_bf_tax_return_list" model="ir.ui.view">
+        <field name="name">bf.tax.return.list</field>
+        <field name="model">bf.tax.return</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state == 'filed'" decoration-info="state == 'draft'">
+                <field name="name"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="date_due"/>
+                <field name="gst_net" sum="Total"/>
+                <field name="qst_net" sum="Total"/>
+                <field name="amount_due" sum="Total"/>
+                <field name="ratio_alert" widget="boolean" optional="show"/>
+                <field name="filed_date" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-warning="state == 'computed'"
+                       decoration-primary="state == 'reviewed'"
+                       decoration-success="state == 'filed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_bf_tax_return_form" model="ir.ui.view">
+        <field name="name">bf.tax.return.form</field>
+        <field name="model">bf.tax.return</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_compute" type="object" string="Compute"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_compute" type="object" string="Compute again"
+                            invisible="state not in ('computed', 'reviewed')"/>
+                    <button name="action_mark_reviewed" type="object" string="Mark as reviewed"
+                            class="btn-primary" invisible="state != 'computed'"/>
+                    <button name="action_mark_filed" type="object" string="Mark as filed"
+                            invisible="state not in ('computed', 'reviewed')"
+                            class="btn-primary"
+                            confirm="Once filed, the return is frozen. Mark it as filed?"/>
+                    <button name="action_reset_draft" type="object" string="Set back to draft"
+                            invisible="state == 'draft'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_tax_entries" type="object" class="oe_stat_button"
+                                icon="fa-list" string="Tax entries"/>
+                        <button name="action_open_moves" type="object" class="oe_stat_button"
+                                icon="fa-file-text-o" string="Invoices and bills"/>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1" placeholder="Period"/></h1>
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="not ratio_alert">
+                        An effective rate differs from the tax rate by more than 0.1 point.
+                        Read the checks before filing.
+                    </div>
+                    <group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company"
+                                   readonly="state != 'draft'"/>
+                            <field name="date_from" readonly="state != 'draft'"/>
+                            <field name="date_to" readonly="state != 'draft'"/>
+                            <field name="date_due"/>
+                        </group>
+                        <group>
+                            <field name="gst_number"/>
+                            <field name="qst_number"/>
+                            <field name="folder" invisible="not folder"/>
+                            <field name="computed_at"/>
+                            <field name="filed_date" invisible="state != 'filed'"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Return" name="return">
+                            <group>
+                                <group string="Supplies" name="supplies">
+                                    <field name="supplies_taxable"/>
+                                    <field name="supplies_exempt"/>
+                                    <field name="supplies_total"/>
+                                </group>
+                                <group string="Amount to remit" name="due">
+                                    <field name="gst_net"/>
+                                    <field name="qst_net"/>
+                                    <field name="amount_due" class="fw-bold"/>
+                                </group>
+                                <group string="GST/HST" name="gst">
+                                    <field name="gst_collected"/>
+                                    <field name="gst_adjust" readonly="state == 'filed'"/>
+                                    <field name="gst_total"/>
+                                    <field name="itc"/>
+                                    <field name="itc_adjust" readonly="state == 'filed'"/>
+                                    <field name="itc_total"/>
+                                </group>
+                                <group string="QST" name="qst">
+                                    <field name="qst_collected"/>
+                                    <field name="qst_adjust" readonly="state == 'filed'"/>
+                                    <field name="qst_total"/>
+                                    <field name="itr"/>
+                                    <field name="itr_adjust" readonly="state == 'filed'"/>
+                                    <field name="itr_total"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Checks" name="checks">
+                            <group>
+                                <group string="Ratios" name="ratios">
+                                    <field name="gst_ratio"/>
+                                    <field name="gst_rate"/>
+                                    <field name="qst_ratio"/>
+                                    <field name="qst_rate"/>
+                                    <field name="ratio_alert"/>
+                                </group>
+                                <group string="Purchases" name="purchases">
+                                    <field name="purchases_untaxed"/>
+                                </group>
+                            </group>
+                            <field name="check_ids" readonly="1">
+                                <list>
+                                    <field name="kind"/>
+                                    <field name="move_name"/>
+                                    <field name="date"/>
+                                    <field name="partner_id"/>
+                                    <field name="note" optional="show"/>
+                                    <field name="line_count"/>
+                                    <field name="amount"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="move_id" column_invisible="1"/>
+                                    <field name="source_return_id" column_invisible="1"/>
+                                    <button name="action_open_move" type="object" icon="fa-external-link"
+                                            title="Open the document"
+                                            invisible="not move_id and not source_return_id"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Review notes" name="review">
+                            <field name="review_notes" readonly="state == 'filed'"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_bf_tax_return_search" model="ir.ui.view">
+        <field name="name">bf.tax.return.search</field>
+        <field name="model">bf.tax.return</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <filter name="to_file" string="To file" domain="[('state', '!=', 'filed')]"/>
+                <filter name="filed" string="Filed" domain="[('state', '=', 'filed')]"/>
+                <filter name="ratio_alert" string="Ratio gap" domain="[('ratio_alert', '=', True)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_company" string="Company" context="{'group_by': 'company_id'}"
+                            groups="base.group_multi_company"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_bf_tax_return" model="ir.actions.act_window">
+        <field name="name">GST/QST returns</field>
+        <field name="res_model">bf.tax.return</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_bf_tax_return_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create the return of a period</p>
+            <p>The period defaults to the last quarter ended. "Compute" reads the tax
+                entries of the posted moves of the period and fills the lines of the return.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_bf_tax_return"
+              name="GST/QST returns"
+              parent="account.menu_finance_reports"
+              action="action_bf_tax_return"
+              groups="account.group_account_manager,account.group_account_readonly"
+              sequence="0"/>
+</odoo>

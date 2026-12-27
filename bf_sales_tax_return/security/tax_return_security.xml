@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rule_bf_tax_return_company" model="ir.rule">
+        <field name="name">Sales tax return: allowed companies</field>
+        <field name="model_id" ref="model_bf_tax_return"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="rule_bf_tax_return_check_company" model="ir.rule">
+        <field name="name">Sales tax return check: allowed companies</field>
+        <field name="model_id" ref="model_bf_tax_return_check"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>
