@@ -100,8 +100,11 @@ destination contact's persona (failing that, the first one) and deletes the othe
 the ORM before the merge.
 
 🔴 **The right to erasure.** An erasure request first classifies the person's persona
-(otherwise it ignored it), both when the request is created and when it runs (a request
-entered by hand never went through creation). It then **deletes** the persona itself,
+(otherwise it ignored it), both when the request is created and when it is approved (a
+request entered by hand never went through creation). The approval therefore covers the
+persona; a persona that the approval does not cover (created after it, or on a request
+approved before 18.0.1.0.1) stops the execution before anything is destroyed: send the
+request back to pending and approve it again. It then **deletes** the persona itself,
 whatever the method: with "delete", the base module would have skipped the persona because
 the officer has no write access to it; and without a policy, the base module falls back to
 "anonymize", which would only have archived a persona (profile, payer rating and history
@@ -181,6 +184,14 @@ of the Québec register they feed.
 
 ## Changelog
 
+- **18.0.1.0.2**: a persona no longer turns a right-to-erasure request into a deletion of
+  every document. `privacy_consent` 18.0.6.5.0 deletes instead of anonymizing when a
+  targeted model has no valid anonymization assessment, and a persona never has one (the
+  bridge deletes it whatever the method). The choice is now made on the other documents.
+- **18.0.1.0.1**: a request entered by hand classifies the person's persona when it is
+  approved, no longer when it runs. Since `privacy_consent` 18.0.6.5.0, an approved request
+  refuses new documents, and its execution failed. A persona the approval does not cover
+  stops the execution before anything is destroyed.
 - **18.0.1.0.0**: first release. Purpose and retention policy in the register, rule
   PER-001, a daily scan that proposes, verified destruction recorded in the register,
   personas, indicators and copy rules made classifiable.

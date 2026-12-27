@@ -3,7 +3,13 @@
     "summary": "Finalité du profil relationnel et de la cote de payeur au registre, "
                "conservation à partir de la fin de la relation, destruction inscrite "
                "au registre, personas classifiables",
-    "version": "18.0.1.0.0",
+    # 18.0.1.0.1 : le persona d'une demande d'effacement saisie à la main se classe à
+    #   l'approbation, plus à l'exécution (privacy_consent 18.0.6.5.0 refuse d'ajouter un
+    #   document à une demande approuvée). Un persona que l'approbation ne couvre pas
+    #   arrête l'exécution avant toute destruction.
+    # 18.0.1.0.2 : un persona sans évaluation d'anonymisation ne fait plus basculer toute
+    #   la demande d'effacement en suppression (le pont le supprime de toute façon).
+    "version": "18.0.1.0.2",
     'auto_install': True,
     "category": "Sales/CRM",
     "author": "Les services de consultation Blue Fox, Inc.",

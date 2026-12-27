@@ -24,6 +24,8 @@ from odoo import fields
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, new_test_user, tagged
 
+from odoo.addons.bf_persona_privacy.models.privacy_destruction_campaign import PERSONA_MODELS
+
 
 @tagged("post_install", "-at_install")
 class TestPersonaPrivacy(TransactionCase):
@@ -60,6 +62,47 @@ class TestPersonaPrivacy(TransactionCase):
             "name": name, "email": f"{name.split()[0].lower()}@exemple.example",
             "parent_id": self.client.id if company else False,
         })
+
+    def _evaluations_d_anonymisation(self, modeles):
+        """Depuis `privacy_consent` 18.0.6.5.0, un effacement sans évaluation
+        d'anonymisation valide SUPPRIME au lieu d'anonymiser. Un essai qui éprouve le
+        chemin « anonymisation » pose donc l'évaluation des modèles visés.
+        Sans effet là où le socle ne porte pas encore cette garde."""
+        Assessment = self.env["privacy.anonymization.assessment"]
+        if "applies_to_model" not in Assessment._fields:
+            return
+        superviseur = self.Partner.create({
+            "name": "Superviseure (essai)", "email": "superviseure-essai@example.invalid"})
+        for modele in sorted(set(modeles) - set(PERSONA_MODELS)):
+            evaluation = Assessment.create({
+                "name": "Évaluation d'essai %s" % modele,
+                "dataset_description": "Jeu d'essai",
+                "applies_to_model": modele,
+                "company_id": False,
+                "intended_purposes": "Statistiques d'essai",
+                "supervisor_partner_id": superviseur.id,
+                "supervisor_competence": "Essai",
+                "direct_identifiers_removed": True,
+                "identifiers_list": "nom, courriel",
+                "individualization_risk": "very_low",
+                "correlation_risk": "very_low",
+                "inference_risk": "very_low",
+                "techniques_used": "suppression",
+                "protection_measures": "droits d'accès",
+                "other_information_analysis": "aucune source publique",
+                "reidentification_means": "hors de portée",
+            })
+            evaluation.action_start_analysis()
+            evaluation.action_complete()
+            evaluation.with_user(self.officer).action_approve()
+
+    def _demande_a_la_main(self, partner):
+        delete_rule = self.env["privacy.retention.calendar"].search(
+            [("destruction_method", "=", "delete"), ("active", "=", True)], limit=1)
+        return self.env["privacy.destruction.request"].create({
+            "request_type": "erasure_right", "partner_id": partner.id,
+            "trigger_date": fields.Datetime.now(), "scheduled_date": fields.Date.today(),
+            "retention_calendar_id": delete_rule.id, "notes": "Effacement saisi à la main"})
 
     def _persona(self, partner=None, age_days=4 * 365, **vals):
         persona = self.Persona.create(dict({"partner_id": (partner or self._person()).id}, **vals))
@@ -549,6 +592,13 @@ class TestPersonaPrivacy(TransactionCase):
         self.assertIn(persona_id, request.classification_ids.filtered(
             lambda c: c.res_model == "contact.persona").mapped("res_id"))
         self.assertEqual(request.state, "pending")
+        # Le chemin éprouvé ici est « anonymisation demandée, persona supprimé quand même » :
+        # il faut un autre document, couvert par une évaluation, pour que la demande
+        # anonymise (un persona seul ne laisse que le consentement, qui se supprime).
+        request.write({"classification_ids": [(0, 0, {
+            "res_model": "res.partner", "res_id": partner.id,
+            "pi_category": "identification", "sensitivity_level": "confidential"})]})
+        self._evaluations_d_anonymisation(request.classification_ids.mapped("res_model"))
         request.action_approve()
         request.action_execute()
         self.assertFalse(self.Persona.with_context(active_test=False).browse(persona_id).exists())
@@ -562,17 +612,70 @@ class TestPersonaPrivacy(TransactionCase):
         partner = self._person("Clara Exemple", company=False)
         persona = self._persona(partner, age_days=10)
         persona_id = persona.id
-        delete_rule = self.env["privacy.retention.calendar"].search(
-            [("destruction_method", "=", "delete"), ("active", "=", True)], limit=1)
-        request = self.env["privacy.destruction.request"].create({
-            "request_type": "erasure_right", "partner_id": partner.id,
-            "trigger_date": fields.Datetime.now(), "scheduled_date": fields.Date.today(),
-            "retention_calendar_id": delete_rule.id, "notes": "Effacement saisi à la main"})
+        request = self._demande_a_la_main(partner)
         self.assertFalse(request.classification_ids)
         request.action_approve()
+        # Classé à l'approbation : l'approbation couvre le persona.
+        self.assertIn(persona_id, request.classification_ids.filtered(
+            lambda c: c.res_model == "contact.persona").mapped("res_id"))
         request.with_user(self.officer).action_execute()
         self.assertFalse(self.Persona.with_context(active_test=False).browse(persona_id).exists())
         self.assertIn(f"Persona #{persona_id}", request.execution_log)
+
+    def test_le_persona_ne_fait_pas_basculer_l_effacement_en_suppression(self):
+        """Une demande qui anonymise reste en anonymisation quand ses autres documents
+        sont couverts : le persona, que le pont supprime de toute façon, n'entre pas dans
+        la décision, ni avant l'approbation ni à l'approbation qui le classe."""
+        Request = self.env["privacy.destruction.request"]
+        if not hasattr(Request, "_privacy_erasure_fallback"):
+            self.skipTest("le socle ne fait pas encore basculer un effacement")
+        partner = self._person("Clara Exemple", company=False)
+        persona = self._persona(partner, age_days=10)
+        request = Request.create({
+            "request_type": "erasure_right", "partner_id": partner.id,
+            "trigger_date": fields.Datetime.now(), "scheduled_date": fields.Date.today(),
+            "notes": "Effacement saisi à la main"})
+        self.assertEqual(request._privacy_base_method(), "anonymize")
+        request.write({"classification_ids": [(0, 0, {
+            "res_model": "res.partner", "res_id": partner.id,
+            "pi_category": "identification", "sensitivity_level": "confidential"})]})
+        self._evaluations_d_anonymisation(["res.partner"])
+        self.assertIsNone(request._privacy_erasure_fallback(), "avant l'approbation")
+        request.action_approve()
+        self.assertIn(persona.id, request.classification_ids.filtered(
+            lambda c: c.res_model == "contact.persona").mapped("res_id"))
+        self.assertIsNone(request._privacy_erasure_fallback(), "après l'approbation qui classe")
+        if "approved_method" in request._fields:
+            self.assertEqual(request.approved_method, "anonymize")
+
+    def test_une_approbation_par_ecriture_directe_classe_aussi_le_persona(self):
+        partner = self._person("Clara Exemple", company=False)
+        persona = self._persona(partner, age_days=10)
+        request = self._demande_a_la_main(partner)
+        request.write({"state": "approved"})
+        self.assertIn(persona.id, request.classification_ids.filtered(
+            lambda c: c.res_model == "contact.persona").mapped("res_id"))
+
+    def test_un_persona_ne_apres_l_approbation_arrete_l_execution(self):
+        partner = self._person("Clara Exemple", company=False)
+        request = self._demande_a_la_main(partner)
+        request.action_approve()
+        tardif = self._persona(partner, age_days=10)
+        with self.assertRaisesRegex(UserError, "n'est pas couvert par son approbation"):
+            request.with_user(self.officer).action_execute()
+        self.assertTrue(tardif.exists(), "rien n'est détruit quand l'exécution s'arrête")
+        self.assertEqual(request.state, "approved")
+
+    def test_une_nouvelle_approbation_reprend_le_persona(self):
+        partner = self._person("Clara Exemple", company=False)
+        request = self._demande_a_la_main(partner)
+        request.action_approve()
+        tardif = self._persona(partner, age_days=10)
+        tardif_id = tardif.id
+        request.action_back_to_pending()
+        request.action_approve()
+        request.with_user(self.officer).action_execute()
+        self.assertFalse(self.Persona.with_context(active_test=False).browse(tardif_id).exists())
 
     def test_merge_takes_the_source_thread(self):
         a = self._person("Clara Exemple", company=False)

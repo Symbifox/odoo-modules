@@ -61,14 +61,76 @@ class PrivacyDestructionRequest(models.Model):
             }))
         return found
 
-    def _execute_destruction(self, method):
+    def write(self, vals):
         """Une demande d'effacement saisie à la main n'est pas passée par
-        `create_partner_destruction_request` : on classe le persona ici aussi."""
+        `create_partner_destruction_request` : son persona se classe ici, AVANT
+        l'approbation.
+
+        🔴 18.0.1.0.1. Le persona se classait à l'exécution. Depuis `privacy_consent`
+        18.0.6.5.0, l'approbation couvre les documents visés : une demande approuvée
+        refuse qu'on lui en ajoute, et l'exécution levait. Le classement se fait donc
+        juste avant que la demande passe à « approuvée », par le bouton comme par une
+        écriture directe, pendant qu'elle est encore « en attente ».
+        """
+        if vals.get("state") == "approved":
+            for request in self:
+                if (request.state == "pending" and request.request_type == "erasure_right"
+                        and request.partner_id):
+                    found = request._bf_persona_classify_for_erasure(request.partner_id)
+                    missing = found - request.classification_ids
+                    if missing:
+                        super(PrivacyDestructionRequest, request).write(
+                            {"classification_ids": [(4, cid) for cid in missing.ids]})
+        return super().write(vals)
+
+    def _privacy_erasure_fallback(self):
+        """Un persona ne fait pas basculer la demande en suppression.
+
+        🔴 18.0.1.0.2. `privacy_consent` fait SUPPRIMER toute une demande d'effacement
+        dès qu'un modèle visé n'a pas d'évaluation d'anonymisation valide. Un persona n'en
+        a jamais : le pont le supprime quelle que soit la méthode. Sa seule présence
+        changeait donc la méthode de TOUS les documents de la personne, et, depuis que le
+        persona se classe à l'approbation, sans que l'approbateur l'ait vu.
+        La décision se prend sur les autres documents visés."""
+        res = super()._privacy_erasure_fallback()
+        if not res:
+            return res
+        method, uncovered = res
+        rest = [name for name in uncovered if name not in PERSONA_MODELS]
+        if rest:
+            return method, rest
+        others = {c.res_model for c in self.classification_ids
+                  if c.res_model and c.res_model not in PERSONA_MODELS}
+        # Rien d'autre à anonymiser que des personas : le socle garde sa règle (il ne
+        # resterait que le consentement, qui ne s'anonymise pas).
+        return None if others else res
+
+    def _bf_persona_outside_approval(self):
+        """Les personas de la personne que l'approbation ne couvre pas."""
+        self.ensure_one()
+        Persona = self.env["contact.persona"].sudo().with_context(active_test=False)
+        covered = self.classification_ids.sudo().filtered(
+            lambda c: c.res_model == "contact.persona").mapped("res_id")
+        return Persona.search([
+            ("partner_id", "=", self.partner_id.id), ("id", "not in", covered)])
+
+    def _execute_destruction(self, method):
+        """Un persona que l'approbation ne couvre pas arrête l'effacement AVANT toute
+        destruction : il est né après l'approbation, ou la demande a été approuvée
+        avant la 18.0.1.0.1. L'effacer sans lui laisserait la personne dans son profil
+        et sa cote de payeur, avec un certificat qui dirait le contraire."""
         self.ensure_one()
         if self.request_type == "erasure_right" and self.partner_id and method != "manual":
-            found = self._bf_persona_classify_for_erasure(self.partner_id)
-            if found - self.classification_ids:
-                self.write({"classification_ids": [(4, cid) for cid in found.ids]})
+            outside = self._bf_persona_outside_approval()
+            if outside:
+                raise UserError(_(
+                    "La demande %(num)s n'est pas exécutée : le persona de %(person)s "
+                    "n'est pas couvert par son approbation (il a été créé après, ou la "
+                    "demande a été approuvée avant que le persona ne se classe à "
+                    "l'approbation). Rien n'a été détruit. Remettez la demande en attente, "
+                    "puis approuvez-la de nouveau : l'approbation prendra le persona.",
+                    num=self.certificate_number or self.id,
+                    person=self.partner_id.display_name))
         return super()._execute_destruction(method)
 
     def _execute_document_destruction(self, method):
