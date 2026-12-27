@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_blog_post_form_bf_announce" model="ir.ui.view">
+        <field name="name">blog.post.form.bf_announce</field>
+        <field name="model">blog.post</field>
+        <field name="inherit_id" ref="website_blog.view_blog_post_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='publishing_details']" position="after">
+                <group name="bf_announce" string="Announcement">
+                    <field name="bf_announce_state"/>
+                    <field name="bf_announced_at" invisible="not bf_announced_at"/>
+                    <field name="bf_announce_mail_count" invisible="bf_announce_state != 'sent'"/>
+                    <field name="bf_announce_mailing_id" invisible="not bf_announce_mailing_id"/>
+                    <field name="bf_announce_error" invisible="bf_announce_state != 'error'"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

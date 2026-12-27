@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Woken up at the exact moment a post goes live (see _bf_announce_wake_cron);
+         the interval only catches what a missed wake-up left behind. -->
+    <record id="ir_cron_bf_blog_announce" model="ir.cron">
+        <field name="name">Blog: announce new posts</field>
+        <field name="model_id" ref="website_blog.model_blog_post"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_bf_announce()</field>
+        <field name="interval_number">15</field>
+        <field name="interval_type">minutes</field>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>
