@@ -1,0 +1,42 @@
+# Translation of Calendar Secondary Timezone Gutter - French (Canada).
+# The module's source strings are written in English: this catalogue carries
+# the French that users of fr_CA read.
+msgid ""
+msgstr ""
+"Project-Id-Version: web_calendar_secondary_timezone 18.0.1.3.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 00:00+0000\n"
+"PO-Revision-Date: 2026-12-26 00:00+0000\n"
+"Last-Translator: \n"
+"Language-Team: French (Canada)\n"
+"Language: fr_CA\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: web_calendar_secondary_timezone
+#: model:ir.model,name:web_calendar_secondary_timezone.model_ir_http
+msgid "HTTP Routing"
+msgstr "Routage HTTP"
+
+#. module: web_calendar_secondary_timezone
+#: model:ir.model.fields,help:web_calendar_secondary_timezone.field_res_users__secondary_tz
+msgid ""
+"Optional second timezone displayed underneath the primary time in the "
+"calendar week/day gutter. Leave empty to keep the stock single-timezone "
+"gutter."
+msgstr ""
+"Fuseau horaire facultatif affiché sous l'heure principale, dans la marge "
+"des vues semaine et jour du calendrier. Laisser vide pour garder la marge "
+"d'origine, à un seul fuseau."
+
+#. module: web_calendar_secondary_timezone
+#: model:ir.model.fields,field_description:web_calendar_secondary_timezone.field_res_users__secondary_tz
+msgid "Secondary Timezone"
+msgstr "Fuseau horaire secondaire"
+
+#. module: web_calendar_secondary_timezone
+#: model:ir.model,name:web_calendar_secondary_timezone.model_res_users
+msgid "User"
+msgstr "Utilisateur"

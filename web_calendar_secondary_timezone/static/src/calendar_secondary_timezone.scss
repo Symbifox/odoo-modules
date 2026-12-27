@@ -1,0 +1,14 @@
+// Copyright 2026 Les Services de consultation Blue Fox Inc.
+// License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
+
+.o_cal_sectz_wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    line-height: 1.1;
+
+    .o_cal_sectz_secondary {
+        font-size: 0.72em;
+        opacity: 0.6;
+    }
+}
