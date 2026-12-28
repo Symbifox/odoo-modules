@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+      Un seul gabarit livré, et c'est délibéré : le contenu d'un catalogue est
+      propre à chaque locataire, et un gabarit utile vise `project.task`,
+      `crm.lead` ou `sale.order`, donc des modules dont ce module ne dépend pas.
+      Livrer des gabarits sur ces modèles-là ferait entrer une dépendance dure
+      pour du contenu, ce qui est exactement l'erreur qu'on a déjà payée avec
+      `calendar` dans des essais antérieurs.
+
+      Celui-ci porte sur `res.partner`, présent partout. Il sert d'exemple
+      travaillé et de point de départ pour dupliquer.
+    -->
+    <record id="gabarit_exemple_abonnes_par_ville" model="bf.automation.template">
+        <field name="name">Exemple : suivre les contacts d'une ville</field>
+        <field name="description">Quand un contact est enregistré avec la ville indiquée,
+les personnes choisies deviennent abonnées de sa fiche et reçoivent donc ses échanges.
+
+Sert d'exemple travaillé : dupliquez-le pour viser vos propres modèles.</field>
+        <field name="model_id" ref="base.model_res_partner"/>
+        <field name="trigger">on_create_or_write</field>
+        <field name="action_type">followers</field>
+        <field name="prose">Abonner {abonnes} aux contacts de {ville}</field>
+        <field name="domaine_json">[["city", "=", {"param": "ville"}]]</field>
+        <field name="valeurs_json">{"partner_ids": {"param": "abonnes"}}</field>
+    </record>
+
+    <record id="gabarit_exemple_param_ville" model="bf.automation.template.param">
+        <field name="template_id" ref="gabarit_exemple_abonnes_par_ville"/>
+        <field name="sequence">10</field>
+        <field name="name">ville</field>
+        <field name="question">Quelle ville ?</field>
+        <field name="aide">Tel qu'écrit dans la fiche du contact.</field>
+        <field name="type">texte</field>
+    </record>
+
+    <record id="gabarit_exemple_param_abonnes" model="bf.automation.template.param">
+        <field name="template_id" ref="gabarit_exemple_abonnes_par_ville"/>
+        <field name="sequence">20</field>
+        <field name="name">abonnes</field>
+        <field name="question">Qui doit suivre ces contacts ?</field>
+        <field name="type">partenaires</field>
+    </record>
+</odoo>

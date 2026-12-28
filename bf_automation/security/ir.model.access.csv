@@ -1,0 +1,19 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_bf_automation_trace_user,bf.automation.trace utilisateur,model_bf_automation_trace,bf_automation.group_lecteur,1,0,0,0
+access_bf_automation_trace_system,bf.automation.trace système,model_bf_automation_trace,base.group_system,1,1,1,1
+access_bf_automation_run_user,bf.automation.run utilisateur,model_bf_automation_run,bf_automation.group_lecteur,1,0,0,0
+access_bf_automation_run_system,bf.automation.run système,model_bf_automation_run,base.group_system,1,1,1,1
+access_bf_automation_outcome_user,bf.automation.outcome utilisateur,model_bf_automation_outcome,bf_automation.group_lecteur,1,0,0,0
+access_bf_automation_outcome_system,bf.automation.outcome système,model_bf_automation_outcome,base.group_system,1,1,1,1
+access_bf_automation_counter_user,bf.automation.counter utilisateur,model_bf_automation_counter,bf_automation.group_lecteur,1,0,0,0
+access_bf_automation_counter_system,bf.automation.counter système,model_bf_automation_counter,base.group_system,1,1,1,1
+access_bf_automation_essai_user,bf.automation.essai utilisateur,model_bf_automation_essai,bf_automation.group_lecteur,1,1,1,1
+access_bf_automation_gouvernance_user,bf.automation.gouvernance utilisateur,model_bf_automation_gouvernance,bf_automation.group_lecteur,1,1,1,1
+access_bf_automation_template_lecteur,bf.automation.template lecteur,model_bf_automation_template,bf_automation.group_lecteur,1,0,0,0
+access_bf_automation_template_system,bf.automation.template système,model_bf_automation_template,base.group_system,1,1,1,1
+access_bf_automation_template_param_lecteur,bf.automation.template.param lecteur,model_bf_automation_template_param,bf_automation.group_lecteur,1,0,0,0
+access_bf_automation_template_param_system,bf.automation.template.param système,model_bf_automation_template_param,base.group_system,1,1,1,1
+access_bf_automation_instance_lecteur,bf.automation.instance lecteur,model_bf_automation_instance,bf_automation.group_lecteur,1,0,0,0
+access_bf_automation_instance_auteur,bf.automation.instance auteur,model_bf_automation_instance,bf_automation.group_auteur,1,1,1,1
+access_bf_automation_instance_reponse_lecteur,bf.automation.instance.reponse lecteur,model_bf_automation_instance_reponse,bf_automation.group_lecteur,1,0,0,0
+access_bf_automation_instance_reponse_auteur,bf.automation.instance.reponse auteur,model_bf_automation_instance_reponse,bf_automation.group_auteur,1,1,1,1

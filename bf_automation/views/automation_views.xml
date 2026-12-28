@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_base_automation_form_bfa" model="ir.ui.view">
+        <field name="name">base.automation.form.bf.automation</field>
+        <field name="model">base.automation</field>
+        <field name="inherit_id" ref="base_automation.view_base_automation_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <header>
+                    <button name="action_bfa_tester" type="object"
+                            string="Tester sur un dossier" class="btn-secondary"/>
+                    <button name="action_bfa_tracer" type="object"
+                            string="Tracer 1 heure" class="btn-secondary"
+                            groups="base.group_system"/>
+                    <button name="action_bfa_journal" type="object"
+                            string="Journal" class="btn-secondary"/>
+                </header>
+            </xpath>
+            <xpath expr="//sheet" position="inside">
+                <group string="Journal" name="bfa_compteurs">
+                    <group>
+                        <field name="bfa_considerees"/>
+                        <field name="bfa_declenchees"/>
+                    </group>
+                    <group>
+                        <field name="bfa_morte" invisible="not bfa_morte"/>
+                        <div class="alert alert-warning" role="alert" invisible="not bfa_morte">
+                            Cette règle a été évaluée sans jamais rien faire. Soit sa
+                            condition ne se réalise pas, soit elle n'a aucune action liée.
+                        </div>
+                    </group>
+                </group>
+            </xpath>
+            <!--
+              Le fil arrive avec `mail.thread`. C'est lui qui répond à « qui a
+              désactivé cette règle », question restée sans réponse le
+              2026-08-28 sur la règle 8 de notre propre production.
+            -->
+            <xpath expr="//sheet" position="after">
+                <chatter/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_base_automation_tree_bfa" model="ir.ui.view">
+        <field name="name">base.automation.list.bf.automation</field>
+        <field name="model">base.automation</field>
+        <field name="inherit_id" ref="base_automation.view_base_automation_tree"/>
+        <field name="arch" type="xml">
+            <field name="model_id" position="after">
+                <field name="bfa_considerees" string="Considérée" optional="show"/>
+                <field name="bfa_declenchees" string="Déclenchée" optional="show"/>
+            </field>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_bf_automation_gouvernance_form" model="ir.ui.view">
+        <field name="name">bf.automation.gouvernance.form</field>
+        <field name="model">bf.automation.gouvernance</field>
+        <field name="arch" type="xml">
+            <form string="Règles qui gouvernent ce dossier">
+                <group>
+                    <group>
+                        <field name="model_id" options="{'no_create': True}"/>
+                        <field name="model_name"/>
+                        <field name="res_id"/>
+                        <field name="nom_enregistrement"/>
+                    </group>
+                    <group>
+                        <field name="nb_regles"/>
+                        <field name="nb_actives"/>
+                        <field name="resume"/>
+                    </group>
+                </group>
+                <field name="tableau" readonly="1"/>
+                <div class="text-muted">
+                    Aucune action n'est exécutée : chaque règle est évaluée jusqu'à sa
+                    décision, puis on s'arrête.
+                </div>
+                <footer>
+                    <button string="Fermer" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_bf_automation_gouvernance" model="ir.actions.act_window">
+        <field name="name">Règles qui gouvernent un dossier</field>
+        <field name="res_model">bf.automation.gouvernance</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

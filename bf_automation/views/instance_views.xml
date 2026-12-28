@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_bf_automation_instance_list" model="ir.ui.view">
+        <field name="name">bf.automation.instance.list</field>
+        <field name="model">bf.automation.instance</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="etat == 'suspendue'" decoration-danger="etat == 'detachee'">
+                <field name="resume" string="En clair"/>
+                <field name="template_id"/>
+                <field name="model_id" optional="show"/>
+                <field name="etat" widget="badge"
+                       decoration-success="etat == 'active'"
+                       decoration-warning="etat == 'suspendue'"
+                       decoration-danger="etat == 'detachee'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_bf_automation_instance_form" model="ir.ui.view">
+        <field name="name">bf.automation.instance.form</field>
+        <field name="model">bf.automation.instance</field>
+        <field name="arch" type="xml">
+            <form string="Automatisation">
+                <header>
+                    <button name="action_appliquer" type="object" class="btn-primary"
+                            string="Appliquer"/>
+                    <button name="action_suspendre" type="object" string="Suspendre"
+                            invisible="etat != 'active'"/>
+                    <button name="action_reprendre" type="object" string="Reprendre"
+                            invisible="etat != 'suspendue'"/>
+                    <button name="action_voir_la_regle" type="object" string="Voir la règle"
+                            groups="base.group_system" invisible="not automation_id"/>
+                    <field name="etat" widget="statusbar"
+                           statusbar_visible="brouillon,active"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="resume" readonly="1" placeholder="…"/></h1>
+                    </div>
+                    <group>
+                        <field name="template_id" options="{'no_create': True}"/>
+                        <field name="model_id"/>
+                        <field name="automation_id" groups="base.group_system"/>
+                    </group>
+                    <field name="description" readonly="1"
+                           invisible="not description" nolabel="1"/>
+                    <separator string="Vos réponses"/>
+                    <field name="reponse_ids" nolabel="1">
+                        <list editable="bottom" create="false" delete="false">
+                            <field name="sequence" column_invisible="True"/>
+                            <field name="type" column_invisible="True"/>
+                            <field name="domaine_champ" column_invisible="True"/>
+                            <field name="domaine_selection" column_invisible="True"/>
+                            <field name="question" readonly="1"/>
+                            <field name="valeur_texte" invisible="type != 'texte'"/>
+                            <field name="valeur_entier" invisible="type != 'entier'"/>
+                            <field name="valeur_champ_id" invisible="type != 'champ'"
+                                   domain="domaine_champ" options="{'no_create': True}"/>
+                            <field name="valeur_selection_id" invisible="type != 'selection'"
+                                   domain="domaine_selection" options="{'no_create': True}"/>
+                            <field name="valeur_reference" invisible="type != 'reference'"/>
+                            <field name="valeur_partenaire_ids" widget="many2many_tags"
+                                   invisible="type != 'partenaires'"/>
+                            <field name="valeur_utilisateur_id" invisible="type != 'utilisateur'"
+                                   options="{'no_create': True}"/>
+                            <field name="valeur_courriel_id" invisible="type != 'courriel'"
+                                   options="{'no_create': True}"/>
+                            <field name="valeur_activite_id" invisible="type != 'activite'"
+                                   options="{'no_create': True}"/>
+                            <field name="aide" readonly="1" optional="show"/>
+                        </list>
+                    </field>
+                    <div class="alert alert-warning" role="alert"
+                         invisible="etat != 'detachee'">
+                        La règle produite par cette instance n'existe plus. Réappliquer
+                        en construira une neuve.
+                    </div>
+                    <field name="note" placeholder="Notes..."/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_bf_automation_instance" model="ir.actions.act_window">
+        <field name="name">Mes automatisations</field>
+        <field name="res_model">bf.automation.instance</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucune automatisation</p>
+            <p>Partez d'un gabarit du catalogue, répondez à deux ou trois questions,
+               et la règle est construite pour vous. Vos réponses restent : pour ajuster,
+               on les rouvre au lieu de récrire la règle.</p>
+        </field>
+    </record>
+</odoo>

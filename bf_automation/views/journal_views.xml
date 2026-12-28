@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_bf_automation_run_list" model="ir.ui.view">
+        <field name="name">bf.automation.run.list</field>
+        <field name="model">bf.automation.run</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="etat == 'echec'" create="false">
+                <field name="date"/>
+                <field name="automation_nom" string="Règle"/>
+                <field name="model_name"/>
+                <field name="trigger"/>
+                <field name="nb_candidats" string="Candidats"/>
+                <field name="nb_retenus" string="Retenus"/>
+                <field name="duree_ms" string="ms" optional="show"/>
+                <field name="etat" widget="badge"/>
+                <field name="user_id" optional="hide"/>
+                <field name="erreur_type" string="Erreur" optional="hide"/>
+                <field name="erreur" optional="hide" groups="base.group_system"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_bf_automation_run_form" model="ir.ui.view">
+        <field name="name">bf.automation.run.form</field>
+        <field name="model">bf.automation.run</field>
+        <field name="arch" type="xml">
+            <form create="false" edit="false">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="automation_nom" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="automation_id"/>
+                            <field name="model_name"/>
+                            <field name="trigger"/>
+                            <field name="date"/>
+                        </group>
+                        <group>
+                            <field name="nb_candidats"/>
+                            <field name="nb_retenus"/>
+                            <field name="duree_ms"/>
+                            <field name="etat"/>
+                            <field name="user_id"/>
+                        </group>
+                    </group>
+                    <field name="erreur_type" invisible="etat != 'echec'"/>
+                    <field name="erreur" invisible="etat != 'echec'"
+                           groups="base.group_system"/>
+                    <field name="outcome_ids" readonly="1">
+                        <list>
+                            <field name="res_id"/>
+                            <field name="nom_enregistrement" string="Dossier"/>
+                            <field name="verdict" widget="badge"/>
+                            <field name="explication"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_bf_automation_run_search" model="ir.ui.view">
+        <field name="name">bf.automation.run.search</field>
+        <field name="model">bf.automation.run</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="automation_nom" string="Règle"/>
+                <field name="model_name"/>
+                <filter name="echecs" string="Échecs" domain="[('etat','=','echec')]"/>
+                <filter name="sans_effet" string="Sans effet" domain="[('nb_retenus','=',0)]"/>
+                <separator/>
+                <filter name="aujourdhui" string="Aujourd'hui"
+                        domain="[('date','&gt;=', datetime.datetime.combine(context_today(), datetime.time(0,0,0)))]"/>
+                <group expand="0" string="Regrouper par">
+                    <filter name="par_regle" string="Règle" context="{'group_by':'automation_nom'}"/>
+                    <filter name="par_modele" string="Modèle" context="{'group_by':'model_name'}"/>
+                    <filter name="par_jour" string="Jour" context="{'group_by':'date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_bf_automation_run" model="ir.actions.act_window">
+        <field name="name">Journal des évaluations</field>
+        <field name="res_model">bf.automation.run</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Le journal est vide</p>
+            <p>Le détail ne s'écrit que pendant une session de trace ouverte.
+               Ouvrez-en une, reproduisez le problème, revenez ici.</p>
+        </field>
+    </record>
+
+    <record id="view_bf_automation_counter_list" model="ir.ui.view">
+        <field name="name">bf.automation.counter.list</field>
+        <field name="model">bf.automation.counter</field>
+        <field name="arch" type="xml">
+            <list create="false" decoration-warning="declenchees == 0">
+                <field name="automation_id"/>
+                <field name="considerees"/>
+                <field name="declenchees"/>
+                <field name="derniere_consideration"/>
+                <field name="dernier_declenchement"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_bf_automation_counter" model="ir.actions.act_window">
+        <field name="name">Compteurs</field>
+        <field name="res_model">bf.automation.counter</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <record id="action_bf_automation_mortes" model="ir.actions.act_window">
+        <field name="name">Règles sans effet</field>
+        <field name="res_model">base.automation</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('bfa_morte','=',True)]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucune règle sans effet</p>
+            <p>Deux cas se retrouvent ici : une règle évaluée sans jamais déclencher,
+               dont la condition ne se réalise donc pas, et une règle active à laquelle
+               plus aucune action n'est liée, qui filtre puis n'exécute rien.</p>
+        </field>
+    </record>
+</odoo>

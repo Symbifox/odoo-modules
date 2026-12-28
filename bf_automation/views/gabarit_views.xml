@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_bf_automation_template_list" model="ir.ui.view">
+        <field name="name">bf.automation.template.list</field>
+        <field name="model">bf.automation.template</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="model_id"/>
+                <field name="trigger"/>
+                <field name="action_type"/>
+                <field name="code" optional="hide"/>
+                <field name="instance_count" string="Instances"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_bf_automation_template_form" model="ir.ui.view">
+        <field name="name">bf.automation.template.form</field>
+        <field name="model">bf.automation.template</field>
+        <field name="arch" type="xml">
+            <form string="Gabarit">
+                <header>
+                    <button name="action_instancier" type="object" class="btn-primary"
+                            string="Instancier"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Intitulé"/>
+                        <h1><field name="name" placeholder="ex. prévenir quand un dossier stagne"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="model_id" options="{'no_create': True}"/>
+                            <field name="trigger"/>
+                            <field name="action_type"/>
+                        </group>
+                        <group>
+                            <field name="sequence"/>
+                            <field name="active" widget="boolean_toggle"/>
+                            <field name="code" readonly="1" invisible="not code"/>
+                            <field name="instance_count"/>
+                        </group>
+                    </group>
+                    <field name="description" placeholder="Ce que ça fait, en français métier..."/>
+                    <notebook>
+                        <page string="Questions" name="questions">
+                            <field name="param_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="question"/>
+                                    <field name="type"/>
+                                    <field name="champ_source"/>
+                                    <field name="requis"/>
+                                    <field name="aide" optional="hide"/>
+                                </list>
+                            </field>
+                            <div class="text-muted">
+                                Deux à quatre questions. Au-delà, ce n'est plus un gabarit,
+                                c'est un formulaire de configuration.
+                            </div>
+                        </page>
+                        <page string="Construction" name="construction">
+                            <group>
+                                <field name="prose" placeholder="Prévenir {destinataires} quand ..."/>
+                            </group>
+                            <group string="Quand la règle se réveille">
+                                <field name="champs_surveilles"
+                                       placeholder="stage_id, priority"
+                                       invisible="trigger not in ('on_create_or_write',)"/>
+                                <field name="champ_date" placeholder="date_deadline"
+                                       invisible="trigger != 'on_time'"
+                                       required="trigger == 'on_time'"/>
+                                <field name="delai_param" placeholder="jours"
+                                       invisible="trigger not in ('on_time','on_time_created','on_time_updated')"/>
+                                <field name="delai_unite"
+                                       invisible="not delai_param"/>
+                                <field name="delai_avant"
+                                       invisible="not delai_param"/>
+                            </group>
+                            <group string="Condition">
+                                <field name="domaine_json" nolabel="1"
+                                       placeholder='[["city", "=", {"param": "ville"}]]'/>
+                            </group>
+                            <group string="Réglages de l'action">
+                                <field name="valeurs_json" nolabel="1"
+                                       placeholder='{"partner_ids": {"param": "abonnes"}}'/>
+                            </group>
+                            <div class="alert alert-info" role="alert">
+                                Les valeurs ne sont jamais recollées en texte dans un domaine :
+                                chaque <code>{"param": "nom"}</code> est remplacé par la réponse,
+                                sous forme de valeur, au moment de construire la règle. Et les
+                                réglages permis dépendent du type d'action : rien ne peut poser
+                                de code Python ni d'URL de rappel.
+                            </div>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_bf_automation_template" model="ir.actions.act_window">
+        <field name="name">Catalogue de gabarits</field>
+        <field name="res_model">bf.automation.template</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Le catalogue est vide</p>
+            <p>Un gabarit décrit une automatisation utile et les deux à quatre questions
+               qui suffisent à l'instancier. C'est ce catalogue qui borne ce qu'un auteur
+               peut construire.</p>
+        </field>
+    </record>
+</odoo>

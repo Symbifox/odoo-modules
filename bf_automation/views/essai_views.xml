@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_bf_automation_essai_form" model="ir.ui.view">
+        <field name="name">bf.automation.essai.form</field>
+        <field name="model">bf.automation.essai</field>
+        <field name="arch" type="xml">
+            <form string="Tester la règle">
+                <group>
+                    <field name="automation_id" options="{'no_create': True}"/>
+                    <field name="model_name"/>
+                    <field name="res_id"/>
+                    <field name="nom_enregistrement"/>
+                </group>
+                <group>
+                    <field name="verdict" widget="badge"
+                           decoration-success="verdict == 'declencherait'"
+                           decoration-danger="verdict == 'jamais'"
+                           decoration-warning="verdict == 'ecartee'"/>
+                    <field name="resume"/>
+                </group>
+                <field name="detail" readonly="1"/>
+                <div class="text-muted">
+                    Aucune action n'est exécutée : l'essai s'arrête sur la décision.
+                </div>
+                <footer>
+                    <button string="Fermer" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_bf_automation_essai" model="ir.actions.act_window">
+        <field name="name">Tester une règle</field>
+        <field name="res_model">bf.automation.essai</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

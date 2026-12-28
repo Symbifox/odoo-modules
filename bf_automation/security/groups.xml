@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+      Odoo réserve `base.automation` au groupe Paramètres, et pour une bonne
+      raison : le nom d'une règle et surtout ses conditions racontent la
+      logique métier (« escalader si le client est en défaut de paiement »,
+      « la règle attend étape = Perdu »). Le journal, l'essai et la
+      gouvernance rendent tout cela lisible ; les laisser au groupe
+      Utilisateur reviendrait à défaire ce choix du coeur sans le dire.
+
+      D'où ce groupe, qui n'est accordé à PERSONNE par défaut. Le palier
+      libre-service reste possible, mais il devient une décision qu'on prend
+      locataire par locataire, pas un effet de bord de l'installation.
+    -->
+    <record id="module_category_bf_automation" model="ir.module.category">
+        <field name="name">Automatisations</field>
+        <field name="sequence">55</field>
+    </record>
+
+    <record id="group_lecteur" model="res.groups">
+        <field name="name">Lecteur des automatisations</field>
+        <field name="category_id" ref="module_category_bf_automation"/>
+        <field name="comment">Lire le journal des évaluations, tester une règle sur un
+            dossier, et voir quelles règles gouvernent un dossier. Donne accès aux NOMS
+            et aux CONDITIONS des règles d'automatisation. Ne donne aucun droit
+            d'écriture sur les règles elles-mêmes, ni sur les sessions de trace.</field>
+    </record>
+
+    <!--
+      Le palier Auteur. Il donne le droit d'INSTANCIER un gabarit, jamais celui
+      d'en écrire un, et jamais le moindre droit sur `base.automation` ni sur
+      `ir.actions.server`. Toute la sûreté du palier tient à ça : l'auteur
+      choisit dans un catalogue que quelqu'un d'autre a écrit.
+    -->
+    <record id="group_auteur" model="res.groups">
+        <field name="name">Auteur d'automatisations</field>
+        <field name="category_id" ref="module_category_bf_automation"/>
+        <field name="implied_ids" eval="[(4, ref('group_lecteur'))]"/>
+        <field name="comment">Instancier un gabarit du catalogue en répondant à deux
+            à quatre questions, puis rouvrir ses réponses pour ajuster la règle.
+            Ne donne AUCUN droit d'écriture sur les règles d'automatisation
+            elles-mêmes, ni sur le catalogue.</field>
+    </record>
+
+    <!-- Le groupe Paramètres l'obtient d'office : il voit déjà tout cela. -->
+    <record id="base.group_system" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('bf_automation.group_auteur'))]"/>
+    </record>
+</odoo>

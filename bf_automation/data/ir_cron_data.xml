@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+      Le journal est un outil de diagnostic, pas une archive. Sans ménage il
+      grossit indéfiniment pour un contenu que plus personne ne relit.
+      La durée est un paramètre système, pas une constante : chaque parc a sa
+      propre idée de « assez longtemps ».
+    -->
+    <record id="param_retention_jours" model="ir.config_parameter">
+        <field name="key">bf_automation.retention_jours</field>
+        <field name="value">90</field>
+    </record>
+
+    <record id="cron_purge_journal" model="ir.cron">
+        <field name="name">Automatisations : purge du journal</field>
+        <field name="model_id" ref="model_bf_automation_run"/>
+        <field name="state">code</field>
+        <field name="code">model._purger_selon_parametre()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="priority">5</field>
+    </record>
+
+    <!--
+      🔴 Rattrapage du catalogue. Le module ne dépend que de `base_automation`
+      et de `mail` : au moment de son installation, `sale`, `crm` et `account`
+      ne sont pas encore chargés, et les gabarits qui les visent sont sautés
+      sans bruit. Ce passage quotidien les pose dès que leur modèle existe, y
+      compris pour un module installé des mois plus tard.
+      Le chargement est idempotent et ne récrit jamais un gabarit existant.
+    -->
+    <record id="cron_catalogue" model="ir.cron">
+        <field name="name">Automatisations : rattrapage du catalogue</field>
+        <field name="model_id" ref="model_bf_automation_template"/>
+        <field name="state">code</field>
+        <field name="code">model.charger_le_catalogue()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="priority">20</field>
+    </record>
+</odoo>

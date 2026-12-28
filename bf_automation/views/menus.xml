@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+      Les règles d'automatisation vivent dans Paramètres > Technique, où aucun
+      utilisateur métier ne va jamais. Le journal, lui, est fait pour être lu
+      par la personne qui a écrit la règle : il lui faut sa propre porte.
+    -->
+    <!--
+      Racine d'application, plus un recoin de Paramètres. Elle a d'abord vécu
+      sous Administration, quand elle ne servait qu'à lire un journal. Depuis
+      que le palier Auteur existe, un client y construit ses propres
+      automatisations : ça mérite sa tuile. La racine ne porte pas d'action,
+      elle ouvre son premier enfant.
+      Séquence 48 : libre entre Transferts sécurisés (47) et le bloc 55, relevée
+      en direct sur la base vivante plutôt que dans une liste de mémoire.
+    -->
+    <menuitem id="menu_bf_automation_root"
+              name="Automatisations"
+              sequence="48"
+              web_icon="bf_automation,static/description/icon.png"
+              groups="bf_automation.group_lecteur"/>
+
+    <menuitem id="menu_bf_automation_run"
+              name="Journal des évaluations"
+              parent="menu_bf_automation_root"
+              action="action_bf_automation_run"
+              sequence="10"/>
+
+    <menuitem id="menu_bf_automation_trace"
+              name="Sessions de trace"
+              parent="menu_bf_automation_root"
+              action="action_bf_automation_trace"
+              sequence="20"
+              groups="base.group_system"/>
+
+    <menuitem id="menu_bf_automation_essai"
+              name="Tester une règle"
+              parent="menu_bf_automation_root"
+              action="action_bf_automation_essai"
+              sequence="30"/>
+
+    <menuitem id="menu_bf_automation_gouvernance"
+              name="Règles qui gouvernent un dossier"
+              parent="menu_bf_automation_root"
+              action="action_bf_automation_gouvernance"
+              sequence="35"/>
+
+    <menuitem id="menu_bf_automation_instance"
+              name="Mes automatisations"
+              parent="menu_bf_automation_root"
+              action="action_bf_automation_instance"
+              sequence="5"
+              groups="bf_automation.group_auteur"/>
+
+    <menuitem id="menu_bf_automation_template"
+              name="Catalogue de gabarits"
+              parent="menu_bf_automation_root"
+              action="action_bf_automation_template"
+              sequence="50"/>
+
+    <menuitem id="menu_bf_automation_mortes"
+              name="Règles jamais déclenchées"
+              parent="menu_bf_automation_root"
+              action="action_bf_automation_mortes"
+              sequence="40"/>
+</odoo>

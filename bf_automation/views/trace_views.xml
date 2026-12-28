@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_bf_automation_trace_list" model="ir.ui.view">
+        <field name="name">bf.automation.trace.list</field>
+        <field name="model">bf.automation.trace</field>
+        <field name="arch" type="xml">
+            <list decoration-success="etat == 'en_cours'" decoration-muted="etat == 'terminee'">
+                <field name="name"/>
+                <field name="automation_id" optional="show"/>
+                <field name="model_id" optional="hide"/>
+                <field name="date_debut"/>
+                <field name="date_fin"/>
+                <field name="etat" widget="badge"/>
+                <field name="run_count" string="Évaluations"/>
+                <field name="user_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_bf_automation_trace_form" model="ir.ui.view">
+        <field name="name">bf.automation.trace.form</field>
+        <field name="model">bf.automation.trace</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_prolonger" type="object" string="Prolonger de 30 min"
+                            invisible="etat == 'terminee'"/>
+                    <button name="action_arreter" type="object" string="Arrêter maintenant"
+                            invisible="etat != 'en_cours'"/>
+                    <field name="etat" widget="statusbar"
+                           statusbar_visible="planifiee,en_cours,terminee"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Ce que vous cherchez"/>
+                        <h1><field name="name" placeholder="ex. le rappel de rendez-vous ne part pas"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="automation_id"
+                                   options="{'no_create': True}"
+                                   placeholder="toutes les règles"/>
+                            <field name="model_id"
+                                   options="{'no_create': True}"
+                                   placeholder="tous les modèles"/>
+                        </group>
+                        <group>
+                            <field name="date_debut"/>
+                            <field name="date_fin"/>
+                            <field name="user_id"/>
+                            <field name="run_count"/>
+                        </group>
+                    </group>
+                    <div class="alert alert-info" role="alert">
+                        Pendant cette fenêtre, chaque évaluation des règles visées est
+                        détaillée dans le journal, avec la raison du rejet quand elle est
+                        déterminable. Hors fenêtre, seuls les compteurs tournent.
+                    </div>
+                    <field name="note" placeholder="Notes de diagnostic..."/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_bf_automation_trace" model="ir.actions.act_window">
+        <field name="name">Sessions de trace</field>
+        <field name="res_model">bf.automation.trace</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Ouvrir une session de trace</p>
+            <p>Une trace, c'est une capture : elle s'ouvre quand vous cherchez quelque chose,
+               pour une durée bornée, et le journal se remplit du détail pendant ce temps-là.</p>
+        </field>
+    </record>
+</odoo>
