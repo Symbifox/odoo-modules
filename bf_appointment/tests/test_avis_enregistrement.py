@@ -573,6 +573,10 @@ class TestAvisReservation(TransactionCase):
         if not hasattr(Event, "_bf_recording_notice_slot"):
             self.skipTest("bf_calendar_privacy absent : aucun lien de refus")
         self._avis()
+        # La langue de la personne est posée : sans elle, l'avis suit la langue par
+        # défaut de la base, et une base neuve est en anglais.
+        self.env["res.lang"]._activate_lang("fr_CA")
+        self.personne.lang = "fr_CA"
         resa = self._lien()
         resa._bf_recording_page_answer("no_report", str(self.version.id))
         invite = self._confirmer(resa)
