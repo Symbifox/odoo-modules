@@ -74,8 +74,7 @@ class PrivacyConsent(models.Model):
             justified.append({
                 "model": "meeting.record",
                 "count": count,
-                # In French like every string of this bridge: its source language is French,
-                # and its catalogues translate it.
+                # In French like every string of this bridge: its source language is French.
                 "label": self.env._(
                     "%(count)s compte(s) rendu(s) de rencontre tiré(s) d'une captation "
                     "faite sous ce consentement", count=count),
