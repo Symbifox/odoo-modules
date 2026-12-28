@@ -28,7 +28,15 @@
    sans notification) et son exécution est refusée. Elle se renvoie en attente et se
    fait approuver de nouveau.
 
-3. **« Très faibles ».** `is_effectively_anonymous` et `overall_risk` sont
+3. Une demande déjà « approuvée » n'a pas non plus de méthode consignée, et
+   l'exécution prendrait la méthode calculée AUJOURD'HUI : un effacement approuvé en
+   anonymisation serait exécuté en suppression (aucune évaluation n'existe le jour de
+   la montée), sans que personne l'ait approuvé ni qu'un avis le dise. Elle reçoit la
+   méthode qu'elle nommait à son approbation (`_privacy_base_method` : avant cette
+   version, c'était celle qu'on appliquait). En SQL : le champ n'est écrit que par
+   l'approbation.
+
+4. **« Très faibles ».** `is_effectively_anonymous` et `overall_risk` sont
    des champs calculés STOCKÉS : une montée ne les recalcule pas quand leur calcul
    change. Ils sont recalculés ici, sans suivi au fil. Une évaluation cotée « Faible »
    aux trois critères n'est plus « effectivement anonyme ».
@@ -135,6 +143,24 @@ def _reprendre_les_approbateurs(cr, env):
     return repris, len(sans)
 
 
+def _figer_les_methodes(cr, env):
+    """Point 3 : la méthode de base de chaque demande approuvée qui n'en a pas."""
+    Request = env["privacy.destruction.request"].with_context(active_test=False)
+    demandes = Request.search([("state", "=", "approved"), ("approved_method", "=", False)])
+    figees = 0
+    for demande in demandes:
+        methode = demande._privacy_base_method()
+        if not methode:
+            continue
+        cr.execute(
+            """UPDATE privacy_destruction_request SET approved_method = %s
+                WHERE id = %s AND state = 'approved' AND approved_method IS NULL""",
+            (methode, demande.id))
+        figees += cr.rowcount
+    Request.invalidate_model(["approved_method"])
+    return figees
+
+
 def _recalculer_les_evaluations(env):
     """« Très faibles » : les deux champs calculés stockés de l'évaluation."""
     Assessment = env["privacy.anonymization.assessment"].with_context(
@@ -152,12 +178,14 @@ def migrate(cr, version):
     env = api.Environment(cr, SUPERUSER_ID, {})
     deplacees, laissees = _reattribuer_les_taches(cr, env)
     repris, sans = _reprendre_les_approbateurs(cr, env)
+    figees = _figer_les_methodes(cr, env)
     evaluations, plus_anonymes = _recalculer_les_evaluations(env)
     _logger.info(
         "privacy_consent 18.0.6.5.0 (destruction) : %s tâche(s) du compte système "
         "réattribuée(s) sans notification, %s laissée(s) faute de responsable ; "
         "%s demande(s) approuvée(s) ont repris leur approbateur, %s restent sans ; "
+        "%s méthode(s) approuvée(s) figée(s) sur celle que la demande nommait ; "
         "%s évaluation(s) d'anonymisation recalculée(s), dont %s ne sont plus "
         "« effectivement anonymes » (identifiants : %s).",
-        deplacees, laissees, repris, sans, evaluations, len(plus_anonymes),
+        deplacees, laissees, repris, sans, figees, evaluations, len(plus_anonymes),
         plus_anonymes or "aucun")

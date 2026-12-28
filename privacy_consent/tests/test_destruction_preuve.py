@@ -681,6 +681,50 @@ class TestApprobateur(SocleDestruction):
         self.assertEqual(entree.approved_by_id, self.gestionnaire)
 
 
+    def test_la_reprise_fige_la_methode_que_la_demande_nommait(self):
+        """Une demande approuvée avant la 6.5.0 n'a pas de méthode consignée. Sans
+        reprise, l'exécution prendrait la méthode calculée aujourd'hui : un effacement
+        approuvé en anonymisation serait exécuté en suppression, que personne n'a
+        approuvée. La reprise fige la méthode que la demande nommait."""
+        self.politique.destruction_method = "anonymize"
+
+        def sans_methode(demande):
+            self.env.flush_all()
+            self.env.cr.execute(
+                "UPDATE privacy_destruction_request SET approved_method = NULL "
+                "WHERE id = %s", (demande.id,))
+            demande.invalidate_recordset(["approved_method"])
+            self.assertFalse(demande.approved_method)
+
+        effacement = self._approuvee(
+            self._consentement(), request_type="erasure_right", partner_id=self.personne.id)
+        sans_methode(effacement)
+        # Aucune évaluation : la méthode calculée aujourd'hui serait la suppression.
+        self.assertEqual(effacement._privacy_resolve_method(), "delete")
+        autre = self.env["res.partner"].create({
+            "name": "Méthode consignée loi25d",
+            "email": "methode-consignee-loi25d@example.invalid"})
+        consignee = self._approuvee(self._consentement(personne=autre))
+        self.env.flush_all()
+        self.env.cr.execute(
+            "UPDATE privacy_destruction_request SET approved_method = 'archive' "
+            "WHERE id = %s", (consignee.id,))
+        consignee.invalidate_recordset(["approved_method"])
+        en_attente = self._demande(self._consentement(personne=self.env["res.partner"].create({
+            "name": "En attente loi25d", "email": "en-attente-loi25d@example.invalid"})))
+        avant = self._envois()
+        self._reprise().migrate(self.env.cr, "18.0.6.4.0")
+        self.assertEqual(effacement.approved_method, "anonymize",
+                         "la reprise n'a pas figé la méthode approuvée")
+        self.assertEqual(consignee.approved_method, "archive",
+                         "une méthode consignée est réécrite")
+        self.assertFalse(en_attente.approved_method,
+                         "une demande en attente reçoit une méthode")
+        self.assertEqual(self._envois(), avant, "une montée de version n'envoie rien")
+        # Rejouable.
+        self._reprise().migrate(self.env.cr, "18.0.6.4.0")
+        self.assertEqual(effacement.approved_method, "anonymize")
+
 # ---------------------------------------------------------------------------
 # A16 : une tâche va à quelqu'un qui la lit
 # ---------------------------------------------------------------------------
