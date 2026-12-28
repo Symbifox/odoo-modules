@@ -214,10 +214,15 @@
                 <!-- Un refus de l'enregistrement reçu par le formulaire public
                      pour une fiche déjà connue vaut pour CETTE rencontre. La page le
                      dit à qui vient de le faire (`bf_consent_moi`), sans rien promettre
-                     de plus : le dossier de la personne n'est pas modifié. -->
+                     de plus : le dossier de la personne n'est pas modifié. Le renvoi au
+                     lien du courriel n'est fait que si le courriel le porte
+                     (`bf_recording_lien_courriel`, donc avec bf_calendar_privacy). -->
                 <p t-if="bf_consent_moi and booking_sudo.bf_recording_page_refusal_at"
-                   class="alert alert-light border small mt-4 mb-0 bf-recording-page-refusal"
-                   t-out="'Your refusal of the recording is noted for this meeting: it will not be recorded. Your consent file is unchanged. To make your refusal apply to all our meetings, use the link about the recording in your confirmation e-mail.' if _en else 'Votre refus de l’enregistrement est noté pour cette rencontre : elle ne sera pas enregistrée. Votre dossier de consentement n’est pas modifié. Pour que votre refus vaille pour toutes nos rencontres, utilisez le lien sur l’enregistrement dans votre courriel de confirmation.'"/>
+                   class="alert alert-light border small mt-4 mb-0 bf-recording-page-refusal">
+                    <t t-out="'Your refusal of the recording is noted for this meeting: it will not be recorded. Your consent file is unchanged.' if _en else 'Votre refus de l’enregistrement est noté pour cette rencontre : elle ne sera pas enregistrée. Votre dossier de consentement n’est pas modifié.'"/>
+                    <t t-if="bf_recording_lien_courriel" t-out="' To make your refusal apply to all our meetings, use the link about the recording in your confirmation e-mail.' if _en else ' Pour que votre refus vaille pour toutes nos rencontres, utilisez le lien sur l’enregistrement dans votre courriel de confirmation.'"/>
+                    <t t-else="" t-out="' To make your refusal apply to all our meetings, contact us.' if _en else ' Pour que votre refus vaille pour toutes nos rencontres, communiquez avec nous.'"/>
+                </p>
 
                 <t t-call="bf_appointment.appointment_consents_block"/>
 

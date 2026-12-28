@@ -941,6 +941,23 @@ class TestAvisPagesPubliques(HttpCase):
         self.assertIn("bf-recording-page-refusal", confirmation.text)
         self.assertIn("est noté pour cette rencontre", confirmation.text)
         self.assertNotIn("is noted for this meeting", confirmation.text)
+        # Le renvoi au lien du courriel suit ce que le courriel porte vraiment.
+        lien = "utilisez le lien sur l’enregistrement dans votre courriel"
+        if resa._bf_recording_mail_has_refusal_link():
+            self.assertIn(lien, confirmation.text)
+        else:
+            self.assertNotIn(lien, confirmation.text)
+        with patch.object(type(resa), "_bf_recording_mail_has_refusal_link",
+                          lambda self: False):
+            sans_lien = self.url_open(base).text
+        self.assertIn("est noté pour cette rencontre", sans_lien)
+        self.assertNotIn(lien, sans_lien)
+        self.assertIn("communiquez avec nous", sans_lien)
+        with patch.object(type(resa), "_bf_recording_mail_has_refusal_link",
+                          lambda self: True):
+            avec_lien = self.url_open(base).text
+        self.assertIn(lien, avec_lien)
+        self.assertNotIn("communiquez avec nous", avec_lien)
         self.opener.cookies.clear()
         self.assertNotIn("bf-recording-page-refusal", self.url_open(base).text)
         # Une réservation sans refus ne porte pas ce paragraphe.

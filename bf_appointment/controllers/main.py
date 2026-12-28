@@ -604,6 +604,8 @@ def _bf_consent_valeurs(booking_sudo):
       états, dates et versions.
     * `bf_consent_connecte` : prouvé PAR SA CONNEXION ; « Gérer mes
       consentements » exige un compte.
+    * `bf_recording_lien_courriel` : les courriels de la réservation portent
+      le lien personnel de refus ; sinon la page ne renvoie pas au courriel.
     """
     booker = booking_sudo._bf_consent_booker()
     bloc = bool(booker and booking_sudo._bf_consent_purposes())
@@ -614,6 +616,7 @@ def _bf_consent_valeurs(booking_sudo):
         "bf_consent_bloc": bloc,
         "bf_consent_moi": connecte or session,
         "bf_consent_connecte": connecte,
+        "bf_recording_lien_courriel": booking_sudo._bf_recording_mail_has_refusal_link(),
     }
 
 

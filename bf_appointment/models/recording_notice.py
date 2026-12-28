@@ -231,6 +231,15 @@ class ResourceBooking(models.Model):
         self.ensure_one()
         return self.type_id._bf_recording_notice_version()
 
+    def _bf_recording_mail_has_refusal_link(self):
+        """Les courriels de cette réservation portent-ils le lien personnel de
+        refus ? Seulement si `bf_calendar_privacy` est là pour bâtir le bloc
+        (voir `mail_mail.py`) : sans lui, la page ne doit pas renvoyer au
+        courriel."""
+        self.ensure_one()
+        event = self.sudo().meeting_id
+        return bool(event and hasattr(event, "_bf_recording_notice_slot"))
+
     def _bf_recording_notice_to_show(self):
         """Ce que la page de choix de créneau doit encore montrer : les textes
         de l'avis, tant que la personne n'a ni été informée ni rien refusé."""
