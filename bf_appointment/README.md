@@ -865,8 +865,9 @@ meeting only: their consent file is left unchanged, and the confirmation page sa
 The confirmation email to the person who booked carries the notice and a signed refusal
 link that applies to all meetings only when `bf_calendar_privacy` is installed (it signs
 the link and records the refusal). Without it, the email carries neither, and the
-confirmation page's pointer to "the link about the recording in your confirmation e-mail"
-has nothing to point to: install `bf_calendar_privacy` with the "inform" mode.
+confirmation page asks the person to contact you to make the refusal apply to all
+meetings; it points to the link in the e-mail only when the e-mail carries it. Install
+`bf_calendar_privacy` with the "notice" mode to give them the link.
 
 Limits: a booking created without a page (back office, satellite module) stays on the
 consent-request path. After booking, a refusal is recorded by the organiser, with the

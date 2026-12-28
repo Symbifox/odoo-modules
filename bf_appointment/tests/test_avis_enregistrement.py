@@ -943,6 +943,12 @@ class TestAvisPagesPubliques(HttpCase):
         self.assertNotIn("is noted for this meeting", confirmation.text)
         # Le renvoi au lien du courriel suit ce que le courriel porte vraiment.
         lien = "utilisez le lien sur l’enregistrement dans votre courriel"
+        courriel = self.env["mail.mail"].sudo().new(
+            {"model": "resource.booking", "res_id": resa.id})
+        self.assertEqual(
+            bool(courriel._bf_recording_booking_slot(resa.sudo()._bf_consent_subject())),
+            resa._bf_recording_mail_has_refusal_link(),
+            "la page et le courriel ne disent pas la même chose du lien")
         if resa._bf_recording_mail_has_refusal_link():
             self.assertIn(lien, confirmation.text)
         else:

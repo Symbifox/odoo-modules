@@ -233,12 +233,20 @@ class ResourceBooking(models.Model):
 
     def _bf_recording_mail_has_refusal_link(self):
         """Les courriels de cette réservation portent-ils le lien personnel de
-        refus ? Seulement si `bf_calendar_privacy` est là pour bâtir le bloc
-        (voir `mail_mail.py`) : sans lui, la page ne doit pas renvoyer au
+        refus ? La même question que `mail_mail._bf_recording_booking_slot` :
+        `bf_calendar_privacy` est là pour bâtir le bloc, et il en bâtit un pour
+        la personne qui a réservé (rencontre tenue par nous, mode « avis » de la
+        rencontre, personne parmi les invités). Sinon la page ne renvoie pas au
         courriel."""
         self.ensure_one()
-        event = self.sudo().meeting_id
-        return bool(event and hasattr(event, "_bf_recording_notice_slot"))
+        booking = self.sudo()
+        event = booking.meeting_id
+        if not event or not hasattr(event, "_bf_recording_notice_slot"):
+            return False
+        demandeur = booking._bf_consent_subject()
+        if not demandeur or not booking._bf_recording_notice_version():
+            return False
+        return bool(event._bf_recording_notice_slot(partner=demandeur))
 
     def _bf_recording_notice_to_show(self):
         """Ce que la page de choix de créneau doit encore montrer : les textes
