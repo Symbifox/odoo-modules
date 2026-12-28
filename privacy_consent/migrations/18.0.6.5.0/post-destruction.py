@@ -29,12 +29,17 @@
    fait approuver de nouveau.
 
 3. Une demande déjà « approuvée » n'a pas non plus de méthode consignée, et
-   l'exécution prendrait la méthode calculée AUJOURD'HUI : un effacement approuvé en
-   anonymisation serait exécuté en suppression (aucune évaluation n'existe le jour de
-   la montée), sans que personne l'ait approuvé ni qu'un avis le dise. Elle reçoit la
-   méthode qu'elle nommait à son approbation (`_privacy_base_method` : avant cette
-   version, c'était celle qu'on appliquait). En SQL : le champ n'est écrit que par
-   l'approbation.
+   l'exécution prendrait la méthode calculée AUJOURD'HUI, que personne n'a approuvée.
+   Avant cette version, on appliquait la méthode que la demande nomme (sa politique,
+   sinon sa règle de conservation : `_privacy_base_method`).
+
+   - Si la méthode calculée aujourd'hui est la même, elle est figée.
+   - Sinon (un effacement en anonymisation sans évaluation, qui supprimerait tout, ou
+     qui n'effacerait rien) : la demande retourne en attente, sans approbateur, et le
+     dit dans son fil (une note, sans notification). Le formulaire montre alors l'avis
+     sur la méthode à qui l'approuvera de nouveau.
+
+   En SQL : ces champs ne sont écrits que par l'approbation, et une montée n'envoie rien.
 
 4. **« Très faibles ».** `is_effectively_anonymous` et `overall_risk` sont
    des champs calculés STOCKÉS : une montée ne les recalcule pas quand leur calcul
@@ -57,6 +62,16 @@ MODELES = (
     ("privacy.anonymization.assessment", "write"),
 )
 MESSAGE_APPROBATION = "Demande de destruction approuvée."
+NOTE_RENVOI = {
+    "fr": "Renvoyée en attente par la montée de version : cette demande a été approuvée "
+          "avant que la méthode soit consignée avec l'approbation, et la méthode qu'elle "
+          "appliquerait aujourd'hui n'est pas celle qu'elle nomme. Vérifiez la méthode "
+          "affichée au formulaire, puis approuvez-la de nouveau.",
+    "en": "Sent back to pending by the upgrade: this request was approved before the "
+          "method was recorded with the approval, and the method it would apply today "
+          "is not the one it names. Check the method shown on the form, then approve it "
+          "again.",
+}
 
 
 def _reattribuer_les_taches(cr, env):
@@ -144,21 +159,34 @@ def _reprendre_les_approbateurs(cr, env):
 
 
 def _figer_les_methodes(cr, env):
-    """Point 3 : la méthode de base de chaque demande approuvée qui n'en a pas."""
+    """Point 3 : figer la méthode, ou renvoyer en attente quand elle a changé."""
     Request = env["privacy.destruction.request"].with_context(active_test=False)
     demandes = Request.search([("state", "=", "approved"), ("approved_method", "=", False)])
-    figees = 0
+    langue = env["privacy.destruction.register"]._langue_du_registre()
+    figees = renvoyees = 0
     for demande in demandes:
-        methode = demande._privacy_base_method()
-        if not methode:
+        nommee = demande._privacy_base_method()
+        if demande._privacy_resolve_method() == nommee:
+            cr.execute(
+                """UPDATE privacy_destruction_request SET approved_method = %s
+                    WHERE id = %s AND state = 'approved' AND approved_method IS NULL""",
+                (nommee, demande.id))
+            figees += cr.rowcount
             continue
         cr.execute(
-            """UPDATE privacy_destruction_request SET approved_method = %s
+            """UPDATE privacy_destruction_request
+                  SET state = 'pending', approved_by_id = NULL, approved_at = NULL,
+                      approved_method = NULL
                 WHERE id = %s AND state = 'approved' AND approved_method IS NULL""",
-            (methode, demande.id))
-        figees += cr.rowcount
-    Request.invalidate_model(["approved_method"])
-    return figees
+            (demande.id,))
+        if not cr.rowcount:
+            continue
+        renvoyees += 1
+        Request.invalidate_model(["state", "approved_by_id", "approved_at", "approved_method"])
+        # Texte d'une montée, hors de tout catalogue : les deux langues ici.
+        demande._message_log(body=NOTE_RENVOI["fr" if (langue or "").startswith("fr") else "en"])
+    Request.invalidate_model(["state", "approved_by_id", "approved_at", "approved_method"])
+    return figees, renvoyees
 
 
 def _recalculer_les_evaluations(env):
@@ -178,14 +206,15 @@ def migrate(cr, version):
     env = api.Environment(cr, SUPERUSER_ID, {})
     deplacees, laissees = _reattribuer_les_taches(cr, env)
     repris, sans = _reprendre_les_approbateurs(cr, env)
-    figees = _figer_les_methodes(cr, env)
+    figees, renvoyees = _figer_les_methodes(cr, env)
     evaluations, plus_anonymes = _recalculer_les_evaluations(env)
     _logger.info(
         "privacy_consent 18.0.6.5.0 (destruction) : %s tâche(s) du compte système "
         "réattribuée(s) sans notification, %s laissée(s) faute de responsable ; "
         "%s demande(s) approuvée(s) ont repris leur approbateur, %s restent sans ; "
-        "%s méthode(s) approuvée(s) figée(s) sur celle que la demande nommait ; "
+        "%s méthode(s) approuvée(s) figée(s), %s demande(s) renvoyée(s) en attente "
+        "(méthode changée) ; "
         "%s évaluation(s) d'anonymisation recalculée(s), dont %s ne sont plus "
         "« effectivement anonymes » (identifiants : %s).",
-        deplacees, laissees, repris, sans, figees, evaluations, len(plus_anonymes),
+        deplacees, laissees, repris, sans, figees, renvoyees, evaluations, len(plus_anonymes),
         plus_anonymes or "aucun")

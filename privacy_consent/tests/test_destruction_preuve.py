@@ -681,11 +681,11 @@ class TestApprobateur(SocleDestruction):
         self.assertEqual(entree.approved_by_id, self.gestionnaire)
 
 
-    def test_la_reprise_fige_la_methode_que_la_demande_nommait(self):
+    def test_la_reprise_fige_la_methode_ou_renvoie_en_attente(self):
         """Une demande approuvée avant la 6.5.0 n'a pas de méthode consignée. Sans
-        reprise, l'exécution prendrait la méthode calculée aujourd'hui : un effacement
-        approuvé en anonymisation serait exécuté en suppression, que personne n'a
-        approuvée. La reprise fige la méthode que la demande nommait."""
+        reprise, l'exécution prendrait la méthode calculée aujourd'hui, que personne
+        n'a approuvée. La reprise fige la méthode que la demande nomme quand c'est la
+        même ; sinon elle renvoie la demande en attente, sans rien envoyer."""
         self.politique.destruction_method = "anonymize"
 
         def sans_methode(demande):
@@ -696,34 +696,53 @@ class TestApprobateur(SocleDestruction):
             demande.invalidate_recordset(["approved_method"])
             self.assertFalse(demande.approved_method)
 
+        def personne(nom):
+            return self.env["res.partner"].create({
+                "name": "%s loi25d" % nom,
+                "email": "%s-loi25d@example.invalid" % nom.lower().replace(" ", "-")})
+
+        # Un effacement en anonymisation, sans évaluation : aujourd'hui, il supprimerait.
         effacement = self._approuvee(
             self._consentement(), request_type="erasure_right", partner_id=self.personne.id)
         sans_methode(effacement)
-        # Aucune évaluation : la méthode calculée aujourd'hui serait la suppression.
         self.assertEqual(effacement._privacy_resolve_method(), "delete")
-        autre = self.env["res.partner"].create({
-            "name": "Méthode consignée loi25d",
-            "email": "methode-consignee-loi25d@example.invalid"})
-        consignee = self._approuvee(self._consentement(personne=autre))
+        # Une demande ordinaire : la méthode calculée est celle qu'elle nomme.
+        ordinaire = self._approuvee(self._consentement(personne=personne("Ordinaire")))
+        sans_methode(ordinaire)
+        self.assertEqual(ordinaire._privacy_resolve_method(), "anonymize")
+        consignee = self._approuvee(self._consentement(personne=personne("Consignee")))
         self.env.flush_all()
         self.env.cr.execute(
             "UPDATE privacy_destruction_request SET approved_method = 'archive' "
             "WHERE id = %s", (consignee.id,))
         consignee.invalidate_recordset(["approved_method"])
-        en_attente = self._demande(self._consentement(personne=self.env["res.partner"].create({
-            "name": "En attente loi25d", "email": "en-attente-loi25d@example.invalid"})))
+        en_attente = self._demande(self._consentement(personne=personne("En attente")))
+        notes_avant = len(effacement.message_ids)
         avant = self._envois()
         self._reprise().migrate(self.env.cr, "18.0.6.4.0")
-        self.assertEqual(effacement.approved_method, "anonymize",
-                         "la reprise n'a pas figé la méthode approuvée")
+        self.assertEqual(ordinaire.approved_method, "anonymize",
+                         "la reprise n'a pas figé la méthode nommée")
+        self.assertEqual(ordinaire.state, "approved")
+        self.assertEqual(effacement.state, "pending",
+                         "une méthode que personne n'a approuvée est gardée")
+        self.assertFalse(effacement.approved_method)
+        self.assertFalse(effacement.approved_by_id)
+        self.assertEqual(len(effacement.message_ids), notes_avant + 1,
+                         "le renvoi en attente ne se dit pas dans le fil")
         self.assertEqual(consignee.approved_method, "archive",
                          "une méthode consignée est réécrite")
         self.assertFalse(en_attente.approved_method,
                          "une demande en attente reçoit une méthode")
         self.assertEqual(self._envois(), avant, "une montée de version n'envoie rien")
-        # Rejouable.
+        # Rejouable : rien ne bouge au second passage.
         self._reprise().migrate(self.env.cr, "18.0.6.4.0")
-        self.assertEqual(effacement.approved_method, "anonymize")
+        self.assertEqual(ordinaire.approved_method, "anonymize")
+        self.assertEqual(effacement.state, "pending")
+        self.assertEqual(len(effacement.message_ids), notes_avant + 1)
+        # Approuvée de nouveau, elle fige la méthode qu'on lui voit.
+        effacement.with_user(self.gestionnaire).action_approve()
+        self.assertEqual(effacement.approved_method, "delete")
+
 
 # ---------------------------------------------------------------------------
 # A16 : une tâche va à quelqu'un qui la lit
