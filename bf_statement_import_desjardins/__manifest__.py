@@ -1,6 +1,6 @@
 {
     "name": "Symbifox: Desjardins OFX import (new platform)",
-    "version": "18.0.1.1.1",
+    "version": "18.0.1.1.2",
     "category": "Accounting/Accounting",
     "summary": "Recognise the OFX files of Desjardins' new credit card platform and import them right",
     "description": """
@@ -18,6 +18,10 @@ settles the direction of the signs (transactions already in the journal, then th
 payments, which must be positive) and reverses them only when needed, ignores the file's
 balance, and skips the transactions that were already imported under the old format
 (same amount, date within three days).
+
+The notice opens the next view (the statement, or the reconciliation) with its help
+rendered as HTML: Odoo 18 would show the empty reconciliation's "Nothing to reconcile"
+with its tags as text.
 """,
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",
@@ -33,6 +37,7 @@ balance, and skips the transactions that were already imported under the old for
     "assets": {
         "web.assets_backend": [
             "bf_statement_import_desjardins/static/src/scss/statement_import_notice.scss",
+            "bf_statement_import_desjardins/static/src/js/notification_next_help.js",
         ],
     },
     "installable": True,

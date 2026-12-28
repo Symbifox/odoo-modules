@@ -37,7 +37,10 @@ identifier) and:
 4. **Ignores the file's balance** (always 0.00): Odoo chains statement balances on its own.
 
 After the import, a notice sums up what was corrected and lists the skipped transactions, one per line,
-with their amounts formatted in the user's language. A long list scrolls inside the notice.
+with their amounts formatted in the user's language. A long list scrolls inside the notice. The view
+that opens next (the statement, or the reconciliation) shows its help as it should: without the module,
+Odoo 18 displayed the empty reconciliation's "Nothing to reconcile" with its HTML tags as text once every
+line was reconciled (since 18.0.1.1.2).
 
 ## Usage
 
