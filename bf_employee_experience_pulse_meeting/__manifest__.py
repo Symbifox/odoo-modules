@@ -2,7 +2,7 @@
     "name": "Expérience employé : avis sur les rencontres",
     "summary": "Les personnes présentes disent, anonymement, si une rencontre "
                "était le bon format",
-    "version": "18.0.1.0.1",
+    "version": "18.0.1.0.2",
     "category": "Human Resources",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",

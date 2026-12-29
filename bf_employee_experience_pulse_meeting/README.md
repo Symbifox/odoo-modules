@@ -119,6 +119,21 @@ odoo -d <database> -u bf_employee_experience_pulse_meeting --test-enable \
      --test-tags /bf_employee_experience_pulse_meeting --stop-after-init
 ```
 
+## Changelog
+
+### 18.0.1.0.2
+
+- The French invitation now reads "Vous avez participé à la rencontre X. Était-ce
+  le bon format ?" instead of "Vous étiez à X. Une rencontre était-elle le bon
+  format ?". The email template is `noupdate`, so a migration replaces the old
+  sentence in its French translations; a template the company has already
+  edited is left as is.
+
+### 18.0.1.0.1
+
+- The menu creates the campaign as a draft, so HR sets readership and rhythm
+  before opening it.
+
 ## Licence
 
 BUSL-1.1. Each version converts to LGPL-3.0-or-later on its Change Date, two

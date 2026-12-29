@@ -375,3 +375,32 @@ class TestPulseMeeting(TransactionCase):
         self.assertIn(self.presents[0], retenus)
         self.assertNotIn(jumeau, retenus)
 
+
+@tagged("post_install", "-at_install")
+class TestMigrationPhraseAccueil(TransactionCase):
+    """18.0.1.0.2 : la phrase d'accueil française, corrigée sans toucher à un
+    texte retouché."""
+
+    def _migration(self):
+        import importlib.util
+        from odoo.modules.module import get_module_path
+        chemin = "%s/migrations/18.0.1.0.2/post-migrate.py" % get_module_path(
+            "bf_employee_experience_pulse_meeting")
+        spec = importlib.util.spec_from_file_location("migration_1_0_2", chemin)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+
+    def test_la_phrase_d_origine_est_remplacee(self):
+        m = self._migration()
+        avant = ("Vous étiez à <b t-out=\"rencontre.name or ''\"/>. Une rencontre\n"
+                 "              était-elle le bon format ? Une question")
+        apres = m.MOTIF.sub(m.NEUF, avant)
+        self.assertIn("Vous avez participé à la rencontre <b t-out=", apres)
+        self.assertNotIn("Vous étiez", apres)
+
+    def test_un_texte_retouche_reste_tel_quel(self):
+        m = self._migration()
+        retouche = "Vous étiez à notre réunion d'équipe. Était-ce utile ?"
+        self.assertEqual(m.MOTIF.sub(m.NEUF, retouche), retouche)
+
