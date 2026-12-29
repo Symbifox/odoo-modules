@@ -37,5 +37,15 @@ class PulseStaging(models.Model):
         help="The link to the person. Destroyed when the batch is flushed.",
     )
     segment_key = fields.Char(string="Segment")
+    period = fields.Date(
+        string="Period",
+        help="Continuous campaign: the publication period copied from the "
+             "invitation. Empty for a wave, which uses its opening date.",
+    )
     value_scale = fields.Integer(string="Rating")
+    value_choice_id = fields.Many2one(
+        # `restrict`, comme la réponse : effacer un choix effaçait en
+        # silence les réponses du sas qui le portaient.
+        "bf.ex.pulse.choice", string="Choice", ondelete="restrict",
+    )
     value_text = fields.Text(string="Comment")

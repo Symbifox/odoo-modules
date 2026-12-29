@@ -1,21 +1,33 @@
-# Translation template for Expérience employé : pulse.
-# The module's source strings are written in English.
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_employee_experience_pulse
+#
 msgid ""
 msgstr ""
-"Project-Id-Version: bf_employee_experience_pulse 18.0.1.2.4\n"
+"Project-Id-Version: Odoo Server 18.0-20261124\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-19 08:41+0000\n"
-"PO-Revision-Date: 2026-11-19 08:41+0000\n"
+"POT-Creation-Date: 2026-12-28 22:36+0000\n"
+"PO-Revision-Date: 2026-12-28 22:36+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: 8bit\n"
+"Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
 
 #. module: bf_employee_experience_pulse
 #: model:bf.ex.pulse.question,hint:bf_employee_experience_pulse.question_enps
 msgid "0 means never, 10 means without hesitation."
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.pulse_formulaire
+msgid "<b>What we are doing:</b>"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.pulse_formulaire
+msgid "<b>What we heard:</b>"
 msgstr ""
 
 #. module: bf_employee_experience_pulse
@@ -93,10 +105,77 @@ msgid ""
 msgstr ""
 
 #. module: bf_employee_experience_pulse
+#. odoo-python
+#: code:addons/bf_employee_experience_pulse/models/pulse_campaign.py:0
+msgid "A campaign keeps its mode once it is open."
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#. odoo-python
+#: code:addons/bf_employee_experience_pulse/models/pulse_choice.py:0
+msgid "A choice's value sits on the 0 to 10 scale."
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#. odoo-python
+#: code:addons/bf_employee_experience_pulse/models/pulse_commitment.py:0
+msgid ""
+"A commitment answers a published result: close the wave, or wait for the "
+"period to be published."
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#. odoo-python
+#: code:addons/bf_employee_experience_pulse/models/pulse_commitment.py:0
+msgid ""
+"A commitment answers a result above the threshold. Below it, what was heard "
+"would spell out what the threshold holds back."
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#. odoo-python
+#: code:addons/bf_employee_experience_pulse/models/pulse_commitment.py:0
+msgid ""
+"A commitment on a continuous campaign answers one published period: set the "
+"period."
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#. odoo-python
+#: code:addons/bf_employee_experience_pulse/models/pulse_campaign.py:0
+msgid "A continuous campaign opens and closes with its buttons only."
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#. odoo-python
+#: code:addons/bf_employee_experience_pulse/models/pulse_campaign.py:0
+msgid "A continuous campaign sends its links itself, event by event."
+msgstr ""
+
+#. module: bf_employee_experience_pulse
 #: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.pulse_deja_repondu
 msgid ""
 "A link is good for one use only. That is what guarantees that\n"
 "                    the same person does not weigh twice in the result."
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.pulse_formulaire
+msgid ""
+"A person's results are read by that person and their manager; HR reads the "
+"company-wide result."
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.pulse_formulaire
+msgid ""
+"A person's results are read by that person only; HR reads the company-wide "
+"result."
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.pulse_formulaire
+msgid "A person's results are read by that person, their manager and HR."
 msgstr ""
 
 #. module: bf_employee_experience_pulse
@@ -115,6 +194,13 @@ msgid ""
 msgstr ""
 
 #. module: bf_employee_experience_pulse
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__mode
+msgid ""
+"A wave invites everyone at once. A continuous campaign stays open and "
+"invites the people concerned by each event, then publishes by closed period."
+msgstr ""
+
+#. module: bf_employee_experience_pulse
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__is_displayable
 #: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.view_pulse_score_search
 msgid "Above the threshold"
@@ -122,6 +208,8 @@ msgstr ""
 
 #. module: bf_employee_experience_pulse
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__message_needaction
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__message_needaction
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__message_needaction
 msgid "Action Needed"
 msgstr ""
 
@@ -129,6 +217,31 @@ msgstr ""
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_metric__active
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_question__active
 msgid "Active"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__activity_ids
+msgid "Activities"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__activity_state
+msgid "Activity State"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__activity_type_icon
+msgid "Activity Type Icon"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.view_pulse_score_form
+msgid "Add a commitment"
 msgstr ""
 
 #. module: bf_employee_experience_pulse
@@ -142,8 +255,25 @@ msgid "All things considered, you are glad to work here."
 msgstr ""
 
 #. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__reader_user_ids
+msgid "Also readable by"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#. odoo-python
+#: code:addons/bf_employee_experience_pulse/models/pulse_question.py:0
+msgid "An eNPS question is answered on the 0 to 10 scale, not with choices."
+msgstr ""
+
+#. module: bf_employee_experience_pulse
 #: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.pulse_layout
 msgid "Anonymous responses, flushed as batches and out of order."
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#. odoo-python
+#: code:addons/bf_employee_experience_pulse/controllers/main.py:0
+msgid "Answer every question; only the comment is optional."
 msgstr ""
 
 #. module: bf_employee_experience_pulse
@@ -154,7 +284,16 @@ msgid ""
 msgstr ""
 
 #. module: bf_employee_experience_pulse
+#. odoo-python
+#: code:addons/bf_employee_experience_pulse/models/pulse_campaign.py:0
+msgid ""
+"At least one invitation per person per week, or the campaign asks nobody."
+msgstr ""
+
+#. module: bf_employee_experience_pulse
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__message_attachment_count
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__message_attachment_count
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__message_attachment_count
 msgid "Attachment Count"
 msgstr ""
 
@@ -198,6 +337,18 @@ msgstr ""
 #. module: bf_employee_experience_pulse
 #: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.pulse_lien_invalide
 msgid "Check that you copied the whole address."
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_answer__value_choice_id
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_choice__label
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_staging__value_choice_id
+msgid "Choice"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_question__choice_ids
+msgid "Choices"
 msgstr ""
 
 #. module: bf_employee_experience_pulse
@@ -259,17 +410,106 @@ msgid "Comments readable"
 msgstr ""
 
 #. module: bf_employee_experience_pulse
+#. odoo-python
+#: code:addons/bf_employee_experience_pulse/models/pulse_score.py:0
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.view_pulse_commitment_form
+msgid "Commitment"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.actions.act_window,name:bf_employee_experience_pulse.action_pulse_commitment
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__commitment_ids
+#: model:ir.ui.menu,name:bf_employee_experience_pulse.menu_pulse_commitment
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.view_pulse_campaign_form
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.view_pulse_commitment_list
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.view_pulse_commitment_search
+msgid "Commitments"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_answer__company_id
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__company_id
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__company_id
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__company_id
 msgid "Company"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields.selection,name:bf_employee_experience_pulse.selection__bf_ex_pulse_campaign__mode__continuous
+msgid "Continuous"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.view_pulse_campaign_form
+msgid "Continuous campaign"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#. odoo-python
+#: code:addons/bf_employee_experience_pulse/models/pulse_campaign.py:0
+msgid ""
+"Continuous campaign closed. %(n)s responses out of %(total)s invitations."
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#. odoo-python
+#: code:addons/bf_employee_experience_pulse/models/pulse_campaign.py:0
+msgid "Continuous campaign opened. Invitations will follow the events."
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__weekly_cap
+msgid ""
+"Continuous campaign: beyond this number of invitations over the last seven "
+"days (all continuous campaigns of the company), a person is not invited "
+"again. Fatigue is what kills an always-on survey."
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_invitation__period_start
+msgid ""
+"Continuous campaign: first day of the publication period of the event. A "
+"month or a quarter, never the day of the response."
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__period_kind
+msgid ""
+"Continuous campaign: results are published once the period is over, for that"
+" period alone. A quarter clears the threshold more easily, a month shows "
+"changes sooner."
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_staging__period
+msgid ""
+"Continuous campaign: the publication period copied from the invitation. "
+"Empty for a wave, which uses its opening date."
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__period_start
+msgid ""
+"Continuous campaign: the published period this commitment answers. Empty for"
+" a wave."
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__reader_scope
+msgid ""
+"Continuous campaign: who reads the results of a segment that belongs to "
+"someone (an organizer, for meetings). The company-wide result stays with HR."
+" Once the campaign is open, this setting can only be tightened: the people "
+"who answered were told who would read. To loosen it, close the campaign and "
+"open a new one."
 msgstr ""
 
 #. module: bf_employee_experience_pulse
 #: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_invitation__segment_key
 msgid ""
 "Copied onto the invitation when it is sent, so that a later change of "
-"department does not rewrite the past."
+"department does not rewrite the past. A continuous campaign may list several"
+" nested segments, separated by spaces: the response counts in each of them."
 msgstr ""
 
 #. module: bf_employee_experience_pulse
@@ -281,6 +521,8 @@ msgstr ""
 
 #. module: bf_employee_experience_pulse
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__create_uid
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_choice__create_uid
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__create_uid
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_metric__create_uid
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_question__create_uid
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__create_uid
@@ -289,6 +531,8 @@ msgstr ""
 
 #. module: bf_employee_experience_pulse
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__create_date
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_choice__create_date
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__create_date
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_metric__create_date
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_question__create_date
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__create_date
@@ -303,7 +547,20 @@ msgid ""
 msgstr ""
 
 #. module: bf_employee_experience_pulse
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__grace_days
+msgid ""
+"Days after the end of a period during which late responses are still "
+"accepted, before the period is published."
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__date_deadline
+msgid "Deadline"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_answer__metric_id
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__metric_id
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_metric__name
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__metric_id
 #: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.view_pulse_score_search
@@ -318,6 +575,8 @@ msgstr ""
 #. module: bf_employee_experience_pulse
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_answer__display_name
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__display_name
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_choice__display_name
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__display_name
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_invitation__display_name
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_metric__display_name
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_question__display_name
@@ -327,9 +586,20 @@ msgid "Display Name"
 msgstr ""
 
 #. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__distribution_html
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.view_pulse_score_form
+msgid "Distribution"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
 #: model:bf.ex.pulse.metric,description:bf_employee_experience_pulse.metric_recognition
 msgid ""
 "Does good work get noticed, and does it get noticed by the right people?"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields.selection,name:bf_employee_experience_pulse.selection__bf_ex_pulse_commitment__state__done
+msgid "Done"
 msgstr ""
 
 #. module: bf_employee_experience_pulse
@@ -338,7 +608,14 @@ msgid "Draft"
 msgstr ""
 
 #. module: bf_employee_experience_pulse
+#: model:ir.model.fields.selection,name:bf_employee_experience_pulse.selection__bf_ex_pulse_commitment__state__dropped
+msgid "Dropped"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__failed_message_ids
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__failed_message_ids
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__failed_message_ids
 msgid "Failed Messages"
 msgstr ""
 
@@ -349,12 +626,21 @@ msgstr ""
 
 #. module: bf_employee_experience_pulse
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__message_follower_ids
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__message_follower_ids
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__message_follower_ids
 msgid "Followers"
 msgstr ""
 
 #. module: bf_employee_experience_pulse
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__message_partner_ids
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__message_partner_ids
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__message_partner_ids
 msgid "Followers (Partners)"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_score__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
 msgstr ""
 
 #. module: bf_employee_experience_pulse
@@ -373,6 +659,12 @@ msgid "From"
 msgstr ""
 
 #. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__grace_days
+msgid "Grace period (days)"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.view_pulse_commitment_search
 #: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.view_pulse_score_search
 msgid "Group By"
 msgstr ""
@@ -384,6 +676,8 @@ msgstr ""
 
 #. module: bf_employee_experience_pulse
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__has_message
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__has_message
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__has_message
 msgid "Has Message"
 msgstr ""
 
@@ -405,6 +699,8 @@ msgstr ""
 #. module: bf_employee_experience_pulse
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_answer__id
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__id
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_choice__id
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__id
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_invitation__id
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_metric__id
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_question__id
@@ -414,14 +710,35 @@ msgid "ID"
 msgstr ""
 
 #. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__activity_exception_icon
+msgid "Icon"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_score__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr ""
+
+#. module: bf_employee_experience_pulse
 #: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__message_needaction
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__message_needaction
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_score__message_needaction
 msgid "If checked, new messages require your attention."
 msgstr ""
 
 #. module: bf_employee_experience_pulse
 #: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__message_has_error
 #: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__message_has_sms_error
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__message_has_error
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__message_has_sms_error
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_score__message_has_error
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_score__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.view_pulse_commitment_form
+msgid "In your words, what the results say. Never a quote from a comment."
 msgstr ""
 
 #. module: bf_employee_experience_pulse
@@ -435,17 +752,31 @@ msgid "Invitations"
 msgstr ""
 
 #. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__weekly_cap
+msgid "Invitations per person per week"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_invitation__invited_on
+msgid "Invited on"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_invitation__employee_id
 msgid "Invited person"
 msgstr ""
 
 #. module: bf_employee_experience_pulse
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__message_is_follower
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__message_is_follower
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__message_is_follower
 msgid "Is Follower"
 msgstr ""
 
 #. module: bf_employee_experience_pulse
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__write_uid
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_choice__write_uid
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__write_uid
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_metric__write_uid
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_question__write_uid
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__write_uid
@@ -454,10 +785,19 @@ msgstr ""
 
 #. module: bf_employee_experience_pulse
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__write_date
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_choice__write_date
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__write_date
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_metric__write_date
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_question__write_date
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__write_date
 msgid "Last Updated on"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__published_until
+msgid ""
+"Last day of the last published period. A link whose event falls in a "
+"published period no longer accepts responses."
 msgstr ""
 
 #. module: bf_employee_experience_pulse
@@ -489,32 +829,49 @@ msgstr ""
 
 #. module: bf_employee_experience_pulse
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__message_content
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__message_content
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__message_content
 msgid "Message Content"
 msgstr ""
 
 #. module: bf_employee_experience_pulse
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__message_has_error
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__message_has_error
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__message_has_error
 msgid "Message Delivery error"
 msgstr ""
 
 #. module: bf_employee_experience_pulse
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__message_search
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__message_search
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__message_search
 msgid "Message Search"
 msgstr ""
 
 #. module: bf_employee_experience_pulse
 #: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__message_content
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__message_content
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_score__message_content
 msgid "Message content, to be used only in searches"
 msgstr ""
 
 #. module: bf_employee_experience_pulse
 #: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__message_search
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__message_search
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_score__message_search
 msgid "Message search, to be used only in searches"
 msgstr ""
 
 #. module: bf_employee_experience_pulse
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__message_ids
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__message_ids
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__message_ids
 msgid "Messages"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__mode
+msgid "Mode"
 msgstr ""
 
 #. module: bf_employee_experience_pulse
@@ -523,9 +880,44 @@ msgid "Model without log columns"
 msgstr ""
 
 #. module: bf_employee_experience_pulse
+#: model:ir.model.fields.selection,name:bf_employee_experience_pulse.selection__bf_ex_pulse_campaign__period_kind__month
+msgid "Monthly"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__activity_summary
+msgid "Next Activity Summary"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__activity_type_id
+msgid "Next Activity Type"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
 #. odoo-python
 #: code:addons/bf_employee_experience_pulse/controllers/main.py:0
 msgid "No answer was received. Answer at least one question."
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model_terms:ir.actions.act_window,help:bf_employee_experience_pulse.action_pulse_commitment
+msgid "No commitment yet"
 msgstr ""
 
 #. module: bf_employee_experience_pulse
@@ -545,6 +937,8 @@ msgstr ""
 
 #. module: bf_employee_experience_pulse
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__message_needaction_counter
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__message_needaction_counter
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__message_needaction_counter
 msgid "Number of Actions"
 msgstr ""
 
@@ -561,16 +955,22 @@ msgstr ""
 
 #. module: bf_employee_experience_pulse
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__message_has_error_counter
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__message_has_error_counter
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__message_has_error_counter
 msgid "Number of errors"
 msgstr ""
 
 #. module: bf_employee_experience_pulse
 #: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__message_needaction_counter
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__message_needaction_counter
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_score__message_needaction_counter
 msgid "Number of messages requiring action"
 msgstr ""
 
 #. module: bf_employee_experience_pulse
 #: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__message_has_error_counter
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__message_has_error_counter
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_score__message_has_error_counter
 msgid "Number of messages with delivery error"
 msgstr ""
 
@@ -595,6 +995,11 @@ msgid ""
 msgstr ""
 
 #. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_invitation__occurrence_key
+msgid "Occurrence"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
 #: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_question__hint
 msgid ""
 "One line under the question. It is there to frame what is being asked, never"
@@ -603,7 +1008,15 @@ msgstr ""
 
 #. module: bf_employee_experience_pulse
 #: model:ir.model.fields.selection,name:bf_employee_experience_pulse.selection__bf_ex_pulse_campaign__state__open
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.view_pulse_commitment_search
 msgid "Open"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model_terms:ir.actions.act_window,help:bf_employee_experience_pulse.action_pulse_commitment
+msgid ""
+"Open a published score above the threshold and add what you heard and\n"
+"               what you are doing. The next wave reminds everyone."
 msgstr ""
 
 #. module: bf_employee_experience_pulse
@@ -619,6 +1032,11 @@ msgstr ""
 #. module: bf_employee_experience_pulse
 #: model:bf.ex.pulse.metric,description:bf_employee_experience_pulse.metric_satisfaction
 msgid "Overall contentment, working conditions included."
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__owner_user_id
+msgid "Owner"
 msgstr ""
 
 #. module: bf_employee_experience_pulse
@@ -638,8 +1056,16 @@ msgstr ""
 
 #. module: bf_employee_experience_pulse
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_answer__period
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__period_start
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_invitation__period_start
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_staging__period
 #: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.view_pulse_score_search
 msgid "Period"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields.selection,name:bf_employee_experience_pulse.selection__bf_ex_pulse_commitment__state__planned
+msgid "Planned"
 msgstr ""
 
 #. module: bf_employee_experience_pulse
@@ -648,13 +1074,38 @@ msgid "Pride and recommendation"
 msgstr ""
 
 #. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__period_kind
+msgid "Publication"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__score_display
+msgid "Published score"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__published_until
+msgid "Published up to"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
 #: model:ir.ui.menu,name:bf_employee_experience_pulse.menu_pulse
 msgid "Pulse"
 msgstr ""
 
 #. module: bf_employee_experience_pulse
+#: model:ir.model,name:bf_employee_experience_pulse.model_bf_ex_pulse_choice
+msgid "Pulse answer choice"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
 #: model:ir.model,name:bf_employee_experience_pulse.model_bf_ex_pulse_marque
 msgid "Pulse brand colours"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model,name:bf_employee_experience_pulse.model_bf_ex_pulse_commitment
+msgid "Pulse commitment"
 msgstr ""
 
 #. module: bf_employee_experience_pulse
@@ -715,7 +1166,13 @@ msgid "Pulse: invitation"
 msgstr ""
 
 #. module: bf_employee_experience_pulse
+#: model:ir.model.fields.selection,name:bf_employee_experience_pulse.selection__bf_ex_pulse_campaign__period_kind__quarter
+msgid "Quarterly"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_answer__question_id
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_choice__question_id
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_question__title
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_staging__question_id
 #: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.view_pulse_question_form
@@ -748,6 +1205,8 @@ msgstr ""
 
 #. module: bf_employee_experience_pulse
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__rating_ids
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__rating_ids
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__rating_ids
 msgid "Ratings"
 msgstr ""
 
@@ -766,6 +1225,11 @@ msgstr ""
 msgid ""
 "Read by the person answering. A dimension you cannot define produces answers"
 " that mean nothing."
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__hr_visible
+msgid "Readable by HR"
 msgstr ""
 
 #. module: bf_employee_experience_pulse
@@ -801,6 +1265,21 @@ msgid "Responses received"
 msgstr ""
 
 #. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__user_id
+msgid "Responsible"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__activity_user_id
+msgid "Responsible User"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.pulse_formulaire
+msgid "Results are published once the"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
 #: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_score__verbatim_html
 msgid ""
 "Returns something only above the comment threshold. The threshold is applied"
@@ -814,7 +1293,20 @@ msgstr ""
 
 #. module: bf_employee_experience_pulse
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__message_has_sms_error
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__message_has_sms_error
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__message_has_sms_error
 msgid "SMS Delivery error"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__sampling_rate
+msgid "Sampling (%)"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#. odoo-python
+#: code:addons/bf_employee_experience_pulse/models/pulse_campaign.py:0
+msgid "Sampling is a percentage, from 1 to 100."
 msgstr ""
 
 #. module: bf_employee_experience_pulse
@@ -860,6 +1352,7 @@ msgstr ""
 
 #. module: bf_employee_experience_pulse
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_answer__segment_key
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__segment_key
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_invitation__segment_key
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__segment_key
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_staging__segment_key
@@ -887,20 +1380,106 @@ msgid "September pulse"
 msgstr ""
 
 #. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_choice__sequence
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__sequence
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_metric__sequence
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_question__sequence
 msgid "Sequence"
 msgstr ""
 
 #. module: bf_employee_experience_pulse
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__source_key
+msgid ""
+"Set by the bridge that feeds this continuous campaign (\"meeting\" for "
+"meetings). One open campaign per source and company."
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_score__distribution_html
+msgid ""
+"Share of each choice, for a single-choice question. Written only above the "
+"threshold."
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__sampling_rate
+msgid ""
+"Share of eligible people who receive each invitation, drawn at random. Below"
+" 100, everyone is asked less often."
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_score__flag_share
+msgid ""
+"Share of the signal choice (for example \"an email would have been "
+"enough\"). Zero below the threshold."
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__is_company_wide
+msgid "Shown to everyone"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.view_pulse_commitment_form
+msgid ""
+"Shown to everyone on the next wave and on the noticeboard: write\n"
+"                        it for the people who answered."
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_choice__is_flag
+msgid "Signal choice"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__flag_share
+msgid "Signal share (%)"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.pulse_formulaire
+msgid "Since the last pulse"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields.selection,name:bf_employee_experience_pulse.selection__bf_ex_pulse_question__question_kind__choice
+msgid "Single choice"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__source_key
+msgid "Source"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__state
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__state
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.view_pulse_commitment_search
 msgid "Status"
 msgstr ""
 
 #. module: bf_employee_experience_pulse
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_score__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__segment_label
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__segment_label
 #: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.view_pulse_score_search
 msgid "Team"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_choice__is_flag
+msgid ""
+"The choice whose share is watched, for example \"an email would have been "
+"enough\". A bridge can raise a follow-up when its share crosses a threshold."
 msgstr ""
 
 #. module: bf_employee_experience_pulse
@@ -922,8 +1501,21 @@ msgid "The date the wave opened, not the date of the response."
 msgstr ""
 
 #. module: bf_employee_experience_pulse
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_invitation__invited_on
+msgid ""
+"The day of the invitation, used to cap how often a person is asked. Not the "
+"day of the response, which nobody records."
+msgstr ""
+
+#. module: bf_employee_experience_pulse
 #: model:bf.ex.pulse.question,title:bf_employee_experience_pulse.question_feedback_2
 msgid "The feedback you receive is of use to you."
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#. odoo-python
+#: code:addons/bf_employee_experience_pulse/models/pulse_campaign.py:0
+msgid "The grace period cannot be negative."
 msgstr ""
 
 #. module: bf_employee_experience_pulse
@@ -944,10 +1536,46 @@ msgid "The number of people who have responded. Never which ones, never when."
 msgstr ""
 
 #. module: bf_employee_experience_pulse
+#: model:ir.model.fields.selection,name:bf_employee_experience_pulse.selection__bf_ex_pulse_campaign__reader_scope__manager
+msgid "The owner and their manager"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields.selection,name:bf_employee_experience_pulse.selection__bf_ex_pulse_campaign__reader_scope__owner
+msgid "The owner only"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields.selection,name:bf_employee_experience_pulse.selection__bf_ex_pulse_campaign__reader_scope__hr
+msgid "The owner, their manager and HR"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_score__owner_user_id
+msgid ""
+"The person this segment belongs to, for example the organizer of the "
+"meetings."
+msgstr ""
+
+#. module: bf_employee_experience_pulse
 #: model:bf.ex.pulse.metric,description:bf_employee_experience_pulse.metric_manager
 msgid ""
 "The quality of the relationship with the person you report to: availability,"
 " trust, and candour in both directions."
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#. odoo-python
+#: code:addons/bf_employee_experience_pulse/models/pulse_question.py:0
+msgid "The question \"%(question)s\" offers fewer than two choices."
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#. odoo-python
+#: code:addons/bf_employee_experience_pulse/models/pulse_campaign.py:0
+msgid ""
+"The questions, the mode and the calendar of a continuous campaign are fixed "
+"once it is open. Close it and open a new one."
 msgstr ""
 
 #. module: bf_employee_experience_pulse
@@ -968,6 +1596,13 @@ msgid ""
 msgstr ""
 
 #. module: bf_employee_experience_pulse
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__segment_key
+msgid ""
+"The segment of the score this commitment answers. Only a company-wide "
+"commitment is shown to everyone, on the next pulse and on the noticeboard."
+msgstr ""
+
+#. module: bf_employee_experience_pulse
 #: model:ir.model.fields.selection,name:bf_employee_experience_pulse.selection__bf_ex_pulse_campaign__segment_mode__company
 msgid "The whole company"
 msgstr ""
@@ -983,6 +1618,12 @@ msgid "Think about the last eight weeks, not about yesterday."
 msgstr ""
 
 #. module: bf_employee_experience_pulse
+#. odoo-python
+#: code:addons/bf_employee_experience_pulse/models/pulse_campaign.py:0
+msgid "This company already has an open continuous campaign for this source."
+msgstr ""
+
+#. module: bf_employee_experience_pulse
 #: model:ir.model.constraint,message:bf_employee_experience_pulse.constraint_bf_ex_pulse_metric_code_uniq
 msgid "This dimension code already exists."
 msgstr ""
@@ -993,8 +1634,8 @@ msgid "This link is not valid."
 msgstr ""
 
 #. module: bf_employee_experience_pulse
-#: model:ir.model.constraint,message:bf_employee_experience_pulse.constraint_bf_ex_pulse_invitation_one_per_person
-msgid "This person is already invited to this wave."
+#: model:ir.model.constraint,message:bf_employee_experience_pulse.constraint_bf_ex_pulse_invitation_one_per_occurrence
+msgid "This person is already invited to this wave or event."
 msgstr ""
 
 #. module: bf_employee_experience_pulse
@@ -1047,6 +1688,16 @@ msgid "Two minutes to say how things are going"
 msgstr ""
 
 #. module: bf_employee_experience_pulse
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_score__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields.selection,name:bf_employee_experience_pulse.selection__bf_ex_pulse_commitment__state__ongoing
+msgid "Under way"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
 #: model:bf.ex.pulse.metric,description:bf_employee_experience_pulse.metric_alignment
 msgid ""
 "Understanding where the organisation is going, and seeing how your own work "
@@ -1059,10 +1710,18 @@ msgid "Until"
 msgstr ""
 
 #. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_choice__value
+msgid "Value (0 to 10)"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_answer__campaign_id
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__name
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__campaign_id
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_invitation__campaign_id
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_staging__campaign_id
+#: model:ir.model.fields.selection,name:bf_employee_experience_pulse.selection__bf_ex_pulse_campaign__mode__wave
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.view_pulse_commitment_search
 msgid "Wave"
 msgstr ""
 
@@ -1073,11 +1732,15 @@ msgstr ""
 
 #. module: bf_employee_experience_pulse
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__website_message_ids
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__website_message_ids
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__website_message_ids
 msgid "Website Messages"
 msgstr ""
 
 #. module: bf_employee_experience_pulse
 #: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__website_message_ids
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__website_message_ids
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_score__website_message_ids
 msgid "Website communication history"
 msgstr ""
 
@@ -1095,6 +1758,53 @@ msgstr ""
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_metric__description
 #: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.view_pulse_metric_form
 msgid "What this dimension measures"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_invitation__occurrence_key
+msgid ""
+"What this invitation is about, for a continuous campaign "
+"(\"meeting.record,42\"). Always \"wave\" for a wave."
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__action
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.view_pulse_commitment_form
+msgid "What we are doing"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__heard
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.view_pulse_commitment_form
+msgid "What we heard"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.view_pulse_campaign_form
+msgid ""
+"What we heard, what we are doing. Add a commitment from\n"
+"                                a published score above the threshold. The company-wide\n"
+"                                ones are shown to everyone on the next wave."
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_choice__value
+msgid ""
+"Where this choice sits on the 0 to 10 scale. The average of the question is "
+"computed on these values."
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__reader_scope
+msgid "Who reads a person's results"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#. odoo-python
+#: code:addons/bf_employee_experience_pulse/models/pulse_campaign.py:0
+msgid ""
+"Who reads the results can only be tightened once the campaign is open: the "
+"people who answered were told who would read. Close it and open a new one."
 msgstr ""
 
 #. module: bf_employee_experience_pulse
@@ -1125,6 +1835,11 @@ msgstr ""
 #. module: bf_employee_experience_pulse
 #: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.pulse_formulaire
 msgid "Write whatever you want. No one will know it was you."
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_invitation__commented
+msgid "Wrote a comment"
 msgstr ""
 
 #. module: bf_employee_experience_pulse
@@ -1233,6 +1948,21 @@ msgstr ""
 #. module: bf_employee_experience_pulse
 #: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_question__is_enps
 msgid "eNPS question"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.pulse_formulaire
+msgid "is over, never one event at a time."
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.pulse_formulaire
+msgid "month"
+msgstr ""
+
+#. module: bf_employee_experience_pulse
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.pulse_formulaire
+msgid "quarter"
 msgstr ""
 
 #. module: bf_employee_experience_pulse

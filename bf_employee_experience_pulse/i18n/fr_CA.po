@@ -3,7 +3,7 @@
 # the French that users of fr_CA read.
 msgid ""
 msgstr ""
-"Project-Id-Version: bf_employee_experience_pulse 18.0.1.2.4\n"
+"Project-Id-Version: bf_employee_experience_pulse 18.0.1.3.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-19 08:41+0000\n"
 "PO-Revision-Date: 2026-11-19 08:41+0000\n"
@@ -1380,3 +1380,687 @@ msgid ""
 msgstr ""
 "répondants, et vos\n"
 "                commentaires écrits au-dessus de"
+
+#. module: bf_employee_experience_pulse
+#. odoo-python
+#: code:addons/bf_employee_experience_pulse/models/pulse_choice.py:0
+msgid "A choice's value sits on the 0 to 10 scale."
+msgstr "La valeur d'un choix se place sur l'échelle de 0 à 10."
+
+#. module: bf_employee_experience_pulse
+#. odoo-python
+#: code:addons/bf_employee_experience_pulse/models/pulse_campaign.py:0
+msgid "A continuous campaign sends its links itself, event by event."
+msgstr "Une campagne continue envoie ses liens elle-même, événement par événement."
+
+#. module: bf_employee_experience_pulse
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.pulse_formulaire
+msgid ""
+"A person's results are read by that person and their manager; HR reads the "
+"company-wide result."
+msgstr "Les résultats d'une personne sont lus par elle et par la personne qui la gère ; RH lit le résultat de l'entreprise."
+
+#. module: bf_employee_experience_pulse
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.pulse_formulaire
+msgid ""
+"A person's results are read by that person only; HR reads the company-wide "
+"result."
+msgstr "Les résultats d'une personne ne sont lus que par elle ; RH lit le résultat de l'entreprise."
+
+#. module: bf_employee_experience_pulse
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.pulse_formulaire
+msgid "A person's results are read by that person, their manager and HR."
+msgstr "Les résultats d'une personne sont lus par elle, par la personne qui la gère et par RH."
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__mode
+msgid ""
+"A wave invites everyone at once. A continuous campaign stays open and "
+"invites the people concerned by each event, then publishes by closed period."
+msgstr "Une vague invite tout le monde d'un coup. Une campagne continue reste ouverte, invite les personnes concernées par chaque événement, puis publie par période close."
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__reader_user_ids
+msgid "Also readable by"
+msgstr "Aussi lisible par"
+
+#. module: bf_employee_experience_pulse
+#. odoo-python
+#: code:addons/bf_employee_experience_pulse/models/pulse_question.py:0
+msgid "An eNPS question is answered on the 0 to 10 scale, not with choices."
+msgstr "Une question eNPS se répond sur l'échelle de 0 à 10, pas par des choix."
+
+#. module: bf_employee_experience_pulse
+#. odoo-python
+#: code:addons/bf_employee_experience_pulse/controllers/main.py:0
+msgid "Answer every question; only the comment is optional."
+msgstr "Répondez à chaque question ; seul le commentaire est facultatif."
+
+#. module: bf_employee_experience_pulse
+#. odoo-python
+#: code:addons/bf_employee_experience_pulse/models/pulse_campaign.py:0
+msgid ""
+"At least one invitation per person per week, or the campaign asks nobody."
+msgstr "Au moins une invitation par personne et par semaine, sinon la campagne ne sollicite personne."
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_answer__value_choice_id
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_choice__label
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_staging__value_choice_id
+msgid "Choice"
+msgstr "Choix"
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_question__choice_ids
+msgid "Choices"
+msgstr "Choix"
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields.selection,name:bf_employee_experience_pulse.selection__bf_ex_pulse_campaign__mode__continuous
+msgid "Continuous"
+msgstr "Continu"
+
+#. module: bf_employee_experience_pulse
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.view_pulse_campaign_form
+msgid "Continuous campaign"
+msgstr "Campagne continue"
+
+#. module: bf_employee_experience_pulse
+#. odoo-python
+#: code:addons/bf_employee_experience_pulse/models/pulse_campaign.py:0
+msgid ""
+"Continuous campaign closed. %(n)s responses out of %(total)s invitations."
+msgstr "Campagne continue fermée. %(n)s réponses sur %(total)s invitations."
+
+#. module: bf_employee_experience_pulse
+#. odoo-python
+#: code:addons/bf_employee_experience_pulse/models/pulse_campaign.py:0
+msgid "Continuous campaign opened. Invitations will follow the events."
+msgstr "Campagne continue ouverte. Les invitations suivront les événements."
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__weekly_cap
+msgid ""
+"Continuous campaign: beyond this number of invitations over the last seven "
+"days (all continuous campaigns of the company), a person is not invited "
+"again. Fatigue is what kills an always-on survey."
+msgstr "Campagne continue : au-delà de ce nombre d'invitations sur les sept derniers jours (toutes campagnes continues de la société), une personne n'est plus invitée. La lassitude est ce qui tue un sondage permanent."
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_invitation__period_start
+msgid ""
+"Continuous campaign: first day of the publication period of the event. A "
+"month or a quarter, never the day of the response."
+msgstr "Campagne continue : premier jour de la période de publication de l'événement. Un mois ou un trimestre, jamais le jour de la réponse."
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__period_kind
+msgid ""
+"Continuous campaign: results are published once the period is over, for that"
+" period alone. A quarter clears the threshold more easily, a month shows "
+"changes sooner."
+msgstr "Campagne continue : les résultats sont publiés une fois la période terminée, pour cette période seule. Un trimestre franchit le seuil plus facilement, un mois montre les changements plus tôt."
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_staging__period
+msgid ""
+"Continuous campaign: the publication period copied from the invitation. "
+"Empty for a wave, which uses its opening date."
+msgstr "Campagne continue : la période de publication recopiée de l'invitation. Vide pour une vague, qui emploie sa date d'ouverture."
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__reader_scope
+msgid ""
+"Continuous campaign: who reads the results of a segment that belongs to "
+"someone (an organizer, for meetings). The company-wide result stays with HR."
+" Loosening this setting applies to the next publication; tell your people "
+"before."
+msgstr "Campagne continue : qui lit les résultats d'un segment qui appartient à quelqu'un (un organisateur ou une organisatrice, pour les rencontres). Le résultat de l'entreprise reste à RH. Relâcher ce réglage vaut pour la publication suivante ; prévenez votre monde avant."
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_invitation__segment_key
+msgid ""
+"Copied onto the invitation when it is sent, so that a later change of "
+"department does not rewrite the past. A continuous campaign may list several"
+" nested segments, separated by spaces: the response counts in each of them."
+msgstr ""
+"Copié sur l'invitation au moment de l'envoi, pour qu'un changement de "
+"département après coup ne réécrive pas le passé. Une campagne continue peut "
+"y inscrire plusieurs segments emboîtés, séparés par des espaces : la réponse "
+"compte dans chacun."
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__grace_days
+msgid ""
+"Days after the end of a period during which late responses are still "
+"accepted, before the period is published."
+msgstr "Jours après la fin d'une période pendant lesquels une réponse tardive est encore acceptée, avant la publication de la période."
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__distribution_html
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.view_pulse_score_form
+msgid "Distribution"
+msgstr "Répartition"
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__grace_days
+msgid "Grace period (days)"
+msgstr "Délai de grâce (jours)"
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__weekly_cap
+msgid "Invitations per person per week"
+msgstr "Invitations par personne et par semaine"
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_invitation__invited_on
+msgid "Invited on"
+msgstr "Invitée le"
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__published_until
+msgid ""
+"Last day of the last published period. A link whose event falls in a "
+"published period no longer accepts responses."
+msgstr "Dernier jour de la dernière période publiée. Un lien dont l'événement tombe dans une période publiée n'accepte plus de réponse."
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__mode
+msgid "Mode"
+msgstr "Mode"
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields.selection,name:bf_employee_experience_pulse.selection__bf_ex_pulse_campaign__period_kind__month
+msgid "Monthly"
+msgstr "Mensuelle"
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_invitation__occurrence_key
+msgid "Occurrence"
+msgstr "Occurrence"
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__owner_user_id
+msgid "Owner"
+msgstr "Propriétaire"
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__period_kind
+msgid "Publication"
+msgstr "Publication"
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__published_until
+msgid "Published up to"
+msgstr "Publié jusqu'au"
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model,name:bf_employee_experience_pulse.model_bf_ex_pulse_choice
+msgid "Pulse answer choice"
+msgstr "Choix de réponse du pulse"
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields.selection,name:bf_employee_experience_pulse.selection__bf_ex_pulse_campaign__period_kind__quarter
+msgid "Quarterly"
+msgstr "Trimestrielle"
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__hr_visible
+msgid "Readable by HR"
+msgstr "Lisible par RH"
+
+#. module: bf_employee_experience_pulse
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.pulse_formulaire
+msgid "Results are published once the"
+msgstr "Les résultats sont publiés une fois le"
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__sampling_rate
+msgid "Sampling (%)"
+msgstr "Échantillonnage (%)"
+
+#. module: bf_employee_experience_pulse
+#. odoo-python
+#: code:addons/bf_employee_experience_pulse/models/pulse_campaign.py:0
+msgid "Sampling is a percentage, from 1 to 100."
+msgstr "L'échantillonnage est un pourcentage, de 1 à 100."
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__source_key
+msgid ""
+"Set by the bridge that feeds this continuous campaign (\"meeting\" for "
+"meetings). One open campaign per source and company."
+msgstr "Posée par le pont qui alimente cette campagne continue (« meeting » pour les rencontres). Une campagne ouverte par source et par société."
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_score__distribution_html
+msgid ""
+"Share of each choice, for a single-choice question. Written only above the "
+"threshold."
+msgstr "Part de chaque choix, pour une question à choix unique. Écrite seulement au-dessus du seuil."
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__sampling_rate
+msgid ""
+"Share of eligible people who receive each invitation, drawn at random. Below"
+" 100, everyone is asked less often."
+msgstr "Part des personnes admissibles qui reçoivent chaque invitation, tirée au hasard. Sous 100, tout le monde est sollicité moins souvent."
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_score__flag_share
+msgid ""
+"Share of the signal choice (for example \"an email would have been "
+"enough\"). Zero below the threshold."
+msgstr "Part du choix signal (par exemple « un courriel aurait suffi »). Zéro sous le seuil."
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_choice__is_flag
+msgid "Signal choice"
+msgstr "Choix signal"
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__flag_share
+msgid "Signal share (%)"
+msgstr "Part du choix signal (%)"
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields.selection,name:bf_employee_experience_pulse.selection__bf_ex_pulse_question__question_kind__choice
+msgid "Single choice"
+msgstr "Choix unique"
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__source_key
+msgid "Source"
+msgstr "Source"
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_choice__is_flag
+msgid ""
+"The choice whose share is watched, for example \"an email would have been "
+"enough\". A bridge can raise a follow-up when its share crosses a threshold."
+msgstr "Le choix dont on surveille la part, par exemple « un courriel aurait suffi ». Un pont peut lancer un suivi quand sa part franchit un seuil."
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_invitation__invited_on
+msgid ""
+"The day of the invitation, used to cap how often a person is asked. Not the "
+"day of the response, which nobody records."
+msgstr "Le jour de l'invitation, qui sert à plafonner la sollicitation. Pas le jour de la réponse, que personne n'enregistre."
+
+#. module: bf_employee_experience_pulse
+#. odoo-python
+#: code:addons/bf_employee_experience_pulse/models/pulse_campaign.py:0
+msgid "The grace period cannot be negative."
+msgstr "Le délai de grâce ne peut pas être négatif."
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields.selection,name:bf_employee_experience_pulse.selection__bf_ex_pulse_campaign__reader_scope__manager
+msgid "The owner and their manager"
+msgstr "La personne et celle qui la gère"
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields.selection,name:bf_employee_experience_pulse.selection__bf_ex_pulse_campaign__reader_scope__owner
+msgid "The owner only"
+msgstr "La personne seulement"
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields.selection,name:bf_employee_experience_pulse.selection__bf_ex_pulse_campaign__reader_scope__hr
+msgid "The owner, their manager and HR"
+msgstr "La personne, celle qui la gère et RH"
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_score__owner_user_id
+msgid ""
+"The person this segment belongs to, for example the organizer of the "
+"meetings."
+msgstr "La personne à qui appartient ce segment, par exemple l'organisateur ou l'organisatrice des rencontres."
+
+#. module: bf_employee_experience_pulse
+#. odoo-python
+#: code:addons/bf_employee_experience_pulse/models/pulse_question.py:0
+msgid "The question \"%(question)s\" offers fewer than two choices."
+msgstr "La question « %(question)s » offre moins de deux choix."
+
+#. module: bf_employee_experience_pulse
+#. odoo-python
+#: code:addons/bf_employee_experience_pulse/models/pulse_campaign.py:0
+msgid ""
+"The questions and the mode of a continuous campaign are fixed once it is "
+"open. Close it and open a new one."
+msgstr "Les questions et le mode d'une campagne continue sont figés une fois ouverte. Fermez-la et ouvrez-en une nouvelle."
+
+#. module: bf_employee_experience_pulse
+#. odoo-python
+#: code:addons/bf_employee_experience_pulse/models/pulse_campaign.py:0
+msgid "This company already has an open continuous campaign for this source."
+msgstr "Cette société a déjà une campagne continue ouverte pour cette source."
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.constraint,message:bf_employee_experience_pulse.constraint_bf_ex_pulse_invitation_one_per_occurrence
+msgid "This person is already invited to this wave or event."
+msgstr "Cette personne est déjà invitée à cette vague ou à cet événement."
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_choice__value
+msgid "Value (0 to 10)"
+msgstr "Valeur (0 à 10)"
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_invitation__occurrence_key
+msgid ""
+"What this invitation is about, for a continuous campaign "
+"(\"meeting.record,42\"). Always \"wave\" for a wave."
+msgstr "Ce dont parle l'invitation, pour une campagne continue (« meeting.record,42 »). Toujours « wave » pour une vague."
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_choice__value
+msgid ""
+"Where this choice sits on the 0 to 10 scale. The average of the question is "
+"computed on these values."
+msgstr "La place de ce choix sur l'échelle de 0 à 10. La moyenne de la question se calcule sur ces valeurs."
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__reader_scope
+msgid "Who reads a person's results"
+msgstr "Qui lit les résultats d'une personne"
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_invitation__commented
+msgid "Wrote a comment"
+msgstr "A commenté"
+
+#. module: bf_employee_experience_pulse
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.pulse_formulaire
+msgid "is over, never one event at a time."
+msgstr "terminé, jamais un événement à la fois."
+
+#. module: bf_employee_experience_pulse
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.pulse_formulaire
+msgid "month"
+msgstr "mois"
+
+#. module: bf_employee_experience_pulse
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.pulse_formulaire
+msgid "quarter"
+msgstr "trimestre"
+
+#. module: bf_employee_experience_pulse
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.pulse_formulaire
+msgid "<b>What we are doing:</b>"
+msgstr "<b>Ce qu'on fait :</b>"
+
+#. module: bf_employee_experience_pulse
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.pulse_formulaire
+msgid "<b>What we heard:</b>"
+msgstr "<b>Ce qu'on a entendu :</b>"
+
+#. module: bf_employee_experience_pulse
+#. odoo-python
+#: code:addons/bf_employee_experience_pulse/models/pulse_commitment.py:0
+msgid ""
+"A commitment answers a published result: close the wave, or wait for the "
+"period to be published."
+msgstr "Un engagement répond à un résultat publié : fermez la vague, ou attendez que la période soit publiée."
+
+#. module: bf_employee_experience_pulse
+#. odoo-python
+#: code:addons/bf_employee_experience_pulse/models/pulse_commitment.py:0
+msgid ""
+"A commitment answers a result above the threshold. Below it, what was heard "
+"would spell out what the threshold holds back."
+msgstr "Un engagement répond à un résultat au-dessus du seuil. En dessous, ce qu'on a entendu écrirait en toutes lettres ce que le seuil retient."
+
+#. module: bf_employee_experience_pulse
+#. odoo-python
+#: code:addons/bf_employee_experience_pulse/models/pulse_commitment.py:0
+msgid ""
+"A commitment on a continuous campaign answers one published period: set the "
+"period."
+msgstr "Un engagement sur une campagne continue répond à une période publiée : indiquez la période."
+
+#. module: bf_employee_experience_pulse
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.view_pulse_score_form
+msgid "Add a commitment"
+msgstr "Ajouter un engagement"
+
+#. module: bf_employee_experience_pulse
+#. odoo-python
+#: code:addons/bf_employee_experience_pulse/models/pulse_score.py:0
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.view_pulse_commitment_form
+msgid "Commitment"
+msgstr "Engagement"
+
+#. module: bf_employee_experience_pulse
+#: model:ir.actions.act_window,name:bf_employee_experience_pulse.action_pulse_commitment
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__commitment_ids
+#: model:ir.ui.menu,name:bf_employee_experience_pulse.menu_pulse_commitment
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.view_pulse_campaign_form
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.view_pulse_commitment_list
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.view_pulse_commitment_search
+msgid "Commitments"
+msgstr "Engagements"
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__period_start
+msgid ""
+"Continuous campaign: the published period this commitment answers. Empty for"
+" a wave."
+msgstr "Campagne continue : la période publiée à laquelle répond cet engagement. Vide pour une vague."
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__date_deadline
+msgid "Deadline"
+msgstr "Échéance"
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields.selection,name:bf_employee_experience_pulse.selection__bf_ex_pulse_commitment__state__done
+msgid "Done"
+msgstr "Fait"
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields.selection,name:bf_employee_experience_pulse.selection__bf_ex_pulse_commitment__state__dropped
+msgid "Dropped"
+msgstr "Abandonné"
+
+#. module: bf_employee_experience_pulse
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.view_pulse_commitment_form
+msgid "In your words, what the results say. Never a quote from a comment."
+msgstr "Dans vos mots, ce que disent les résultats. Jamais une citation d'un commentaire."
+
+#. module: bf_employee_experience_pulse
+#: model_terms:ir.actions.act_window,help:bf_employee_experience_pulse.action_pulse_commitment
+msgid "No commitment yet"
+msgstr "Aucun engagement pour l'instant"
+
+#. module: bf_employee_experience_pulse
+#: model_terms:ir.actions.act_window,help:bf_employee_experience_pulse.action_pulse_commitment
+msgid ""
+"Open a published score above the threshold and add what you heard and\n"
+"               what you are doing. The next wave reminds everyone."
+msgstr "Ouvrez un score publié au-dessus du seuil et ajoutez ce que vous avez entendu et\n               ce que vous faites. La vague suivante le rappelle à tout le monde."
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields.selection,name:bf_employee_experience_pulse.selection__bf_ex_pulse_commitment__state__planned
+msgid "Planned"
+msgstr "Prévu"
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__score_display
+msgid "Published score"
+msgstr "Score publié"
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model,name:bf_employee_experience_pulse.model_bf_ex_pulse_commitment
+msgid "Pulse commitment"
+msgstr "Engagement de pulse"
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__user_id
+msgid "Responsible"
+msgstr "Responsable"
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__is_company_wide
+msgid "Shown to everyone"
+msgstr "Montré à tout le monde"
+
+#. module: bf_employee_experience_pulse
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.view_pulse_commitment_form
+msgid ""
+"Shown to everyone on the next wave and on the noticeboard: write\n"
+"                        it for the people who answered."
+msgstr "Montré à tout le monde à la vague suivante et au babillard : écrivez-le\n                        pour les personnes qui ont répondu."
+
+#. module: bf_employee_experience_pulse
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.pulse_formulaire
+msgid "Since the last pulse"
+msgstr "Depuis le dernier pulse"
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__segment_key
+msgid ""
+"The segment of the score this commitment answers. Only a company-wide "
+"commitment is shown to everyone, on the next pulse and on the noticeboard."
+msgstr "Le segment du score auquel répond cet engagement. Seul un engagement de toute l'entreprise est montré à tout le monde, au pulse suivant et au babillard."
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields.selection,name:bf_employee_experience_pulse.selection__bf_ex_pulse_commitment__state__ongoing
+msgid "Under way"
+msgstr "En cours"
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__action
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.view_pulse_commitment_form
+msgid "What we are doing"
+msgstr "Ce qu'on fait"
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_commitment__heard
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.view_pulse_commitment_form
+msgid "What we heard"
+msgstr "Ce qu'on a entendu"
+
+#. module: bf_employee_experience_pulse
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse.view_pulse_campaign_form
+msgid ""
+"What we heard, what we are doing. Add a commitment from\n"
+"                                a published score above the threshold. The company-wide\n"
+"                                ones are shown to everyone on the next wave."
+msgstr "Ce qu'on a entendu, ce qu'on fait. Ajoutez un engagement depuis\n                                un score publié au-dessus du seuil. Ceux de toute\n                                l'entreprise sont montrés à tout le monde à la vague suivante."
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__activity_ids
+msgid "Activities"
+msgstr "Activités"
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "Décoration d'exception d'activité"
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__activity_state
+msgid "Activity State"
+msgstr "État de l'activité"
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "Icône du type d'activité"
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_campaign__reader_scope
+msgid ""
+"Continuous campaign: who reads the results of a segment that belongs to "
+"someone (an organizer, for meetings). The company-wide result stays with HR."
+" Once the campaign is open, this setting can only be tightened: the people "
+"who answered were told who would read. To loosen it, close the campaign and "
+"open a new one."
+msgstr "Campagne continue : qui lit les résultats d'un segment qui appartient à quelqu'un (un organisateur ou une organisatrice, pour les rencontres). Le résultat de l'entreprise reste à RH. Une fois la campagne ouverte, ce réglage ne peut que se resserrer : les personnes qui ont répondu savaient qui lirait. Pour le relâcher, fermez la campagne et ouvrez-en une nouvelle."
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_score__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "Icône Font Awesome, p. ex. fa-tasks"
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__activity_exception_icon
+msgid "Icon"
+msgstr "Icône"
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_score__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "Icône qui signale une activité en exception."
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "Échéance de mon activité"
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr "Événement de la prochaine activité"
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "Échéance de la prochaine activité"
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__activity_summary
+msgid "Next Activity Summary"
+msgstr "Résumé de la prochaine activité"
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__activity_type_id
+msgid "Next Activity Type"
+msgstr "Type de la prochaine activité"
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse.field_bf_ex_pulse_score__activity_user_id
+msgid "Responsible User"
+msgstr "Utilisateur responsable"
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_score__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr "État selon les activités\nEn retard : l'échéance est passée\nAujourd'hui : l'activité est prévue aujourd'hui\nPrévue : activités à venir."
+
+#. module: bf_employee_experience_pulse
+#. odoo-python
+#: code:addons/bf_employee_experience_pulse/models/pulse_campaign.py:0
+msgid ""
+"The questions, the mode and the calendar of a continuous campaign are fixed "
+"once it is open. Close it and open a new one."
+msgstr "Les questions, le mode et le calendrier d'une campagne continue sont figés une fois ouverte. Fermez-la et ouvrez-en une nouvelle."
+
+#. module: bf_employee_experience_pulse
+#: model:ir.model.fields,help:bf_employee_experience_pulse.field_bf_ex_pulse_score__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "Type de l'activité en exception sur la fiche."
+
+#. module: bf_employee_experience_pulse
+#. odoo-python
+#: code:addons/bf_employee_experience_pulse/models/pulse_campaign.py:0
+msgid ""
+"Who reads the results can only be tightened once the campaign is open: the "
+"people who answered were told who would read. Close it and open a new one."
+msgstr "Une fois la campagne ouverte, qui lit les résultats ne peut que se resserrer : les personnes qui ont répondu savaient qui lirait. Fermez-la et ouvrez-en une nouvelle."
+
+#. module: bf_employee_experience_pulse
+#. odoo-python
+#: code:addons/bf_employee_experience_pulse/models/pulse_campaign.py:0
+msgid "A campaign keeps its mode once it is open."
+msgstr "Une campagne garde son mode une fois ouverte."
+
+#. module: bf_employee_experience_pulse
+#. odoo-python
+#: code:addons/bf_employee_experience_pulse/models/pulse_campaign.py:0
+msgid "A continuous campaign opens and closes with its buttons only."
+msgstr "Une campagne continue ne s'ouvre et ne se ferme que par ses boutons."

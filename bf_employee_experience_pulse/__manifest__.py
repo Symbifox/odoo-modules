@@ -6,7 +6,11 @@
     #   fr_CA.po porte le français. Odoo ne traduit jamais vers en_US,
     #   la langue source : un usager réglé en anglais lisait le module
     #   en français.
-    "version": "18.0.1.2.4",
+    # 18.0.1.3.0: campagne continue. Les ponts invitent à chaque
+    #   événement, la publication se fait par période close, les répondants
+    #   se comptent en personnes sur les invitations, et les segments
+    #   emboîtés se masquent par complément. Engagements de l'équipe.
+    "version": "18.0.1.3.0",
     "category": "Human Resources",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",
@@ -87,6 +91,7 @@ Ce qu'il ne fait pas
         "views/pulse_catalogue_views.xml",
         "views/pulse_campaign_views.xml",
         "views/pulse_score_views.xml",
+        "views/pulse_commitment_views.xml",
         "views/menuitems.xml",
     ],
 }

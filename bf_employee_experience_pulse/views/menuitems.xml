@@ -7,8 +7,16 @@
     <menuitem id="menu_pulse_campaign" name="Waves"
               parent="menu_pulse" action="action_pulse_campaign" sequence="10"/>
 
+    <!-- 18.0.1.3.0 : tout le personnel lit maintenant les scores de SES
+         segments (ses rencontres). Ce menu-ci reste à RH ; l'organisateur
+         passe par l'écran que pose le pont qui l'invite. -->
     <menuitem id="menu_pulse_score" name="Scores"
-              parent="menu_pulse" action="action_pulse_score" sequence="20"/>
+              parent="menu_pulse" action="action_pulse_score" sequence="20"
+              groups="hr.group_hr_user"/>
+
+    <menuitem id="menu_pulse_commitment" name="Commitments"
+              parent="menu_pulse" action="action_pulse_commitment" sequence="25"
+              groups="hr.group_hr_user"/>
 
     <menuitem id="menu_pulse_metric" name="Measurement dimensions"
               parent="menu_pulse" action="action_pulse_metric" sequence="30"

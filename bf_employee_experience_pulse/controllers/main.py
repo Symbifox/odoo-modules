@@ -35,6 +35,16 @@ class PulseController(http.Controller):
             "marque": env["bf.ex.pulse.marque"].sudo().couleurs(societe.sudo()),
         }
 
+    @staticmethod
+    def _depuis_la_derniere_fois(campaign):
+        """Les engagements de la vague précédente, à montrer avant de répondre.
+
+        On redemande l'avis des gens : on leur dit d'abord ce qu'on a fait du
+        précédent. Toute l'entreprise seulement, voir
+        `bf.ex.pulse.commitment._since_last_time`.
+        """
+        return request.env["bf.ex.pulse.commitment"].sudo()._since_last_time(campaign)
+
     def _invitation(self, token, verrouiller=False):
         """Retrouve l'invitation, en `sudo` et sans regarder qui appelle.
 
@@ -63,6 +73,17 @@ class PulseController(http.Controller):
             invitation.invalidate_recordset(["used"])
         return invitation
 
+    @staticmethod
+    def _periode_publiee(invitation):
+        """Vrai si l'événement de l'invitation tombe dans une période publiée.
+
+        Une réponse arrivée après la publication changerait un score déjà lu :
+        l'écart serait sa réponse. Le lien se ferme donc avec la période.
+        """
+        publiee = invitation.campaign_id.published_until
+        return bool(invitation.period_start and publiee
+                    and invitation.period_start <= publiee)
+
     @http.route(
         ["/pulse/<string:token>"], type="http", auth="public", website=False,
         sitemap=False,
@@ -75,7 +96,7 @@ class PulseController(http.Controller):
                 self._habillage(),
             )
         campaign = invitation.campaign_id
-        if campaign.state != "open":
+        if campaign.state != "open" or self._periode_publiee(invitation):
             return request.render(
                 "bf_employee_experience_pulse.pulse_vague_fermee",
                 dict(self._habillage(campaign), campaign=campaign),
@@ -88,7 +109,8 @@ class PulseController(http.Controller):
         return request.render(
             "bf_employee_experience_pulse.pulse_formulaire",
             dict(self._habillage(campaign), campaign=campaign,
-                 questions=campaign.question_ids, token=token),
+                 questions=campaign.question_ids, token=token,
+                 depuis=self._depuis_la_derniere_fois(campaign)),
         )
 
     @http.route(
@@ -103,56 +125,83 @@ class PulseController(http.Controller):
                 self._habillage(),
             )
         campaign = invitation.campaign_id
-        if campaign.state != "open" or invitation.used:
+        if campaign.state != "open" or invitation.used \
+                or self._periode_publiee(invitation):
             return request.render(
                 "bf_employee_experience_pulse.pulse_deja_repondu",
                 dict(self._habillage(campaign), campaign=campaign),
             )
 
         Staging = request.env["bf.ex.pulse.staging"].sudo()
-        lignes = []
+        continue_ = campaign.mode == "continuous"
+        # Une ligne par segment : en continu, la réponse compte dans chaque
+        # segment emboîté (série, organisateur, société). Une vague n'en a qu'un.
+        segments = invitation._segment_keys() or [False]
+        reponses = []
+        manquantes = False
         for question in campaign.question_ids:
             brut = post.get("q%s" % question.id)
-            if brut in (None, ""):
-                continue
-            ligne = {
-                "campaign_id": campaign.id,
-                "question_id": question.id,
-                "token": token,
-                "segment_key": invitation.segment_key,
-            }
+            valeurs = {}
             if question.question_kind == "scale":
                 try:
                     note = int(brut)
                 except (TypeError, ValueError):
-                    continue
-                if note < 0 or note > 10:
-                    continue
-                ligne["value_scale"] = note
+                    note = None
+                if note is not None and 0 <= note <= 10:
+                    valeurs["value_scale"] = note
+            elif question.question_kind == "choice":
+                try:
+                    choix_id = int(brut)
+                except (TypeError, ValueError):
+                    choix_id = None
+                # 🔴 Le choix doit appartenir à CETTE question : un identifiant
+                # forgé ferait entrer la valeur d'une autre question.
+                choix = question.choice_ids.filtered(lambda c, cible=choix_id: c.id == cible)
+                if choix:
+                    valeurs["value_scale"] = choix.value
+                    valeurs["value_choice_id"] = choix.id
             else:
                 texte = (brut or "").strip()
-                if not texte:
-                    continue
-                ligne["value_text"] = texte[:4000]
-            lignes.append(ligne)
+                if texte:
+                    valeurs["value_text"] = texte[:4000]
+            if not valeurs:
+                # 🔴 En continu, les personnes derrière un score se comptent sur
+                # les invitations : chacune doit donc avoir répondu à TOUTES les
+                # questions qui se moyennent. Seul le commentaire reste libre.
+                if continue_ and question.question_kind != "text":
+                    manquantes = True
+                continue
+            reponses.append((question, valeurs))
 
-        if not lignes:
+        if not reponses or manquantes:
             return request.render(
                 "bf_employee_experience_pulse.pulse_formulaire",
                 dict(self._habillage(campaign), campaign=campaign,
                      questions=campaign.question_ids, token=token,
+                     depuis=self._depuis_la_derniere_fois(campaign),
                      # 🔴 Montré à la personne qui répond, et pourtant hors de
                      # tout `_()` : ni anglais, ni traduisible. Il passe par le
                      # catalogue comme le reste de l'écran.
-                     erreur=request.env._(
+                     erreur=(request.env._(
+                         "Answer every question; only the comment is "
+                         "optional.") if manquantes else request.env._(
                          "No answer was received. Answer at least one "
-                         "question.")),
+                         "question."))),
             )
+
+        lignes = [
+            dict(valeurs, campaign_id=campaign.id, question_id=question.id,
+                 token=token, segment_key=segment,
+                 period=invitation.period_start or False)
+            for question, valeurs in reponses
+            for segment in segments
+        ]
+        a_commente = any("value_text" in valeurs for _q, valeurs in reponses)
 
         # Le drapeau d'abord : si la création échoue, la personne peut
         # recommencer. S'il tombait après, une erreur laisserait une réponse
         # au sas avec un jeton encore ouvert, donc un deuxième vote possible.
-        invitation.write({"used": True})
+        invitation.write({"used": True, "commented": a_commente})
         Staging.create(lignes)
         _logger.info(
             "Pulse : une réponse reçue sur la vague %s.", campaign.id

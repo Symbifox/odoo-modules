@@ -48,6 +48,9 @@
                         .carte { background: #fff; border: 1px solid #e5e7eb; border-radius: .6rem;
                                  padding: 1.25rem; margin-bottom: 1rem; }
                         .note { font-size: .9rem; color: #4b5563; }
+                        .depuis h2 { font-size: 1.05rem; font-weight: 700; margin: 0 0 .5rem; }
+                        .engagement p { margin: .2rem 0; }
+                        .engagement + .engagement { border-top: 1px solid #e5e7eb; margin-top: .75rem; padding-top: .75rem; }
                         .avis { border-left: 3px solid var(--bf-accent); background: #f8fafc;
                                 border-radius: 0 .4rem .4rem 0; padding: .8rem 1rem; margin: 0 0 1.25rem; }
                         .echelle { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .75rem; }
@@ -57,6 +60,7 @@
                         .echelle label:has(input:checked) { border-color: var(--bf-accent);
                                                             box-shadow: inset 0 0 0 2px var(--bf-accent); }
                         .echelle label:focus-within { outline: 2px solid var(--bf-accent); outline-offset: 2px; }
+                        .echelle.choix label { flex: 1 1 100%; text-align: left; padding: .6rem .8rem; }
                         .bornes { display: flex; justify-content: space-between; font-size: .8rem;
                                   color: #6b7280; margin-top: .35rem; }
                         textarea { width: 100%; min-height: 6rem; border: 1px solid #ccd1d3;
@@ -109,6 +113,35 @@
                 written comments only above
                 <t t-out="campaign.text_threshold"/>.
             </p>
+            <!--
+              En continu, la personne sait QUI lira avant de répondre : le
+              réglage se relâche par organisation, et une réponse donnée sous
+              une promesse ne doit pas être lue sous une autre.
+            -->
+            <p t-if="campaign.mode == 'continuous'" class="avis note">
+                Results are published once the
+                <t t-if="campaign.period_kind == 'quarter'">quarter</t><t t-else="">month</t>
+                is over, never one event at a time.
+                <t t-if="campaign.reader_scope == 'owner'">A person's results are read by that person only; HR reads the company-wide result.</t>
+                <t t-elif="campaign.reader_scope == 'manager'">A person's results are read by that person and their manager; HR reads the company-wide result.</t>
+                <t t-else="">A person's results are read by that person, their manager and HR.</t>
+            </p>
+            <!--
+              La boucle fermée. Avant de redemander, on dit ce qu'on a
+              fait de la dernière fois. Seulement les engagements de toute
+              l'entreprise ; jamais un score d'équipe, jamais un commentaire.
+            -->
+            <div t-if="depuis" class="carte depuis">
+                <h2>Since the last pulse</h2>
+                <t t-foreach="depuis" t-as="engagement">
+                    <div class="engagement">
+                        <p class="note"><b t-out="engagement.metric_id.name"/>
+                            · <t t-out="engagement._state_label()"/></p>
+                        <p><b>What we heard:</b> <t t-out="engagement.heard"/></p>
+                        <p><b>What we are doing:</b> <t t-out="engagement.action"/></p>
+                    </div>
+                </t>
+            </div>
             <div t-if="erreur" class="erreur"><t t-out="erreur"/></div>
             <form t-attf-action="/pulse/#{token}/repondre" method="post">
                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
@@ -139,6 +172,18 @@
                             </div>
                             <div class="bornes">
                                 <span>0, not at all</span><span>10, completely</span>
+                            </div>
+                        </t>
+                        <t t-elif="question.question_kind == 'choice'">
+                            <div class="echelle choix">
+                                <t t-foreach="question.choice_ids" t-as="choix">
+                                    <label>
+                                        <input type="radio"
+                                               t-attf-name="q#{question.id}"
+                                               t-attf-value="#{choix.id}"/>
+                                        <span t-out="choix.label"/>
+                                    </label>
+                                </t>
                             </div>
                         </t>
                         <t t-else="">

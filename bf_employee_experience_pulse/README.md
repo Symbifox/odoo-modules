@@ -104,14 +104,89 @@ team of six clear the threshold over a quarter instead of never over a week.
 ⚠️ A score belongs to the **window**, not to the wave: two waves opened on the
 same day share their figures, and the aggregate is keyed accordingly.
 
+## Continuous campaigns (18.0.1.3.0)
+
+A campaign in **Continuous** mode stays open and invites the people concerned by
+each event, through one entry point that bridges call (`_bf_pulse_invite`). The
+first bridge is `bf_employee_experience_pulse_meeting` (meeting feedback).
+
+* **One invitation per person and per event.** The old "one per person and per
+  wave" uniqueness still holds for waves.
+* **Closed periods, published once.** Monthly or quarterly, after a grace
+  period, and nothing is recomputed between two publications: a score redone
+  after every event would be readable by difference.
+* **People, not lines.** In continuous mode a person answers the same question
+  once per event, so respondents are counted as distinct people on the
+  invitation register. When a bridge asks for it (`once_per_key`), a person
+  answers at most once per segment and per period: a score is an average of
+  lines, and someone present at every meeting of an organizer would otherwise
+  weigh that many times, with the organizer able to attribute the result.
+* **Hiding by complement.** Bridges declare nested segments (`_segment_parent`).
+  A segment is also hidden when publishing it would leave fewer than five
+  people readable by subtraction, comments included.
+* **A cap against fatigue.** At most N invitations per person and per week,
+  across the company's continuous campaigns, plus sampling.
+* **Single-choice questions.** Each choice carries a value on the 0 to 10
+  scale; the published score adds the distribution and the share of a
+  "signal" choice.
+* **Reading per segment.** A segment can belong to someone (an organizer). The
+  campaign setting says whether their manager and HR read it too, and once the
+  campaign is open that setting can only be tightened: people answered under a
+  promise. Every employee reads the scores of their own segments; the
+  **Scores** menu stays with HR, and wave scores, which have no owner, read as
+  before.
+* **An open continuous campaign keeps its calendar.** Questions, mode, period,
+  opening date, `published_until`, company, source and thresholds are frozen
+  once it opens, and it opens and closes through its buttons only. Switching
+  from monthly to quarterly, or clearing `published_until`, would republish a
+  period already read. Only the publication, as superuser, moves
+  `published_until` forward. A late answer never leaves the buffer once its
+  period is published.
+* **The continuous invitation register is closed to HR** (global rule): it
+  showed who had answered how many invitations, which bounded a person's answer
+  in the company-wide distribution. The campaign counters stay readable.
+* **The personal link is readable by the invited person only.** The invitation
+  email, waves included, is created as superuser, signed by the company and
+  attached to no record. Before, the person sending a meeting report and HR
+  could read it while it waited in the queue, and answer in someone's place.
+* **Nobody follows a score.** `mail.followers` is readable by every employee: a
+  follower set by a review activity named the series that had crossed the
+  threshold. Follow-up activities sit on the score, which only its readers see.
+* ⚠️ **Known limit.** With "the owner and their manager", the manager is the one
+  on the employee record when the period is published. Someone who can edit
+  employee records (HR) could set themselves as manager just before and read
+  that period. The record's history shows it; nothing blocks it.
+
+## Closing the loop: commitments (18.0.1.3.0)
+
+Following up a detractor, in `bf_cx`, is done person by person. The pulse does
+not know who answered what, so its loop closes collectively.
+
+* **A commitment answers a published score.** From a score above the threshold,
+  HR records what was heard, what will be done, a responsible person and a due
+  date (**Pulse > Commitments**). Below the threshold it is refused: the text
+  would spell out what the threshold withholds.
+* **The next wave recalls it.** The answer page first shows, under "Since the
+  last pulse", the commitments of the previous closed wave and their status.
+  Company-wide ones only: a team commitment would tell everyone where the
+  problem was heard.
+* **A commitment survives recomputation.** The scoring job deletes and recreates
+  wave scores; a commitment carries the score's identity (window, metric,
+  segment), not a link to the row.
+* **"The whole company" is asked of the pulse** (`_company_wide_keys`). A wave
+  never writes an empty segment key: in company mode every answer carries
+  `company-<id>`, and in department mode that same key only covers the people
+  without a department, so it is not shown to everyone.
+
 ## What the module assumes
 
 It knows who has *not* answered, and follow-ups target those people. Without
 that, a reminder pesters the ones who already played along. What it does not
 know, and cannot know, is what any individual answered.
 
-The invitation register is readable by HR in read-only: nobody can flip the
-"has answered" flag by hand.
+The wave invitation register is readable by HR in read-only: nobody can flip the
+"has answered" flag by hand. The continuous register is not readable by HR at
+all (see Continuous campaigns).
 
 ## What ships
 
@@ -155,7 +230,7 @@ kept for rules, borders and selected states.
 
 ## Tests
 
-66 tests. Fresh install from an empty database, and the journey played over HTTP
+139 tests. Fresh install from an empty database, and the journey played over HTTP
 by a **signed-in** user — which is the only place the native module's trap shows
 itself.
 
@@ -175,6 +250,17 @@ nothing.
 Labels and messages are written in English in the source; the French ships in `i18n/fr_CA.po`. Before this version they read in French for every user, including users set to English. The invitation goes out in the employee's language (their user's, otherwise their work contact's, otherwise the company's). The "whole company" segment label and the refusal message follow the reader's language. What a scheduled job writes without anyone at the screen (status changes in the chatter, creation messages) is written in the company's language.
 
 ## Changelog
+
+### 18.0.1.3.0
+
+- **Continuous campaigns.** Bridges invite at each event; closed periods are
+  published once; respondents are counted as people; nested segments are
+  hidden by complement; per-segment reading set by the company. See Continuous
+  campaigns.
+- **Commitments.** What was heard and what will be done, recorded against a
+  published score and recalled at the next wave. See Closing the loop.
+- The personal answer link is readable by the invited person only, for waves
+  too.
 
 ### 18.0.1.2.4
 

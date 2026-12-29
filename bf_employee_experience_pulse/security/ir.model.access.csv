@@ -9,3 +9,9 @@ access_invitation_hr,Invitation (lecture du registre),model_bf_ex_pulse_invitati
 access_invitation_manager,Invitation (lecture et retrait),model_bf_ex_pulse_invitation,hr.group_hr_manager,1,0,0,1
 access_score_hr,Score de pulse (administration),model_bf_ex_pulse_score,hr.group_hr_user,1,0,0,0
 access_score_manager,Score de pulse (contrôle complet),model_bf_ex_pulse_score,hr.group_hr_manager,1,0,0,0
+access_choice_hr,Choix de pulse (administration),model_bf_ex_pulse_choice,hr.group_hr_user,1,0,0,0
+access_choice_manager,Choix de pulse (contrôle complet),model_bf_ex_pulse_choice,hr.group_hr_manager,1,1,1,1
+access_metric_user,Axe de pulse (lecture pour qui lit ses résultats),model_bf_ex_pulse_metric,base.group_user,1,0,0,0
+access_score_user,Score de pulse (ses propres résultats),model_bf_ex_pulse_score,base.group_user,1,0,0,0
+access_commitment_hr,Engagement de pulse (suivi),model_bf_ex_pulse_commitment,hr.group_hr_user,1,1,1,0
+access_commitment_manager,Engagement de pulse (contrôle complet),model_bf_ex_pulse_commitment,hr.group_hr_manager,1,1,1,1

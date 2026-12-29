@@ -6,7 +6,8 @@ colonnes automatiques d'Odoo, retirées par `_log_access = False`. Un essai le
 vérifie en parcourant les champs déclarés plutôt qu'en relisant le fichier.
 
 La date est celle de la vague, jamais celle du geste. Une réponse arrivée le
-mardi à 14 h 02 se range sous la vague, comme les autres.
+mardi à 14 h 02 se range sous la vague, comme les autres. En continu, c'est le
+premier jour de la période de publication (un mois ou un trimestre).
 
 Aucun rôle n'a de droit de lecture ici. La seule porte est l'agrégat, qui
 applique les seuils. Laisser l'administration lire cette table reviendrait à
@@ -46,4 +47,7 @@ class PulseAnswer(models.Model):
         help="The date the wave opened, not the date of the response.",
     )
     value_scale = fields.Integer(string="Rating")
+    value_choice_id = fields.Many2one(
+        "bf.ex.pulse.choice", string="Choice", ondelete="restrict",
+    )
     value_text = fields.Text(string="Comment")

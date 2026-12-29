@@ -91,13 +91,26 @@ class TestPulseVues(PulseCase):
     def test_le_personnel_sans_role_rh_ne_voit_rien_du_pulse(self):
         """La conception écarte aussi le gestionnaire direct."""
         from odoo.exceptions import AccessError
-        for modele in ("bf.ex.pulse.campaign", "bf.ex.pulse.score",
+        for modele in ("bf.ex.pulse.campaign",
                        "bf.ex.pulse.invitation", "bf.ex.pulse.answer",
                        "bf.ex.pulse.staging"):
             with self.subTest(modele=modele):
                 with self.assertRaises(AccessError):
                     self.env[modele].with_user(
                         self.utilisateur_simple).search([])
+        # 18.0.1.3.0 : le personnel lit les scores de SES segments (les
+        # rencontres qu'il organise), et rien d'autre. Sans segment à lui, il
+        # ne trouve aucune ligne : les scores d'une vague n'ont pas de
+        # propriétaire.
+        campaign = self._campaign()
+        campaign.action_open()
+        for invitation in campaign.invitation_ids:
+            self._repondre(invitation, note=7)
+        campaign.action_close()
+        self.assertTrue(self.env["bf.ex.pulse.score"].sudo().search([
+            ("campaign_id", "=", campaign.id)]))
+        self.assertFalse(self.env["bf.ex.pulse.score"].with_user(
+            self.utilisateur_simple).search([("campaign_id", "=", campaign.id)]))
 
     def test_l_administration_ne_peut_pas_retourner_le_drapeau(self):
         """Sinon on efface une réponse en déclarant que la personne n'a pas

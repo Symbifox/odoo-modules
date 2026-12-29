@@ -12,7 +12,7 @@ l'anonymat et laisser Odoo dater le geste.
 
 import secrets
 
-from odoo import fields, models
+from odoo import SUPERUSER_ID, fields, models
 
 
 class PulseInvitation(models.Model):
@@ -46,16 +46,70 @@ class PulseInvitation(models.Model):
     segment_key = fields.Char(
         string="Segment",
         help="Copied onto the invitation when it is sent, so that a later "
-             "change of department does not rewrite the past.",
+             "change of department does not rewrite the past. A continuous "
+             "campaign may list several nested segments, separated by "
+             "spaces: the response counts in each of them.",
+    )
+    # Une vague invite une fois par personne : toutes ses invitations portent
+    # « wave ». Une campagne continue invite une fois par ÉVÉNEMENT (une
+    # rencontre, par exemple), d'où la clé d'occurrence dans l'unicité.
+    occurrence_key = fields.Char(
+        string="Occurrence", required=True, default="wave",
+        help="What this invitation is about, for a continuous campaign "
+             "(\"meeting.record,42\"). Always \"wave\" for a wave.",
+    )
+    period_start = fields.Date(
+        string="Period",
+        help="Continuous campaign: first day of the publication period of "
+             "the event. A month or a quarter, never the day of the response.",
+    )
+    invited_on = fields.Date(
+        string="Invited on",
+        help="The day of the invitation, used to cap how often a person is "
+             "asked. Not the day of the response, which nobody records.",
+    )
+    # 🔴 Le seuil des commentaires compte des PERSONNES. En continu, une
+    # personne commente plusieurs rencontres : compter les lignes laisserait
+    # une seule plume franchir le seuil. Le drapeau dit qu'elle a commenté,
+    # jamais quoi, et se lit au même niveau que le jeton.
+    commented = fields.Boolean(
+        string="Wrote a comment", default=False,
+        groups="base.group_system",
     )
 
     _sql_constraints = [
         ("token_uniq", "UNIQUE(token)", "This token already exists."),
-        ("one_per_person", "UNIQUE(campaign_id, employee_id)",
-         "This person is already invited to this wave."),
+        ("one_per_occurrence", "UNIQUE(campaign_id, employee_id, occurrence_key)",
+         "This person is already invited to this wave or event."),
     ]
+
+    def _segment_keys(self):
+        """Les segments où compte cette invitation (un seul pour une vague)."""
+        self.ensure_one()
+        return (self.segment_key or "").split()
 
     @staticmethod
     def _new_token():
         """Jeton d'URL, 256 bits, tiré du générateur cryptographique."""
         return secrets.token_urlsafe(32)
+
+    def _bf_pulse_send(self, template, lang):
+        """Met le lien personnel à la file, hors de portée de tout autre.
+
+        🔴 Le corps du courriel porte le jeton. Un `mail.message` se lit par
+        qui l'a créé (`create_uid`), par son auteur, et par qui lit le
+        document. Envoyé tel quel, il se lisait par l'organisatrice qui
+        envoyait le compte rendu et par RH, tant qu'il attendait dans la file,
+        et pour toujours s'il échouait : l'une ou l'autre pouvait répondre à la
+        place de la personne. Ici : créé en
+        superutilisateur, signé par la société, rattaché à aucun document.
+        Seule la personne invitée le lit ; il s'efface à l'envoi.
+        """
+        self.ensure_one()
+        template.with_user(SUPERUSER_ID).with_context(lang=lang).send_mail(
+            self.id, force_send=False, email_values={
+                "model": False, "res_id": False,
+                "author_id": self.campaign_id.company_id.partner_id.id,
+                "auto_delete": True,
+            })
+

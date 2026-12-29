@@ -33,7 +33,7 @@
                             class="btn-primary" invisible="state != 'draft'"/>
                     <button name="action_send_invitations" type="object"
                             string="Send the links" class="btn-primary"
-                            invisible="state != 'open'"/>
+                            invisible="state != 'open' or mode != 'wave'"/>
                     <button name="action_close" type="object" string="Close the wave"
                             invisible="state != 'open'"
                             confirm="Closing the wave flushes to the register everything still in the staging area, even if the threshold is not reached. Scores below the threshold will stay silent."/>
@@ -48,14 +48,29 @@
                     <group>
                         <group string="Scope">
                             <field name="company_id" groups="base.group_multi_company"/>
-                            <field name="segment_mode" readonly="state != 'draft'"/>
+                            <field name="mode" readonly="state != 'draft'"/>
+                            <field name="source_key" invisible="not source_key"/>
+                            <field name="segment_mode" readonly="state != 'draft'"
+                                   invisible="mode != 'wave'"/>
                             <field name="date_open" readonly="1"/>
                             <field name="date_close" readonly="1"/>
                         </group>
                         <group string="Thresholds">
                             <field name="score_threshold"/>
                             <field name="text_threshold"/>
-                            <field name="window_days"/>
+                            <field name="window_days" invisible="mode != 'wave'"/>
+                        </group>
+                    </group>
+                    <group string="Continuous campaign" invisible="mode != 'continuous'">
+                        <group>
+                            <field name="period_kind"/>
+                            <field name="grace_days"/>
+                            <field name="published_until"/>
+                        </group>
+                        <group>
+                            <field name="reader_scope"/>
+                            <field name="weekly_cap"/>
+                            <field name="sampling_rate"/>
                         </group>
                     </group>
                     <group string="Participation">
@@ -91,7 +106,34 @@
                                 <list>
                                     <field name="employee_id"/>
                                     <field name="segment_key"/>
+                                    <field name="period_start" optional="hide"/>
+                                    <field name="occurrence_key" optional="hide"/>
                                     <field name="used" widget="boolean_toggle" readonly="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <!-- La boucle fermée. Un engagement répond à un
+                             résultat publié ; ceux de toute l'entreprise sont
+                             rappelés à la vague suivante. -->
+                        <page string="Commitments" name="commitments"
+                              invisible="state == 'draft'">
+                            <div class="alert alert-info" role="status">
+                                What we heard, what we are doing. Add a commitment from
+                                a published score above the threshold. The company-wide
+                                ones are shown to everyone on the next wave.
+                            </div>
+                            <field name="commitment_ids" readonly="1">
+                                <list>
+                                    <field name="metric_id"/>
+                                    <field name="segment_label"/>
+                                    <field name="period_start" optional="hide"/>
+                                    <field name="action"/>
+                                    <field name="user_id" widget="many2one_avatar_user"/>
+                                    <field name="date_deadline"/>
+                                    <field name="state" widget="badge"
+                                           decoration-success="state == 'done'"
+                                           decoration-info="state == 'ongoing'"
+                                           decoration-muted="state == 'dropped'"/>
                                 </list>
                             </field>
                         </page>

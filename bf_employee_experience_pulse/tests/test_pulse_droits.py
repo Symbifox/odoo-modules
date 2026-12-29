@@ -5,6 +5,7 @@ agent RH lisait le score brut par RPC sur un département d'une seule
 personne, et le jeton d'invitation lui permettait de répondre à sa place.
 """
 
+from odoo import SUPERUSER_ID
 from odoo.exceptions import AccessError
 from odoo.tests.common import new_test_user, tagged
 
@@ -111,3 +112,11 @@ class TestPulseDroits(PulseCase):
             ("email_to", "=", invitation.employee_id.work_email),
         ], order="id desc", limit=1)
         self.assertIn("/pulse/%s" % invitation.token, courriel.body_html)
+        # 🔴 Le lien personnel n'est lisible par personne d'autre : ni par qui
+        # l'envoie, ni par qui lit l'invitation.
+        message = courriel.mail_message_id
+        self.assertFalse(message.model)
+        self.assertEqual(message.create_uid.id, SUPERUSER_ID)
+        self.assertFalse(self.env["mail.message"].with_user(self.agent).search([
+            ("id", "=", message.id)]))
+        self.assertTrue(courriel.auto_delete)

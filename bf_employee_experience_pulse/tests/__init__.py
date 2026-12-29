@@ -6,3 +6,6 @@ from . import test_pulse_vues
 from . import test_pulse_droits
 from . import test_deux_langues
 from . import test_langue_sans_contexte
+from . import test_pulse_continu
+from . import test_pulse_engagements
+from . import test_pulse_continu_http

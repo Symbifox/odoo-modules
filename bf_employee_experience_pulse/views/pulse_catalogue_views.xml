@@ -84,6 +84,14 @@
                     <group>
                         <field name="hint"/>
                     </group>
+                    <field name="choice_ids" invisible="question_kind != 'choice'">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="label"/>
+                            <field name="value"/>
+                            <field name="is_flag"/>
+                        </list>
+                    </field>
                 </sheet>
             </form>
         </field>

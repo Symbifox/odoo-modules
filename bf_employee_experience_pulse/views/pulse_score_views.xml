@@ -15,7 +15,9 @@
                        decoration-bf="is_displayable"/>
                 <field name="verbatim_count" optional="show"/>
                 <field name="is_displayable" column_invisible="1"/>
-                <field name="campaign_id" optional="hide"/>
+                <field name="flag_share" optional="hide"/>
+                <field name="owner_user_id" optional="hide"/>
+                <field name="campaign_id" optional="hide" groups="hr.group_hr_user"/>
             </list>
         </field>
     </record>
@@ -25,6 +27,12 @@
         <field name="model">bf.ex.pulse.score</field>
         <field name="arch" type="xml">
             <form string="Score" create="false" edit="false">
+                <header>
+                    <button name="action_new_commitment" type="object"
+                            string="Add a commitment" class="btn-primary"
+                            groups="hr.group_hr_user"
+                            invisible="not is_displayable"/>
+                </header>
                 <sheet>
                     <div class="oe_title">
                         <h1><field name="display_score" readonly="1"/></h1>
@@ -39,8 +47,14 @@
                         <group>
                             <field name="period_start"/>
                             <field name="period_end"/>
-                            <field name="campaign_id"/>
+                            <!-- Hors RH, la vague ne se lit pas : un organisateur
+                                 qui ouvre son propre score n'a pas accès à la campagne. -->
+                            <field name="campaign_id" groups="hr.group_hr_user"/>
+                            <field name="owner_user_id" invisible="not owner_user_id"/>
                         </group>
+                    </group>
+                    <group string="Distribution" invisible="not distribution_html">
+                        <field name="distribution_html" readonly="1" nolabel="1" colspan="2"/>
                     </group>
                     <div class="alert alert-warning" role="status"
                          invisible="is_displayable">

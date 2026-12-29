@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_pulse_commitment_list" model="ir.ui.view">
+        <field name="name">bf.ex.pulse.commitment.list</field>
+        <field name="model">bf.ex.pulse.commitment</field>
+        <field name="arch" type="xml">
+            <list string="Commitments">
+                <field name="campaign_id"/>
+                <field name="metric_id"/>
+                <field name="segment_label"/>
+                <field name="score_display"/>
+                <field name="action"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="date_deadline"/>
+                <field name="is_company_wide" optional="show"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'done'"
+                       decoration-info="state == 'ongoing'"
+                       decoration-muted="state == 'dropped'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_pulse_commitment_form" model="ir.ui.view">
+        <field name="name">bf.ex.pulse.commitment.form</field>
+        <field name="model">bf.ex.pulse.commitment</field>
+        <field name="arch" type="xml">
+            <form string="Commitment">
+                <header>
+                    <field name="state" widget="statusbar" options="{'clickable': '1'}"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="campaign_id" options="{'no_create': True}"/>
+                            <field name="metric_id" options="{'no_create': True}"/>
+                            <field name="segment_key" invisible="1"/>
+                            <field name="segment_label" invisible="not segment_key"/>
+                            <field name="period_start"
+                                   invisible="not period_start and campaign_id"/>
+                            <field name="score_display"/>
+                        </group>
+                        <group>
+                            <field name="user_id" widget="many2one_avatar_user"/>
+                            <field name="date_deadline"/>
+                            <field name="is_company_wide"/>
+                        </group>
+                    </group>
+                    <div class="alert alert-info" role="status" invisible="not is_company_wide">
+                        Shown to everyone on the next wave and on the noticeboard: write
+                        it for the people who answered.
+                    </div>
+                    <group string="What we heard">
+                        <field name="heard" nolabel="1" colspan="2"
+                               placeholder="In your words, what the results say. Never a quote from a comment."/>
+                    </group>
+                    <group string="What we are doing">
+                        <field name="action" nolabel="1" colspan="2"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_pulse_commitment_search" model="ir.ui.view">
+        <field name="name">bf.ex.pulse.commitment.search</field>
+        <field name="model">bf.ex.pulse.commitment</field>
+        <field name="arch" type="xml">
+            <search string="Commitments">
+                <field name="campaign_id"/>
+                <field name="metric_id"/>
+                <field name="user_id"/>
+                <filter name="filtre_ouverts" string="Open"
+                        domain="[('state', 'in', ('planned', 'ongoing'))]"/>
+                <group expand="0" string="Group By">
+                    <filter name="par_vague" string="Wave" context="{'group_by': 'campaign_id'}"/>
+                    <filter name="par_etat" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_pulse_commitment" model="ir.actions.act_window">
+        <field name="name">Commitments</field>
+        <field name="res_model">bf.ex.pulse.commitment</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_filtre_ouverts': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No commitment yet</p>
+            <p>Open a published score above the threshold and add what you heard and
+               what you are doing. The next wave reminds everyone.</p>
+        </field>
+    </record>
+
+</odoo>
