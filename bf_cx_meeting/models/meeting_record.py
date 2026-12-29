@@ -1,11 +1,15 @@
 """Post-report feedback request.
 
-Hooks action_send_report_direct. Note: the wizard path
-(action_send_report) opens a mail.compose.message and does NOT go
-through action_send_report_direct; it is not hooked here. Opt-in via
+Hooks both ways of sending the report: action_send_report_direct, and the
+email wizard opened by action_send_report (see mail_compose_message.py),
+which does not go through action_send_report_direct. Opt-in via
 bf_cx.meeting_feedback, the bf_cx anti-oversolicitation cooldown applies
 per contact, and the per-record flag bf_cx_feedback_requested prevents a
 second request when the same report is resent past the cooldown.
+
+The client is asked only when the report reached them: one of the
+recipients belongs to the client of the project. A report sent to the
+team alone asks nobody.
 """
 import logging
 
@@ -30,17 +34,37 @@ class MeetingRecord(models.Model):
 
     def action_send_report_direct(self):
         res = super().action_send_report_direct()
+        self._bf_cx_request_feedback_safe(self.report_recipient_ids)
+        return res
+
+    def _bf_cx_request_feedback_safe(self, recipients):
+        """Ask for feedback without ever breaking the report send."""
         try:
             with self.env.cr.savepoint():
-                self._bf_cx_maybe_request_feedback()
+                self._bf_cx_maybe_request_feedback(recipients=recipients)
         except Exception:  # noqa: BLE001 - never break the report send
             _logger.exception(
                 "bf_cx_meeting: feedback request failed for meeting %s",
                 self.ids,
             )
-        return res
 
-    def _bf_cx_maybe_request_feedback(self):
+    def _bf_cx_client_among(self, recipients):
+        """True when one of `recipients` belongs to the client of the project.
+
+        The rating request goes to `partner_id`, often the client company,
+        while the report goes to its people: compare commercial entities.
+        """
+        self.ensure_one()
+        client = self.partner_id.commercial_partner_id
+        return bool(client) and any(
+            p.commercial_partner_id == client for p in recipients)
+
+    def _bf_cx_maybe_request_feedback(self, recipients=None):
+        """Ask the client of each meeting for feedback, at most once.
+
+        `recipients`: the partners the report was sent to. When given, a
+        meeting whose report did not reach its client asks nothing.
+        """
         if not param_is_true(self.env, "bf_cx.meeting_feedback", default=False):
             return
         template = self.env.ref(
@@ -54,6 +78,8 @@ class MeetingRecord(models.Model):
                 continue
             partner = record.partner_id
             if not partner or not partner.email:
+                continue
+            if recipients is not None and not record._bf_cx_client_among(recipients):
                 continue
             allowed, blocked = partner._bf_cx_split_solicitable()
             if blocked:

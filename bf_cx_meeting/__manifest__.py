@@ -10,7 +10,12 @@
     #   stocké joue en end-migrate ; pre-migrate refuse la montée si bf_cx
     #   18.0.1.14.1 (qui fait suivre au rail des évaluations la mise en page
     #   du gabarit) ou la mise en page commune manque.
-    "version": "18.0.1.4.1",
+    # 18.0.1.5.0: l'envoi par l'assistant de courriel (action_send_report)
+    #   demande aussi l'avis ; dans les deux chemins, seulement si le compte
+    #   rendu a atteint le client (un destinataire de la même entité
+    #   commerciale). Un compte rendu envoyé à l'équipe seule ne sollicite
+    #   plus le client.
+    "version": "18.0.1.5.0",
     "post_init_hook": "post_init_hook",
     "category": "Marketing/Customer Experience",
     "author": "Les services de consultation Blue Fox, Inc.",
@@ -24,7 +29,8 @@ Pont Expérience client ↔ Rencontres
 ===================================
 
 S'auto-installe quand bf_cx et bf_meeting sont tous deux installés.
-Quand un compte rendu est envoyé au client, une demande de feedback à
+Quand un compte rendu est envoyé au client (envoi direct ou assistant de
+courriel), une demande de feedback à
 3 émojis (module rating) part au partenaire du projet - si l'option est
 activée dans les paramètres ET que le contact n'a pas été sollicité
 récemment (garde-fou anti-sursollicitation de bf_cx). La note reçue est

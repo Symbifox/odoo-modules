@@ -8,6 +8,14 @@ guardrails applied: the per-contact anti-oversolicitation cooldown, plus a
 per-meeting flag (`bf_cx_feedback_requested`) so that resending a report
 does not trigger a second request.
 
+## Who is asked (v18.0.1.5.0)
+
+Both send paths count: the direct send and the email wizard
+(`action_send_report`), which until this version asked nobody. In both, the
+request goes out only if the report reached the client: one of its recipients
+belongs to the same commercial entity as the project's client. A report sent to
+the team alone asks nobody.
+
 ## Email layout (v18.0.1.4.1)
 
 The feedback email carries its content only (title, text, the three smileys, the
