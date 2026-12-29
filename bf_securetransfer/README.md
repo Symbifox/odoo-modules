@@ -8,8 +8,8 @@ artefact), **automatic purging**, **multi-brand** resolution by hostname,
 **personal drop pages** (`/to/<slug>`), **anti-piggyback allowlists** and
 **automatic suspension on abuse reports**.
 
-- **Version**: `18.0.1.31.0`.
-- **Licence**: **BUSL-1.1** — production use allowed for your own internal business operations; providing the module as a product or service to third parties (hosted, managed or resold) requires a written agreement. Converts to **LGPL-3.0-or-later** on **2028-12-25**. See [`LICENSE`](LICENSE).
+- **Version**: `18.0.1.32.0`.
+- **Licence**: **BUSL-1.1** — production use allowed for your own internal business operations; providing the module as a product or service to third parties (hosted, managed or resold) requires a written agreement. Converts to **LGPL-3.0-or-later** on **2028-12-28**. See [`LICENSE`](LICENSE).
 - **Threat model & non-guarantees**: see [`SECURITY.md`](SECURITY.md).
 - **Multiple tiers**: the multi-brand system supports a limited free tier
   (default brand, optional "Powered by" mention) and a paid white-label tier on
@@ -285,6 +285,19 @@ ciphertext (`message_ciphertext`, `message_zk` true, `message` empty).
 A message sent with files stays the covering note **in clear**, as before.
 Clear-text messages already sent remain readable, and so does a transfer created
 by code (`create`, API) with a clear `message`.
+
+**A message-only send never reaches the database in clear (18.0.1.32.0).** A
+client that does not encrypt (XML-RPC, a terminal client, a stale tab) used to
+write the text into the send wizard's transient record on its first save, where
+it stayed until the transient cleanup, even though the send itself was refused.
+The wizard now refuses a non-blank `message` without files **before** it is
+stored: at `create` (the values, a `default_message` in the context and a
+personal default are all read before the INSERT) and at `write` (the refusal
+raises before the cache is flushed). With files, `message` is the covering note
+and stays in clear by design. Removing every file under a covering note empties
+the note in the same write. The upgrade empties any wizard row that still held
+a clear message without files (`migrations/18.0.1.32.0`). Tests:
+`tests/test_message_en_clair.py`.
 
 **Two deliveries, chosen by the sender:**
 
@@ -748,6 +761,7 @@ defensible; "beyond the reach of any foreign access" is not, until Phase 3
 
 | Version | Highlights |
 |---|---|
+| `18.0.1.32.0` | **No clear message-only text in the send wizard.** A non-blank `message` without files is refused before it is stored, at creation and at write, whatever path supplied it (values, `default_message`, a personal default). A covering note with files is unchanged. Removing every file also empties the note. The upgrade empties wizard rows that kept such a text. **Upgrade (`-u`) required** (migration). |
 | `18.0.1.31.0` | **Watermark opacity per brand.** At a hard-coded 12 %, the diagonal watermark got in the way of reading a dense diagram. New field `secure.transfer.brand.watermark_opacity` (percent, 1 to 100, default 12, so an existing brand looks the same after the upgrade). Only the diagonal follows it: the footer line that names the recipient keeps a readable opacity. To stop stamping, untick the watermark; 0 % is refused. |
 | `18.0.1.30.1` | **Ways back to the sender, closed.** **RPC**: `action_finalize` and `confirm_sender_otp` return the full link of an active transfer, and every internal user reads the transfers: any of them obtained it over RPC, with nothing in the log. Both are `@api.private`; `call_kw`, `call_button` and XML-RPC `execute_kw` refuse them for every user, the transfer's own sender included, and the server-side callers (public controllers, "Send" of a kept draft) are unchanged. **One-time screen**: Odoo 18 keeps a JSON copy of the current action in the tab's `sessionStorage["current_action"]`, written when the screen mounts; it held the full link until the next action. `forgetShownLink` (`static/src/zk/zk_link_forget.js`) rewrites that copy without the link in `setup()`, before the mount, and keeps the rest (breadcrumbs, "Open the transfer"); a reload still says the link is no longer in the page. **Reply-To**: `_reply_to_brand` falls back from the brand and the company's email to the company's catchall (`catchall_formatted` of its `mail.alias.domain`). These are shared mailboxes, kept even when the sender writes from the same address (a one-person company, a user who shares the company's email). With none left, the `From` falls back to the sending user; when it is a personal address (the sender's, the sending user's or the operator's, `_reply_would_reach_sender`; the system user that runs scheduled actions does not count), the send is refused instead of sent. **Thread attachments**: `message_post` also masks the token in the `attachments` it receives, such as the `original_email.eml` an incoming server set to keep the original attaches; an attached email is read decoded (base64, quoted-printable, encoded headers), and read again header by header (`compat32`) when a header is malformed, so an email without the token is no longer dropped. Any other attachment gets a mask of the token's length: a PDF keeps its size and offsets. An attachment without the token is passed through untouched. **Receipt on phones**: `end-migrate` gives the filename cell of the receipt its wrapping style where 18.0.1.29.1 left it out (a receipt whose link was removed before 18.0.1.29.1); each stored language once, a styled one is left as is. **Upgrade (`-u`) required** (assets, template). |
 | `18.0.1.30.0` | **The sender keeps no full copy of the recipient's link.** The receipt to the sender loses the "View the transfer" button and the share link in clear, open audience and no-named-recipient sends included. `end-migrate` rewrites every stored language of the `noupdate` template (three fragments, each expected once; otherwise the language is left as is, in the log). Safety net: `_receipt_without_link` masks the token in a queued receipt before it leaves, for a customised or unmigrated template. The chatter **always** masks the link, recipient code or not (`_keeps_share_link` returns false): that retained copy is what a copy to "Sent" lifted whole into the sender's mailbox. The `link_redacted` log note no longer says "no recipient code guards access to it". **One-time screen**: a back-office send with no named recipient (open audience, link only; the encrypted message has its own) returns the `bf_securetransfer.zk_link` action in `plain` mode instead of the record, and logs `link_shown`; without it, a non-manager user lost their own link. **Reply-To = the brand** (`_reply_to_brand`), no longer the sender (`_reply_to_sender` stays, unused): a recipient's reply quoted the full link into the sender's mailbox. ⚠ Intended consequence: on a drop page, the owner who replies no longer reaches the depositor (the reply goes to the brand). **Transfer thread**: `message_post` masks THIS transfer's token in the body and subject of every posted message, before storage and notification: where the brand address is the catchall Odoo fetches, the reply came back to the thread and the followers' notice (the sender) left with the link. The one-time screen leaves the breadcrumbs and does not show again; the "Revealed links" filter counts `link_shown`. **Upgrade (`-u`) required.** |
@@ -813,5 +827,5 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2028-12-25, this version converts automatically to
+- **Change Date**: on 2028-12-28, this version converts automatically to
   **LGPL-3.0-or-later**.

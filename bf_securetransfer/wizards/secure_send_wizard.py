@@ -66,6 +66,12 @@ def composer_copies_only(wizard, attachments):
                 "files added here can be sent.", att.name or "?"))
 
 
+
+def _is_text(value):
+    """Un texte non vide, espaces ôtés (un défaut ou une valeur RPC peut être
+    autre chose qu'une chaîne)."""
+    return isinstance(value, str) and bool(value.strip())
+
 class SecureSendWizard(models.TransientModel):
     _name = "secure.transfer.send.wizard"
     _description = "Send a secure message or files (recipient code)"
@@ -488,6 +494,68 @@ class SecureSendWizard(models.TransientModel):
             raise UserError(_("A sender email address is required."))
         return (self.sender_name or "").strip(), email
 
+    # -- Message en clair refusé avant d'être stocké ----------------------------
+    # Sans fichier, le navigateur chiffre le message (widget `st_zk_message`) et
+    # `message` reste vide. Un client qui ne chiffre pas (odoo-terminal, XML-RPC)
+    # l'écrivait en clair dans ce transitoire au premier enregistrement, et
+    # `action_send` ne le refusait qu'après : la ligne restait jusqu'au ménage
+    # des transitoires, éteint chez certains locataires. Au create, la garde a
+    # deux étages. Le premier juge les valeurs reçues AVANT super() : le texte n'atteint
+    # alors ni la table ni le journal d'écriture de Postgres. Un refus après
+    # super() annule bien la transaction, mais la ligne morte reste sur le
+    # disque jusqu'au VACUUM et passe dans les instantanés. Il ne refuse que si
+    # rien, ni valeur ni défaut du contexte, ne touche aux fichiers. Le second
+    # juge la fiche APRÈS super(), pour ce que le premier ne voit pas : les
+    # `ir.default`, et les commandes qui retirent les fichiers. Aucune clé de
+    # contexte ne lève la garde : tout appelant RPC enverrait la sienne.
+    @api.model_create_multi
+    def create(self, vals_list):
+        default_text = self.env.context.get("default_message")
+        for vals in vals_list:
+            text = vals.get("message", default_text)
+            if _is_text(text) and not self._vals_touch_files(vals):
+                self._raise_message_in_clear()
+        wizards = super().create(vals_list)
+        wizards._refuse_message_in_clear()
+        return wizards
+
+    def write(self, vals):
+        # Pas d'étage amont ici : `write` laisse la valeur au cache, sans
+        # UPDATE, et le second étage lève avant le vidage (mesuré).
+        res = super().write(vals)
+        self._refuse_message_in_clear()
+        return res
+
+    def _file_fields(self):
+        """Les champs qui portent les fichiers de l'envoi."""
+        return ["attachment_ids"]
+
+    def _vals_touch_files(self, vals):
+        """Ces valeurs, ou les défauts du contexte, touchent-elles aux fichiers ?
+        Prudent : la moindre commande compte, le second étage tranche."""
+        context = self.env.context
+        return any(
+            name in vals or f"default_{name}" in context
+            for name in self._file_fields())
+
+    def _has_files(self):
+        """L'envoi porte-t-il des fichiers ? Alors le message est un mot
+        d'accompagnement, en clair par dessein."""
+        self.ensure_one()
+        return bool(self.attachment_ids)
+
+    def _refuse_message_in_clear(self):
+        for wizard in self:
+            if (wizard.message or "").strip() and not wizard._has_files():
+                wizard._raise_message_in_clear()
+
+    def _raise_message_in_clear(self):
+        raise UserError(_(
+            "A message sent without files is encrypted in the browser, "
+            "and this one arrived in clear: it was not saved. Write it "
+            "in Odoo in the browser, or attach a file to send it as a "
+            "covering note."))
+
     def _collect_attachments(self):
         """[(filename, bytes)] for the picked attachments, size-checked.
 
@@ -838,13 +906,16 @@ class SecureSendWizard(models.TransientModel):
         }
 
     def _drop_attachments(self):
-        """Remove the operator's uploaded copies from Odoo."""
+        """Remove the operator's uploaded copies from Odoo.
+
+        Le mot d'accompagnement part dans la même écriture : le
+        transfert en garde sa copie, et sans lui la garde du message en clair
+        verrait « un message sans fichier » et ferait échouer l'envoi."""
         self.ensure_one()
         attachments = self.attachment_ids
-        if not attachments:
-            return
-        self.attachment_ids = [(5, 0, 0)]
-        attachments.sudo().unlink()
+        self.write({"attachment_ids": [(5, 0, 0)], "message": False})
+        if attachments:
+            attachments.sudo().unlink()
 
     # ------------------------------------------------------------------ GC
     # Composer copies that never became a transfer. The widget commits each

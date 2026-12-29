@@ -240,9 +240,14 @@ of the code plus its expiry), never on the record. Consequences:
 - Public pages keep `script-src 'self'`: the encryption lives in the module's
   static scripts.
 - No message-only send in clear: refused in the wizard and the API, and when a
-  kept draft emptied of its files is activated. ⚠ A tab opened before the
-  upgrade still writes the text into the wizard's transient record before the
-  refusal: reload tabs after the upgrade.
+  kept draft emptied of its files is activated. Since 18.0.1.32.0 the wizard
+  refuses a non-blank message without files **before storing it** (at `create`,
+  values, context default and personal default included, and at `write`), so a
+  client that does not encrypt, or a tab opened before the upgrade, can no
+  longer leave the text in the transient record. The upgrade empties rows that
+  held one. Residual: a covering note whose files disappear outside the wizard
+  (attachment cleanup) keeps its text until the transient cleanup; a covering
+  note is in clear by design.
 - Link-send verdict read on the kept email (`auto_delete` suspended for the
   time of the verdict): `sent`, a Message-Id returned, no `mail_tracking`
   tracking in error. Otherwise "Not delivered", and an Odoo sender is warned.

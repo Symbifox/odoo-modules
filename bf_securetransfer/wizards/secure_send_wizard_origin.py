@@ -160,6 +160,12 @@ class SecureSendWizard(models.TransientModel):
         self._origin_check()
         return super()._compose(keep_draft=keep_draft)
 
+    def _has_files(self):
+        return super()._has_files() or bool(self.origin_attachment_ids)
+
+    def _file_fields(self):
+        return super()._file_fields() + ["origin_attachment_ids"]
+
     def _collect_attachments(self):
         """Les fichiers de l'assistant, puis les pièces cochées de la fiche :
         les mêmes contrôles de taille, sur le TOTAL des deux."""

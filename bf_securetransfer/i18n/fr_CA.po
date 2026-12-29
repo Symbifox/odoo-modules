@@ -7473,6 +7473,15 @@ msgstr "Un message chiffré dans le navigateur voyage seul : retirez les fichier
 #. odoo-python
 #: code:addons/bf_securetransfer/wizards/secure_send_wizard.py:0
 msgid ""
+"A message sent without files is encrypted in the browser, and this one "
+"arrived in clear: it was not saved. Write it in Odoo in the browser, or "
+"attach a file to send it as a covering note."
+msgstr "Un message envoyé sans fichier est chiffré dans le navigateur, et celui-ci est arrivé en clair : il n'a pas été enregistré. Écrivez-le dans Odoo, au navigateur, ou joignez un fichier pour l'envoyer comme mot d'accompagnement."
+
+#. module: bf_securetransfer
+#. odoo-python
+#: code:addons/bf_securetransfer/wizards/secure_send_wizard.py:0
+msgid ""
 "A message sent without files is encrypted in your browser, and this one "
 "arrived in clear: reload the page and write it again."
 msgstr "Un message envoyé sans fichier est chiffré dans votre navigateur, et celui-ci est arrivé en clair : rechargez la page et écrivez-le de nouveau."

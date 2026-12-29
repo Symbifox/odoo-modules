@@ -80,7 +80,13 @@
     #   masque de même longueur. Migration (end-) : la cellule du nom de
     #   fichier de l'accusé reçoit le style de coupure là où la 18.0.1.29.1
     #   ne l'a pas posé.
-    'version': '18.0.1.31.0',
+    # 18.0.1.32.0: un message seul (sans fichier) est chiffré dans le
+    #   navigateur ; s'il arrive en clair à l'assistant d'envoi (RPC, défaut
+    #   de contexte, défaut personnel), il est refusé avant d'être enregistré,
+    #   à la création comme à l'écriture. Retirer tous les fichiers sous un mot
+    #   d'accompagnement vide aussi le mot. Migration (post-) : les assistants
+    #   qui gardaient un message en clair sans fichier sont vidés.
+    'version': '18.0.1.32.0',
     'category': 'Website',
     'summary': "Transfert de fichiers sécurisé : téléversement direct navigateur → S3, "
                "liens tokenisés avec expiration et mot de passe, journal d'accès "

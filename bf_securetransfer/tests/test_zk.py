@@ -136,12 +136,19 @@ class TestZkSend(TransactionCase):
     # ------------------------------------------------------------- assistant
     def test_a_message_without_files_never_arrives_in_clear(self):
         wiz, _c, key = self._wizard()
-        wiz.message = "Le NIP est 4417"
         before = self._transfers()
+        # Depuis la 18.0.1.32.0, le texte en clair est refusé dès l'écriture,
+        # avant d'être stocké, et plus seulement à l'envoi.
         # Lu dans la source anglaise : le catalogue fr_CA traduit le refus.
-        with self.assertRaisesRegex(UserError, "reload"):
-            wiz.with_context(st_zk_key=key, lang="en_US").action_send()
-        self.assertEqual(self._transfers(), before)
+        # assertRaises, pas assertRaisesRegex : seul le premier ouvre un point
+        # de sauvegarde dans Odoo, comme l'annulation de la requête en vrai.
+        with self.assertRaises(UserError) as caught:
+            wiz.with_context(lang="en_US").write({"message": "Le NIP est 4417"})
+        self.assertIn("not saved", str(caught.exception))
+        self.env.invalidate_all()
+        self.assertFalse(wiz.message)
+        wiz.with_context(st_zk_key=key).action_send()
+        self.assertEqual(self._transfers(), before + 1)
 
     def test_without_the_key_nothing_is_created(self):
         wiz, _c, _key = self._wizard()

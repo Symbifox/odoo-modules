@@ -490,12 +490,18 @@ class TestEnvoiIndividuel(TransactionCase):
         entre qui le fendre."""
         self.brand.write({"allow_open_audience": True,
                           "audience_max_default": 50})
+        # Avec un fichier : depuis la 18.0.1.32.0, un message seul en clair
+        # est refusé à l'écriture, avant ce que cet essai mesure.
+        piece = self.env["ir.attachment"].create({
+            "name": "piece.pdf", "raw": b"%PDF-1.4 essai",
+            "res_model": "secure.transfer.send.wizard", "res_id": 0})
         assistant = self.env["secure.transfer.send.wizard"].create({
             "brand_id": self.brand.id,
             "audience_mode": "open",
             "audience_max": 10,
             "one_per_recipient": True,
             "message": "Bonjour",
+            "attachment_ids": [(6, 0, piece.ids)],
             "sender_name": "Morgane",
             "sender_email": "sender@example.com",
         })
