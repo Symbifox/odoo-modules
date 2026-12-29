@@ -1784,9 +1784,13 @@ msgstr "Comme le client"
 
 #. module: bf_agreement
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_volet__schedule_id
-#: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement_risk__category__schedule
 #: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_form
 msgid "Schedule"
+msgstr "Annexe"
+
+#. module: bf_agreement
+#: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement_risk__category__schedule
+msgid "Timeline"
 msgstr "Échéancier"
 
 #. module: bf_agreement

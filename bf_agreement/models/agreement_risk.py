@@ -2,7 +2,7 @@ from odoo import api, fields, models
 
 CATEGORIES = [
     ("scope", "Scope"),
-    ("schedule", "Schedule"),
+    ("schedule", "Timeline"),
     ("budget", "Budget"),
     ("security", "Security"),
     ("privacy", "Privacy (Law 25)"),

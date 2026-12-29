@@ -114,6 +114,10 @@ register.
   diagonal « DRAFT: not valid for signature ». The signature request renders
   it once sent, so the client never signs a marked copy.
 
+- 18.0.1.3.1: the risk category « Schedule » is now « Timeline », so that a
+  scope line's schedule and the schedule form read « Annexe » in French; a
+  migration fixes the translation already in the database.
+
 **Elsewhere**: an Agreements button on the client and on the project.
 
 ## Bridges

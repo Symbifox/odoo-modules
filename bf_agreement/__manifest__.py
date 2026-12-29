@@ -1,6 +1,6 @@
 {
     "name": "Service agreements",
-    "version": "18.0.1.3.0",
+    "version": "18.0.1.3.1",
     "category": "Services/Project",
     "summary": "Service agreements as records: versioned clause catalogue, terms as "
     "fields, scope lines with hours and rates, mandate risk register, "
