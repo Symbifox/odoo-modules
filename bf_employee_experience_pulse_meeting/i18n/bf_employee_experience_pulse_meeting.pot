@@ -1,0 +1,247 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_employee_experience_pulse_meeting
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0-20261124\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-28 07:27+0000\n"
+"PO-Revision-Date: 2026-12-28 07:27+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: bf_employee_experience_pulse_meeting
+#: model:mail.template,body_html:bf_employee_experience_pulse_meeting.mail_template_pulse_meeting
+msgid ""
+"<t t-set=\"societe\" t-value=\"object.campaign_id.company_id or user.company_id\"/>\n"
+"<t t-set=\"marque\" t-value=\"object.env['bf.ex.pulse.marque'].couleurs(societe)\"/>\n"
+"<t t-set=\"rencontre\" t-value=\"object.env['meeting.record']._bf_pulse_from_occurrence(object.occurrence_key)\"/>\n"
+"<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"100%\" style=\"background-color:#F8FAFC;\">\n"
+"  <tbody><tr><td align=\"center\" style=\"padding:24px;\">\n"
+"    <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"600\" style=\"width:600px; max-width:600px; margin:0 auto; background-color:#FFFFFF; border-radius:12px; border:1px solid #E5E7EB; border-collapse:collapse;\">\n"
+"      <tbody>\n"
+"        <tr>\n"
+"          <td t-attf-style=\"background-color:{{ marque['sombre'] }}; padding:16px 24px; border-radius:12px 12px 0 0;\">\n"
+"            <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tbody><tr>\n"
+"              <td align=\"left\">\n"
+"                <img t-att-src=\"marque['logo']\" alt=\"\" style=\"height:40px; width:auto; display:block; border:0;\"/>\n"
+"              </td>\n"
+"              <td align=\"right\" t-attf-style=\"color:{{ marque['texte_sur_sombre'] }}; font-family:'Lexend','Segoe UI',Arial,sans-serif; font-size:20px; font-weight:800; letter-spacing:0.2px;\">\n"
+"                Your pulse\n"
+"              </td>\n"
+"            </tr></tbody></table>\n"
+"          </td>\n"
+"        </tr>\n"
+"        <tr><td t-attf-style=\"height:4px; line-height:4px; background-color:{{ marque['accent'] }};\">&amp;#160;</td></tr>\n"
+"        <tr>\n"
+"          <td style=\"padding:24px; font-family:'Lexend','Segoe UI',Arial,sans-serif; color:#2E3132;\">\n"
+"            <p style=\"font-size:15px; margin:0 0 12px 0;\">Hello,</p>\n"
+"            <p style=\"font-size:15px; margin:0 0 12px 0;\">\n"
+"              You attended <b t-out=\"rencontre.name or ''\"/>. Was a meeting the\n"
+"              right format? One question, thirty seconds.\n"
+"            </p>\n"
+"            <div style=\"text-align:center; margin:28px 0;\">\n"
+"              <a t-attf-href=\"{{ object.campaign_id.get_base_url() }}/pulse/{{ object.token }}\" t-attf-style=\"background-color:{{ marque['bouton'] }}; color:#FFFFFF; text-decoration:none; padding:12px 28px; border-radius:6px; font-size:15px; font-weight:600; display:inline-block;\">\n"
+"                Answer\n"
+"              </a>\n"
+"            </div>\n"
+"            <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" t-attf-style=\"border-left:3px solid {{ marque['accent'] }}; background-color:#F8FAFC; border-radius:0 6px 6px 0;\">\n"
+"              <tbody><tr><td style=\"padding:12px 16px; font-family:'Lexend','Segoe UI',Arial,sans-serif; font-size:13px; color:#4B5563;\">\n"
+"                Your answers do not carry your name. The link knows that you have\n"
+"                answered, so nobody chases you for nothing, and it keeps neither\n"
+"                the time nor the content of your answer. A result only appears\n"
+"                above <t t-out=\"object.campaign_id.score_threshold or 3\"/>\n"
+"                respondents, and only once the\n"
+"                <t t-if=\"object.campaign_id.period_kind == 'quarter'\">quarter</t><t t-else=\"\">month</t>\n"
+"                is over.\n"
+"                <t t-if=\"object.campaign_id.reader_scope == 'owner'\">The organizer reads the results of their own meetings; HR reads the company-wide result.</t>\n"
+"                <t t-elif=\"object.campaign_id.reader_scope == 'manager'\">The organizer and their manager read the results of the organizer's meetings; HR reads the company-wide result.</t>\n"
+"                <t t-else=\"\">The organizer, their manager and HR read the results of the organizer's meetings.</t>\n"
+"              </td></tr></tbody>\n"
+"            </table>\n"
+"            <p style=\"font-size:13px; color:#6B7280; margin:16px 0 0 0;\">\n"
+"              This link is personal: it works once only, and that is what\n"
+"              stops the same person weighing twice in the result. Do not\n"
+"              forward it.\n"
+"            </p>\n"
+"          </td>\n"
+"        </tr>\n"
+"        <tr>\n"
+"          <td style=\"padding:16px 24px 20px 24px; border-top:1px solid #E5E7EB;\">\n"
+"            <p style=\"font-family:'Lexend','Segoe UI',Arial,sans-serif; font-size:12px; color:#6B7280; margin:0;\">\n"
+"              <t t-if=\"societe.name\"><b t-out=\"societe.name\"/><br/></t>\n"
+"              Automatic message, sent with the meeting report.\n"
+"            </p>\n"
+"          </td>\n"
+"        </tr>\n"
+"      </tbody>\n"
+"    </table>\n"
+"  </td></tr></tbody>\n"
+"</table>\n"
+"            "
+msgstr ""
+
+#. module: bf_employee_experience_pulse_meeting
+#: model_terms:ir.actions.act_window,help:bf_employee_experience_pulse_meeting.action_pulse_meeting_scores
+msgid ""
+"After each meeting report, the people present say whether the\n"
+"                meeting was the right format. Results appear once the period\n"
+"                is over, and only above five respondents."
+msgstr ""
+
+#. module: bf_employee_experience_pulse_meeting
+#: model:bf.ex.pulse.choice,label:bf_employee_experience_pulse_meeting.choice_meeting_email
+msgid "An email would have been enough"
+msgstr ""
+
+#. module: bf_employee_experience_pulse_meeting
+#: model:bf.ex.pulse.question,title:bf_employee_experience_pulse_meeting.question_meeting_comment
+msgid "Anything to add? (optional)"
+msgstr ""
+
+#. module: bf_employee_experience_pulse_meeting
+#: model:ir.model,name:bf_employee_experience_pulse_meeting.model_meeting_record
+msgid "Compte rendu de réunion"
+msgstr ""
+
+#. module: bf_employee_experience_pulse_meeting
+#. odoo-python
+#: code:addons/bf_employee_experience_pulse_meeting/models/pulse_campaign.py:0
+msgid ""
+"Cost of the series over the period: %(heures)s person-hours over %(n)s "
+"meetings. Keep it, space it out, shorten it or stop it: the decision is "
+"yours."
+msgstr ""
+
+#. module: bf_employee_experience_pulse_meeting
+#: model:ir.model,name:bf_employee_experience_pulse_meeting.model_mail_compose_message
+msgid "Email composition wizard"
+msgstr ""
+
+#. module: bf_employee_experience_pulse_meeting
+#: model:bf.ex.pulse.choice,label:bf_employee_experience_pulse_meeting.choice_meeting_not_needed_there
+msgid "I did not need to be there"
+msgstr ""
+
+#. module: bf_employee_experience_pulse_meeting
+#: model:ir.actions.server,name:bf_employee_experience_pulse_meeting.action_pulse_meeting_activate
+#: model:ir.ui.menu,name:bf_employee_experience_pulse_meeting.menu_pulse_meeting_activate
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse_meeting.view_pulse_score_list_meeting
+msgid "Meeting feedback"
+msgstr ""
+
+#. module: bf_employee_experience_pulse_meeting
+#: model:bf.ex.pulse.metric,name:bf_employee_experience_pulse_meeting.metric_meeting_format
+msgid "Meeting format"
+msgstr ""
+
+#. module: bf_employee_experience_pulse_meeting
+#. odoo-python
+#: code:addons/bf_employee_experience_pulse_meeting/models/pulse_campaign.py:0
+msgid "Meetings"
+msgstr ""
+
+#. module: bf_employee_experience_pulse_meeting
+#: model:ir.model.fields,help:bf_employee_experience_pulse_meeting.field_bf_ex_pulse_campaign__review_threshold
+msgid ""
+"Meetings: when this share of the people present or more find that an email "
+"would have been enough for a recurring series, its organizer receives a "
+"review activity after publication."
+msgstr ""
+
+#. module: bf_employee_experience_pulse_meeting
+#: model:ir.actions.act_window,name:bf_employee_experience_pulse_meeting.action_pulse_meeting_scores
+#: model:ir.ui.menu,name:bf_employee_experience_pulse_meeting.menu_pulse_meeting_scores
+msgid "My meeting feedback"
+msgstr ""
+
+#. module: bf_employee_experience_pulse_meeting
+#: model_terms:ir.actions.act_window,help:bf_employee_experience_pulse_meeting.action_pulse_meeting_scores
+msgid "Nothing published yet"
+msgstr ""
+
+#. module: bf_employee_experience_pulse_meeting
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse_meeting.view_pulse_score_list_meeting
+msgid "Organizer or series"
+msgstr ""
+
+#. module: bf_employee_experience_pulse_meeting
+#: model:ir.model,name:bf_employee_experience_pulse_meeting.model_bf_ex_pulse_score
+msgid "Pulse score by dimension and segment"
+msgstr ""
+
+#. module: bf_employee_experience_pulse_meeting
+#: model:ir.model,name:bf_employee_experience_pulse_meeting.model_bf_ex_pulse_campaign
+msgid "Pulse wave"
+msgstr ""
+
+#. module: bf_employee_experience_pulse_meeting
+#: model:mail.template,name:bf_employee_experience_pulse_meeting.mail_template_pulse_meeting
+msgid "Pulse: meeting feedback"
+msgstr ""
+
+#. module: bf_employee_experience_pulse_meeting
+#. odoo-python
+#: code:addons/bf_employee_experience_pulse_meeting/models/pulse_campaign.py:0
+msgid "Review the series \"%(serie)s\""
+msgstr ""
+
+#. module: bf_employee_experience_pulse_meeting
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse_meeting.field_bf_ex_pulse_campaign__review_threshold
+msgid "Series review threshold (%)"
+msgstr ""
+
+#. module: bf_employee_experience_pulse_meeting
+#: model:ir.model.fields,help:bf_employee_experience_pulse_meeting.field_bf_ex_pulse_score__bf_pulse_source
+msgid ""
+"Set by the bridge that feeds this continuous campaign (\"meeting\" for "
+"meetings). One open campaign per source and company."
+msgstr ""
+
+#. module: bf_employee_experience_pulse_meeting
+#: model:ir.model.fields,field_description:bf_employee_experience_pulse_meeting.field_bf_ex_pulse_score__bf_pulse_source
+msgid "Source"
+msgstr ""
+
+#. module: bf_employee_experience_pulse_meeting
+#. odoo-python
+#: code:addons/bf_employee_experience_pulse_meeting/models/pulse_campaign.py:0
+msgid ""
+"The feedback of the people present on this series is published for %(debut)s"
+" to %(fin)s. Read it in Meetings > My meeting feedback."
+msgstr ""
+
+#. module: bf_employee_experience_pulse_meeting
+#: model:bf.ex.pulse.choice,label:bf_employee_experience_pulse_meeting.choice_meeting_too_long
+msgid "Useful, but too long"
+msgstr ""
+
+#. module: bf_employee_experience_pulse_meeting
+#: model:bf.ex.pulse.question,title:bf_employee_experience_pulse_meeting.question_meeting_format
+msgid "Was this meeting the right format?"
+msgstr ""
+
+#. module: bf_employee_experience_pulse_meeting
+#: model:bf.ex.pulse.metric,description:bf_employee_experience_pulse_meeting.metric_meeting_format
+msgid ""
+"Whether a meeting was the right way to do what it did, as seen by the people"
+" who attended."
+msgstr ""
+
+#. module: bf_employee_experience_pulse_meeting
+#: model:bf.ex.pulse.choice,label:bf_employee_experience_pulse_meeting.choice_meeting_needed
+msgid "Yes, it needed a meeting"
+msgstr ""
+
+#. module: bf_employee_experience_pulse_meeting
+#: model:mail.template,subject:bf_employee_experience_pulse_meeting.mail_template_pulse_meeting
+msgid ""
+"{{ "
+"object.env['meeting.record']._bf_pulse_from_occurrence(object.occurrence_key).name"
+" or 'Your meeting' }}: was it the right format?"
+msgstr ""

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!--
+          Un axe, une question à choix, un commentaire libre. La question tient
+          en une ligne : elle arrive après chaque compte rendu, et un
+          questionnaire long ne se remplit qu'une fois.
+
+          Les valeurs placent chaque choix sur l'échelle de 0 à 10 du pulse,
+          pour que la moyenne garde un sens. Le choix signal est « un courriel
+          aurait suffi » : c'est sa part qui déclenche la revue d'une série.
+
+          ⚠️ Aucune étude ne valide cette formulation précise : c'est un
+          indicateur de tendance, pas une mesure.
+        -->
+
+        <record id="metric_meeting_format" model="bf.ex.pulse.metric">
+            <field name="name">Meeting format</field>
+            <field name="code">meeting_format</field>
+            <field name="sequence">90</field>
+            <field name="description">Whether a meeting was the right way to do what it did, as seen by the people who attended.</field>
+        </record>
+
+        <record id="question_meeting_format" model="bf.ex.pulse.question">
+            <field name="title">Was this meeting the right format?</field>
+            <field name="metric_id" ref="metric_meeting_format"/>
+            <field name="question_kind">choice</field>
+            <field name="sequence">90</field>
+        </record>
+
+        <record id="choice_meeting_needed" model="bf.ex.pulse.choice">
+            <field name="question_id" ref="question_meeting_format"/>
+            <field name="label">Yes, it needed a meeting</field>
+            <field name="value">10</field>
+            <field name="sequence">1</field>
+        </record>
+        <record id="choice_meeting_too_long" model="bf.ex.pulse.choice">
+            <field name="question_id" ref="question_meeting_format"/>
+            <field name="label">Useful, but too long</field>
+            <field name="value">6</field>
+            <field name="sequence">2</field>
+        </record>
+        <record id="choice_meeting_not_needed_there" model="bf.ex.pulse.choice">
+            <field name="question_id" ref="question_meeting_format"/>
+            <field name="label">I did not need to be there</field>
+            <field name="value">3</field>
+            <field name="sequence">3</field>
+        </record>
+        <record id="choice_meeting_email" model="bf.ex.pulse.choice">
+            <field name="question_id" ref="question_meeting_format"/>
+            <field name="label">An email would have been enough</field>
+            <field name="value">0</field>
+            <field name="sequence">4</field>
+            <field name="is_flag" eval="True"/>
+        </record>
+
+        <record id="question_meeting_comment" model="bf.ex.pulse.question">
+            <field name="title">Anything to add? (optional)</field>
+            <field name="metric_id" ref="metric_meeting_format"/>
+            <field name="question_kind">text</field>
+            <field name="sequence">91</field>
+        </record>
+
+    </data>
+</odoo>

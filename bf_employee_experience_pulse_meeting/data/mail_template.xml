@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!--
+          Recopié de l'invitation du pulse, pour garder la même facture. Il
+          nomme la rencontre et dit qui lira, avant le clic.
+
+          Gabarit à la forme de la maison : tableau de 600 px, carte blanche sur
+          fond pâle, bandeau anthracite avec le logo, filet d'accent, Lexend
+          partout.
+
+          🔴 Les couleurs sont LUES sur la société, jamais écrites en dur, et le
+          bouton emploie la variante assombrie de l'accent : blanc sur le bleu
+          de marque rend 2,62:1, très en dessous d'AA. L'accent brut ne sert
+          qu'au filet, qui ne porte aucun texte.
+        -->
+
+        <record id="mail_template_pulse_meeting" model="mail.template">
+            <field name="name">Pulse: meeting feedback</field>
+            <field name="model_id" ref="bf_employee_experience_pulse.model_bf_ex_pulse_invitation"/>
+            <field name="subject">{{ object.env['meeting.record']._bf_pulse_from_occurrence(object.occurrence_key).name or 'Your meeting' }}: was it the right format?</field>
+            <field name="email_from">{{ object.campaign_id.company_id.email_formatted or user.email_formatted }}</field>
+            <field name="email_to">{{ object.employee_id.work_email }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+<t t-set="societe" t-value="object.campaign_id.company_id or user.company_id"/>
+<t t-set="marque" t-value="object.env['bf.ex.pulse.marque'].couleurs(societe)"/>
+<t t-set="rencontre" t-value="object.env['meeting.record']._bf_pulse_from_occurrence(object.occurrence_key)"/>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background-color:#F8FAFC;">
+  <tbody><tr><td align="center" style="padding:24px;">
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600" style="width:600px; max-width:600px; margin:0 auto; background-color:#FFFFFF; border-radius:12px; border:1px solid #E5E7EB; border-collapse:collapse;">
+      <tbody>
+        <tr>
+          <td t-attf-style="background-color:{{ marque['sombre'] }}; padding:16px 24px; border-radius:12px 12px 0 0;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tbody><tr>
+              <td align="left">
+                <img t-att-src="marque['logo']" alt="" style="height:40px; width:auto; display:block; border:0;"/>
+              </td>
+              <td align="right" t-attf-style="color:{{ marque['texte_sur_sombre'] }}; font-family:'Lexend','Segoe UI',Arial,sans-serif; font-size:20px; font-weight:800; letter-spacing:0.2px;">
+                Your pulse
+              </td>
+            </tr></tbody></table>
+          </td>
+        </tr>
+        <tr><td t-attf-style="height:4px; line-height:4px; background-color:{{ marque['accent'] }};">&amp;#160;</td></tr>
+        <tr>
+          <td style="padding:24px; font-family:'Lexend','Segoe UI',Arial,sans-serif; color:#2E3132;">
+            <p style="font-size:15px; margin:0 0 12px 0;">Hello,</p>
+            <p style="font-size:15px; margin:0 0 12px 0;">
+              You attended <b t-out="rencontre.name or ''"/>. Was a meeting the
+              right format? One question, thirty seconds.
+            </p>
+            <div style="text-align:center; margin:28px 0;">
+              <a t-attf-href="{{ object.campaign_id.get_base_url() }}/pulse/{{ object.token }}"
+                 t-attf-style="background-color:{{ marque['bouton'] }}; color:#FFFFFF; text-decoration:none; padding:12px 28px; border-radius:6px; font-size:15px; font-weight:600; display:inline-block;">
+                Answer
+              </a>
+            </div>
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+                   t-attf-style="border-left:3px solid {{ marque['accent'] }}; background-color:#F8FAFC; border-radius:0 6px 6px 0;">
+              <tbody><tr><td style="padding:12px 16px; font-family:'Lexend','Segoe UI',Arial,sans-serif; font-size:13px; color:#4B5563;">
+                Your answers do not carry your name. The link knows that you have
+                answered, so nobody chases you for nothing, and it keeps neither
+                the time nor the content of your answer. A result only appears
+                above <t t-out="object.campaign_id.score_threshold or 3"/>
+                respondents, and only once the
+                <t t-if="object.campaign_id.period_kind == 'quarter'">quarter</t><t t-else="">month</t>
+                is over.
+                <t t-if="object.campaign_id.reader_scope == 'owner'">The organizer reads the results of their own meetings; HR reads the company-wide result.</t>
+                <t t-elif="object.campaign_id.reader_scope == 'manager'">The organizer and their manager read the results of the organizer's meetings; HR reads the company-wide result.</t>
+                <t t-else="">The organizer, their manager and HR read the results of the organizer's meetings.</t>
+              </td></tr></tbody>
+            </table>
+            <p style="font-size:13px; color:#6B7280; margin:16px 0 0 0;">
+              This link is personal: it works once only, and that is what
+              stops the same person weighing twice in the result. Do not
+              forward it.
+            </p>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:16px 24px 20px 24px; border-top:1px solid #E5E7EB;">
+            <p style="font-family:'Lexend','Segoe UI',Arial,sans-serif; font-size:12px; color:#6B7280; margin:0;">
+              <t t-if="societe.name"><b t-out="societe.name"/><br/></t>
+              Automatic message, sent with the meeting report.
+            </p>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </td></tr></tbody>
+</table>
+            </field>
+        </record>
+
+    </data>
+</odoo>

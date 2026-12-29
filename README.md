@@ -13,7 +13,7 @@ modules — the UI fixes, the shared helpers, the Nextcloud integrations, the
 productivity pack. They are free because they are more useful to us being
 widely used than being held.
 
-**381 modules are BUSL-1.1.** The source is published and auditable, and **you
+**382 modules are BUSL-1.1.** The source is published and auditable, and **you
 may run them in production for your own internal business operations** — as a
 company, as a freelancer, as one person on a laptop. What needs an agreement is
 using them to provide a product or service to someone else: hosting them for a
@@ -130,7 +130,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_babillard_event` | Babillard : événements | 18.0.1.1.0 | BUSL-1.1 | Upcoming events appear on the noticeboard and follow their changes |
 | `bf_babillard_gamification` | Babillard : reconnaissance | 18.0.1.1.0 | BUSL-1.1 | A badge given by a colleague appears on the noticeboard |
 | `bf_babillard_home` | Babillard : accueil | 18.0.1.0.3 | BUSL-1.1 | What you still have to read, on the dashboard |
-| `bf_babillard_pulse` | Babillard : pulse | 18.0.1.0.3 | BUSL-1.1 | The displayable results of a closed pulse wave appear on the noticeboard |
+| `bf_babillard_pulse` | Babillard : pulse | 18.0.1.1.0 | BUSL-1.1 | The displayable results of a closed pulse wave appear on the noticeboard |
 | `bf_babillard_survey` | Noticeboard: Odoo surveys | 18.0.1.1.1 | BUSL-1.1 | An editor announces an open Odoo survey on the feed, with its link — and an open live session, with its join code |
 | `bf_bi` | BF BI | 18.0.1.9.0 | BUSL-1.1 | Design and edit dashboards on screen, straight from Odoo's views, with external sources: Excel, Nextcloud, OneDrive, Google Sheets, web APIs, PostgreSQL |
 | `bf_bi_cx` | BF BI - Customer experience | 18.0.1.0.3 | BUSL-1.1 | Customer experience dashboard: NPS, responses, complaints and resolution time |
@@ -212,7 +212,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_cx_helpdesk` | Expérience client - pont Helpdesk | 18.0.1.2.0 | AGPL-3 | Helpdesk tickets from complaints and detractor feedback, with a dedicated Complaints team |
 | `bf_cx_hosting` | Expérience client : CSAT post-maintenance | 18.0.1.3.1 | BUSL-1.1 | CSAT request after a completed planned maintenance (opt-in) |
 | `bf_cx_mass_mailing` | Expérience client : exclusion des boucles ouvertes (mailing) | 18.0.1.1.0 | BUSL-1.1 | Option to exclude open-CX-loop contacts from a mass mailing |
-| `bf_cx_meeting` | Expérience client - feedback post-rencontre | 18.0.1.4.1 | BUSL-1.1 | Three-smiley feedback request after a meeting report is sent to the client |
+| `bf_cx_meeting` | Expérience client - feedback post-rencontre | 18.0.1.5.0 | BUSL-1.1 | Three-smiley feedback request after a meeting report is sent to the client |
 | `bf_cx_onboarding` | Expérience client : panneau de mise en route | 18.0.1.1.0 | BUSL-1.1 | Onboarding panel to set up the Customer Experience module |
 | `bf_cx_portal` | Expérience client : feedback au portail | 18.0.1.1.0 | BUSL-1.1 | Clients view their feedback and submit a comment from the portal |
 | `bf_cx_privacy` | Expérience client - pont Vie privée (Loi 25) | 18.0.1.1.1 | BUSL-1.1 | Formal Law 25 consent flow for testimonials through the privacy module |
@@ -270,7 +270,8 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_employee_experience_privacy` | Expérience employé — pont vie privée (Loi 25) | 18.0.1.1.0 | BUSL-1.1 | Declare what the usage register collects, set a retention rule, keep the measurement when the lines go |
 | `bf_employee_experience_profile` | Expérience employé : types de profil | 18.0.1.0.0 | BUSL-1.1 | A declared profile type, never guessed, and never a performance assessment |
 | `bf_employee_experience_profile_privacy` | Expérience employé : types de profil, pont vie privée (Loi 25) | 18.0.1.0.0 | BUSL-1.1 | Express consent, profiling named, retention tied to the employment relationship, destruction on departure |
-| `bf_employee_experience_pulse` | Expérience employé : pulse | 18.0.1.2.4 | BUSL-1.1 | Anonymous mood pulse and eNPS: separate invitation and answer registers, shuffled batch hand-off, and display thresholds that hold because the answers are readable by no one |
+| `bf_employee_experience_pulse` | Expérience employé : pulse | 18.0.1.3.0 | BUSL-1.1 | Anonymous mood pulse and eNPS: separate invitation and answer registers, shuffled batch hand-off, and display thresholds that hold because the answers are readable by no one |
+| `bf_employee_experience_pulse_meeting` | Expérience employé : avis sur les rencontres | 18.0.1.0.1 | BUSL-1.1 | Attendees say anonymously whether a meeting was the right format, through a continuous pulse campaign |
 | `bf_employee_photo_age` | Symbifox Âge de la photo des employés | 18.0.1.0.1 | BUSL-1.1 | Know how old an employee's photo is, and remind them to update it |
 | `bf_expense_mileage` | Mileage Tiers | 18.0.1.0.3 | BUSL-1.1 | Kilometres at the full rate up to a yearly threshold per employee, then at the reduced rate, as the CRA and Revenu Québec allow |
 | `bf_expense_ocr` | Lecture des reçus | 18.0.2.2.0 | BUSL-1.1 | Photograph a meal receipt and let the extraction fill in the total, the taxes and the tip — read on the tenant's own Claude subscription, and nothing is pre-filled unless the receipt's own arithmetic balances |
@@ -682,7 +683,7 @@ Three regimes — see [Licensing](#licensing) above for the details, and the
 `License` column of the table for the module you care about. The `LICENSE`
 file inside each module governs and carries its exact parameters.
 
-- **381 modules: BUSL-1.1.** Production use for your own internal business
+- **382 modules: BUSL-1.1.** Production use for your own internal business
   operations is permitted; providing them as a product or service to third
   parties requires an agreement. Each version converts to
   **LGPL-3.0-or-later two years after its release** (four years until
