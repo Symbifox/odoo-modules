@@ -6,14 +6,26 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0-20261124\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 09:13+0000\n"
-"PO-Revision-Date: 2026-12-10 09:13+0000\n"
+"POT-Creation-Date: 2026-12-29 00:40+0000\n"
+"PO-Revision-Date: 2026-12-29 00:40+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
+
+#. module: bf_agreement
+#. odoo-python
+#: code:addons/bf_agreement/models/agreement.py:0
+msgid "%(legal)s, doing business as %(trade)s"
+msgstr ""
+
+#. module: bf_agreement
+#. odoo-python
+#: code:addons/bf_agreement/models/agreement_schedule.py:0
+msgid "%(letter)s: %(title)s"
+msgstr ""
 
 #. module: bf_agreement
 #. odoo-python
@@ -25,8 +37,38 @@ msgstr ""
 
 #. module: bf_agreement
 #. odoo-python
+#: code:addons/bf_agreement/models/agreement_volet.py:0
+msgid "%(share)s of net sales"
+msgstr ""
+
+#. module: bf_agreement
+#. odoo-python
 #: code:addons/bf_agreement/models/agreement.py:0
 msgid "%s has neither clauses nor a prepared PDF: there is nothing to send."
+msgstr ""
+
+#. module: bf_agreement
+#. odoo-python
+#: code:addons/bf_agreement/models/agreement_volet.py:0
+msgid "%s: only a schedule of scope lines prints scope lines."
+msgstr ""
+
+#. module: bf_agreement
+#. odoo-python
+#: code:addons/bf_agreement/models/agreement_volet.py:0
+msgid "%s: the high estimate is above the cap."
+msgstr ""
+
+#. module: bf_agreement
+#. odoo-python
+#: code:addons/bf_agreement/models/agreement_volet.py:0
+msgid "%s: the high estimate is below the estimate."
+msgstr ""
+
+#. module: bf_agreement
+#. odoo-python
+#: code:addons/bf_agreement/models/agreement_volet.py:0
+msgid "%s: the schedule belongs to another agreement."
 msgstr ""
 
 #. module: bf_agreement
@@ -81,7 +123,7 @@ msgid "<span>business days</span>"
 msgstr ""
 
 #. module: bf_agreement
-#: model_terms:ir.ui.view,arch_db:bf_agreement.report_agreement_body
+#: model_terms:ir.ui.view,arch_db:bf_agreement.report_agreement_scope
 msgid "<strong>Total</strong>"
 msgstr ""
 
@@ -100,6 +142,11 @@ msgstr ""
 #. module: bf_agreement
 #: model:ir.model.constraint,message:bf_agreement.constraint_bf_agreement_volet_discount_range
 msgid "A discount is between 0 and 100 %."
+msgstr ""
+
+#. module: bf_agreement
+#: model:ir.model.constraint,message:bf_agreement.constraint_bf_agreement_volet_hours_high_positive
+msgid "A high estimate cannot be negative."
 msgstr ""
 
 #. module: bf_agreement
@@ -122,6 +169,11 @@ msgid "A required clause cannot be removed from an agreement of this type."
 msgstr ""
 
 #. module: bf_agreement
+#: model:ir.model.constraint,message:bf_agreement.constraint_bf_agreement_volet_share_percent_range
+msgid "A share of sales is between 0 and 100 %."
+msgstr ""
+
+#. module: bf_agreement
 #. odoo-python
 #: code:addons/bf_agreement/models/agreement.py:0
 msgid "A signed agreement cannot be cancelled: end it instead."
@@ -133,6 +185,11 @@ msgstr ""
 msgid ""
 "A title that opens a group of clauses, e.g. « Article 10: Term and "
 "termination ». It has no text of its own."
+msgstr ""
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement_schedule__letter
+msgid "A, B, C… as the clauses cite it."
 msgstr ""
 
 #. module: bf_agreement
@@ -185,7 +242,9 @@ msgstr ""
 
 #. module: bf_agreement
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause_line__agreement_id
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_installment__agreement_id
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_risk__agreement_id
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_schedule__agreement_id
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_volet__agreement_id
 #: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_risk_search
 msgid "Agreement"
@@ -202,6 +261,16 @@ msgstr ""
 #. module: bf_agreement
 #: model:ir.model,name:bf_agreement.model_bf_agreement_clause
 msgid "Agreement clause"
+msgstr ""
+
+#. module: bf_agreement
+#: model:ir.model,name:bf_agreement.model_bf_agreement_installment
+msgid "Agreement installment"
+msgstr ""
+
+#. module: bf_agreement
+#: model:ir.model,name:bf_agreement.model_bf_agreement_schedule
+msgid "Agreement schedule"
 msgstr ""
 
 #. module: bf_agreement
@@ -251,7 +320,9 @@ msgid ""
 msgstr ""
 
 #. module: bf_agreement
-#: model_terms:ir.ui.view,arch_db:bf_agreement.report_agreement_body
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_installment__amount
+#: model_terms:ir.ui.view,arch_db:bf_agreement.report_agreement_installments
+#: model_terms:ir.ui.view,arch_db:bf_agreement.report_agreement_scope
 msgid "Amount"
 msgstr ""
 
@@ -268,7 +339,8 @@ msgid "Amount Min"
 msgstr ""
 
 #. module: bf_agreement
-#: model_terms:ir.ui.view,arch_db:bf_agreement.report_agreement_body
+#: model_terms:ir.ui.view,arch_db:bf_agreement.report_agreement_installments
+#: model_terms:ir.ui.view,arch_db:bf_agreement.report_agreement_scope
 msgid "Amounts before taxes."
 msgstr ""
 
@@ -288,6 +360,11 @@ msgstr ""
 #. module: bf_agreement
 #: model:ir.model.constraint,message:bf_agreement.constraint_bf_agreement_volet_hours_cap_positive
 msgid "An hour cap cannot be negative."
+msgstr ""
+
+#. module: bf_agreement
+#: model:ir.model.constraint,message:bf_agreement.constraint_bf_agreement_installment_amount_positive
+msgid "An installment cannot be negative."
 msgstr ""
 
 #. module: bf_agreement
@@ -325,12 +402,24 @@ msgid "Back to draft"
 msgstr ""
 
 #. module: bf_agreement
+#. odoo-python
+#: code:addons/bf_agreement/models/agreement_installment.py:0
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_installment__is_balance
+msgid "Balance"
+msgstr ""
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement_installment__amount
+msgid "Before taxes. Empty on the balance."
+msgstr ""
+
+#. module: bf_agreement
 #: model_terms:ir.ui.view,arch_db:bf_agreement.report_agreement_body
 msgid "Between"
 msgstr ""
 
 #. module: bf_agreement
-#: model_terms:ir.ui.view,arch_db:bf_agreement.report_agreement_body
+#: model_terms:ir.ui.view,arch_db:bf_agreement.report_agreement_scope
 msgid "Billing"
 msgstr ""
 
@@ -360,13 +449,20 @@ msgid "Cancelled"
 msgstr ""
 
 #. module: bf_agreement
-#: model_terms:ir.ui.view,arch_db:bf_agreement.report_agreement_body
+#: model_terms:ir.ui.view,arch_db:bf_agreement.report_agreement_scope
 msgid "Cap"
 msgstr ""
 
 #. module: bf_agreement
 #: model:ir.model.fields,help:bf_agreement.field_bf_agreement_volet__hours_cap
 msgid "Capped lines: past this, work stops and continuing needs an amendment."
+msgstr ""
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement_volet__hours_high
+msgid ""
+"Capped or hourly lines: the high end of the estimate, between the estimate "
+"and the cap. Installments are often computed on it."
 msgstr ""
 
 #. module: bf_agreement
@@ -447,8 +543,18 @@ msgid "Client availability"
 msgstr ""
 
 #. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__partner_legal_name
+msgid "Client legal name"
+msgstr ""
+
+#. module: bf_agreement
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__partner_signatory_id
 msgid "Client signatory"
+msgstr ""
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__partner_trade_name
+msgid "Client trade name"
 msgstr ""
 
 #. module: bf_agreement
@@ -496,6 +602,11 @@ msgid "Contact's job position"
 msgstr ""
 
 #. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_schedule__content
+msgid "Content"
+msgstr ""
+
+#. module: bf_agreement
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_risk__contractual
 msgid "Covered by a clause"
 msgstr ""
@@ -504,7 +615,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__create_uid
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause__create_uid
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause_line__create_uid
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_installment__create_uid
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_risk__create_uid
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_schedule__create_uid
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_type__create_uid
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_type_clause__create_uid
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_volet__create_uid
@@ -515,7 +628,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__create_date
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause__create_date
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause_line__create_date
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_installment__create_date
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_risk__create_date
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_schedule__create_date
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_type__create_date
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_type_clause__create_date
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_volet__create_date
@@ -524,8 +639,21 @@ msgstr ""
 
 #. module: bf_agreement
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__currency_id
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_installment__currency_id
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_volet__currency_id
 msgid "Currency"
+msgstr ""
+
+#. module: bf_agreement
+#. odoo-python
+#: code:addons/bf_agreement/models/ir_actions_report.py:0
+msgid "DRAFT: not valid for signature"
+msgstr ""
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_installment__date
+#: model_terms:ir.ui.view,arch_db:bf_agreement.report_agreement_installments
+msgid "Date"
 msgstr ""
 
 #. module: bf_agreement
@@ -538,6 +666,13 @@ msgstr ""
 msgid ""
 "Date the service is made available to the client. The term and the invoice "
 "of a recurring service run from it."
+msgstr ""
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement__installment_ids
+msgid ""
+"Dated payments of the agreement. Each one arms an invoicing activity when "
+"the agreement is put in force."
 msgstr ""
 
 #. module: bf_agreement
@@ -578,7 +713,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__display_name
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause__display_name
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause_line__display_name
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_installment__display_name
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_risk__display_name
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_schedule__display_name
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_type__display_name
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_type_clause__display_name
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_volet__display_name
@@ -616,6 +753,13 @@ msgid "Empty for a clause written for this agreement only."
 msgstr ""
 
 #. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_form
+msgid ""
+"Empty: a single schedule A with the scope lines. The order of precedence "
+"stays in the clauses."
+msgstr ""
+
+#. module: bf_agreement
 #: model:ir.model.fields,help:bf_agreement.field_bf_agreement__firm_signatory_title
 msgid "Empty: the company's setting, or the signatory's job position."
 msgstr ""
@@ -639,6 +783,13 @@ msgstr ""
 #. module: bf_agreement
 #: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement__state__closed
 msgid "Ended"
+msgstr ""
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__failed_message_ids
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause__failed_message_ids
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_risk__failed_message_ids
+msgid "Failed Messages"
 msgstr ""
 
 #. module: bf_agreement
@@ -770,6 +921,11 @@ msgid "High"
 msgstr ""
 
 #. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_volet__hours_high
+msgid "High estimate (hours)"
+msgstr ""
+
+#. module: bf_agreement
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_volet__hours_cap
 msgid "Hour cap"
 msgstr ""
@@ -782,7 +938,7 @@ msgstr ""
 
 #. module: bf_agreement
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_volet__hours
-#: model_terms:ir.ui.view,arch_db:bf_agreement.report_agreement_body
+#: model_terms:ir.ui.view,arch_db:bf_agreement.report_agreement_scope
 #: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_form
 msgid "Hours"
 msgstr ""
@@ -820,7 +976,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__id
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause__id
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause_line__id
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_installment__id
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_risk__id
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_schedule__id
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_type__id
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_type_clause__id
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_volet__id
@@ -890,6 +1048,12 @@ msgstr ""
 #. module: bf_agreement
 #. odoo-python
 #: code:addons/bf_agreement/models/agreement.py:0
+msgid "Invoice installment %(n)s of %(ref)s"
+msgstr ""
+
+#. module: bf_agreement
+#. odoo-python
+#: code:addons/bf_agreement/models/agreement.py:0
 msgid "Invoice the recurring service at go-live (%s)"
 msgstr ""
 
@@ -920,6 +1084,11 @@ msgid "Kind"
 msgstr ""
 
 #. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_installment__name
+msgid "Label"
+msgstr ""
+
+#. module: bf_agreement
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__lang
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause__lang
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_type__lang
@@ -931,7 +1100,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__write_uid
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause__write_uid
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause_line__write_uid
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_installment__write_uid
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_risk__write_uid
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_schedule__write_uid
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_type__write_uid
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_type_clause__write_uid
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_volet__write_uid
@@ -942,7 +1113,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__write_date
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause__write_date
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause_line__write_date
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_installment__write_date
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_risk__write_date
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_schedule__write_date
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_type__write_date
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_type_clause__write_date
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_volet__write_date
@@ -952,6 +1125,11 @@ msgstr ""
 #. module: bf_agreement
 #: model:ir.model.fields,field_description:bf_agreement.field_res_company__agreement_legal_name
 msgid "Legal name in agreements"
+msgstr ""
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_schedule__letter
+msgid "Letter"
 msgstr ""
 
 #. module: bf_agreement
@@ -970,7 +1148,7 @@ msgid "Liability cap (months of fees)"
 msgstr ""
 
 #. module: bf_agreement
-#: model_terms:ir.ui.view,arch_db:bf_agreement.report_agreement_body
+#: model_terms:ir.ui.view,arch_db:bf_agreement.report_agreement_scope
 msgid "Line"
 msgstr ""
 
@@ -1032,10 +1210,38 @@ msgid ""
 msgstr ""
 
 #. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__message_content
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause__message_content
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_risk__message_content
+msgid "Message Content"
+msgstr ""
+
+#. module: bf_agreement
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__message_has_error
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause__message_has_error
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_risk__message_has_error
 msgid "Message Delivery error"
+msgstr ""
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__message_search
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause__message_search
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_risk__message_search
+msgid "Message Search"
+msgstr ""
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement__message_content
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement_clause__message_content
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement_risk__message_content
+msgid "Message content, to be used only in searches"
+msgstr ""
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement__message_search
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement_clause__message_search
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement_risk__message_search
+msgid "Message search, to be used only in searches"
 msgstr ""
 
 #. module: bf_agreement
@@ -1080,6 +1286,14 @@ msgid "Name"
 msgstr ""
 
 #. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement__partner_legal_name
+msgid ""
+"Name the client signs under, when it differs from the contact's name (a "
+"numbered company doing business under a trade name). Empty: the contact's "
+"legal name, or its name. Frozen when the agreement is sent."
+msgstr ""
+
+#. module: bf_agreement
 #: model:ir.model.fields,help:bf_agreement.field_res_company__agreement_legal_name
 msgid ""
 "Name the firm signs its agreements under, e.g. « Example Consulting Services"
@@ -1100,6 +1314,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/bf_agreement/models/agreement.py:0
 msgid "New"
+msgstr ""
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
 msgstr ""
 
 #. module: bf_agreement
@@ -1259,6 +1478,23 @@ msgid "Our firm"
 msgstr ""
 
 #. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__partner_names_frozen
+msgid "Partner Names Frozen"
+msgstr ""
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.report_agreement_installments
+msgid "Payment"
+msgstr ""
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__installment_ids
+#: model_terms:ir.ui.view,arch_db:bf_agreement.report_agreement_installments
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_form
+msgid "Payment schedule"
+msgstr ""
+
+#. module: bf_agreement
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__payment_terms_days
 msgid "Payment terms (days)"
 msgstr ""
@@ -1303,10 +1539,20 @@ msgid "Print the risk register"
 msgstr ""
 
 #. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement_installment__name
+msgid "Printed beside the date, e.g. « at go-live »."
+msgstr ""
+
+#. module: bf_agreement
 #: model:ir.model.fields,help:bf_agreement.field_bf_agreement__title
 msgid ""
 "Printed on the cover, e.g. « Professional services agreement: password vault"
 " »."
+msgstr ""
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement_schedule__body_html
+msgid "Printed under the title. For scope lines, before the table."
 msgstr ""
 
 #. module: bf_agreement
@@ -1338,7 +1584,7 @@ msgid "Put in force"
 msgstr ""
 
 #. module: bf_agreement
-#: model_terms:ir.ui.view,arch_db:bf_agreement.report_agreement_body
+#: model_terms:ir.ui.view,arch_db:bf_agreement.report_agreement_scope
 msgid "Rate"
 msgstr ""
 
@@ -1383,6 +1629,11 @@ msgstr ""
 #. module: bf_agreement
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__auto_renew
 msgid "Renews automatically"
+msgstr ""
+
+#. module: bf_agreement
+#: model:ir.model,name:bf_agreement.model_ir_actions_report
+msgid "Report Action"
 msgstr ""
 
 #. module: bf_agreement
@@ -1461,8 +1712,29 @@ msgid "SMS Delivery error"
 msgstr ""
 
 #. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_form
+msgid "Same as the client"
+msgstr ""
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_volet__schedule_id
 #: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement_risk__category__schedule
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_form
 msgid "Schedule"
+msgstr ""
+
+#. module: bf_agreement
+#. odoo-python
+#: code:addons/bf_agreement/models/agreement_schedule.py:0
+msgid "Schedule %(letter)s: %(title)s"
+msgstr ""
+
+#. module: bf_agreement
+#. odoo-python
+#: code:addons/bf_agreement/models/agreement_schedule.py:0
+msgid ""
+"Schedule %s prints scope lines: detach them before changing what it "
+"contains."
 msgstr ""
 
 #. module: bf_agreement
@@ -1476,6 +1748,19 @@ msgid "Schedule A: scope, fees and hours"
 msgstr ""
 
 #. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__schedule_ids
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_form
+msgid "Schedules"
+msgstr ""
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement__schedule_ids
+msgid ""
+"Schedules printed after the signatures, in this order. Empty: a single "
+"schedule A with the scope lines."
+msgstr ""
+
+#. module: bf_agreement
 #: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement_clause__category__scope
 #: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement_risk__category__scope
 msgid "Scope"
@@ -1483,7 +1768,14 @@ msgstr ""
 
 #. module: bf_agreement
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__volet_ids
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_schedule__volet_ids
+#: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement_schedule__content__scope
 msgid "Scope lines"
+msgstr ""
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.report_agreement_body
+msgid "Scope, fees and hours"
 msgstr ""
 
 #. module: bf_agreement
@@ -1515,8 +1807,21 @@ msgid "Sent for signature"
 msgstr ""
 
 #. module: bf_agreement
+#: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement_schedule__content__separate
+msgid "Separate document"
+msgstr ""
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.report_agreement_body
+msgid ""
+"Separate document, initialled by both parties and kept with this agreement."
+msgstr ""
+
+#. module: bf_agreement
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause_line__sequence
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_installment__sequence
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_risk__sequence
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_schedule__sequence
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_type__sequence
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_type_clause__sequence
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_volet__sequence
@@ -1533,6 +1838,40 @@ msgstr ""
 #. module: bf_agreement
 #: model:ir.module.category,name:bf_agreement.module_category_bf_agreement
 msgid "Service agreements"
+msgstr ""
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement_installment__is_balance
+msgid ""
+"Settles the hours actually worked, within the cap, after the earlier "
+"installments."
+msgstr ""
+
+#. module: bf_agreement
+#: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement_volet__kind__revenue_share
+msgid "Share of sales"
+msgstr ""
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_volet__share_percent
+msgid "Share of sales (%)"
+msgstr ""
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement_volet__share_months
+msgid "Share of sales lines: how many months the share is paid."
+msgstr ""
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement_volet__share_percent
+msgid ""
+"Share of sales lines: the percentage of the net sales paid to the firm. The "
+"merge fields of the clauses read the first such line."
+msgstr ""
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_volet__share_months
+msgid "Share period (months)"
 msgstr ""
 
 #. module: bf_agreement
@@ -1646,6 +1985,8 @@ msgstr ""
 #. module: bf_agreement
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause__body_html
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause_line__body_html
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_schedule__body_html
+#: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement_schedule__content__text
 #: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_clause_search
 msgid "Text"
 msgstr ""
@@ -1669,6 +2010,20 @@ msgstr ""
 #. odoo-python
 #: code:addons/bf_agreement/models/agreement.py:0
 msgid "The agreement promises the timesheets to the client every month."
+msgstr ""
+
+#. module: bf_agreement
+#. odoo-python
+#: code:addons/bf_agreement/models/agreement_installment.py:0
+msgid "The agreement sets an installment of %s on this date."
+msgstr ""
+
+#. module: bf_agreement
+#. odoo-python
+#: code:addons/bf_agreement/models/agreement_installment.py:0
+msgid ""
+"The agreement sets the balance on this date: invoice the hours actually "
+"worked, within the cap, less the earlier installments."
 msgstr ""
 
 #. module: bf_agreement
@@ -1698,6 +2053,20 @@ msgid ""
 msgstr ""
 
 #. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement__partner_names_frozen
+msgid ""
+"The client legal name was filled by the sending, not typed: back to draft, "
+"it follows the contact again."
+msgstr ""
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement__partner_trade_name
+msgid ""
+"The contact's name when the agreement was sent: what the agreement calls the"
+" client from then on, whatever the contact becomes."
+msgstr ""
+
+#. module: bf_agreement
 #: model_terms:ir.ui.view,arch_db:bf_agreement.view_company_form_bf_agreement
 msgid "The firm in its agreements"
 msgstr ""
@@ -1713,6 +2082,11 @@ msgstr ""
 msgid ""
 "The mandate's project. On activation, its allocated hours are filled from "
 "the scope lines when they are still empty."
+msgstr ""
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement_volet__schedule_id
+msgid "The schedule that prints this line. Empty: the first scope schedule."
 msgstr ""
 
 #. module: bf_agreement
@@ -1757,6 +2131,7 @@ msgstr ""
 
 #. module: bf_agreement
 #: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__title
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_schedule__title
 msgid "Title"
 msgstr ""
 
@@ -1767,8 +2142,24 @@ msgid ""
 msgstr ""
 
 #. module: bf_agreement
+#: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement_schedule__content__pending
+msgid "To come by amendment"
+msgstr ""
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.report_agreement_body
+msgid "To come by amendment."
+msgstr ""
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_form
 #: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_list
 msgid "Total"
+msgstr ""
+
+#. module: bf_agreement
+#: model:ir.model.constraint,message:bf_agreement.constraint_bf_agreement_schedule_letter_unique
+msgid "Two schedules of an agreement cannot share a letter."
 msgstr ""
 
 #. module: bf_agreement
@@ -1875,8 +2266,26 @@ msgstr ""
 
 #. module: bf_agreement
 #. odoo-python
+#: code:addons/bf_agreement/models/agreement_volet.py:0
+msgid "for %(months)s months"
+msgstr ""
+
+#. module: bf_agreement
+#. odoo-python
+#: code:addons/bf_agreement/models/agreement_installment.py:0
+msgid "payment schedule"
+msgstr ""
+
+#. module: bf_agreement
+#. odoo-python
 #: code:addons/bf_agreement/models/agreement.py:0
 msgid "represented by %(person)s"
+msgstr ""
+
+#. module: bf_agreement
+#. odoo-python
+#: code:addons/bf_agreement/models/agreement_schedule.py:0
+msgid "schedules"
 msgstr ""
 
 #. module: bf_agreement
@@ -1892,7 +2301,7 @@ msgid "terms"
 msgstr ""
 
 #. module: bf_agreement
-#: model_terms:ir.ui.view,arch_db:bf_agreement.report_agreement_body
+#: model_terms:ir.ui.view,arch_db:bf_agreement.report_agreement_scope
 msgid "to"
 msgstr ""
 

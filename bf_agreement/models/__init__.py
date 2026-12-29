@@ -7,3 +7,6 @@ from . import agreement_risk
 from . import res_partner
 from . import project_project
 from . import res_company
+from . import agreement_installment
+from . import agreement_schedule
+from . import ir_actions_report

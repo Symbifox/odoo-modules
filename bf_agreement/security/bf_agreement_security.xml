@@ -36,6 +36,16 @@
         <field name="model_id" ref="model_bf_agreement_volet"/>
         <field name="domain_force">[('agreement_id.company_id', 'in', company_ids)]</field>
     </record>
+    <record id="rule_bf_agreement_installment_company" model="ir.rule">
+        <field name="name">Agreement installments: allowed companies</field>
+        <field name="model_id" ref="model_bf_agreement_installment"/>
+        <field name="domain_force">[('agreement_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_bf_agreement_schedule_company" model="ir.rule">
+        <field name="name">Agreement schedules: allowed companies</field>
+        <field name="model_id" ref="model_bf_agreement_schedule"/>
+        <field name="domain_force">[('agreement_id.company_id', 'in', company_ids)]</field>
+    </record>
     <record id="rule_bf_agreement_clause_line_company" model="ir.rule">
         <field name="name">Clauses of an agreement: allowed companies</field>
         <field name="model_id" ref="model_bf_agreement_clause_line"/>

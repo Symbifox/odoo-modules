@@ -51,7 +51,7 @@
                                 <p class="mt-4"><span>Signature:</span> ______________________________</p>
                             </td>
                             <td style="width: 50%;">
-                                <p class="mb-1"><span>For</span> <strong t-field="o.partner_id.name"/></p>
+                                <p class="mb-1"><span>For</span> <strong t-esc="o._client_legal_name()"/></p>
                                 <p class="mb-1"><span>Name:</span> <span t-if="o.partner_signatory_id" t-field="o.partner_signatory_id.name"/><t t-else="">______________________________</t></p>
                                 <p class="mb-1"><span>Title:</span> <span t-esc="o.partner_signatory_id.function or '______________________________'"/></p>
                                 <p class="mb-1"><span>Signed at:</span> ______________________________</p>
@@ -62,49 +62,36 @@
                     </table>
                 </div>
 
-                <div t-if="o.volet_ids" style="page-break-before: always;">
+                <t t-if="o.schedule_ids">
+                    <t t-set="first_scope" t-value="o.schedule_ids.filtered(lambda s: s.content == 'scope')[:1]"/>
+                    <t t-foreach="o.schedule_ids" t-as="schedule">
+                        <div t-att-style="'page-break-before: always;' if schedule_first else 'margin-top: 2em;'"
+                             class="bf_agreement_schedule">
+                            <h4 t-esc="schedule._report_heading()"/>
+                            <p t-if="schedule.content == 'pending'" class="text-muted">To come by amendment.</p>
+                            <p t-if="schedule.content == 'separate'" class="text-muted">Separate document, initialled by both parties and kept with this agreement.</p>
+                            <div t-if="not is_html_empty(schedule.body_html)" t-field="schedule.body_html"/>
+                            <t t-if="schedule.content == 'scope'">
+                                <t t-set="volets" t-value="schedule._report_volets()"/>
+                                <t t-call="bf_agreement.report_agreement_scope"/>
+                                <t t-if="schedule == first_scope" t-call="bf_agreement.report_agreement_installments"/>
+                            </t>
+                        </div>
+                    </t>
+                    <!-- Without a scope schedule, the lines still print: an agreement
+                         never goes out without its fees. -->
+                    <div t-if="not first_scope and (o.volet_ids or o.installment_ids)" style="margin-top: 2em;">
+                        <h4 t-if="o.volet_ids">Scope, fees and hours</h4>
+                        <t t-set="volets" t-value="o.volet_ids"/>
+                        <t t-call="bf_agreement.report_agreement_scope"/>
+                        <t t-call="bf_agreement.report_agreement_installments"/>
+                    </div>
+                </t>
+                <div t-elif="o.volet_ids or o.installment_ids" style="page-break-before: always;">
                     <h4>Schedule A: scope, fees and hours</h4>
-                    <table class="table table-sm">
-                        <thead>
-                            <tr>
-                                <th>Line</th>
-                                <th>Billing</th>
-                                <th class="text-end">Hours</th>
-                                <th class="text-end">Cap</th>
-                                <th class="text-end">Rate</th>
-                                <th class="text-end">Amount</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr t-foreach="o.volet_ids" t-as="v">
-                                <td>
-                                    <strong t-field="v.name"/>
-                                    <div t-if="v.description" class="small" t-field="v.description"/>
-                                </td>
-                                <td><span t-field="v.kind"/></td>
-                                <td class="text-end"><span t-if="v.hours" t-esc="'%g' % v.hours"/></td>
-                                <td class="text-end"><span t-if="v.hours_cap" t-esc="'%g' % v.hours_cap"/></td>
-                                <td class="text-end"><span t-if="v.rate" t-field="v.rate"/></td>
-                                <td class="text-end">
-                                    <span t-field="v.amount_min"/>
-                                    <t t-if="v.amount_max != v.amount_min"> to <span t-field="v.amount_max"/></t>
-                                </td>
-                            </tr>
-                        </tbody>
-                        <tfoot>
-                            <tr>
-                                <td colspan="2"><strong>Total</strong></td>
-                                <td class="text-end"><t t-esc="'%g' % o.total_hours_firm"/></td>
-                                <td class="text-end"><t t-esc="'%g' % o.total_hours_cap"/></td>
-                                <td/>
-                                <td class="text-end">
-                                    <strong t-field="o.amount_min"/>
-                                    <t t-if="o.amount_max != o.amount_min"> to <strong t-field="o.amount_max"/></t>
-                                </td>
-                            </tr>
-                        </tfoot>
-                    </table>
-                    <p class="small text-muted">Amounts before taxes.</p>
+                    <t t-set="volets" t-value="o.volet_ids"/>
+                    <t t-call="bf_agreement.report_agreement_scope"/>
+                    <t t-call="bf_agreement.report_agreement_installments"/>
                 </div>
 
                 <div t-if="o.print_risk_register and o.risk_ids" style="page-break-before: always;">
@@ -131,6 +118,87 @@
                     </table>
                 </div>
             </div>
+    </template>
+
+    <!-- The scope table of a schedule: the lines in `volets`. -->
+    <template id="report_agreement_scope">
+        <t t-if="volets">
+            <table class="table table-sm bf_agreement_scope">
+                <thead>
+                    <tr>
+                        <th>Line</th>
+                        <th>Billing</th>
+                        <th class="text-end">Hours</th>
+                        <th class="text-end">Cap</th>
+                        <th class="text-end">Rate</th>
+                        <th class="text-end">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr t-foreach="volets" t-as="v">
+                        <td>
+                            <strong t-field="v.name"/>
+                            <div t-if="v.description" class="small" t-field="v.description"/>
+                        </td>
+                        <td><t t-esc="v._billing_label()"/></td>
+                        <td class="text-end">
+                            <span t-if="v.hours" t-esc="'%g' % v.hours"/>
+                            <t t-set="high" t-value="v._printed_hours_high()"/>
+                            <t t-if="high and high != v.hours"> to <t t-esc="'%g' % high"/></t>
+                        </td>
+                        <td class="text-end"><span t-if="v.hours_cap" t-esc="'%g' % v.hours_cap"/></td>
+                        <td class="text-end"><span t-if="v.rate" t-field="v.rate"/></td>
+                        <td class="text-end">
+                            <t t-if="v.kind != 'revenue_share'">
+                                <span t-field="v.amount_min"/>
+                                <t t-if="v.amount_max != v.amount_min"> to <span t-field="v.amount_max"/></t>
+                            </t>
+                        </td>
+                    </tr>
+                </tbody>
+                <tfoot>
+                    <t t-set="firm_hours" t-value="sum(volets.filtered(lambda l: l.kind == 'fixed').mapped('hours'))"/>
+                    <t t-set="cap_hours" t-value="firm_hours + sum(volets.filtered(lambda l: l.kind == 'capped').mapped('hours_cap'))"/>
+                    <t t-set="low" t-value="sum(volets.mapped('amount_min'))"/>
+                    <t t-set="high" t-value="sum(volets.mapped('amount_max'))"/>
+                    <tr>
+                        <td colspan="2"><strong>Total</strong></td>
+                        <td class="text-end"><t t-if="firm_hours" t-esc="'%g' % firm_hours"/></td>
+                        <td class="text-end"><t t-if="cap_hours" t-esc="'%g' % cap_hours"/></td>
+                        <td/>
+                        <td class="text-end">
+                            <strong t-esc="low" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
+                            <t t-if="high != low"> to <strong t-esc="high" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/></t>
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+            <p class="small text-muted">Amounts before taxes.</p>
+        </t>
+    </template>
+
+    <!-- The payment schedule, when the agreement has one. -->
+    <template id="report_agreement_installments">
+        <t t-if="o.installment_ids">
+            <h5 class="mt-4">Payment schedule</h5>
+            <table class="table table-sm bf_agreement_installments">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Payment</th>
+                        <th class="text-end">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr t-foreach="o.installment_ids" t-as="i">
+                        <td><t t-esc="i._date_label()"/></td>
+                        <td><t t-esc="i.name or ''"/></td>
+                        <td class="text-end"><t t-esc="i._amount_label()"/></td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="small text-muted">Amounts before taxes.</p>
+        </t>
     </template>
 
     <template id="report_agreement_document">

@@ -10,3 +10,5 @@ access_bf_agreement_type_user,bf.agreement.type user,model_bf_agreement_type,gro
 access_bf_agreement_type_manager,bf.agreement.type manager,model_bf_agreement_type,group_bf_agreement_manager,1,1,1,1
 access_bf_agreement_type_clause_user,bf.agreement.type.clause user,model_bf_agreement_type_clause,group_bf_agreement_user,1,0,0,0
 access_bf_agreement_type_clause_manager,bf.agreement.type.clause manager,model_bf_agreement_type_clause,group_bf_agreement_manager,1,1,1,1
+access_bf_agreement_installment_user,bf.agreement.installment user,model_bf_agreement_installment,group_bf_agreement_user,1,1,1,1
+access_bf_agreement_schedule_user,bf.agreement.schedule user,model_bf_agreement_schedule,group_bf_agreement_user,1,1,1,1

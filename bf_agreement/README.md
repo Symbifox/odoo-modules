@@ -90,6 +90,30 @@ register.
 - The firm's legal name and signatory are also merge fields:
   `{{company_legal_name}}`, `{{firm_signatory}}`, `{{firm_signatory_title}}`.
 
+- The client is printed under its legal name when it differs from the
+  contact's name (« 9999-0000 Québec inc., doing business as Example »): the
+  agreement's *Client legal name*, else the contact's legal name when a module
+  adds one, else its name. It is frozen when the agreement is sent. Merge
+  fields `{{client_legal_name}}`, `{{client_registry}}`, `{{company_registry}}`.
+
+**Scope, payments and schedules (18.0.1.3.0)**
+
+- A capped or hourly line can carry a high estimate between its estimate and
+  its cap; the schedule prints « 40 to 60 » hours.
+- A *Share of sales* line pays a percentage of the net sales for a number of
+  months. It enters no total, and feeds `{{revenue_share_percent}}`,
+  `{{revenue_share_months}}` and `{{revenue_share_months_words}}`.
+- A dated payment schedule (amounts, and a balance that settles the hours
+  actually worked) is printed with the scope lines, frozen once sent, and arms
+  one invoicing activity per installment when the agreement is put in force.
+- Several schedules (A, B, C…): scope lines, a text, a separate document
+  initialled by the parties, or a schedule to come by amendment. Each line
+  prints in its schedule, or in the first scope schedule. Without schedules, a
+  single schedule A as before. The order of precedence stays in the clauses.
+- While the agreement is a draft, every page of the PDF carries a light
+  diagonal « DRAFT: not valid for signature ». The signature request renders
+  it once sent, so the client never signs a marked copy.
+
 **Elsewhere**: an Agreements button on the client and on the project.
 
 ## Bridges

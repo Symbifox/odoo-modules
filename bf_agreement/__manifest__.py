@@ -1,6 +1,6 @@
 {
     "name": "Service agreements",
-    "version": "18.0.1.2.0",
+    "version": "18.0.1.3.0",
     "category": "Services/Project",
     "summary": "Service agreements as records: versioned clause catalogue, terms as "
     "fields, scope lines with hours and rates, mandate risk register, "
@@ -29,7 +29,11 @@ record whose figures other modules can read.
 - **Obligations armed on activation**: invoice due at go-live, renewal notice
   before the end of the term, timesheet transmission when the agreement
   promises it.
-- Locked once sent for signature; printable as a PDF.
+- **Payment schedule and schedules**: dated installments that arm invoicing
+  activities, several schedules (scope, text, separate document, to come),
+  share-of-sales lines, high estimates.
+- Locked once sent for signature; printable as a PDF, marked « draft » on
+  every page while it is one.
 
 Bridges install themselves when their other dependency is present: signature
 (bf_sign), process maps (bf_process).

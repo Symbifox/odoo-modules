@@ -33,6 +33,8 @@ STATES = [
 LOCKED_FIELDS = {
     "partner_id",
     "partner_signatory_id",
+    "partner_legal_name",
+    "partner_trade_name",
     "firm_signatory_id",
     "firm_legal_name",
     "firm_short_name",
@@ -42,6 +44,8 @@ LOCKED_FIELDS = {
     "title",
     "clause_line_ids",
     "volet_ids",
+    "installment_ids",
+    "schedule_ids",
     "date_effective",
     "term_months",
     "auto_renew",
@@ -92,6 +96,28 @@ class BfAgreement(models.Model):
         "res.partner",
         string="Client signatory",
         help="Person who signs for the client; printed with their job title.",
+    )
+    partner_legal_name = fields.Char(
+        string="Client legal name",
+        copy=False,
+        help="Name the client signs under, when it differs from the contact's "
+        "name (a numbered company doing business under a trade name). Empty: "
+        "the contact's legal name, or its name. Frozen when the agreement is "
+        "sent.",
+    )
+    partner_trade_name = fields.Char(
+        string="Client trade name",
+        copy=False,
+        readonly=True,
+        help="The contact's name when the agreement was sent: what the "
+        "agreement calls the client from then on, whatever the contact "
+        "becomes.",
+    )
+    partner_names_frozen = fields.Boolean(
+        copy=False,
+        readonly=True,
+        help="The client legal name was filled by the sending, not typed: "
+        "back to draft, it follows the contact again.",
     )
     firm_signatory_id = fields.Many2one(
         "res.partner",
@@ -223,6 +249,22 @@ class BfAgreement(models.Model):
     volet_ids = fields.One2many(
         "bf.agreement.volet", "agreement_id", string="Scope lines", copy=True
     )
+    installment_ids = fields.One2many(
+        "bf.agreement.installment",
+        "agreement_id",
+        string="Payment schedule",
+        copy=True,
+        help="Dated payments of the agreement. Each one arms an invoicing "
+        "activity when the agreement is put in force.",
+    )
+    schedule_ids = fields.One2many(
+        "bf.agreement.schedule",
+        "agreement_id",
+        string="Schedules",
+        copy=True,
+        help="Schedules printed after the signatures, in this order. Empty: a "
+        "single schedule A with the scope lines.",
+    )
     risk_ids = fields.One2many(
         "bf.agreement.risk", "agreement_id", string="Risks", copy=True
     )
@@ -350,7 +392,15 @@ class BfAgreement(models.Model):
 
     def copy(self, default=None):
         # The copied clauses keep their catalogue provenance.
-        return super(BfAgreement, internal(self)).copy(default).with_env(self.env)
+        new = super(BfAgreement, internal(self)).copy(default).with_env(self.env)
+        # Scope lines follow their schedule into the copy (same letter).
+        old_lines = self.volet_ids.sorted(lambda v: (v.sequence, v.id))
+        new_lines = new.volet_ids.sorted(lambda v: (v.sequence, v.id))
+        by_letter = {s.letter: s for s in new.schedule_ids}
+        for old, line in zip(old_lines, new_lines, strict=True):
+            if old.schedule_id and old.schedule_id.letter in by_letter:
+                line.schedule_id = by_letter[old.schedule_id.letter]
+        return new
 
     def unlink(self):
         if self.filtered(lambda a: a.state not in ("draft", "cancelled")):
@@ -439,10 +489,13 @@ class BfAgreement(models.Model):
             )
 
         values = {
-            "client": partner.name or "",
+            "client": self._client_trade_name(),
             "client_address": address,
             "client_signatory": signatory.name or "",
             "client_signatory_title": signatory.function or "",
+            "client_legal_name": self._client_legal_name(),
+            "client_registry": partner.company_registry or "",
+            "company_registry": self.company_id.company_registry or "",
             "company": self.company_id.name or "",
             "company_legal_name": self._firm_legal_name(),
             "firm_signatory": self.firm_signatory_id.name or "",
@@ -460,6 +513,14 @@ class BfAgreement(models.Model):
             "amount_min": money(self.amount_min),
             "amount_max": money(self.amount_max),
         }
+        share = self.volet_ids.filtered(lambda v: v.kind == "revenue_share")[:1]
+        values["revenue_share_percent"] = share._share_percent_label() if share else ""
+        values["revenue_share_months"] = (
+            str(share.share_months) if share and share.share_months else ""
+        )
+        values["revenue_share_months_words"] = (
+            self._words(share.share_months) if share and share.share_months else ""
+        )
         for field in (
             "term_months",
             "renewal_notice_days",
@@ -481,6 +542,19 @@ class BfAgreement(models.Model):
         return (
             self.firm_legal_name or company.agreement_legal_name or company.name or ""
         )
+
+    def _client_legal_name(self):
+        """The name the client signs under: the agreement's, else the
+        contact's legal name (when a module adds one), else its name."""
+        self.ensure_one()
+        partner = self.partner_id
+        contact_legal = partner.legal_name if "legal_name" in partner._fields else False
+        return self.partner_legal_name or contact_legal or partner.name or ""
+
+    def _client_trade_name(self):
+        """The client's name as the agreement was sent, else the contact's."""
+        self.ensure_one()
+        return self.partner_trade_name or self.partner_id.name or ""
 
     def _firm_short_name(self):
         self.ensure_one()
@@ -526,7 +600,13 @@ class BfAgreement(models.Model):
         env = self.with_context(lang=self.lang).env
 
         def party(name, address, signatory, title, short_name):
-            text = Markup("<strong>%s</strong>") % name
+            # A name already marked up (legal name and trade name) keeps its own
+            # bold parts.
+            text = (
+                name
+                if isinstance(name, Markup)
+                else Markup("<strong>%s</strong>") % name
+            )
             if address:
                 text += Markup(", %s") % address
             if signatory:
@@ -548,8 +628,18 @@ class BfAgreement(models.Model):
             self._firm_signatory_title(),
             self._firm_short_name(),
         )
+        legal = self._client_legal_name()
+        trade = self._client_trade_name()
+        client_name = legal
+        if trade and legal and trade != legal:
+            client_name = Markup(
+                escape(env._("%(legal)s, doing business as %(trade)s"))
+            ) % {
+                "legal": Markup("<strong>%s</strong>") % legal,
+                "trade": Markup("<strong>%s</strong>") % trade,
+            }
         client = party(
-            self.partner_id.name or "",
+            client_name,
             self._address(self.partner_id),
             self.partner_signatory_id.name,
             self.partner_signatory_id.function,
@@ -652,6 +742,15 @@ class BfAgreement(models.Model):
                             fields=", ".join(missing),
                         )
                     )
+            # What was offered names the client: a later edit of the contact
+            # must not rewrite it.
+            frozen = {"partner_trade_name": agreement.partner_id.name or False}
+            if not agreement.partner_legal_name:
+                frozen.update(
+                    partner_legal_name=agreement._client_legal_name() or False,
+                    partner_names_frozen=True,
+                )
+            agreement.write(frozen)
             internal(agreement).state = "sent"
         return True
 
@@ -713,6 +812,12 @@ class BfAgreement(models.Model):
                     )
                 )
             internal(agreement).state = "draft"
+            # Back to draft, the client is named by the contact again, unless
+            # someone typed its legal name.
+            thawed = {"partner_trade_name": False, "partner_names_frozen": False}
+            if agreement.partner_names_frozen:
+                thawed["partner_legal_name"] = False
+            agreement.write(thawed)
         return True
 
     def action_print(self):
@@ -782,6 +887,20 @@ class BfAgreement(models.Model):
                 )
             # A month before the notice deadline, to leave time to decide.
             plan.append((notice_deadline - relativedelta(months=1), summary, note))
+        for installment in self.installment_ids:
+            if not installment.date:
+                continue
+            plan.append(
+                (
+                    installment.date,
+                    _(
+                        "Invoice installment %(n)s of %(ref)s",
+                        n=installment._label_number(),
+                        ref=self.name,
+                    ),
+                    installment._obligation_note(),
+                )
+            )
         if self.timesheet_transmission == "monthly":
             start = self.date_service_start or self.date_effective or self.date_signed
             if start:

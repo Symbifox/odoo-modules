@@ -47,6 +47,8 @@
                     <group>
                         <group>
                             <field name="partner_id" readonly="state != 'draft'"/>
+                            <field name="partner_legal_name" readonly="state != 'draft'" placeholder="Same as the client"/>
+                            <field name="partner_trade_name" invisible="not partner_trade_name"/>
                             <field name="partner_signatory_id" readonly="state != 'draft'"
                                    domain="['|', ('id', '=', partner_id), ('parent_id', '=', partner_id)]"/>
                             <field name="firm_signatory_id" readonly="state != 'draft'"
@@ -102,7 +104,11 @@
                                     <field name="name"/>
                                     <field name="kind"/>
                                     <field name="hours" sum="Hours"/>
+                                    <field name="hours_high" optional="show" invisible="kind not in ('capped', 'hourly')"/>
                                     <field name="hours_cap" invisible="kind != 'capped'"/>
+                                    <field name="share_percent" optional="show" invisible="kind != 'revenue_share'"/>
+                                    <field name="share_months" optional="show" invisible="kind != 'revenue_share'"/>
+                                    <field name="schedule_id" optional="hide" context="{'default_agreement_id': parent.id}"/>
                                     <field name="rate"/>
                                     <field name="fixed_price" invisible="kind not in ('fixed', 'recurring')"/>
                                     <field name="discount" optional="show"/>
@@ -121,6 +127,37 @@
                                     <field name="amount_max"/>
                                 </group>
                             </group>
+                        </page>
+                        <page string="Payment schedule" name="installments">
+                            <field name="installment_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="date"/>
+                                    <field name="name"/>
+                                    <field name="is_balance"/>
+                                    <field name="amount" invisible="is_balance" sum="Total"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Schedules" name="schedules">
+                            <field name="schedule_ids" readonly="state != 'draft'">
+                                <list>
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="letter"/>
+                                    <field name="title"/>
+                                    <field name="content"/>
+                                </list>
+                                <form string="Schedule">
+                                    <group>
+                                        <field name="letter"/>
+                                        <field name="title"/>
+                                        <field name="content"/>
+                                    </group>
+                                    <field name="body_html"/>
+                                </form>
+                            </field>
+                            <div class="text-muted">Empty: a single schedule A with the scope lines. The order of precedence stays in the clauses.</div>
                         </page>
                         <page string="Terms" name="terms">
                             <group>
