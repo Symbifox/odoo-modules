@@ -58,6 +58,17 @@ class PulseScore(models.Model):
     period_start = fields.Date(string="From", required=True)
     period_end = fields.Date(string="Until", required=True)
 
+    @api.depends("metric_id", "segment_label", "period_start", "period_end")
+    def _compute_display_name(self):
+        """Le nom d'un résultat : axe, équipe, période. Sans lui, le fil d'Ariane
+        affichait « bf.ex.pulse.score,6 ». Rien de plus que ce que la fiche
+        montre déjà à qui la lit, et aucun champ relationnel ne pointe vers un
+        score : ce nom ne se lit pas ailleurs."""
+        for rec in self:
+            periode = rec.period_start and rec.period_start.strftime("%Y-%m") or ""
+            rec.display_name = " · ".join(
+                p for p in (rec.metric_id.name, rec.segment_label, periode) if p)
+
     respondent_count = fields.Integer(
         string="Respondents", required=True, default=0,
         help="Number of distinct responses behind this score, over the "

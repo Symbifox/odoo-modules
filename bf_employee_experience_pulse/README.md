@@ -251,6 +251,12 @@ Labels and messages are written in English in the source; the French ships in `i
 
 ## Changelog
 
+### 18.0.1.3.1
+
+- A published result is named by its measure, segment and month
+  ("Meeting format · Monday team check-in · 2026-11") in breadcrumbs and
+  links, instead of the technical `bf.ex.pulse.score,6`.
+
 ### 18.0.1.3.0
 
 - **Continuous campaigns.** Bridges invite at each event; closed periods are

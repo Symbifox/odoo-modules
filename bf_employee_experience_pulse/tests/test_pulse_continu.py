@@ -180,6 +180,18 @@ class TestPulseContinu(PulseCase):
         self.assertEqual(round(ligne.flag_share), 40)
         self.assertIn("Un courriel aurait suffi", ligne.distribution_html)
 
+    def test_un_resultat_se_nomme_par_son_axe_et_sa_periode(self):
+        """Le fil d'Ariane d'un résultat dit ce qu'il mesure, pas son identifiant."""
+        campagne = self._continue()
+        for employe in self.employees[:5]:
+            invitation = self._inviter(campagne, employe, [self.cle_a, self.cie],
+                                       "meeting.record,1")
+            self._repondre_continu(invitation, self.choix_oui)
+        ligne = self._score(self._publier(campagne), self.cle_a)
+        self.assertNotIn("bf.ex.pulse.score", ligne.display_name)
+        self.assertIn(ligne.metric_id.name, ligne.display_name)
+        self.assertIn(ligne.period_start.strftime("%Y-%m"), ligne.display_name)
+
     # 2. Masquage par complément -----------------------------------------
 
     def test_un_voisin_ne_se_lit_pas_par_soustraction(self):

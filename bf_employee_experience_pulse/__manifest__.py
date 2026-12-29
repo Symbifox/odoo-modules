@@ -10,7 +10,7 @@
     #   événement, la publication se fait par période close, les répondants
     #   se comptent en personnes sur les invitations, et les segments
     #   emboîtés se masquent par complément. Engagements de l'équipe.
-    "version": "18.0.1.3.0",
+    "version": "18.0.1.3.1",
     "category": "Human Resources",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",
