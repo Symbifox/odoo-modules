@@ -54,10 +54,16 @@ class TestBrouillonGardePont(TransactionCase):
         })
 
     def _wizard(self, **vals):
+        # Avec une pièce : bf_securetransfer refuse un message seul en clair
+        # dès la création (18.0.1.32.0), avant les refus mesurés ici.
+        piece = self.env["ir.attachment"].create({
+            "name": "piece.pdf", "raw": b"%PDF-1.4 essai",
+            "res_model": "secure.transfer.send.wizard", "res_id": 0})
         base = {
             "brand_id": self.brand.id,
             "sender_email": "expediteur@example.com",
             "message": "x",
+            "attachment_ids": [(6, 0, piece.ids)],
             "audience_mode": "open",
             "audience_max": 5,
             "audience_allow_sms": False,

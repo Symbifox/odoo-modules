@@ -6,7 +6,10 @@
     #   en français.
     # 18.0.1.4.0: la personne interne qui attend une entente apprend qu'elle
     #   est signée (avis de bf_sign 18.0.3.32.0, requis).
-    'version': '18.0.1.4.0',
+    # 18.0.1.4.1: les essais de la garde d'entente et du brouillon joignent
+    #   un fichier, depuis que bf_securetransfer 18.0.1.32.0 refuse un
+    #   message seul en clair.
+    'version': '18.0.1.4.1',
     'category': 'Website',
     'summary': "Pont bf_securetransfer × bf_sign : exiger la signature d'une "
                "entente de confidentialité avant l'accès au contenu d'un transfert",

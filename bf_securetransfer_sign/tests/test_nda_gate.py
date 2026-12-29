@@ -340,10 +340,16 @@ class TestNdaGate(BaseNeuve, TransactionCase):
 
     # ------------------------------------------------------------------ assistant
     def test_the_wizard_refuses_an_nda_together_with_sms_identities(self):
+        # Avec une pièce : bf_securetransfer refuse désormais un message seul en
+        # clair dès la création, avant le refus mesuré ici.
+        piece = self.env["ir.attachment"].create({
+            "name": "piece.pdf", "raw": b"%PDF-1.4 essai",
+            "res_model": "secure.transfer.send.wizard", "res_id": 0})
         wizard = self.env["secure.transfer.send.wizard"].create({
             "brand_id": self.brand.id,
             "sender_email": "sender@example.com",
             "message": "x",
+            "attachment_ids": [(6, 0, piece.ids)],
             "audience_mode": "open",
             "audience_max": 5,
             "audience_allow_sms": True,

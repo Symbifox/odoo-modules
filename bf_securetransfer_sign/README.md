@@ -8,11 +8,11 @@ Its natural home is the open-audience mode ("data room"): a link that names
 nobody, opened by people you have not vetted in advance. But the option also
 applies to a send with named recipients.
 
-- **Version**: `18.0.1.0.1`.
+- **Version**: `18.0.1.4.1`.
 - **Licence**: **BUSL-1.1** — production use allowed for your own internal
   business operations; providing the module as a product or service to third
   parties (hosted, managed or resold) requires a written agreement. Converts to
-  **LGPL-3.0-or-later** on **2028-11-28**. See [`LICENSE`](LICENSE).
+  **LGPL-3.0-or-later** on **2028-12-28**. See [`LICENSE`](LICENSE).
 - **Dependencies**: `bf_securetransfer`, `bf_sign`.
 
 ---
@@ -100,7 +100,9 @@ Each send may then keep or drop the requirement from the wizard.
 `test_nda_gate.py` covers the gate on both surfaces (page and file route), the
 per-visitor agreement, the refusal of a mobile identity, and the invariant that
 a gate never returns the URL of the page that calls it.
-`test_avis_interne.py` covers the internal notice (1.4.0), and
+`test_avis_interne.py` covers the internal notice (1.4.0); since 1.4.1 the
+gate and draft tests attach a file, as `bf_securetransfer` 18.0.1.32.0 refuses
+a clear message-only send at the wizard; and
 `test_brouillon_garde_pont.py` proves that the bridge's refusals also hold on
 the draft path ("Keep as draft" goes through `action_send()`, so every override
 of a bridge protects it).
