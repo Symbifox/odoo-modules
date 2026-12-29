@@ -31,3 +31,14 @@ msgstr "Résultats du pulse : %(vague)s"
 #: model:ir.model,name:bf_babillard_pulse.model_bf_ex_pulse_campaign
 msgid "Vague de pulse"
 msgstr "Vague de pulse"
+
+#. module: bf_babillard_pulse
+#. odoo-python
+#: code:addons/bf_babillard_pulse/models/pont.py:0
+msgid "Depuis le dernier pulse, ce qu'on s'était engagé à faire :"
+msgstr "Depuis le dernier pulse, ce qu'on s'était engagé à faire :"
+
+#. module: bf_babillard_pulse
+#: model:ir.model,name:bf_babillard_pulse.model_bf_ex_pulse_campaign
+msgid "Pulse wave"
+msgstr "Vague de pulse"
