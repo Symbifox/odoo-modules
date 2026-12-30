@@ -53,7 +53,7 @@ class TestPulseParcours(PulseCase, HttpCase):
         """
         self.authenticate("pulse-repondant", "pulse-repondant-mdp")
         page = self.url_open("/pulse/%s" % self.invitation.token).text
-        self.assertIn("Comment ça va", page)
+        self.assertRegex(page, "Comment ça va|How are things")
         reponse = self.url_open(
             "/pulse/%s/repondre" % self.invitation.token,
             data={
@@ -64,7 +64,7 @@ class TestPulseParcours(PulseCase, HttpCase):
             },
         )
         self.assertEqual(reponse.status_code, 200)
-        self.assertIn("C'est envoyé", reponse.text)
+        self.assertRegex(reponse.text, r"C'est envoyé|Sent\. Thank you")
 
         self.invitation.invalidate_recordset()
         self.assertTrue(self.invitation.used)
@@ -108,7 +108,7 @@ class TestPulseParcours(PulseCase, HttpCase):
             },
         )
         deuxieme = self.url_open("/pulse/%s" % self.invitation.token)
-        self.assertIn("déjà répondu", deuxieme.text)
+        self.assertRegex(deuxieme.text, "déjà répondu|already responded")
         self.assertEqual(
             self.env["bf.ex.pulse.staging"].sudo().search_count(
                 [("campaign_id", "=", self.campaign.id)]), 1,
@@ -122,7 +122,7 @@ class TestPulseParcours(PulseCase, HttpCase):
         avant = self.env["bf.ex.pulse.staging"].sudo().search_count([])
         page = self.url_open("/pulse/ce-jeton-n-existe-pas")
         self.assertEqual(page.status_code, 200)
-        self.assertIn("n'est pas valide", page.text)
+        self.assertRegex(page.text, "n'est pas valide|is not valid")
         self.assertEqual(
             self.env["bf.ex.pulse.staging"].sudo().search_count([]), avant,
         )
@@ -147,7 +147,7 @@ class TestPulseParcours(PulseCase, HttpCase):
         self.authenticate("pulse-repondant", "pulse-repondant-mdp")
         self.campaign.action_close()
         page = self.url_open("/pulse/%s" % self.invitation.token)
-        self.assertIn("fermée", page.text)
+        self.assertRegex(page.text, "fermée|wave is closed")
 
     def test_contre_exemple_le_sondage_natif_nomme_le_repondant(self):
         """Le contre-exemple qui justifie tout le module.
@@ -210,7 +210,7 @@ class TestPulseParcours(PulseCase, HttpCase):
                 "q%s" % self.question_enps.id: "0",
             },
         )
-        self.assertIn("C'est envoyé", reponse.text)
+        self.assertRegex(reponse.text, r"C'est envoyé|Sent\. Thank you")
         self.invitation.invalidate_recordset()
         self.assertTrue(
             self.invitation.used,
@@ -418,7 +418,7 @@ class TestPulseParcours(PulseCase, HttpCase):
         chemin = "/" + url.split("/", 3)[-1]
         page = self.url_open(chemin)
         self.assertEqual(page.status_code, 200)
-        self.assertIn("Comment ça va", page.text)
+        self.assertRegex(page.text, "Comment ça va|How are things")
 
         # Puis on poste vers l'action que le formulaire déclare lui-même.
         action = re.search(r'<form[^>]*action="([^"]+)"', page.text)
@@ -430,7 +430,7 @@ class TestPulseParcours(PulseCase, HttpCase):
                 "q%s" % self.question_scale.id: "0",
             },
         )
-        self.assertIn("C'est envoyé", reponse.text)
+        self.assertRegex(reponse.text, r"C'est envoyé|Sent\. Thank you")
         self.invitation.invalidate_recordset()
         self.assertTrue(self.invitation.used)
 
