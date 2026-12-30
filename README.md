@@ -7,7 +7,7 @@ Custom Odoo 18 Community Edition modules developed by [Les services de consultat
 Every module in this repository ships its full source. What differs is what you
 may do with it, and there are three regimes.
 
-**147 modules are LGPL-3.** Use them, modify them, redistribute them, build a
+**148 modules are LGPL-3.** Use them, modify them, redistribute them, build a
 product on them. Nothing is asked in return. These are the single-purpose
 modules — the UI fixes, the shared helpers, the Nextcloud integrations, the
 productivity pack. They are free because they are more useful to us being
@@ -166,6 +166,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_calendar_nc_talk` | BF Calendar — Nextcloud Talk button | 18.0.1.3.0 | LGPL-3 | Adds a '+ Nextcloud Talk' button next to '+ Odoo meeting' on calendar events. Creates a public Talk conversation via the Spreed OCS API and writes the room URL into videocall_location. |
 | `bf_calendar_privacy` | Agenda — Consentement à l'enregistrement des invités | 18.0.1.2.0 | BUSL-1.1 | Guests' consent to the recording of meetings: refusals blocked before recording, an optional per-company notice with a signed refusal link, a verbal refusal recorded by the organiser. |
 | `bf_calendar_share` | BF Calendar Sharing | 18.0.1.3.0 | LGPL-3 | Choose what each colleague sees of your calendar: availability only, titles and locations, all details, or the right to edit. |
+| `bf_calendar_share_dav` | BF Calendar Sharing - Odoo calendars | 18.0.1.0.0 | LGPL-3 | Choose which of your Odoo calendars a calendar sharing link shows. |
 | `bf_calendar_share_nextcloud` | BF Calendar Sharing - Nextcloud calendars | 18.0.1.1.0 | LGPL-3 | Choose which Nextcloud calendars a calendar sharing link shows. |
 | `bf_calendar_subscribe` | BF Calendar Subscriptions | 18.0.1.1.0 | LGPL-3 | Show calendars published elsewhere (Outlook, Google, Apple) in the Odoo calendar, read only, and keep their busy times out of online booking. |
 | `bf_calendar_subscribe_absence` | BF Calendar Subscriptions - Out of office | 18.0.1.0.0 | LGPL-3 | Repeated events of a subscribed calendar (public holidays) do not turn on the out-of-office replies. |
@@ -688,7 +689,7 @@ file inside each module governs and carries its exact parameters.
   parties requires an agreement. Each version converts to
   **LGPL-3.0-or-later two years after its release** (four years until
   2026-12-16, when every published version was brought forward).
-- **147 modules: LGPL-3.** Use, modify and redistribute them freely. The
+- **148 modules: LGPL-3.** Use, modify and redistribute them freely. The
   repository-root [`LICENSE`](LICENSE) carries the LGPL-3 text.
 - **16 modules: AGPL-3**, inherited rather than chosen: they extend Odoo
   Community Association code that is itself AGPL-3. Five are the fundraising

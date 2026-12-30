@@ -1,0 +1,40 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_calendar_share_dav
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: bf_calendar_share_dav
+#: model:ir.model.fields,field_description:bf_calendar_share_dav.field_bf_dav_calendar__bf_share_default
+msgid "Shown in calendar links"
+msgstr "Montré dans les liens d'agenda"
+
+#. module: bf_calendar_share_dav
+#: model:ir.model.fields,help:bf_calendar_share_dav.field_bf_dav_calendar__bf_share_default
+msgid ""
+"Calendar sharing links that show only ticked calendars show this one "
+"unless you untick it there. Untick for calendars that do not make you "
+"busy, such as birthdays."
+msgstr ""
+"Les liens de partage qui montrent seulement les agendas cochés montrent "
+"celui-ci, sauf si vous le décochez sur le lien. Décochez-le pour un agenda "
+"qui ne vous rend pas occupé, comme les anniversaires."
+
+#. module: bf_calendar_share_dav
+#: model:ir.model.fields,field_description:bf_calendar_share_dav.field_bf_calendar_share_link__dav_calendar_ids
+msgid "Odoo calendars"
+msgstr "Agendas Odoo"
+
+#. module: bf_calendar_share_dav
+#: code:addons/bf_calendar_share_dav/models/scope.py:0
+msgid "A link can only show your own calendars."
+msgstr "Un lien ne peut montrer que vos propres agendas."

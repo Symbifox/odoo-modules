@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="bf_calendar_share_link_view_form_dav" model="ir.ui.view">
+        <field name="name">bf.calendar.share.link.form.dav</field>
+        <field name="model">bf.calendar.share.link</field>
+        <field name="inherit_id" ref="bf_calendar_share.bf_calendar_share_link_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='agendas']/field[@name='include_unfiled']" position="before">
+                <field name="dav_calendar_ids" widget="many2many_checkboxes"
+                       invisible="not bf_scope_restricted" context="{'active_test': False}"/>
+            </xpath>
+            <!-- Avec les agendas d'Odoo, chaque rencontre a un agenda : la case
+                 « hors de tout agenda » ne trie plus rien. -->
+            <xpath expr="//group[@name='agendas']/field[@name='include_unfiled']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_bf_dav_calendar_form_bf_share" model="ir.ui.view">
+        <field name="name">bf.dav.calendar.form.bf_share</field>
+        <field name="model">bf.dav.calendar</field>
+        <field name="inherit_id" ref="bf_dav_server.view_bf_dav_calendar_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='is_default']" position="after">
+                <field name="bf_share_default"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
