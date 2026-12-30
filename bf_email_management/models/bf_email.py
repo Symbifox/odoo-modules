@@ -19,10 +19,10 @@ from markupsafe import Markup
 
 from odoo import _, api, fields, models, tools
 from odoo.exceptions import AccessError, UserError
-from odoo.http import request
 from odoo.osv import expression
 
 from . import bf_email_image_sender, bf_email_images, bf_email_imap, fil_de_reponse, imip
+from .chemin_interne import est_interne
 from .subject_utils import dedup_subject_prefix
 
 
@@ -1970,9 +1970,10 @@ class BfEmail(models.Model):
     # ------------------------------------------------------------------
     @api.model_create_multi
     def create(self, vals_list):
+        vals_list = self._bf_sans_defauts_sensibles(vals_list)
         self._bf_garde_message_source(vals_list)
         for vals in vals_list:
-            self.browse()._bf_garde_lien_et_proprietaire(vals)
+            self.browse()._bf_garde_lien_et_proprietaire(vals, creation=True)
         records = super().create(vals_list)
         # : un message qui rejoint un fil déjà en sourdine naît en
         # sourdine. Sans ça, mettre un fil en sourdine ne tiendrait que
@@ -2017,6 +2018,55 @@ class BfEmail(models.Model):
             self._notify_inbox_changed("state")
         return res
 
+    # Ces champs ne prennent JAMAIS de défaut.
+    _BF_CHAMPS_SANS_DEFAUT = ("account_id", "mail_message_id", "res_model", "res_id")
+
+    @api.model
+    def _bf_sans_defauts_sensibles(self, vals_list):
+        """Le compte, le message, le dossier et le propriétaire d'une ligne ne
+        viennent que des valeurs données, jamais d'un défaut.
+
+        Odoo ajoute les défauts APRÈS les gardes, qui ne lisaient que les
+        valeurs données. Un ``ir.default`` PERSONNEL (que tout interne pose
+        pour lui-même) joue pour toute création faite sous son uid, en `sudo`
+        compris (`mobile_compose` → `_compose_home` crée la ligne en `sudo`,
+        et une création en superutilisateur saute toutes les gardes) : B y
+        mettait ``mail_message_id`` (note privée de A, dont le corps se
+        calcule en superutilisateur), ``res_model``/``res_id`` ou le compte de
+        A. Les ``default_<champ>`` du CONTEXTE, eux, atteignaient une création
+        sans `sudo` (Odoo 18 les retire en passant en superutilisateur :
+        `clean_context`).
+
+        Aucun code ne se sert d'un tel défaut. Le propriétaire
+        absent reste l'usager courant, le défaut du champ, sans contexte.
+        """
+        propres = []
+        for vals in vals_list:
+            vals = dict(vals)
+            for champ in self._BF_CHAMPS_SANS_DEFAUT:
+                vals.setdefault(champ, False)
+            vals.setdefault("user_id", self.env.uid)
+            propres.append(vals)
+        return propres
+
+    def _bf_compte_du_proprietaire(self):
+        """Garde à l'effet : le compte de la ligne s'il est une
+        boîte de son propriétaire, sinon un compte vide.
+
+        Tout ce qui agit au serveur IMAP depuis une ligne (rangement de
+        « Traité », règles, pourriel, remise en boîte, étoile, lecture des
+        en-têtes) passe par ici. Une ligne confiée à un collègue (« Confier
+        à », relève d'absence) garde le compte de celui qui l'a reçue : elle
+        se traite dans Odoo, sa copie reste dans la boîte d'origine
+        (choix délibéré). Ferme aussi tout chemin qui
+        poserait un compte étranger sans passer par les gardes.
+        """
+        self.ensure_one()
+        compte = self.account_id.sudo()
+        if compte and compte.user_id == self.user_id:
+            return compte
+        return compte.browse()
+
     @api.model
     def _bf_proprietaire_lit(self, message, owner):
         """``owner`` peut-il lire ``message``, sous SES droits ?
@@ -2032,7 +2082,7 @@ class BfEmail(models.Model):
             return False
         return True
 
-    def _bf_garde_lien_et_proprietaire(self, vals):
+    def _bf_garde_lien_et_proprietaire(self, vals, creation=False):
         """Une ligne ne se lie qu'à une fiche
         où l'on peut écrire un message, et ne change pas de propriétaire par
         RPC.
@@ -2044,8 +2094,19 @@ class BfEmail(models.Model):
         « Confier à » passe par le moteur de règles et la relève d'absence,
         qui écrivent `user_id` en superutilisateur. Même borne que
         `_bf_garde_message_source` : les appels portés par une requête.
+
+        La borne n'est plus `request`. Odoo 18 retire la requête
+        de la pile pendant un appel XML-RPC ou `/jsonrpc` (`borrow_request`
+        dans `dispatch_rpc`) : un script externe muni de la clé API d'un
+        usager passait sans contrôle. Sont exemptés le superutilisateur et les
+        chemins internes (crons : `chemin_interne.py`). Le compte
+        (`_bf_garde_compte`) est jugé même là : les crons posent toujours le
+        compte du propriétaire de la ligne.
         """
-        if self.env.su or not request:
+        if self.env.su:
+            return
+        self._bf_garde_compte(vals, creation)
+        if est_interne():
             return
         if "user_id" in vals:
             nouveau = vals["user_id"]
@@ -2058,6 +2119,53 @@ class BfEmail(models.Model):
                 res_id = vals.get("res_id", rec.res_id if rec else False)
                 if model and res_id:
                     self._bf_check_link_target(model, res_id)
+
+    def _bf_garde_compte(self, vals, creation=False):
+        """Une ligne ne porte qu'une boîte de son propriétaire.
+
+        Le rangement de « Traité » (`_imap_writeback_move`) et l'étoile
+        (`_cron_imap_flag_writeback`) agissent, en superutilisateur, dans la
+        boîte IMAP de ``account_id``. Odoo ne contrôle pas l'accès à la fiche
+        visée par un many2one : B posait sur SA ligne le compte de A, puis
+        « Traité » archivait ou l'étoile marquait le courriel de même
+        Message-ID dans la boîte de A. Aucune boîte n'est partagée entre
+        personnes (sur une base réelle, la seule exception relevée était un
+        reste d'essai).
+
+        Seules les lignes dont le compte CHANGE sont jugées : « Confier à » et
+        la relève d'absence passent une ligne à un collègue en superutilisateur
+        sans toucher au compte, et la ligne confiée reste écrivable.
+
+        À la création, le compte ne vient jamais d'un défaut
+        (`_bf_sans_defauts_sensibles`). Pas d'exception pour l'administrateur courriel : il ne
+        lit pas les boîtes des autres. Tout appel hors superutilisateur, avec
+        ou sans requête : voir `_bf_garde_lien_et_proprietaire`.
+        """
+        if "account_id" not in vals or (not creation and not self):
+            return
+        compte = vals["account_id"]
+        compte = compte.id if hasattr(compte, "id") else compte
+        if not compte:
+            return
+        if creation:
+            proprietaire = vals.get("user_id") or self.env.uid
+            proprietaire = proprietaire.id if hasattr(proprietaire, "id") else proprietaire
+            proprietaires = self.env["res.users"].browse(proprietaire)
+        else:
+            proprietaires = self.filtered(
+                lambda r: r.account_id.id != compte).mapped("user_id")
+            # Propriétaire changé dans le même `write` : juger le nouveau.
+            nouveau = vals.get("user_id")
+            nouveau = nouveau.id if hasattr(nouveau, "id") else nouveau
+            if proprietaires and nouveau:
+                proprietaires = self.env["res.users"].browse(nouveau)
+        if not proprietaires:
+            return
+        titulaire = self.env["bf.email.account"].sudo().with_context(
+            active_test=False).browse(compte).exists().user_id
+        if not titulaire or proprietaires != titulaire:
+            raise AccessError(_(
+                "An email can only belong to one of its owner's mailboxes."))
 
     @api.model
     def _bf_check_link_target(self, model, res_id):
@@ -2084,11 +2192,12 @@ class BfEmail(models.Model):
         doit donc exiger le droit de lire le message visé, sans quoi la ligne
         en exposerait le contenu.
 
-        Borné aux appels portés par une requête HTTP (RPC, contrôleurs) : les
-        crons de projection et la passerelle, qui créent les lignes au nom du
-        propriétaire hors requête, ne changent pas de comportement.
+        Les crons de projection et la passerelle, qui créent les lignes au nom
+        du propriétaire, ne changent pas de comportement : ils courent sous
+        `chemin_interne`. La borne d'avant, `request`, laissait passer
+        tout appel XML-RPC ou `/jsonrpc`, qu'Odoo 18 sert sans requête.
         """
-        if self.env.su or not request:
+        if self.env.su or est_interne():
             return
         ids = {vals.get("mail_message_id") for vals in vals_list if vals.get("mail_message_id")}
         if ids:
@@ -2242,7 +2351,7 @@ class BfEmail(models.Model):
         moved = self.browse()
         for folder, rows in ({} if local_only else moves).items():
             targets = rows.filtered(
-                lambda r: r.account_id and r.account_id.writeback_archive
+                lambda r: r._bf_compte_du_proprietaire().writeback_archive
             )
             # Rows whose account has no writeback are NOT counted as moved:
             # nothing happened to them, so they must still get the archive
@@ -2271,7 +2380,7 @@ class BfEmail(models.Model):
         # auto-handles. Skip rows whose account has writeback disabled, and
         # rows a rule already filed somewhere explicit.
         writeback_rows = (auto_handled - moved).filtered(
-            lambda r: r.account_id and r.account_id.writeback_archive
+            lambda r: r._bf_compte_du_proprietaire().writeback_archive
         )
         if writeback_rows and not local_only:
             try:
@@ -2358,8 +2467,10 @@ class BfEmail(models.Model):
         # Bilateral IMAP archive: per-account gate. Rows without an account
         # (chatter/gateway) skip naturally; account.writeback_archive=False
         # also skips.
+        # Seulement la boîte du propriétaire (ligne confiée : rien
+        # au serveur, et plus d'AccessError sur le compte d'un collègue).
         writeback_rows = self.filtered(
-            lambda r: r.account_id and r.account_id.writeback_archive
+            lambda r: r._bf_compte_du_proprietaire().writeback_archive
         )
         if writeback_rows and self.env.context.get("bf_email_defer_writeback"):
             # Depuis la boîte web, l'écriture IMAP (1 à 2 s vers le
@@ -2444,9 +2555,11 @@ class BfEmail(models.Model):
         # au serveur même sans « Réécriture des archives » ; les annuler doit
         # donc ramener le message dans les mêmes conditions, sinon il restait
         # dans Junk ou Trash, hors de toute liste, jusqu'à la purge du serveur.
+        # La boîte du propriétaire seulement ; une
+        # ligne confiée se rouvre dans Odoo (lire le compte d'autrui levait).
         restorable = self.filtered(
-            lambda r: r.is_handled and r.account_id
-            and (r.account_id.writeback_archive or r.report_kind
+            lambda r: r.is_handled and r._bf_compte_du_proprietaire()
+            and (r._bf_compte_du_proprietaire().writeback_archive or r.report_kind
                  or (not r.active and (r.imap_folder or "") == "Trash"))
             and r.message_id_header
             and not r.imap_in_inbox and not r._is_our_send()
@@ -2486,7 +2599,8 @@ class BfEmail(models.Model):
         où il est plutôt que de le supprimer d'un côté sans l'avoir posé de
         l'autre.
         """
-        candidates = self.filtered(lambda r: r.message_id_header and r.account_id)
+        candidates = self.filtered(
+            lambda r: r.message_id_header and r._bf_compte_du_proprietaire())
         if not candidates:
             return
 
@@ -2667,11 +2781,15 @@ class BfEmail(models.Model):
         own* mailbox. Overwriting them with a UID from another mailbox would
         mint precisely the stale UID the guard below exists to catch.
         """
+        # Garde à l'effet : jamais dans la boîte d'un autre que le
+        # propriétaire de la ligne (`_bf_compte_du_proprietaire`).
         if account is not None:
-            candidates = self.filtered(lambda r: r.message_id_header)
+            candidates = self.filtered(
+                lambda r: r.message_id_header
+                and r.user_id == account.sudo().user_id)
         else:
             candidates = self.filtered(
-                lambda r: r.message_id_header and r.account_id)
+                lambda r: r.message_id_header and r._bf_compte_du_proprietaire())
         if not candidates:
             return
 
@@ -5145,6 +5263,9 @@ class BfEmail(models.Model):
                 for folder in target_folders:
                     if not bf_email_imap.select_folder(conn, folder, readonly=True):
                         continue
+                    # L'étoile de TOUT le dossier, pas des seuls
+                    # `days` derniers jours ; peu de messages en portent une.
+                    self._bf_suivi_dossier(conn, account, folder)
                     uids = bf_email_imap.search_uids_in_range(conn, date_from=since)
                     if not uids:
                         continue
@@ -5325,7 +5446,10 @@ class BfEmail(models.Model):
             )
             return 0
         folders = []
-        returned = anchored = sent_handled = 0
+        returned = anchored = sent_handled = etoiles = 0
+        # Les UID étoilés de l'INBOX. ``None`` = pas lus : rien à
+        # conclure (un ensemble vide retirerait toutes les étoiles).
+        flagged_uids = None
         # Les UID que des lignes revendiquent déjà comme étant en boîte.
         # Sert deux fois : à savoir ce qui est « inconnu » côté serveur,
         # et comme portée de la passe de sortie. Petit par construction,
@@ -5362,6 +5486,7 @@ class BfEmail(models.Model):
                 if isinstance(raw, bytes):
                     raw = raw.decode("ascii", errors="ignore")
                 live_uids = {x for x in raw.split() if x.isdigit()}
+            flagged_uids = bf_email_imap.search_flagged_uids(conn)
 
             # Passe 1, connexion encore ouverte : ce que l'INBOX contient
             # et qu'aucune ligne ancrée ne revendique.
@@ -5403,13 +5528,22 @@ class BfEmail(models.Model):
                 vals["handled_at"] = now
                 auto_handled += 1
             row.write(vals)
-        if flipped_out or returned or anchored or sent_handled:
+        # L'étoile des lignes encore en boîte, après les passes 1 et
+        # 2 (une ligne réancrée porte son UID neuf). Lue sur `live_uids`
+        # seulement : une ligne qui vient de sortir n'a plus d'UID ici.
+        if flagged_uids is not None:
+            en_boite = Rows.search(anchored_scope).filtered(
+                lambda r: str(r.imap_uid) in live_uids)
+            etoiles = en_boite._bf_suivi_depuis_serveur(
+                {uid: uid in flagged_uids for uid in live_uids},
+                lambda r: str(r.imap_uid))
+        if flipped_out or returned or anchored or sent_handled or etoiles:
             _logger.info(
                 "bf.email IMAP mirror (%s): %s sortie(s) dont %s "
                 "auto-Traité, %s retour(s) en boîte, %s ancrage(s) posé(s), "
-                "%s envoi(s) rangé(s) au serveur",
+                "%s envoi(s) rangé(s) au serveur, %s étoile(s) recopiée(s)",
                 account.display_name, flipped_out, auto_handled,
-                returned, anchored, sent_handled,
+                returned, anchored, sent_handled, etoiles,
             )
         return auto_handled + sent_handled
 
@@ -6397,13 +6531,20 @@ class BfEmail(models.Model):
         pas « en place » : l'avis reste, il dit autre chose que l'agenda.
         """
         try:
-            organizer = ev.get("organizer") or ""
-            if (not organizer or organizer not in self_addrs or not sender
-                    or sender in self_addrs or dmarc_failed):
+            if not sender or sender in self_addrs or dmarc_failed:
                 return False
             answer = (ev.get("partstats") or {}).get(sender) or ""
             state = imip.REPLY_PARTSTATS.get(answer)
             if not state or state == "needsAction":
+                return False
+            # Une réservation (`bf_appointment`) n'a pas de ligne que
+            # la réponse écrirait, et son ORGANIZER ne nous désigne pas (vide
+            # ou l'adresse générale de l'entreprise) : c'est la fiche
+            # qui dit qui organise. Voir `_imip_reponse_reservation`.
+            if self._imip_reponse_reservation(ev, owner, sender, state):
+                return True
+            organizer = ev.get("organizer") or ""
+            if not organizer or organizer not in self_addrs:
                 return False
             lines = self._imip_reply_events(ev, owner).attendee_ids.filtered(
                 lambda a: (tools.email_normalize(a.email or "") or "") == sender
@@ -6415,6 +6556,51 @@ class BfEmail(models.Model):
                 ev.get("uid"), sender, exc_info=True,
             )
             return False
+
+    def _imip_reponse_reservation(self, ev, owner, sender, state):
+        """Vrai pour un « Accepté » d'invité à un rendez-vous pris en ligne.
+
+        Une réservation garde son propre circuit
+        (`_imip_booking_owned`) : sa réponse ne s'écrit nulle part, et
+        `_imip_reply_events` ne la trouve donc jamais. Son avis restait en
+        boîte, à ranger à la main à chaque rendez-vous. Lecture seule, rien
+        n'est écrit.
+
+        Gardes, en plus de celles de l'appelant (l'expéditeur n'est pas nous
+        et c'est SA réponse qui est lue, pas d'échec DMARC) :
+
+        * l'UID est EXACTEMENT celui que cette instance pose sur la
+          réservation (`_bf_ics_uid`, hôte compris) : un UID d'une autre
+          instance au même numéro ne désigne pas nos réservations ;
+        * la personne de la boîte organise : elle est la personne de la
+          réservation (`user_id`), ou organise sa rencontre. Pas l'ORGANIZER
+          du `.ics`, que la réponse laisse vide ou met à l'adresse générale ;
+        * l'expéditeur est une personne de la réservation ou de sa
+          rencontre. Une autre adresse (invitation transférée, client écrit
+          d'une seconde boîte) est une nouvelle : l'avis reste ;
+        * la réponse est « Accepté ». Un refus ou un « peut-être » demande
+          un geste : l'avis reste.
+        """
+        if state != "accepted":
+            return False
+        match = re.match(r"^bf-appointment-(\d+)@", ev.get("uid") or "")
+        if not match or "resource.booking" not in self.env:
+            return False
+        booking = self.env["resource.booking"].sudo().with_context(
+            active_test=False).browse(int(match.group(1))).exists()
+        if not booking or not hasattr(booking, "_bf_ics_uid"):
+            return False
+        if booking._bf_ics_uid() != ev.get("uid"):
+            return False
+        meeting = booking.meeting_id
+        if not owner or not (
+                booking.user_id == owner
+                or (meeting and self._imip_organized_by(meeting, owner))):
+            return False
+        personnes = booking.partner_ids | booking.partner_id | meeting.partner_ids
+        return sender in {
+            tools.email_normalize(p.email or "") for p in personnes if p.email
+        }
 
     def _bf_ranger_avis_de_reponse_en_place(self):
         """Range les avis de réponse déjà en boîte dont l'agenda porte la réponse.
@@ -7420,7 +7606,8 @@ class BfEmail(models.Model):
             total = len(all_uids)
             all_uids.reverse()  # newest first
             page_uids = all_uids[offset:offset + limit]
-            headers = bf_email_imap.fetch_headers_bulk(conn, page_uids)
+            # TOUS les drapeaux, pour « Suivi » et « Répondu ».
+            headers = bf_email_imap.fetch_headers_bulk_flags(conn, page_uids)
         finally:
             try:
                 conn.logout()
@@ -7471,10 +7658,12 @@ class BfEmail(models.Model):
                     "already_in_bf_email": False,
                     "is_snoozed": False,
                     "is_replied": False,
+                    "is_flagged": False,
                     "seen": True,
                 })
                 continue
-            msg, seen = entry
+            msg, flags = entry
+            seen = "\\seen" in flags
             mid = str(msg.get("Message-ID", "")).strip() or None
             parsed_date = bf_email_imap.parse_date(msg.get("Date"))
             from_raw = str(msg.get("From", ""))
@@ -7490,7 +7679,11 @@ class BfEmail(models.Model):
                 "message_id": mid,
                 "already_in_bf_email": bool(status),
                 "is_snoozed": bool(status and status["is_snoozed"]),
-                "is_replied": bool(status and status["is_replied"]),
+                # Répondu au serveur (\\Answered, posé par
+                # Thunderbird, le téléphone, le webmail) OU dans Odoo.
+                "is_replied": bool(status and status["is_replied"])
+                or "\\answered" in flags,
+                "is_flagged": bf_email_imap.FLAGGED in flags,
                 "seen": seen,
             })
         return {

@@ -385,7 +385,8 @@ class BfEmailRule(models.Model):
         string="Hand off to",
         help="Reassigns the row to another person in the organization: "
              "the email appears in THEIR inbox. No email is sent — it is "
-             "an internal transfer.",
+             "an internal transfer. The original mailbox keeps its copy: "
+             "archiving or moving in the same rule stays in Odoo.",
     )
 
     forward_to = fields.Char(

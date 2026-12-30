@@ -97,13 +97,17 @@ class TestIsolationMenageCourriel(TransactionCase):
                 self.assertTrue(refuse)
 
     def test_a_garde_ses_gestes(self):
-        """Contre-épreuve : poser son propre user_id, ou « Confier à » un
-        courriel (voulu : c'est un geste de délégation), passe toujours."""
+        """Contre-épreuve : poser son propre user_id passe toujours.
+
+        L'essai faisait aussi donner sa ligne à B par un `write`
+        direct. La garde du propriétaire le refusait déjà dans le client web ; l'essai
+        ne passait que faute de requête. « Confier à » passe par le moteur de
+        règles, en superutilisateur (`test_confier_a_par_regle_…`)."""
         regle = self._en(self.a, "bf.email.rule").create({"name": "Mienne", "scope": "user"})
         self._en(self.a, "bf.email.rule").browse(regle.id).write({"user_id": self.a.id, "name": "Encore mienne"})
         mel = self._courriel_de_a("Délégué fictif")
-        self._en(self.a, "bf.email").browse(mel.id).write({"user_id": self.b.id})
-        self.assertEqual(mel.sudo().user_id, self.b)
+        self._en(self.a, "bf.email").browse(mel.id).write({"user_id": self.a.id})
+        self.assertEqual(mel.sudo().user_id, self.a)
 
     # ------------------------------------------------------------------
     # 3. Identités d'expédition

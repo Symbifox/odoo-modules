@@ -776,6 +776,9 @@ export class BfEmailBrowser extends Component {
     /** « Sujet » n'est pas offert : c'est la colonne qu'on ne peut pas retirer. */
     get columnDefs() {
         return [
+            // Lu au serveur (\Flagged), en lecture seule ici :
+            // l'étoile se pose depuis la boîte, sur une ligne qui a sa fiche.
+            { key: "flagged", label: _t("Starred mail") },
             { key: "date", label: _t("Date") },
             { key: "sender", label: _t("Sender") },
             { key: "state", label: _t("Status") },

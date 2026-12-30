@@ -41,6 +41,12 @@
                 <field name="direction" widget="badge"
                        decoration-info="direction == 'in'"
                        decoration-success="direction == 'out'"/>
+                <!-- L'étoile, affichée d'office, EN LECTURE SEULE. Elle
+                     se pose depuis la boîte, qui la recopie au serveur ; un
+                     `write` direct d'ici serait défait par la lecture suivante
+                     du serveur. -->
+                <field name="is_flagged" widget="boolean_favorite" nolabel="1"
+                       optional="show" readonly="1"/>
                 <field name="date" widget="datetime"/>
                 <field name="partner_id" string="Contact"
                        optional="show"/>
@@ -686,6 +692,12 @@
     <record id="action_bf_email_inbox_owl" model="ir.actions.client">
         <field name="name">Inbox</field>
         <field name="tag">bf_email_inbox</field>
+        <!-- L'adresse que l'extension Thunderbird ouvre depuis la
+             0.7.0 (`/odoo/bf-email`, `WEB_SESSION_NEXT_DEFAULT`). Sans ce
+             chemin, Odoo 18 répondait « Action manquante » : constaté
+             dans un vrai Thunderbird, session ouverte et boîte
+             absente. -->
+        <field name="path">bf-email</field>
     </record>
 
     <record id="bf_email_action" model="ir.actions.act_window">

@@ -54,10 +54,16 @@ export const DEFAULT_SETTINGS = {
     // « Sujet » n'y figure pas : c'est la colonne qu'on ne peut pas retirer,
     // une liste de courriels sans objet n'est plus une liste de courriels.
     columnsInbox: {
+        flagged: true,
         date: true, correspondent: true, folder: true,
         category: false, preview: false, state: true,
     },
-    columnsBrowser: { date: true, sender: true, state: true },
+    // « Suivi » (\Flagged) offert dans les deux écrans. Affiché
+    // d'office dans la boîte depuis 11.93.1 (on y pose l'étoile) ; caché dans
+    // le navigateur IMAP, qui ne fait que la lire. La fusion en profondeur
+    // (NESTED_KEYS) le montre aussi à qui avait déjà des colonnes enregistrées,
+    // sauf à qui l'a décoché.
+    columnsBrowser: { flagged: false, date: true, sender: true, state: true },
     // Ruban d'actions de l'aperçu replié en une ligne d'icônes. L'en-tête
     // (objet, De, À, date, dossier, pièces jointes) reste visible dans les
     // deux états : c'est le contexte, pas une option.
@@ -392,6 +398,6 @@ export function columnWidths(settings) {
     const narrow = settings.density === "compact"
         || settings.paneLayout === "right";
     return narrow
-        ? { check: 28, date: 92, correspondent: 170, folder: 130, state: 62, act: 40 }
-        : { check: 32, date: 130, correspondent: 250, folder: 200, state: 72, act: 60 };
+        ? { check: 28, flag: 26, date: 92, correspondent: 170, folder: 130, state: 62, act: 40 }
+        : { check: 32, flag: 30, date: 130, correspondent: 250, folder: 200, state: 72, act: 60 };
 }

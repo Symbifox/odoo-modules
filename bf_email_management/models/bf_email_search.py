@@ -29,7 +29,7 @@ connaît parce que Gmail l'a rendue banale.
     avant: before:       AAAA-MM-JJ, exclusif
     après: apres: after: AAAA-MM-JJ, inclusif
     est: is:             lu, non-lu, traité, en-boite, reçu, envoyé,
-                         invitation, masse, question, sourdine
+                         invitation, masse, question, sourdine, suivi
     "phrase exacte"      cherchée telle quelle, objet et corps
     tout autre mot       objet, expéditeur, destinataires ou corps
 
@@ -86,6 +86,12 @@ ETATS = {
     # Les avis automatiques (lien de transfert, sondage, signature…).
     "avis": [("direction", "=", "notice")],
     "notice": [("direction", "=", "notice")],
+    # L'étoile du serveur (\Flagged).
+    "suivi": [("is_flagged", "=", True)],
+    "etoile": [("is_flagged", "=", True)],
+    "étoile": [("is_flagged", "=", True)],
+    "starred": [("is_flagged", "=", True)],
+    "flagged": [("is_flagged", "=", True)],
 }
 
 CATEGORIES = {

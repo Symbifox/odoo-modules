@@ -18,16 +18,74 @@ série, et depuis un poste lointain chacun peut coûter plus de 200 ms :
 l'écran s'ouvrirait en deux tiers de seconde de latence pure. Une route rend les
 trois blocs.
 """
+import base64
+import hashlib
+import io
 import json
+import logging
 import math
 import re
 from datetime import timezone
 
-from odoo import api, fields, models
+from PIL import Image
+
+from odoo import _, api, fields, models
 from odoo.exceptions import AccessError
 from odoo.tools import email_normalize
 
 from .bf_email_mobile import SPAWN_KINDS
+
+try:
+    from odoo.addons.bf_chatter_target.models.bf_chatter_target import (
+        PRIORITY_MODELS as CHATTER_PRIORITY_MODELS,
+    )
+except ImportError:  # pragma: no cover — dépendance du manifeste
+    CHATTER_PRIORITY_MODELS = ()
+
+_logger = logging.getLogger(__name__)
+
+# Les images d'ORIGINE d'Odoo 18 (SHA-1 des octets), qu'une société
+# n'a pas choisies. Inscrites en dur, jamais lues sur le disque : une instance
+# peut monter sa propre image par-dessus `web/static/img/favicon.ico`, et la
+# comparer au fichier lu rejetterait son vrai favicon. Empreintes d'une image
+# Odoo 18 : favicon.ico d09086a0…, res_company_logo.png 7c8013b3…. Le logo
+# d'origine n'a pas les mêmes octets d'une construction d'Odoo 18 à l'autre :
+# l'image officielle `odoo:18` du 2026-12-15 livre a794c271… ; les deux y sont.
+ICONES_ODOO = frozenset({
+    "d09086a0794cf3070f12e742f27126254b4e2b5a",  # web/static/img/favicon.ico
+    "7c8013b310b94ec930febf42b75d982ff99de946",  # base/static/img/res_company_logo.png
+    "a794c271ab154b490c84bbd1d593806b4e5aab86",  # le même, image officielle odoo:18
+})
+ICONE_COTE = 128
+# Une image source plus grande ne se décode pas pour une icône de 32 px : le
+# plafond de PIL (≈ 89 Mpx) laisserait passer bien plus qu'il ne faut.
+ICONE_PIXELS_MAX = 16_000_000
+
+
+def _icone_carree(octets, cote=ICONE_COTE):
+    """PNG carré `cote`×`cote`, l'image centrée sur fond transparent, ou None.
+
+    Un ICO porte plusieurs tailles : la plus grande, pas la première (16 px,
+    floue une fois agrandie). Un SVG ou des octets illisibles : None, et
+    l'appelant essaie la source suivante.
+    """
+    try:
+        image = Image.open(io.BytesIO(octets))
+        if image.width * image.height > ICONE_PIXELS_MAX:
+            return None
+        if image.format == "ICO" and getattr(image, "ico", None):
+            image.size = max(image.ico.sizes(), key=lambda t: t[0] * t[1])
+        image.load()
+        image = image.convert("RGBA")
+    except Exception:  # noqa: BLE001 — une icône illisible n'est pas une panne
+        _logger.debug("bf.email : image d'icône illisible", exc_info=True)
+        return None
+    image.thumbnail((cote, cote), Image.LANCZOS)
+    carre = Image.new("RGBA", (cote, cote), (0, 0, 0, 0))
+    carre.paste(image, ((cote - image.width) // 2, (cote - image.height) // 2), image)
+    sortie = io.BytesIO()
+    carre.save(sortie, "PNG", optimize=True)
+    return sortie.getvalue()
 
 # Bornes des réglages déposés par l'extension (voir
 # ``extension_settings_save``).
@@ -642,4 +700,121 @@ class BfEmail(models.Model):
                 genre for genre, (model, _methode) in SPAWN_KINDS.items()
                 if model in self.env
             ),
+            # « Classer » comme l'assistant web. Annoncé plutôt que
+            # deviné : un panneau qui sonderait la route et lirait un 404 ne
+            # distinguerait pas un vieux serveur d'une panne.
+            "target_search": "bf.chatter.target" in self.env,
+            "target_models": self._extension_target_models(),
         }
+
+    # ------------------------------------------------------------------
+    # L'icône de la société, pour la barre de gauche de Thunderbird
+    # ------------------------------------------------------------------
+    @api.model
+    def extension_icon(self):
+        """L'icône carrée de la société de la personne : ``{png, source}``.
+
+        Favicon du site de la société s'il est à ELLE, sinon son logo centré
+        dans un carré transparent, sinon ``None`` (le contrôleur rend 404 et
+        l'extension garde le renard).
+
+        🔴 « À elle » se juge contre les images d'ORIGINE d'Odoo, inscrites en
+        dur (`ICONES_ODOO`), jamais contre le fichier lu sur le disque. Un
+        site peut garder le favicon d'Odoo (il serait affiché à la place de
+        son logo), et une instance peut monter SA propre image par-dessus
+        `web/static/img/favicon.ico` : comparer au disque rejetterait son
+        vrai favicon.
+        """
+        company = self.env.company
+        for source, brut in self._extension_icon_sources(company):
+            if not brut:
+                continue
+            try:
+                octets = base64.b64decode(brut)
+            except (ValueError, TypeError):
+                continue
+            if hashlib.sha1(octets).hexdigest() in ICONES_ODOO:
+                continue
+            png = _icone_carree(octets)
+            if png:
+                return {"png": base64.b64encode(png).decode(), "source": source}
+        return None
+
+    @api.model
+    def _extension_icon_sources(self, company):
+        """Les images candidates, dans l'ordre retenu : favicon puis logo."""
+        if "website" in self.env:
+            site = self.env["website"].sudo().search(
+                [("company_id", "=", company.id)], order="sequence, id", limit=1)
+            if site:
+                yield "favicon", site.favicon
+        yield "logo", company.sudo().logo
+
+    # ------------------------------------------------------------------
+    # Classer dans toute fiche à chatter, comme l'assistant web
+    # ------------------------------------------------------------------
+    @api.model
+    def extension_targets(self, query, model=None, limit=8):
+        """La recherche de « Lier à un dossier », servie au jeton.
+
+        Sans ``model`` : ``bf.chatter.target.search_targets`` tel quel (la
+        référence exacte d'abord, puis la recherche universelle et les modèles
+        prioritaires). Avec ``model`` : ce modèle seul, référence exacte
+        comprise, parce qu'un modèle rare n'entre pas dans les dix que la
+        recherche transversale balaie et ne rendrait jamais rien.
+
+        Lève ``ValueError("model_not_allowed")`` pour un modèle sans chatter ou
+        exclu par `bf_chatter_target.models` : même ensemble que le web.
+        """
+        Target = self.env["bf.chatter.target"]
+        query = (query or "").strip()
+        try:
+            limit = min(max(int(limit or 8), 1), 20)
+        except (TypeError, ValueError):
+            limit = 8
+        if not model:
+            return Target.search_targets(query, limit=limit)
+        allowed = dict(Target._thread_model_selection())
+        if model not in allowed:
+            raise ValueError("model_not_allowed")
+        if len(query) < 2:
+            return []
+        results, seen = [], set()
+        exact = Target._resolve(query)
+        if exact is not None and exact._name == model:
+            seen.add(exact.id)
+            results.append({"id": exact.id, "name": Target._truncate(exact.display_name),
+                            "detail": _("Exact reference"), "closed": False})
+        if self.env[model].has_access("read"):
+            # Un `name_search` qui casse (modèle exotique, champ calculé) ne doit
+            # ni rendre un 500 ni laisser la transaction avortée : la référence
+            # exacte reste servie, comme `_name_search_groups` du socle.
+            try:
+                with self.env.cr.savepoint():
+                    trouves = self.env[model].name_search(query, limit=limit)
+            except Exception:  # noqa: BLE001 — la recherche est un confort
+                _logger.warning("extension_targets: name_search refusé sur %s", model,
+                                exc_info=True)
+                trouves = []
+            for res_id, label in trouves:
+                if res_id not in seen:
+                    seen.add(res_id)
+                    results.append({"id": res_id, "name": Target._truncate(label),
+                                    "detail": "", "closed": False})
+        return [{"model": model, "model_label": allowed[model], "results": results}] if results else []
+
+    @api.model
+    def _extension_target_models(self):
+        """Le menu « filtrer par modèle » du panneau : les modèles prioritaires
+        de l'assistant que la personne peut lire. Pas les cent modèles à
+        chatter : un menu de cent lignes ne filtre plus rien, et la recherche
+        « Toutes les fiches » les couvre déjà."""
+        if "bf.chatter.target" not in self.env:
+            return []
+        allowed = dict(self.env["bf.chatter.target"]._thread_model_selection())
+        return [
+            {"model": model, "label": allowed[model]}
+            for model in CHATTER_PRIORITY_MODELS
+            if model in allowed
+            and self.env[model].has_access("read")
+        ]

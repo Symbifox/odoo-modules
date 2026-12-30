@@ -686,6 +686,9 @@
                                                t-att-title="selectAllTitle"
                                                t-on-click="toggleSelectAll"/>
                                     </th>
+                                    <th t-if="cols.flagged" class="text-center px-0" t-att-style="'width: ' + colWidths.flag + 'px;'" title="Starred mail">
+                                        <i class="fa fa-star-o"/>
+                                    </th>
                                     <th t-if="cols.date" t-att-style="'width: ' + colWidths.date + 'px;'">Date</th>
                                     <th t-if="cols.correspondent" t-att-style="'width: ' + colWidths.correspondent + 'px;'">Correspondent</th>
                                     <th>Subject line</th>
@@ -766,6 +769,10 @@
                                                class="form-check-input"
                                                t-att-checked="state.selectedIds[m.id]"
                                                t-on-click="(ev) => this.toggleSelection(m.id, ev)"/>
+                                    </td>
+                                    <td t-if="cols.flagged" class="text-center px-0 o_bf_email_flag_cell" t-on-click.stop="(ev) => this.toggleFlag(m.id, ev)"
+                                        t-att-title="flagTitle(m)">
+                                        <i t-att-class="m.is_flagged ? 'fa fa-star text-warning' : 'fa fa-star-o text-muted o_bf_email_star_off'"/>
                                     </td>
                                     <td t-if="cols.date" class="small text-nowrap"><t t-esc="formatListDate(m.date)"/></td>
                                     <td t-if="cols.correspondent" class="text-truncate"
@@ -964,6 +971,12 @@
                     <t t-elif="state.preview">
                         <div class="px-3 py-2 border-bottom bg-light">
                             <div class="fw-bold d-flex align-items-start gap-2">
+                                <!-- L'étoile se pose aussi d'ici, colonne cachée ou non. -->
+                                <button t-if="!isHeldFolder" class="btn btn-sm btn-link py-0 px-1 flex-shrink-0 o_bf_email_flag_btn"
+                                        t-on-click="(ev) => this.toggleFlag(state.preview.id, ev)"
+                                        t-att-title="flagTitle(state.preview)">
+                                    <i t-att-class="state.preview.is_flagged ? 'fa fa-star text-warning' : 'fa fa-star-o text-muted'"/>
+                                </button>
                                 <span class="flex-grow-1"><t t-esc="state.preview.subject or noSubjectLabel"/></span>
                                 <button class="btn btn-sm btn-light py-0 px-1 flex-shrink-0"
                                         t-on-click="toggleRibbon"

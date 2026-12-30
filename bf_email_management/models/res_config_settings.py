@@ -119,6 +119,18 @@ class ResConfigSettings(models.TransientModel):
     # décochée : on la décoche, on enregistre, elle revient cochée. Écrire
     # « 0 » explicitement est la seule façon de rendre le « non » persistant.
     # ------------------------------------------------------------------
+    # Apparier un poste neuf en tapant son code sur un
+    # appareil déjà apparié. Même mécanique que la case ci-dessous : « 0 »
+    # écrit explicitement.
+    bf_email_pairing_approval = fields.Boolean(
+        string="Pair a new device from an already paired one",
+        default=False,
+        help="A new Thunderbird or phone shows a short code; typing it on an "
+             "already paired device, or on the web page for a signed-in "
+             "session, gives the new device its token without a password. "
+             "Opens a public route that creates short-lived requests, capped "
+             "per IP address.",
+    )
     bf_email_extension_web_session = fields.Boolean(
         string="Open Symbifox from Thunderbird without signing in again",
         default=False,
@@ -156,6 +168,9 @@ class ResConfigSettings(models.TransientModel):
         )
         res["bf_email_extension_web_session"] = (
             self.env["bf.email.mobile.device"]._web_session_enabled()
+        )
+        res["bf_email_pairing_approval"] = (
+            self.env["bf.email.pairing.request"]._enabled()
         )
         return res
 
@@ -196,6 +211,10 @@ class ResConfigSettings(models.TransientModel):
         ICP.set_param(
             "bf_email.extension_web_session",
             "1" if self.bf_email_extension_web_session else "0",
+        )
+        ICP.set_param(
+            "bf_email.pairing_approval",
+            "1" if self.bf_email_pairing_approval else "0",
         )
 
     # ------------------------------------------------------------------

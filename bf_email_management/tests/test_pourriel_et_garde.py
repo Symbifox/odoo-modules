@@ -449,7 +449,8 @@ class TestPourriel(MobileApiCase):
 
     def test_classee_refusee(self):
         tache = self.env["project.task"].create({"name": "Dossier client"})
-        self.spam.write({"res_model": "project.task", "res_id": tache.id})
+        # État préexistant (par l'usager, la garde du dossier refuse).
+        self.spam.sudo().write({"res_model": "project.task", "res_id": tache.id})
         with self.assertRaises(Exception):
             self.env["bf.email"].with_user(self.owner).inbox_run_action(
                 "spam", [self.spam.id])

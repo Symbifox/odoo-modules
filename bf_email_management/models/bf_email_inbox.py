@@ -762,6 +762,8 @@ class BfEmail(models.Model):
             "is_invitation": self.is_invitation,
             "is_bulk": self.is_bulk,
             "is_muted": self.is_muted,
+            # L'étoile (\Flagged du serveur), colonne « Suivi ».
+            "is_flagged": self.is_flagged,
             "is_awaiting_reply": self.is_awaiting_reply,
             "can_unsubscribe": bool(
                 self.unsubscribe_url or self.unsubscribe_mailto),
@@ -1223,6 +1225,9 @@ class BfEmail(models.Model):
         "mark_replied": "action_mark_replied",
         "mute": "action_mute_thread",
         "unmute": "action_unmute_thread",
+        # L'étoile, recopiée au serveur IMAP (\Flagged).
+        "flag": "action_flag",
+        "unflag": "action_unflag",
         # Sortir un fil de « Relance à faire » sans le traiter.
         "no_followup": "action_dismiss_awaiting",
         "unsubscribe": "action_unsubscribe",

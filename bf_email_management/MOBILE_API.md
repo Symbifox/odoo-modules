@@ -33,9 +33,14 @@ that header; 400 `{"error":"missing_header"}` when the parameter is empty.
 A block the caller may not read is named in `restricted` and left empty: an
 empty list and a forbidden list must not look alike.
 
-`PanelConfig` = `{user_name, snooze_presets, routable_models, spawn_kinds}`,
-recomputed on every call. `snooze_presets` carry ABSOLUTE `until_ms`: a client
-caching them would offer "in 1 hour" for an hour already past.
+`PanelConfig` = `{user_name, snooze_presets, routable_models, spawn_kinds,
+target_search, target_models}`, recomputed on every call. `target_search`
+(11.91+) is true when `bf_chatter_target` is installed: the client then files
+through `/extension/targets` into any chatter model, and `target_models`
+(`[{model, label}]`, the picker's priority models the caller can read) feeds its
+filter menu. Older servers omit both keys: fall back to `routable_models` and
+`/records`. `snooze_presets` carry ABSOLUTE `until_ms`: a client caching them
+would offer "in 1 hour" for an hour already past.
 
 ### `GET /extension/identities` (auth)
 The caller's sending identities, with the signature to apply to each:
@@ -63,6 +68,27 @@ displayed message, this one once at client startup. Merging them would ship an
 
 Nothing secret is returned: the model also carries `mail_server_id`, and an
 outgoing server drags credentials along.
+
+### `GET /extension/icon` (auth), 11.91+
+The instance's square icon for the client's toolbar: `{"png": "<base64>",
+"source": "favicon"|"logo"}`, a 128×128 PNG with transparent bands. The first
+website of the caller's company gives its favicon, unless it is Odoo's stock
+favicon; else the company logo, unless it is Odoo's stock logo. 404
+`{"error":"no_icon"}` when the instance has nothing of its own: the client keeps
+its default icon. Clients cache it (the extension: one day per origin).
+
+### `GET /extension/targets?q=<text>[&model=<model>]` (auth), 11.91+
+Where to file an email, the same search as the web reroute wizard
+(`bf.chatter.target.search_targets`): every model with a chatter the caller can
+write to. `q` also takes shortcuts (`task:22299`), `model,id` and a pasted Odoo
+URL, resolved first under the group label "Exact reference".
+```json
+[{"model": "project.task", "model_label": "Task", "icon": "fa fa-tasks",
+  "results": [{"id": 42, "name": "…", "detail": "…", "closed": false}]}]
+```
+`model` narrows to one model (exact reference, then `name_search`); 400
+`{"error":"model_not_allowed"}` for a model without a chatter. 404 when
+`bf_chatter_target` is not installed.
 
 Everything else the extension does goes through the routes below (`/handle`,
 `/snooze`, `/spawn`, `/route`, `/report`, `/records`, `/logout`), and "send to
@@ -249,6 +275,59 @@ Body: `{"code": "..."}`
 ```
 401 `{"error":"invalid_or_expired_code"}`.
 
+## Auth — approved from another device (11.92+)
+
+The new device has no session to offer. It asks for a short code, shows it, and polls; the person
+types the code on a device already paired to this instance, or on `/bf_email_management/pair` in a
+signed-in browser. Off unless the setting `bf_email.pairing_approval` is `1`; `GET /ping` says
+`pairing_approval: true|false`.
+
+### `POST /auth/device/start` (public) `{"device_name": "Thunderbird (linux)", "platform": "linux"}`
+
+→ `{"user_code": "BCDF-GHJK", "device_code": "<43 chars>", "expires_in": 600, "interval": 5}`.
+`user_code` uses twenty consonants (no vowel, no 0/O, no 1/I) and is typed in any case, with or
+without the dash. Only a hash of `device_code` is stored. `403 disabled`; `429 too_many_requests`
+past three live requests per IP address or thirty for the instance.
+
+### `POST /auth/device/poll` (public) `{"device_code": "…"}`
+
+Always 200 (except `403 disabled`) with `status`:
+`pending`, `slow_down` (polled faster than `interval`), `expired`, `refused`, `invalid`
+(unknown or already used), or `approved` with `token`, `user_id`, `config` exactly as
+`/auth/exchange`. The token is handed out once; the next poll says `invalid`.
+
+### `POST /auth/device/cancel` (public) `{"device_code": "…"}`
+
+Always `{"ok": true}`. A pending request carrying this secret is deleted at once, so it no longer
+counts against its IP address. Called by the new device on « Cancel », a new request, or leaving.
+
+### `POST /auth/device/lookup` (auth) `{"user_code": "BCDF-GHJK"}`
+
+→ `{"user_code", "device_name", "platform", "ip", "requested_at", "expires_in"}`, shown to the
+person before they decide. `404 not_found` counts as a miss: five misses within ten minutes and this
+device gets `429 too_many_attempts`, even for the right code.
+
+### `POST /auth/device/approve` (auth) `{"user_code": "…", "decision": "allow"|"deny"}`
+
+→ `{"ok": true, "decision", "device_name"}`. Same misses as `lookup`; `403 no_mailbox` when the
+approving account has no active mailbox. The new device is created for the APPROVER's user and
+records `approved_by_device_id`, `approved_via` (`device`|`web`) and `approval_ip`; the person is
+notified (bell, and an email when they read notifications in Odoo). `400 bad_request` when
+`decision` is missing or misspelled. `403 chain_refused`: a device that was itself paired this way
+cannot approve. `403 approval_limit`: two approvals per approver per 24 h. In both cases the request
+stays pending. Revoking a device (from the device list, through `/logout`, or by deletion) also
+revokes the devices it approved and refuses its approvals not yet claimed; idle expiry does not. A
+revoked device cannot be re-activated outside `sudo`. A web session opened by a device's token gets
+`error=reauth_required` from `/auth/start` and `/auth/consent`: it cannot pair a new device that way.
+
+### `GET|POST /bf_email_management/pair` (auth=user, CSRF)
+
+The same for a signed-in browser: a form where the code is **typed** (a link carrying it would
+make « click and approve » a one-gesture phishing), the request's details with a warning, then
+Approve or Refuse. Misses are counted in the session, five per ten minutes. Portal users are
+turned away before any lookup. A session opened by a device's token approves on behalf of that
+device (recorded as such, same chain and per-day limits).
+
 ### `POST /logout` (auth)
 Deactivates the device and clears its push endpoint. → `{"ok": true}`
 
@@ -278,7 +357,8 @@ Deactivates the device and clears its push endpoint. → `{"ok": true}`
   "copies": true,           // 11.78+; absent on older servers
   "report_api": 1,          // 11.66+; absent on older servers
   "trash_api": 1,           // 11.82+; absent on older servers
-  "noise_api": 1            // 11.82+; absent on older servers
+  "noise_api": 1,           // 11.82+; absent on older servers
+  "flag_api": 1             // 11.94+; absent on older servers
 }
 ```
 `counts.by_account` repeats the totals per mailbox (key: account id as text), for
@@ -308,6 +388,8 @@ authorities depend on the email's account and company, not on the instance.
 every `/threads` row. Absent: the app does not offer « Supprimer ».
 `noise_api` (11.82) says the instance serves `POST /noise`. Absent: the app does
 not offer « Bruit ».
+`flag_api` (11.94) says the instance serves `POST /flag`. Absent: the app shows
+the star without offering to touch it.
 
 ---
 
@@ -316,6 +398,9 @@ not offer « Bruit ».
 ### `GET /threads?filter=&search=&account_id=&offset=&limit=` (auth)
 `filter` ∈ `inbox` (default) · `unread` · `snoozed` · `handled` · `sent` ·
 `unrouted` · `all`. Unknown filter → 400.
+Since 11.93, `unread` is the web inbox's « Non lus »: unread **incoming mail
+still in the inbox** (same rows as `counts.inbox_unread`). It used to also count
+muted threads and mail filed outside the server INBOX.
 `limit` defaults to 25, clamped to 100.
 
 ```json
@@ -435,6 +520,24 @@ A snooze in the past → 400.
 
 An IMAP write-back that fails (server unreachable) is logged and does **not**
 fail the request — the Odoo-side state still moved.
+
+### `POST /flag` (auth), 11.94+
+
+`{"email_ids": [12], "flagged": true}` sets (or, with `false`, clears) the
+`\Flagged` star on **the messages sent, never on their thread**: the app touches
+the star of one message in the conversation. It is the desk gesture
+(`_bf_poser_suivi`): the row changes at once, and its IMAP write-back follows
+within seconds. A handed-over row (its account is not a mailbox of its owner)
+keeps its star in Odoo only.
+
+`flagged` is **required**: a JSON boolean, or one of the strings `"true"`,
+`"1"`, `"yes"` / `"false"`, `"0"`, `"no"` (form encoding only knows strings;
+accepted in JSON too). Missing, `null` or anything else → **400**, nothing moves
+(a client that forgets it must not clear the star). Somebody else's message →
+400. An id deleted in the meantime is skipped without error, as on the other
+triage routes: it is then missing from `flagged`, and the app reloads the
+thread. Response: `{"ok": true, "flagged": {"12": true}}`, the star of each
+message after the gesture.
 
 ---
 
@@ -684,6 +787,10 @@ Routing targets. `model` must be in the allowlist (`routable_models` from
 Imports the email into that record's chatter (the desktop "reroute" verb).
 → `{"ok": true, "record": {"model": "…", "id": 42, "name": "…"}}`
 
+`res_model`: one of `routable_models`, or, since 11.91, any model
+`bf_chatter_target` offers (a chatter, not abstract, not transient). Write
+access to the record is checked in both cases: 403 otherwise.
+
 ### `POST /spawn` (auth)
 `{"email_id": 12, "kind": "task"}` — `kind` ∈ `spawn_kinds` from `/config`.
 Creates the record, imports the email into its chatter, and marks the email
@@ -729,7 +836,8 @@ Empty token = push disabled; the app still works by pull.
 Thread = Message + {
   "thread_key": "<root@x>" | "id:42",
   "last_id": 12, "message_count": 4, "unread_count": 1,
-  "last_date_ms": 1786831200000
+  "last_date_ms": 1786831200000,
+  "thread_flagged": false   // 11.93.2+: a message of the thread is starred, filter or not
 }
 
 Message = {
@@ -742,6 +850,7 @@ Message = {
   "partner_id": 7, "partner_name": "Acme inc.", "account_id": 1,
   "record": {"model": "project.task", "id": 42, "name": "…"} | false,
   "is_question": false, "is_action_request": false,
+  "is_flagged": false,   // 11.93.2+: the star (\Flagged) of THIS message
 
   // full payloads only (last message of a conversation, or /message)
   "to": "…", "cc": "…",

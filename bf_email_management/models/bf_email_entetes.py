@@ -108,10 +108,15 @@ class BfEmailEntetes(models.Model):
         return self._bf_entetes_du_message(self.mail_message_id)
 
     def _bf_comptes_de_la_ligne(self):
-        """Le compte qui a vu la ligne, sinon les comptes actifs du propriétaire."""
+        """Le compte qui a vu la ligne, sinon les comptes actifs du propriétaire.
+
+        Le compte de la ligne seulement s'il est au propriétaire
+        (`_bf_compte_du_proprietaire`) : la passe recopie dans la ligne les
+        en-têtes lus au serveur."""
         self.ensure_one()
-        if self.account_id:
-            return self.account_id
+        compte = self._bf_compte_du_proprietaire()
+        if compte:
+            return compte
         return self.env["bf.email.account"].sudo().search([
             ("user_id", "=", self.user_id.id), ("active", "=", True),
         ])
@@ -170,7 +175,7 @@ class BfEmailEntetes(models.Model):
         for row in rows:
             if not (row.imap_uid and row.imap_folder
                     and str(row.imap_uid).isdigit()
-                    and row.message_id_header and row.account_id):
+                    and row.message_id_header and row._bf_compte_du_proprietaire()):
                 continue
             par_compte.setdefault(row.account_id, {}).setdefault(
                 row.imap_folder, {})[int(row.imap_uid)] = row

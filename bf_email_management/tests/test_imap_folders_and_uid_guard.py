@@ -342,8 +342,10 @@ class TestInboxImapFolderTree(MobileApiCase):
         self.assertEqual(tree[inbox_key]["unread_count"], 2)
 
     def test_a_colleague_row_is_never_counted(self):
-        self.foreign.write({"account_id": self.account.id,
-                            "imap_folder": "INBOX", "imap_uid": "900"})
+        # État d'avant la garde (une ligne de collègue sur ce compte) : posé en
+        # superutilisateur, l'usager ne le peut plus.
+        self.foreign.sudo().write({"account_id": self.account.id,
+                                   "imap_folder": "INBOX", "imap_uid": "900"})
         tree = self._tree()
         self.assertEqual(
             tree["imapf:%s:INBOX" % self.account.id]["count"], 3,

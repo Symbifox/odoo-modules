@@ -324,7 +324,36 @@ def fetch_headers_bulk(conn, uids):
     Used by the IMAP browser to populate the line tree without pulling
     full RFC 2822 bodies (which can include MB-scale attachments). Returns
     ``{uid: (parsed_email_message, seen_bool)}`` per UID — ``seen_bool``
-    is True when the ``\\Seen`` flag is set.
+    is True when the ``\\Seen`` flag is set. Every flag the server sent is
+    in :func:`fetch_headers_bulk_flags`.
+    """
+    return {
+        uid: (msg, "\\seen" in flags)
+        for uid, (msg, flags) in fetch_headers_bulk_flags(conn, uids).items()
+    }
+
+
+def parse_flags(prefix):
+    """Drapeaux d'une réponse FETCH, en minuscules : ``{"\\seen", "\\flagged"}``.
+
+    Les drapeaux système sont insensibles à la casse (RFC 3501,
+    §2.3.2) : on compare en minuscules. Ensemble vide quand la réponse n'en
+    porte pas.
+    """
+    if isinstance(prefix, bytes):
+        prefix = prefix.decode("ascii", errors="ignore")
+    match = re.search(r"FLAGS \(([^)]*)\)", prefix or "")
+    if not match:
+        return frozenset()
+    return frozenset(tok.lower() for tok in match.group(1).split())
+
+
+def fetch_headers_bulk_flags(conn, uids):
+    """Comme :func:`fetch_headers_bulk`, avec TOUS les drapeaux du message.
+
+    Rend ``{uid: (message analysé, frozenset des drapeaux en minuscules)}``.
+    La page du navigateur IMAP montre ``\\Flagged`` (« Suivi ») et
+    ``\\Answered`` ; la réconciliation recopie ``\\Flagged`` sur les lignes.
     """
     if not uids:
         return {}
@@ -349,19 +378,52 @@ def fetch_headers_bulk(conn, uids):
         if not m:
             continue
         uid = int(m.group(1))
-        # FLAGS extraction: ``FLAGS (\Seen \Answered)`` → look for \Seen token.
-        flags_match = re.search(r"FLAGS \(([^)]*)\)", prefix or "")
-        seen = False
-        if flags_match:
-            flags_blob = flags_match.group(1)
-            seen = "\\Seen" in flags_blob
+        flags = parse_flags(prefix)
         if not header_bytes:
             continue
         try:
-            result[uid] = (parse_rfc822(header_bytes), seen)
+            result[uid] = (parse_rfc822(header_bytes), flags)
         except Exception:
             _logger.debug("fetch_headers_bulk: parse failed for UID %s", uid, exc_info=True)
     return result
+
+
+FLAGGED = "\\flagged"
+
+
+def search_flagged_uids(conn):
+    """UID (texte) des messages ``\\Flagged`` du dossier SÉLECTIONNÉ.
+
+    Une seule commande, quelle que soit la taille du dossier : le
+    miroir des cinq minutes la pose sur l'INBOX dans la connexion qu'il tient
+    déjà. Rend ``None`` quand la question n'a pas pu être posée : l'appelant
+    ne doit alors RIEN conclure (un ensemble vide retirerait toutes les
+    étoiles).
+    """
+    try:
+        status, data = conn.uid("SEARCH", None, "FLAGGED")
+    except (imaplib.IMAP4.error, OSError):
+        _logger.debug("search_flagged_uids: SEARCH échoué", exc_info=True)
+        return None
+    if status != "OK" or not data:
+        return None
+    raw = data[0] or b""
+    if isinstance(raw, bytes):
+        raw = raw.decode("ascii", errors="ignore")
+    return {x for x in raw.split() if x.isdigit()}
+
+
+def store_flagged(conn, uid, flagged):
+    """Pose ou retire ``\\Flagged`` sur ``uid`` du dossier SÉLECTIONNÉ (écriture).
+
+    Rend vrai quand le serveur a répondu OK. ``imaplib`` ne lève que
+    sur BAD : un NO se lit au statut.
+    """
+    status, _data = conn.uid(
+        "STORE", imap_uid_token(uid),
+        "+FLAGS" if flagged else "-FLAGS", "(\\Flagged)",
+    )
+    return status == "OK"
 
 
 def parse_rfc822(raw_bytes):

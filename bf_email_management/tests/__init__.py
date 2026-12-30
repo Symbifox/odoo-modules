@@ -93,3 +93,10 @@ from . import test_attente
 from . import test_carte_invitation
 from . import test_fil_de_reponse
 from . import test_langue_bascule
+from . import test_extension_instance
+from . import test_appariement_approuve
+from . import test_suivi_etoile
+from . import test_mobile_etoile
+from . import test_mobile_etoile_geste
+from . import test_compte_proprietaire
+from . import test_gardes_xmlrpc

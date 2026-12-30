@@ -64,10 +64,11 @@ class BfEmailWritebackPending(models.Model):
         attente.invalidate_recordset()
         # Défait entre-temps (« Remettre en boîte », `z`), plus en INBOX, ou
         # compte qui ne range plus : rien à faire, le drapeau tombe.
+        # La boîte du propriétaire seulement (`_bf_compte_du_proprietaire`).
         a_ranger = attente.filtered(
             lambda r: r.is_handled and r.active and r.imap_in_inbox
-            and r.account_id and r.account_id.active
-            and r.account_id.writeback_archive)
+            and r._bf_compte_du_proprietaire().active
+            and r._bf_compte_du_proprietaire().writeback_archive)
         (attente - a_ranger).write({"imap_writeback_pending": False})
         par_compte = defaultdict(lambda: Rows.browse())
         for rec in a_ranger:

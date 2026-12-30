@@ -108,6 +108,12 @@ DRAFT_CITATION_API = 1
 # Absent (0) d'une instance plus ancienne : l'app n'offre pas le geste du tout.
 TRASH_API = 1
 
+# L'étoile posée au téléphone (3.40.0). 1 : `/flag` pose ou retire le
+# \Flagged d'un message, par le même chemin que le clic du bureau
+# (`_bf_poser_suivi`, recopie au serveur IMAP comprise). Absent (0) d'une
+# instance plus ancienne : l'app montre l'étoile sans offrir de la toucher.
+FLAG_API = 1
+
 # Bornes d'un envoi programmé. La minute d'avance absorbe l'horloge du
 # téléphone et le temps de la requête : une heure « tout de suite » devient un
 # envoi immédiat déguisé, que le cron ne rattraperait qu'à son passage suivant.
@@ -439,6 +445,8 @@ class BfEmailMobile(models.Model):
             "record": self._mobile_record_ref(),
             "is_question": self.is_question,
             "is_action_request": self.is_action_request,
+            # L'étoile (\Flagged) du message lui-même.
+            "is_flagged": bool(self.is_flagged),
         }
         if not full:
             return data
@@ -494,17 +502,19 @@ class BfEmailMobile(models.Model):
                  "OR imap_folder ILIKE '%s' "
                  "OR imap_folder IS NULL OR imap_folder = '')"
                  % (live, bf_email_imap.SENT_FOLDER))
+        # La pastille de l'onglet Courriel : les non-lus DE LA
+        # BOÎTE. Même règle que l'app pour « non lu » : `status == "new"` et
+        # pas sortant (`direction` est requis, « pas sortant » veut donc dire
+        # « in »).
+        inbox_unread = "(%s) AND status = 'new' AND direction = 'in'" % inbox
         clauses = {
             "inbox": (inbox, []),
-            "unread": ("status = 'new' AND is_handled IS NOT TRUE AND %s"
-                       % live, []),
-            # La pastille de l'onglet Courriel : les non-lus DE LA
-            # BOÎTE. « unread » compte aussi la sourdine et ce qui est rangé
-            # hors de l'INBOX du serveur, d'où une pastille à 12 au-dessus d'une
-            # boîte qui n'a que 3 non-lus. Même règle que l'app pour « non
-            # lu » : `status == "new"` et pas sortant (`direction` est requis,
-            # « pas sortant » veut donc dire « in »).
-            "inbox_unread": ("(%s) AND status = 'new' AND direction = 'in'" % inbox, []),
+            # « Non lus » = celui du web (la boîte, non lu, entrant). Il
+            # comptait aussi la sourdine et ce qui est rangé hors de l'INBOX
+            # du serveur : le dossier montrait bien plus de courriels que la
+            # pastille n'en annonçait.
+            "unread": (inbox_unread, []),
+            "inbox_unread": (inbox_unread, []),
             "snoozed": ("is_handled = true AND snoozed_until IS NOT NULL "
                         "AND snoozed_until > %%s AND %s" % live, [now]),
             "handled": ("is_handled = true AND (snoozed_until IS NULL "
@@ -585,6 +595,7 @@ class BfEmailMobile(models.Model):
         # « Supprimer » est refusé pour le fil ENTIER dès qu'un seul de
         # ses messages est classé sur une fiche. Le dernier message ne le dit pas : on demande au fil.
         classees = records._mobile_racines_classees() if grouped else set()
+        etoilees = records._mobile_racines_etoilees() if grouped else set()
 
         threads = []
         for row in rows:
@@ -597,6 +608,12 @@ class BfEmailMobile(models.Model):
                 "last_id": rec.id,
                 "message_count": row["msg_count"],
                 "unread_count": row["unread_count"],
+                # Le fil porte l'étoile dès qu'un de ses messages l'a,
+                # filtre ou pas : un fil étoilé puis archivé revient en Boîte
+                # par sa seule réponse, et doit garder l'étoile. En vue par
+                # message, c'est l'étoile du message.
+                "thread_flagged": bool(rec.is_flagged)
+                or (grouped and rec.thread_root_id in etoilees),
                 "last_date_ms": self._ms(row["last_date"]),
                 "can_trash": not rec.is_handled
                 and not (rec.res_model and rec.res_id)
@@ -604,6 +621,19 @@ class BfEmailMobile(models.Model):
             })
             threads.append(data)
         return {"threads": threads, "has_more": has_more}
+
+    def _mobile_racines_etoilees(self):
+        """Les racines de fil (parmi celles de ``self``) dont un message actif
+        de l'usager porte l'étoile, en une requête bornée à la page."""
+        racines = {r.thread_root_id for r in self if r.thread_root_id}
+        if not racines:
+            return set()
+        etoilees = self.search([
+            ("thread_root_id", "in", list(racines)),
+            ("user_id", "=", self.env.uid),
+            ("is_flagged", "=", True),
+        ])
+        return set(etoilees.mapped("thread_root_id"))
 
     @api.model
     def _thread_domain(self, thread_key):
@@ -761,6 +791,8 @@ class BfEmailMobile(models.Model):
             "draft_citation_api": DRAFT_CITATION_API,
             # Voir TRASH_API.
             "trash_api": TRASH_API,
+            # Voir FLAG_API.
+            "flag_api": FLAG_API,
         }
 
     # ------------------------------------------------------------------
@@ -1431,6 +1463,24 @@ class BfEmailMobile(models.Model):
                        if grouped else self.browse())
             (records | etendus).action_unhandle()
         return self._mobile_counts(grouped=grouped)
+
+    @api.model
+    def mobile_set_flagged(self, email_ids, flagged):
+        """L'étoile au téléphone : pose ou retire ``\\Flagged``.
+
+        Le message visé, jamais son fil : l'app touche l'étoile d'un message
+        dans la conversation ouverte. ``_bf_poser_suivi`` est le geste du
+        bureau, recopie au serveur IMAP comprise, avec ses règles (une ligne
+        confiée garde son étoile dans Odoo).
+
+        🔴 ``flagged`` est exigé et doit être un booléen JSON : un client qui
+        l'oublie ou l'envoie mal ne doit pas RETIRER l'étoile en silence.
+        """
+        if not isinstance(flagged, bool):
+            raise UserError(_("Say whether the email is starred."))
+        records = self._mobile_browse(email_ids)
+        records._bf_poser_suivi(flagged)
+        return {str(r.id): bool(r.is_flagged) for r in records}
 
     @api.model
     def mobile_trash(self, email_ids, grouped=True):
@@ -2203,6 +2253,24 @@ class BfEmailMobile(models.Model):
         return out
 
     @api.model
+    def _mobile_route_allowed(self, res_model):
+        """Peut-on classer dans ce modèle ?
+
+        Les huit modèles d'avant (`ROUTABLE_MODELS`, que Symbifox
+        Mobile offre depuis toujours) TOUJOURS, plus toute fiche à chatter
+        que `bf_chatter_target` accepte. `bf_chatter_target.models` restreint
+        donc les modèles AJOUTÉS, jamais les huit : une liste restreinte ne doit
+        pas retirer à Mobile ce qu'il propose déjà. ⚠️ Élargir les MODÈLES n'élargit pas les DROITS :
+        `mobile_route` exige encore l'écriture sur le modèle et sur la fiche,
+        parce que `_import_into_chatter` poste en droits élevés.
+        """
+        if res_model in ROUTABLE_MODELS:
+            return True
+        if "bf.chatter.target" not in self.env or res_model not in self.env:
+            return False
+        return res_model in self.env["bf.chatter.target"]._thread_models()
+
+    @api.model
     def mobile_search_records(self, model, term, limit=20):
         """Records the app can offer as a routing target."""
         if model not in ROUTABLE_MODELS:
@@ -2219,7 +2287,7 @@ class BfEmailMobile(models.Model):
     def mobile_route(self, res_model, res_id):
         """Import this email into a record's chatter (the /reroute verb)."""
         self.ensure_one()
-        if res_model not in ROUTABLE_MODELS:
+        if not self._mobile_route_allowed(res_model):
             raise UserError(_("Model not allowed: %s") % res_model)
         target = self.env[res_model].browse(int(res_id)).exists()
         if not target:

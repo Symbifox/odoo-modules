@@ -13,7 +13,7 @@ contrôle tournait sous sudo (la passerelle lit la rangée en sudo) et passait
 toujours.
 Données inventées ; aucune connexion IMAP (octets passés à `_ingest_rfc822`).
 """
-from unittest.mock import patch
+import contextlib
 
 from odoo.exceptions import AccessError
 from odoo.tests import TransactionCase, new_test_user, tagged
@@ -135,8 +135,10 @@ class TestIsolationMessageId(TransactionCase):
     # ── Relecture adverse : le lien explicite et le propriétaire ──
 
     def _par_rpc(self):
-        """Les gardes ne jouent que pour un appel porté par une requête."""
-        return patch("odoo.addons.bf_email_management.models.bf_email.request", new=object())
+        """Les gardes jouent pour tout appel hors superutilisateur et
+        hors chemin interne (XML-RPC est servi sans requête) : plus rien à
+        simuler."""
+        return contextlib.nullcontext()
 
     def test_b_ne_lie_pas_sa_ligne_a_la_tache_privee_de_a(self):
         msg = self.tache_b.with_user(self.b).message_post(

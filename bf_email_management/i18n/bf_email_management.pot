@@ -714,6 +714,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/bf_email_management/models/bf_email_inbox.py:0
 #: code:addons/bf_email_management/models/bf_email_mobile.py:0
+#: code:addons/bf_email_management/controllers/mobile_api.py:0
 msgid "(unnamed)"
 msgstr ""
 
@@ -1737,6 +1738,12 @@ msgstr ""
 
 #. module: bf_email_management
 #. odoo-python
+#: code:addons/bf_email_management/models/bf_email.py:0
+msgid "An email can only belong to one of its owner's mailboxes."
+msgstr ""
+
+#. module: bf_email_management
+#. odoo-python
 #: code:addons/bf_email_management/models/bf_email_mobile.py:0
 msgid ""
 "An email filed on a record cannot be deleted from here: it belongs to its "
@@ -1926,6 +1933,11 @@ msgstr ""
 #: model:ir.model.fields.selection,name:bf_email_management.selection__bf_email__status__archived
 #: model_terms:ir.ui.view,arch_db:bf_email_management.bf_email_account_view_form
 #: model_terms:ir.ui.view,arch_db:bf_email_management.bf_recipient_group_view_form
+#: model_terms:ir.ui.view,arch_db:bf_email_management.bf_recipient_group_view_search
+#: model_terms:ir.ui.view,arch_db:bf_email_management.bf_email_identity_view_search
+#: model_terms:ir.ui.view,arch_db:bf_email_management.bf_email_identity_view_form
+#: model_terms:ir.ui.view,arch_db:bf_email_management.bf_email_rule_view_form
+#: model_terms:ir.ui.view,arch_db:bf_email_management.view_bf_email_report_authority_form
 msgid "Archived"
 msgstr ""
 
@@ -2816,6 +2828,7 @@ msgstr ""
 
 #. module: bf_email_management
 #: model:ir.model.fields.selection,name:bf_email_management.selection__bf_email_account__state__connected
+#: model_terms:ir.ui.view,arch_db:bf_email_management.bf_email_account_view_search
 msgid "Connected"
 msgstr ""
 
@@ -3374,6 +3387,7 @@ msgstr ""
 
 #. module: bf_email_management
 #: model:ir.model.fields.selection,name:bf_email_management.selection__bf_email_absence__source__calendar
+#: model_terms:ir.ui.view,arch_db:bf_email_management.bf_email_absence_view_search
 msgid "Detected in the calendar"
 msgstr ""
 
@@ -4312,6 +4326,8 @@ msgstr ""
 
 #. module: bf_email_management
 #: model:ir.model.fields.selection,name:bf_email_management.selection__bf_email_auto_log__state__error
+#: model:ir.model.fields.selection,name:bf_email_management.selection__bf_email_depot__state__error
+#: model_terms:ir.ui.view,arch_db:bf_email_management.bf_email_auto_log_view_search
 msgid "Failed"
 msgstr ""
 
@@ -4992,6 +5008,11 @@ msgstr ""
 #: code:addons/bf_email_management/static/src/xml/bf_email_preview_list.xml:0
 #: model:ir.model.fields,field_description:bf_email_management.field_bf_email__is_handled
 #: model_terms:ir.ui.view,arch_db:bf_email_management.bf_email_view_form
+#: model:ir.actions.act_window,name:bf_email_management.bf_email_action_handled
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_imap_backfill__progress_done
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_initial_sync__progress_done
+#: model:ir.ui.menu,name:bf_email_management.menu_bf_email_handled
+#: model_terms:ir.ui.view,arch_db:bf_email_management.bf_email_view_search
 msgid "Handled"
 msgstr ""
 
@@ -5681,6 +5702,7 @@ msgstr ""
 
 #. module: bf_email_management
 #: model_terms:ir.ui.view,arch_db:bf_email_management.bf_email_account_view_search
+#: model_terms:ir.ui.view,arch_db:bf_email_management.bf_email_rule_view_search
 msgid "Inactive"
 msgstr ""
 
@@ -5869,6 +5891,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/bf_email_management/models/bf_email_mobile.py:0
 msgid "Invalid email list."
+msgstr ""
+
+#. module: bf_email_management
+#. odoo-python
+#: code:addons/bf_email_management/models/bf_email_mobile.py:0
+msgid "Say whether the email is starred."
 msgstr ""
 
 #. module: bf_email_management
@@ -6665,6 +6693,8 @@ msgstr ""
 
 #. module: bf_email_management
 #: model_terms:ir.ui.view,arch_db:bf_email_management.bf_recipient_group_view_search
+#: model_terms:ir.ui.view,arch_db:bf_email_management.bf_email_absence_view_search
+#: model_terms:ir.ui.view,arch_db:bf_email_management.bf_email_rule_view_search
 msgid "Mine"
 msgstr ""
 
@@ -7240,6 +7270,8 @@ msgstr ""
 
 #. module: bf_email_management
 #: model_terms:ir.ui.view,arch_db:bf_email_management.bf_email_rule_view_search
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email__bf_no_popup
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_rule__set_no_popup
 msgid "No on-screen notice"
 msgstr ""
 
@@ -7408,6 +7440,7 @@ msgstr ""
 #. module: bf_email_management
 #. odoo-javascript
 #: code:addons/bf_email_management/static/src/xml/bf_email_dashboard.xml:0
+#: model:ir.model.fields.selection,name:bf_email_management.selection__bf_email_guess_route_line__confidence__none
 msgid "None"
 msgstr ""
 
@@ -8642,6 +8675,7 @@ msgstr ""
 #. module: bf_email_management
 #: model:ir.model.fields.selection,name:bf_email_management.selection__bf_email__status__read
 #: model:ir.model.fields.selection,name:bf_email_management.selection__bf_email_rule__set_status__read
+#: model_terms:ir.ui.view,arch_db:bf_email_management.bf_email_view_search
 msgid "Read"
 msgstr ""
 
@@ -8712,7 +8746,8 @@ msgstr ""
 #: model:ir.model.fields,help:bf_email_management.field_bf_email_rule__route_user_id
 msgid ""
 "Reassigns the row to another person in the organization: the email appears "
-"in THEIR inbox. No email is sent — it is an internal transfer."
+"in THEIR inbox. No email is sent — it is an internal transfer. The original "
+"mailbox keeps its copy: archiving or moving in the same rule stays in Odoo."
 msgstr ""
 
 #. module: bf_email_management
@@ -8722,6 +8757,7 @@ msgstr ""
 #: code:addons/bf_email_management/static/src/xml/bf_email_dashboard.xml:0
 #: code:addons/bf_email_management/static/src/xml/bf_email_inbox.xml:0
 #: model_terms:ir.ui.view,arch_db:bf_email_management.bf_email_view_search
+#: model:ir.model.fields.selection,name:bf_email_management.selection__bf_email__direction__in
 msgid "Received"
 msgstr ""
 
@@ -8974,6 +9010,7 @@ msgstr ""
 #: code:addons/bf_email_management/static/src/xml/bf_email_browser.xml:0
 #: code:addons/bf_email_management/static/src/xml/bf_email_inbox.xml:0
 #: model:ir.model.fields.selection,name:bf_email_management.selection__bf_email__status__replied
+#: model_terms:ir.ui.view,arch_db:bf_email_management.bf_email_view_search
 msgid "Replied"
 msgstr ""
 
@@ -9648,6 +9685,7 @@ msgstr ""
 #: code:addons/bf_email_management/models/bf_email_inbox.py:0
 #: model_terms:ir.ui.view,arch_db:bf_email_management.bf_email_auto_log_view_search
 #: model_terms:ir.ui.view,arch_db:bf_email_management.bf_email_view_search
+#: model:ir.model.fields.selection,name:bf_email_management.selection__bf_email__direction__out
 msgid "Sent"
 msgstr ""
 
@@ -9957,6 +9995,7 @@ msgstr ""
 #. module: bf_email_management
 #: model:ir.model.fields.selection,name:bf_email_management.selection__bf_email_auto_log__state__skipped
 #: model:ir.model.fields.selection,name:bf_email_management.selection__bf_email_held__state__ignored
+#: model_terms:ir.ui.view,arch_db:bf_email_management.bf_email_auto_log_view_search
 msgid "Skipped"
 msgstr ""
 
@@ -10037,6 +10076,7 @@ msgstr ""
 #: code:addons/bf_email_management/models/bf_email_inbox.py:0
 #: code:addons/bf_email_management/static/src/xml/bf_email_inbox.xml:0
 #: model_terms:ir.ui.view,arch_db:bf_email_management.bf_email_view_search
+#: model_terms:ir.ui.view,arch_db:bf_email_management.bf_email_view_form
 msgid "Snoozed"
 msgstr ""
 
@@ -10194,6 +10234,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:bf_email_management.field_bf_email_absence__state
 #: model:ir.model.fields,field_description:bf_email_management.field_bf_email_account__state
 #: model:ir.model.fields,field_description:bf_email_management.field_bf_email_held__state
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email__status
+#: model_terms:ir.ui.view,arch_db:bf_email_management.bf_email_view_search
 msgid "Status"
 msgstr ""
 
@@ -10241,6 +10283,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:bf_email_management.field_bf_email_auto_log__subject
 #: model:ir.model.fields,field_description:bf_email_management.field_bf_email_held__subject
 #: model:ir.model.fields.selection,name:bf_email_management.selection__bf_email_rule_condition__field_name__subject
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_browser__preview_subject
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_browser_line__subject
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_guess_route_line__email_subject
 msgid "Subject"
 msgstr ""
 
@@ -12157,6 +12202,7 @@ msgstr ""
 #: code:addons/bf_email_management/models/bf_email_inbox.py:0
 #: code:addons/bf_email_management/static/src/xml/bf_email_inbox.xml:0
 #: model_terms:ir.ui.view,arch_db:bf_email_management.bf_email_view_search
+#: model:ir.model.fields.selection,name:bf_email_management.selection__bf_email_rule__set_status__new
 msgid "Unread"
 msgstr ""
 
@@ -12311,6 +12357,7 @@ msgstr ""
 
 #. module: bf_email_management
 #: model:ir.model.fields,field_description:bf_email_management.field_bf_email_identity__verified
+#: model_terms:ir.ui.view,arch_db:bf_email_management.bf_email_identity_view_search
 msgid "Verified"
 msgstr ""
 
@@ -13913,4 +13960,281 @@ msgstr ""
 #. module: bf_email_management
 #: model_terms:ir.ui.view,arch_db:bf_email_management.bf_email_browser_view_form
 msgid "◀ Previous"
+msgstr ""
+
+#. module: bf_email_management
+#. odoo-python
+#: code:addons/bf_email_management/models/bf_email_extension.py:0
+msgid "Exact reference"
+msgstr ""
+
+#. module: bf_email_management
+#: model:ir.model.fields,field_description:bf_email_management.field_res_config_settings__bf_email_pairing_approval
+#: model_terms:ir.ui.view,arch_db:bf_email_management.res_config_settings_view_form_bf_email
+msgid "Pair a new device from an already paired one"
+msgstr ""
+
+#. module: bf_email_management
+#: model:ir.model.fields,help:bf_email_management.field_res_config_settings__bf_email_pairing_approval
+msgid ""
+"A new Thunderbird or phone shows a short code; typing it on an already "
+"paired device, or on the web page for a signed-in session, gives the new "
+"device its token without a password. Opens a public route that creates "
+"short-lived requests, capped per IP address."
+msgstr ""
+
+#. module: bf_email_management
+#: model_terms:ir.ui.view,arch_db:bf_email_management.res_config_settings_view_form_bf_email
+msgid ""
+"A new Thunderbird or phone shows a short code. Typing it on an already "
+"paired device, or on the /bf_email_management/pair page from a signed-in "
+"session, gives it its token without a password. Each pairing is recorded on "
+"the new device and the person is notified. Unticked by default."
+msgstr ""
+
+#. module: bf_email_management
+#: model:ir.model,name:bf_email_management.model_bf_email_pairing_request
+msgid "Pairing request approved from another device"
+msgstr ""
+
+#. module: bf_email_management
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_mobile_device__approved_by_device_id
+msgid "Approved by"
+msgstr ""
+
+#. module: bf_email_management
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_mobile_device__approved_via
+msgid "Paired without password via"
+msgstr ""
+
+#. module: bf_email_management
+#: model:ir.model.fields.selection,name:bf_email_management.selection__bf_email_mobile_device__approved_via__device
+msgid "Another paired device"
+msgstr ""
+
+#. module: bf_email_management
+#: model:ir.model.fields.selection,name:bf_email_management.selection__bf_email_mobile_device__approved_via__web
+msgid "A signed-in web session"
+msgstr ""
+
+#. module: bf_email_management
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_mobile_device__approval_ip
+msgid "Requested from IP"
+msgstr ""
+
+#. module: bf_email_management
+#. odoo-python
+#: code:addons/bf_email_management/controllers/mobile_api.py:0
+msgid "Approve a new device"
+msgstr ""
+
+#. module: bf_email_management
+#. odoo-python
+#: code:addons/bf_email_management/controllers/mobile_api.py:0
+msgid "Type the code shown on the device you are adding."
+msgstr ""
+
+#. module: bf_email_management
+#. odoo-python
+#: code:addons/bf_email_management/controllers/mobile_api.py:0
+msgid "Code"
+msgstr ""
+
+#. module: bf_email_management
+#. odoo-python
+#: code:addons/bf_email_management/controllers/mobile_api.py:0
+msgid "Continue"
+msgstr ""
+
+#. module: bf_email_management
+#. odoo-python
+#: code:addons/bf_email_management/controllers/mobile_api.py:0
+msgid "Add this device to your account?"
+msgstr ""
+
+#. module: bf_email_management
+#. odoo-python
+#: code:addons/bf_email_management/controllers/mobile_api.py:0
+msgid "Requested from IP address"
+msgstr ""
+
+#. module: bf_email_management
+#. odoo-python
+#: code:addons/bf_email_management/controllers/mobile_api.py:0
+msgid ""
+"Only approve this if you yourself are adding this device right now and it "
+"shows this exact code. Never approve a code someone sent you: whoever holds "
+"that device will read your email."
+msgstr ""
+
+#. module: bf_email_management
+#. odoo-python
+#: code:addons/bf_email_management/controllers/mobile_api.py:0
+msgid "Approve"
+msgstr ""
+
+#. module: bf_email_management
+#. odoo-python
+#: code:addons/bf_email_management/controllers/mobile_api.py:0
+msgid "Refuse"
+msgstr ""
+
+#. module: bf_email_management
+#. odoo-python
+#: code:addons/bf_email_management/controllers/mobile_api.py:0
+msgid "This feature is turned off on this instance."
+msgstr ""
+
+#. module: bf_email_management
+#. odoo-python
+#: code:addons/bf_email_management/controllers/mobile_api.py:0
+msgid "Too many attempts. Try again in ten minutes."
+msgstr ""
+
+#. module: bf_email_management
+#. odoo-python
+#: code:addons/bf_email_management/controllers/mobile_api.py:0
+msgid "This code is unknown or has expired."
+msgstr ""
+
+#. module: bf_email_management
+#. odoo-python
+#: code:addons/bf_email_management/controllers/mobile_api.py:0
+msgid "Your account has no mailbox in Symbifox."
+msgstr ""
+
+#. module: bf_email_management
+#. odoo-python
+#: code:addons/bf_email_management/controllers/mobile_api.py:0
+msgid ""
+"Device approved. It finishes connecting on its own within a few seconds."
+msgstr ""
+
+#. module: bf_email_management
+#. odoo-python
+#: code:addons/bf_email_management/controllers/mobile_api.py:0
+msgid "Request refused."
+msgstr ""
+
+#. module: bf_email_management
+#. odoo-python
+#: code:addons/bf_email_management/models/bf_email_pairing_request.py:0
+msgid "a signed-in web session"
+msgstr ""
+
+#. module: bf_email_management
+#. odoo-python
+#: code:addons/bf_email_management/models/bf_email_pairing_request.py:0
+#, python-format
+msgid ""
+"A new device, %(device)s, was paired to your account from the IP address "
+"%(ip)s, approved by %(approver)s. If it was not you, revoke it in \"My "
+"devices\" and change your password."
+msgstr ""
+
+#. module: bf_email_management
+#. odoo-python
+#: code:addons/bf_email_management/models/bf_email_pairing_request.py:0
+msgid "New device paired"
+msgstr ""
+
+#. module: bf_email_management
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email__is_flagged
+msgid "Starred"
+msgstr ""
+
+#. module: bf_email_management
+#. odoo-javascript
+#: code:addons/bf_email_management/static/src/js/bf_email_browser.js:0
+#: code:addons/bf_email_management/static/src/js/bf_email_inbox.js:0
+#: code:addons/bf_email_management/static/src/xml/bf_email_browser.xml:0
+#: code:addons/bf_email_management/static/src/xml/bf_email_inbox.xml:0
+msgid "Starred mail"
+msgstr ""
+
+#. module: bf_email_management
+#: model:ir.model.fields,help:bf_email_management.field_bf_email__is_flagged
+msgid ""
+"The server's \\Flagged mark: Gmail's star, Thunderbird's \"Starred\". Kept "
+"in step with the mailbox both ways."
+msgstr ""
+
+#. module: bf_email_management
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email__imap_flag_pending
+msgid "Star change pending"
+msgstr ""
+
+#. module: bf_email_management
+#: model:ir.model.fields,help:bf_email_management.field_bf_email__imap_flag_pending
+msgid ""
+"Starred or unstarred here: the change goes to the mail server within "
+"seconds."
+msgstr ""
+
+#. module: bf_email_management
+#: model:ir.actions.server,name:bf_email_management.ir_cron_bf_email_flag_writeback_ir_actions_server
+msgid "Emails: send stars to the mail server"
+msgstr ""
+
+#. module: bf_email_management
+#. odoo-javascript
+#: code:addons/bf_email_management/static/src/js/bf_email_inbox.js:0
+msgid "Starred: click to remove the star"
+msgstr ""
+
+#. module: bf_email_management
+#. odoo-javascript
+#: code:addons/bf_email_management/static/src/js/bf_email_inbox.js:0
+msgid "Not starred: click to add a star"
+msgstr ""
+
+#. module: bf_email_management
+#. odoo-javascript
+#: code:addons/bf_email_management/static/src/xml/bf_email_browser.xml:0
+msgid "Starred on the server"
+msgstr ""
+
+#. module: bf_email_management
+#. odoo-python
+#: code:addons/bf_email_management/controllers/mobile_api.py:0
+msgid ""
+"This session was opened by a device that was itself approved this way: it "
+"cannot approve another one. Sign in with your password."
+msgstr ""
+
+#. module: bf_email_management
+#. odoo-python
+#: code:addons/bf_email_management/controllers/mobile_api.py:0
+msgid ""
+"You have already approved two devices in the last 24 hours. Try again "
+"tomorrow, or pair this device with its code."
+msgstr ""
+
+#. module: bf_email_management
+#. odoo-python
+#: code:addons/bf_email_management/models/bf_email_pairing_request.py:0
+#, python-format
+msgid "Revoking %(approver)s will also revoke this new device."
+msgstr ""
+
+#. module: bf_email_management
+#. odoo-python
+#: code:addons/bf_email_management/controllers/mobile_api.py:0
+msgid ""
+"This session was opened by a device that is no longer paired. Sign in with "
+"your password."
+msgstr ""
+
+#. module: bf_email_management
+#. odoo-python
+#: code:addons/bf_email_management/controllers/mobile_api.py:0
+msgid ""
+"This session was opened by a device's token: sign in with your password to "
+"pair a new device."
+msgstr ""
+
+#. module: bf_email_management
+#. odoo-python
+#: code:addons/bf_email_management/models/bf_email_mobile_device.py:0
+msgid "A revoked device cannot be restored: pair it again."
 msgstr ""

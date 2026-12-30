@@ -258,6 +258,9 @@
                             <thead class="bg-light" style="position: sticky; top: 0; z-index: 1;">
                                 <tr>
                                     <th class="ps-3" t-att-style="'width: ' + colWidths.check + 'px;'"></th>
+                                    <th t-if="cols.flagged" class="text-center px-0" t-att-style="'width: ' + colWidths.flag + 'px;'" title="Starred mail">
+                                        <i class="fa fa-star-o"/>
+                                    </th>
                                     <th t-if="cols.date" t-att-style="'width: ' + colWidths.date + 'px;'">Date</th>
                                     <th t-if="cols.sender" t-att-style="'width: ' + colWidths.correspondent + 'px;'">Sender</th>
                                     <th>Subject line</th>
@@ -278,6 +281,9 @@
                                                class="form-check-input"
                                                t-att-checked="state.selectedUids[m.uid]"
                                                t-on-click="(ev) => this.toggleSelection(m.uid, ev)"/>
+                                    </td>
+                                    <td t-if="cols.flagged" class="text-center px-0">
+                                        <i t-if="m.is_flagged" class="fa fa-star text-warning" title="Starred on the server"/>
                                     </td>
                                     <td t-if="cols.date" class="small text-nowrap"><t t-esc="formatListDate(m.date)"/></td>
                                     <td t-if="cols.sender" class="text-truncate"

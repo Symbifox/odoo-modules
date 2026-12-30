@@ -143,6 +143,20 @@ class BfEmailMobileDevice(models.Model):
     web_session_last = fields.Datetime(
         string="Last web session", copy=False, readonly=True,
     )
+    # Un appareil apparié SANS mot de passe garde la trace de
+    # qui l'a approuvé. Révoquer l'approbateur le révoque aussi, et il ne peut
+    # pas en approuver d'autres.
+    approved_by_device_id = fields.Many2one(
+        "bf.email.mobile.device", string="Approved by", copy=False, readonly=True,
+        ondelete="set null")
+    approved_via = fields.Selection(
+        [("device", "Another paired device"), ("web", "A signed-in web session")],
+        string="Paired without password via", copy=False, readonly=True)
+    approval_ip = fields.Char(string="Requested from IP", copy=False, readonly=True)
+    # Les codes d'approbation manqués par CET appareil : au-delà de cinq en
+    # dix minutes, il ne peut plus en essayer (un jeton volé ne devine pas).
+    pairing_failures = fields.Integer(copy=False, readonly=True, default=0)
+    pairing_failures_since = fields.Datetime(copy=False, readonly=True)
 
     _sql_constraints = [
         ("device_token_uniq", "unique(device_token)",
@@ -157,13 +171,22 @@ class BfEmailMobileDevice(models.Model):
                          "pending_code_expiry", "pkce_challenge", "user_id",
                          "push_p256dh", "push_auth",
                          "web_ticket_hash", "web_ticket_expiry",
-                         "web_session_count", "web_session_last")
+                         "web_session_count", "web_session_last",
+                         "approved_by_device_id", "approved_via", "approval_ip",
+                         "pairing_failures", "pairing_failures_since")
     _PUSH_KEY_FIELDS = ("push_p256dh", "push_auth")
 
     def write(self, vals):
         if not self.env.su and any(f in vals for f in self._PROTECTED_FIELDS):
             raise AccessError(
                 _("A device's token and user cannot be edited by hand."))
+        # Une révocation est
+        # définitive. Sans cette garde, n'importe quelle session de la personne
+        # rendait vie par RPC au jeton volé et aux appareils révoqués avec lui.
+        # Révoquer reste libre ; on réapparie, on ne ressuscite pas.
+        if (not self.env.su and vals.get("active")
+                and self.with_context(active_test=False).filtered(lambda d: not d.active)):
+            raise AccessError(_("A revoked device cannot be restored: pair it again."))
         res = super().write(vals)
         # The keys go with the endpoint. Cleared (logout, dead or non-public
         # endpoint, « Mes appareils ») or replaced without them, the endpoint
@@ -172,7 +195,42 @@ class BfEmailMobileDevice(models.Model):
         # gesture that has no right on the keys themselves.
         if "push_endpoint" in vals and not any(f in vals for f in self._PUSH_KEY_FIELDS):
             self.sudo().write({"push_p256dh": False, "push_auth": False})
+        if vals.get("active") is False:
+            self._revoquer_descendants()
         return res
+
+    def unlink(self):
+        self._revoquer_descendants()
+        return super().unlink()
+
+    def _revoquer_descendants(self):
+        """Révoquer un appareil révoque
+        aussi ceux qu'il a approuvés sans mot de passe. Un jeton volé ne laisse
+        donc pas d'héritier vivant derrière sa révocation. Même geste que
+        « Mes appareils » et `/logout` (bf_devices exige qu'ils laissent le
+        même enregistrement). L'expiration pour inactivité ne descend pas :
+        un approbateur oublié n'est pas un appareil compromis."""
+        if self.env.context.get("bf_email_sans_descendants") or not self.ids:
+            return
+        # Une approbation pas encore réclamée ne donnera plus de jeton.
+        self.env["bf.email.pairing.request"].sudo().search([
+            ("approver_device_id", "in", self.ids), ("state", "=", "approved"),
+        ]).write({"state": "refused"})
+        enfants = self.sudo().search([("approved_by_device_id", "in", self.ids),
+                                      ("active", "=", True)])
+        if enfants:
+            _logger.info("bf.email mobile : %s appareil(s) approuvé(s) par %s révoqué(s) "
+                         "avec lui.", len(enfants), self.ids)
+            # Sonner AVANT d'effacer l'endpoint, comme « Mes appareils » : sans
+            # lui, l'appareil ne se réveille plus et n'apprend sa révocation
+            # qu'à son prochain appel. Au mieux : c'est l'écriture qui coupe.
+            try:
+                self.env["bf.email.unifiedpush"].sudo()._reveiller(
+                    enfants.filtered("push_endpoint"))
+            except Exception:  # noqa: BLE001
+                _logger.warning("bf.email mobile : réveil raté pour %s", enfants.ids,
+                                exc_info=True)
+            enfants.write({"active": False, "push_endpoint": False})
 
     @staticmethod
     def _hash_token(raw):
@@ -308,7 +366,7 @@ class BfEmailMobileDevice(models.Model):
         if vu and vu < fields.Datetime.now() - timedelta(days=TOKEN_IDLE_DAYS):
             _logger.info("bf.email mobile: jeton expiré après %s jours sans appel "
                          "(appareil %s), révoqué.", TOKEN_IDLE_DAYS, device.id)
-            device.write({"active": False})
+            device.with_context(bf_email_sans_descendants=True).write({"active": False})
             return self.browse()
         return device
 

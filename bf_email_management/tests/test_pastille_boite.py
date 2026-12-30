@@ -92,10 +92,12 @@ class TestPastilleBoite(MobileApiCase):
         self.assertLess(len(fils), len(orm),
                         "le fil de deux messages doit se replier en un")
 
-    def test_la_cle_n_est_pas_celle_de_unread(self):
-        """Le défaut d'origine : « unread » compte la sourdine et le hors-boîte."""
+    def test_unread_est_desormais_celui_de_la_boite(self):
+        """« unread » comptait la sourdine et le hors-boîte (le défaut
+        d'origine de cette clé). Il est maintenant le « Non lus » du web, donc
+        la pastille et le dossier disent le même nombre."""
         comptes = self.as_owner()._mobile_counts(grouped=False)
-        self.assertGreater(comptes["unread"], comptes["inbox_unread"])
+        self.assertEqual(comptes["unread"], comptes["inbox_unread"])
 
     def test_la_cle_descend_partout_ou_les_compteurs_descendent(self):
         BfEmail = self.as_owner()

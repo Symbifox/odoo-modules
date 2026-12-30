@@ -67,6 +67,11 @@
                                  help="The Symbifox button in the Thunderbird toolbar opens the mailbox with the device's token, without a password or second factor. Any device token (Thunderbird, phone) becomes a key to all of Symbifox: whoever copies a person's profile opens their account. Unticked by default. Revoking the device also closes the sessions it opened.">
                             <field name="bf_email_extension_web_session"/>
                         </setting>
+                        <setting id="bf_email_pairing_approval_setting"
+                                 string="Pair a new device from an already paired one"
+                                 help="A new Thunderbird or phone shows a short code. Typing it on an already paired device, or on the /bf_email_management/pair page from a signed-in session, gives it its token without a password. Each pairing is recorded on the new device and the person is notified. Unticked by default.">
+                            <field name="bf_email_pairing_approval"/>
+                        </setting>
                         <setting id="bf_email_block_remote_images_setting"
                                  string="Block remote images when reading"
                                  help="An image loaded from the sender's server tells them you read the message, when, and from which IP address. Checked by default, including after the update: the default of a protection is the protection. A &quot;Show images&quot; button remains available on each message.">

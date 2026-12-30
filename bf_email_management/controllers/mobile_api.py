@@ -35,7 +35,7 @@ import pytz
 from markupsafe import Markup
 from werkzeug.utils import redirect as wz_redirect
 
-from odoo import http
+from odoo import fields, http
 from odoo.exceptions import AccessError, UserError
 from odoo.http import request
 from odoo.service.model import PG_CONCURRENCY_EXCEPTIONS_TO_RETRY
@@ -143,6 +143,24 @@ def _flag(value):
     return str(value).lower() in ("1", "true", "yes")
 
 
+def _flag_exige(value):
+    """Un booléen qu'on ne devine pas (``/flag``).
+
+    Le booléen JSON, ou sa chaîne quand le corps arrive form-encodé (chemin
+    supporté, voir `_body`). Absent, nul ou autre chose : rendu tel quel, et
+    le modèle le refuse. `_flag` rendrait False, et un client qui oublie le
+    paramètre RETIRERAIT l'étoile au lieu d'échouer.
+    """
+    if isinstance(value, bool):
+        return value
+    texte = str(value).strip().lower() if isinstance(value, str) else None
+    if texte in ("1", "true", "yes"):
+        return True
+    if texte in ("0", "false", "no"):
+        return False
+    return value
+
+
 def _grouped(source):
     """Le repli en conversations, tel que l'app l'affiche en ce moment.
 
@@ -223,6 +241,93 @@ _CONSENT_STYLE = Markup(
     ".yes{background:#1f2328;color:#fff;border:1px solid #1f2328}"
     ".no{background:#fff;color:#1f2328;border:1px solid #8c959f}"
 )
+
+
+PAIR_PATH = "/bf_email_management/pair"
+PAIR_SESSION_KEY = "bf_email_pair_failures"
+
+
+def _pair_page(title, body):
+    """Une page de l'approbation web, dans la forme de la page
+    de consentement : sans JavaScript, lisible au téléphone, rien de secret."""
+    page = Markup(
+        '<!DOCTYPE html><html lang="%(lang)s"><head><meta charset="utf-8"/>'
+        '<meta name="viewport" content="width=device-width, initial-scale=1"/>'
+        '<meta name="robots" content="noindex"/>'
+        "<title>Symbifox</title><style>%(style)s"
+        "input{display:block;box-sizing:border-box;width:100%%;font:inherit;"
+        "font-size:1.4rem;letter-spacing:.15em;text-transform:uppercase;"
+        "padding:.7rem;border:1px solid #8c959f;border-radius:.5rem;margin:0 0 1rem}"
+        "</style></head><body><main><h1>%(title)s</h1>%(body)s</main></body></html>"
+    ) % {
+        "lang": (request.env.lang or "en_US").split("_")[0],
+        "style": _CONSENT_STYLE,
+        "title": title,
+        "body": body,
+    }
+    return request.make_response(page, headers=_CONSENT_HEADERS)
+
+
+def _pair_form(message=None):
+    env = request.env
+    avis = Markup("")
+    if message:
+        avis = Markup('<p class="warn" role="alert">%s</p>') % message
+    return _pair_page(env._("Approve a new device"), Markup(
+        "%(avis)s<p>%(intro)s</p>"
+        '<form method="post" action="%(action)s">'
+        '<input type="hidden" name="csrf_token" value="%(csrf)s"/>'
+        '<input name="user_code" autocomplete="off" autocapitalize="characters" '
+        'spellcheck="false" placeholder="XXXX-XXXX" required="required" '
+        'aria-label="%(label)s"/>'
+        '<button class="yes" type="submit">%(go)s</button></form>'
+    ) % {
+        "avis": avis,
+        "intro": env._("Type the code shown on the device you are adding."),
+        "action": PAIR_PATH,
+        "csrf": request.csrf_token(),
+        "label": env._("Code"),
+        "go": env._("Continue"),
+    })
+
+
+def _pair_details(demande):
+    env = request.env
+    user = env.user
+    d = demande._details()
+    return _pair_page(env._("Add this device to your account?"), Markup(
+        "<dl><dt>%(l_account)s</dt><dd>%(name)s<br/><small>%(login)s</small></dd>"
+        "<dt>%(l_device)s</dt><dd>%(device)s</dd>"
+        "<dt>%(l_ip)s</dt><dd>%(ip)s</dd>"
+        "<dt>%(l_code)s</dt><dd>%(code)s</dd></dl>"
+        '<p class="warn" role="alert">%(warn)s</p>'
+        '<form method="post" action="%(action)s">'
+        '<input type="hidden" name="csrf_token" value="%(csrf)s"/>'
+        '<input type="hidden" name="user_code" value="%(code)s"/>'
+        '<button class="yes" type="submit" name="decision" value="allow">%(allow)s</button>'
+        '<button class="no" type="submit" name="decision" value="deny">%(deny)s</button>'
+        "</form>"
+    ) % {
+        "l_account": env._("Account"),
+        "name": user.name or "",
+        "login": user.login or "",
+        "l_device": env._("Device"),
+        "device": d["device_name"] or env._("(unnamed)"),
+        "l_ip": env._("Requested from IP address"),
+        "ip": d["ip"] or "?",
+        "l_code": env._("Code"),
+        "code": d["user_code"],
+        # 🔴 Même rempart que la page de consentement en mode code : rien
+        # n'empêche quelqu'un de demander « approuve ce code pour moi ».
+        "warn": env._(
+            "Only approve this if you yourself are adding this device right now "
+            "and it shows this exact code. Never approve a code someone sent "
+            "you: whoever holds that device will read your email."),
+        "action": PAIR_PATH,
+        "csrf": request.csrf_token(),
+        "allow": env._("Approve"),
+        "deny": env._("Refuse"),
+    })
 
 
 def _bounce(ask, **params):
@@ -329,6 +434,9 @@ def _code_page(ask, **params):
         "no_mailbox": env._("This account has no active mailbox to show."),
         "pkce_required": env._("The client did not send a valid PKCE challenge."),
         "access_denied": env._("Pairing refused."),
+        "reauth_required": env._(
+            "This session was opened by a device's token: sign in with your password "
+            "to pair a new device."),
     }
     corps = Markup("<dt>%s</dt><dd><strong>%s</strong></dd>") % (
         env._("Pairing code"), code) if code else Markup("<dt>%s</dt><dd>%s</dd>") % (
@@ -472,6 +580,8 @@ class BfEmailMobileApi(http.Controller):
             # before anyone has signed in. Colours and a company name are not
             # a disclosure — the domain already says whose server this is.
             "branding": request.env["bf.email"].sudo()._mobile_branding(),
+            # L'appariement approuvé depuis un autre appareil.
+            "pairing_approval": request.env["bf.email.pairing.request"]._enabled(),
         })
 
     # ── Auth (web-login capture) ──────────────────────────────────────
@@ -545,6 +655,12 @@ class BfEmailMobileApi(http.Controller):
         # useful is owning a mailbox.
         if not user.has_group("base.group_user"):
             return _bounce(ask, error="no_access"), None
+        # Une session ouverte par le
+        # jeton d'un poste n'apparie pas de nouvel appareil. Sinon un jeton volé
+        # se donnait, par ce chemin-ci, un héritier sans lignée qui échappait à
+        # la chaîne refusée, au plafond et à la révocation en cascade.
+        if request.session.get("bf_email_device_id"):
+            return _bounce(ask, error="reauth_required"), None
         has_account = request.env["bf.email.account"].sudo().search_count([
             ("user_id", "=", user.id), ("active", "=", True)])
         if not has_account:
@@ -584,6 +700,163 @@ class BfEmailMobileApi(http.Controller):
             "user_id": device.user_id.id,
             "config": request.env["bf.email"].get_mobile_config(),
         })
+
+    # ── Auth (approved from another device) ─────────────
+    #
+    # Le poste neuf demande un code court et l'affiche ; un appareil déjà
+    # apparié (ou une session web ouverte) l'approuve ; le poste neuf, qui
+    # interroge avec son secret long, reçoit le jeton. Toutes les bornes sont
+    # dans ``bf.email.pairing.request``.
+    @http.route(f"{BASE}/auth/device/start", type="http", auth="public",
+                methods=["POST"], csrf=False, save_session=False)
+    def auth_device_start(self, **kw):
+        data = _body(**kw)
+        erreur, reponse = request.env["bf.email.pairing.request"]._start(
+            data.get("device_name"), data.get("platform"),
+            request.httprequest.remote_addr)
+        if erreur == "disabled":
+            return _json({"error": "disabled"}, 403)
+        if erreur:
+            return _json({"error": erreur}, 429)
+        return _json(reponse)
+
+    @http.route(f"{BASE}/auth/device/cancel", type="http", auth="public",
+                methods=["POST"], csrf=False, save_session=False)
+    def auth_device_cancel(self, **kw):
+        """Le poste neuf renonce (« Annuler », nouvelle demande, page fermée) :
+        sa place se libère sans attendre dix minutes. Même réponse dans tous
+        les cas : rien à apprendre ici."""
+        request.env["bf.email.pairing.request"]._annuler(
+            _body(**kw).get("device_code"))
+        return _json({"ok": True})
+
+    @http.route(f"{BASE}/auth/device/poll", type="http", auth="public",
+                methods=["POST"], csrf=False, save_session=False)
+    def auth_device_poll(self, **kw):
+        data = _body(**kw)
+        statut, appareil = request.env["bf.email.pairing.request"]._poll(
+            data.get("device_code"))
+        if statut == "disabled":
+            return _json({"error": "disabled"}, 403)
+        if statut != "approved":
+            return _json({"status": statut})
+        jeton = appareil.sudo().device_token
+        appareil._seal()
+        request.update_env(user=appareil.user_id.id, context=dict(
+            request.env.context, lang=appareil.user_id.lang or request.env.lang))
+        return _json({
+            "status": "approved",
+            "token": jeton,
+            "user_id": appareil.user_id.id,
+            "config": request.env["bf.email"].get_mobile_config(),
+        })
+
+    @http.route(f"{BASE}/auth/device/lookup", type="http", auth="public",
+                methods=["POST"], csrf=False, save_session=False)
+    @_authed
+    def auth_device_lookup(self, device, **kw):
+        erreur, demande = self._demande_par_code(device, _body(**kw))
+        if erreur is not None:
+            return erreur
+        return _json(demande._details())
+
+    @http.route(f"{BASE}/auth/device/approve", type="http", auth="public",
+                methods=["POST"], csrf=False, save_session=False)
+    @_authed
+    def auth_device_approve(self, device, **kw):
+        data = _body(**kw)
+        # Une décision absente ou mal écrite n'est ni un oui ni un non.
+        if data.get("decision") not in ("allow", "deny"):
+            return _json({"error": "bad_request"}, 400)
+        erreur, demande = self._demande_par_code(device, data)
+        if erreur is not None:
+            return erreur
+        approuver = data.get("decision") == "allow"
+        if approuver and not demande._eligible(request.env.user):
+            return _json({"error": "no_mailbox"}, 403)
+        issue = demande._decider(request.env.user, approuver, approver_device=device)
+        if issue is False:
+            return _json({"error": "not_found"}, 404)
+        if issue is not True:
+            # « chain_refused » ou « approval_limit » : la demande reste en
+            # attente, une autre personne ou un autre appareil peut l'approuver.
+            return _json({"error": issue}, 403)
+        return _json({"ok": True, "decision": "allow" if approuver else "deny",
+                      "device_name": demande.device_name or ""})
+
+    @http.route(PAIR_PATH, type="http", auth="user", methods=["GET", "POST"],
+                csrf=True)
+    def pair_web(self, **kw):
+        """Approuver depuis une session web ouverte. Le code se TAPE : un lien
+        qui le porterait tout rempli ferait de « clique et approuve » une
+        hameçonnade d'un seul geste. ``csrf=True`` couvre le POST."""
+        env = request.env
+        Req = env["bf.email.pairing.request"]
+        if not Req._enabled():
+            return _pair_page(env._("Approve a new device"), Markup("<p>%s</p>") % env._(
+                "This feature is turned off on this instance."))
+        # Un usager portail n'a pas de boîte : il ne cherche ni ne refuse rien.
+        if env.user.share:
+            return _pair_page(env._("Approve a new device"), Markup("<p>%s</p>") % env._(
+                "Your account has no mailbox in Symbifox."))
+        if request.httprequest.method != "POST":
+            return _pair_form()
+        # Une session ouverte par le jeton d'un poste approuve AU NOM de ce
+        # poste : la trace le nomme, et les bornes de l'appareil s'appliquent
+        # (pas de chaîne, deux approbations par jour).
+        cle_poste = request.session.get("bf_email_device_id")
+        approbateur = env["bf.email.mobile.device"].sudo().browse(cle_poste or [])
+        approbateur = approbateur.exists().filtered("active")
+        # La session porte un poste qui n'est plus actif : elle n'approuve
+        # rien, ni au nom du poste, ni « en web » sur le plafond de la personne.
+        if cle_poste and not approbateur:
+            return _pair_form(env._(
+                "This session was opened by a device that is no longer paired. "
+                "Sign in with your password."))
+        # Les essais manqués se comptent dans la session : cinq en dix minutes.
+        maintenant = fields.Datetime.now().timestamp()
+        echecs = [t for t in request.session.get(PAIR_SESSION_KEY, [])
+                  if maintenant - t < 600]
+        if len(echecs) >= 5:
+            return _pair_form(env._("Too many attempts. Try again in ten minutes."))
+        demande = Req._par_code(kw.get("user_code"))
+        if not demande:
+            request.session[PAIR_SESSION_KEY] = echecs + [maintenant]
+            return _pair_form(env._("This code is unknown or has expired."))
+        decision = kw.get("decision")
+        if decision not in ("allow", "deny"):
+            return _pair_details(demande)
+        approuver = decision == "allow"
+        if approuver and not Req._eligible(env.user):
+            return _pair_form(env._("Your account has no mailbox in Symbifox."))
+        issue = demande._decider(env.user, approuver, approver_device=approbateur or None)
+        if issue is False:
+            return _pair_form(env._("This code is unknown or has expired."))
+        if issue == "chain_refused":
+            return _pair_form(env._(
+                "This session was opened by a device that was itself approved this "
+                "way: it cannot approve another one. Sign in with your password."))
+        if issue == "approval_limit":
+            return _pair_form(env._(
+                "You have already approved two devices in the last 24 hours. "
+                "Try again tomorrow, or pair this device with its code."))
+        return _pair_page(env._("Approve a new device"), Markup("<p>%s</p>") % (
+            env._("Device approved. It finishes connecting on its own within a few "
+                  "seconds.") if approuver else env._("Request refused.")))
+
+    def _demande_par_code(self, device, data):
+        """La demande que vise ``user_code``, ou la réponse d'erreur. Un code
+        inconnu compte contre l'appareil qui l'essaie."""
+        Req = request.env["bf.email.pairing.request"]
+        if not Req._enabled():
+            return _json({"error": "disabled"}, 403), None
+        if Req._essais_epuises(device):
+            return _json({"error": "too_many_attempts"}, 429), None
+        demande = Req._par_code(data.get("user_code"))
+        if not demande:
+            Req._noter_echec(device)
+            return _json({"error": "not_found"}, 404), None
+        return None, demande
 
     @http.route(f"{BASE}/logout", type="http", auth="public", methods=["POST"],
                 csrf=False, save_session=False)
@@ -758,6 +1031,17 @@ class BfEmailMobileApi(http.Controller):
         result = request.env["bf.email"].mobile_trash(
             data.get("email_ids"), grouped=_grouped(data))
         return _json({"ok": True, **result})
+
+    @http.route(f"{BASE}/flag", type="http", auth="public", methods=["POST"],
+                csrf=False, save_session=False)
+    @_authed
+    def flag(self, device, **kw):
+        """L'étoile. ``flagged`` booléen JSON, exigé : voir
+        ``mobile_set_flagged``. Rend l'étoile de chaque message après le geste."""
+        data = _body(**kw)
+        flagged = request.env["bf.email"].mobile_set_flagged(
+            data.get("email_ids"), _flag_exige(data.get("flagged")))
+        return _json({"ok": True, "flagged": flagged})
 
     @http.route(f"{BASE}/snooze", type="http", auth="public", methods=["POST"],
                 csrf=False, save_session=False)
@@ -1141,6 +1425,35 @@ class BfEmailMobileApi(http.Controller):
         try:
             return _json(request.env["bf.email"].extension_settings_save(
                 data.get("settings")))
+        except ValueError as exc:
+            return _json({"error": str(exc)}, 400)
+
+    # ── Icône de la société, pour la barre de Thunderbird ────
+    @http.route(f"{BASE}/extension/icon", type="http", auth="public",
+                methods=["GET"], csrf=False, save_session=False)
+    @_authed
+    def extension_icon(self, device, **kw):
+        """``{png, source}`` : l'icône carrée de la société de la personne.
+        404 quand elle n'a ni favicon ni logo à elle : l'extension garde alors
+        le renard Symbifox, au lieu d'afficher l'icône d'Odoo."""
+        icone = request.env["bf.email"].extension_icon()
+        if not icone:
+            return _json({"error": "no_icon"}, 404)
+        return _json(icone)
+
+    # ── Classer dans toute fiche à chatter ───────────────────
+    @http.route(f"{BASE}/extension/targets", type="http", auth="public",
+                methods=["GET"], csrf=False, save_session=False)
+    @_authed
+    def extension_targets(self, device, **kw):
+        """La recherche de l'assistant web « Lier à un dossier » : nom,
+        numéro, raccourci (``task:22299``), URL Odoo collée. ``model`` filtre."""
+        if "bf.chatter.target" not in request.env:
+            return _json({"error": "not_available"}, 404)
+        try:
+            return _json(request.env["bf.email"].extension_targets(
+                kw.get("q") or "", model=kw.get("model") or None,
+                limit=kw.get("limit") or 8))
         except ValueError as exc:
             return _json({"error": str(exc)}, 400)
 

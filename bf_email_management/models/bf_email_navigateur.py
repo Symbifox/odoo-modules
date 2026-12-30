@@ -124,9 +124,10 @@ class BfEmail(models.Model):
     def _navigateur_filtres(self):
         """Les deux façons de mériter un avis, en SQL : ``(neuf, reveil)``.
 
-        * **neuf** : ``unread`` de ``_mobile_filter_sql`` (non lu, non traité,
-          compte actif), entrant, pas en sourdine. Écrit À PARTIR du filtre
-          existant pour ne pas en recopier la transcription.
+        * **neuf** : non lu, non traité, compte actif, entrant, pas en
+          sourdine. C'était le ``unread`` de ``_mobile_filter_sql`` ; celui-ci
+          se borne désormais à la BOÎTE (comme le web), et l'avis doit
+          rester plus large (voir plus bas) : la clause est donc écrite ici.
         * **réveil** : entrant, non traité, pas en sourdine, compte actif, LU
           OU NON. On a souvent ouvert un courriel avant de le reporter ; l'avis
           d'Odoo le rappelle quand même (``_notify_new_emails`` ne regarde pas
@@ -136,11 +137,10 @@ class BfEmail(models.Model):
         annonce aussi ce qu'une règle du serveur range dans un dossier suivi,
         c'est tout l'objet de ``popup_sticky_folders``.
         """
-        unread, params = self._mobile_filter_sql("unread")
         live = ("(account_id IS NULL OR account_id NOT IN "
                 "(SELECT id FROM bf_email_account WHERE active IS NOT TRUE))")
-        neuf = ("(%s) AND direction = 'in' AND is_muted IS NOT TRUE" % unread,
-                list(params))
+        neuf = ("status = 'new' AND is_handled IS NOT TRUE AND %s "
+                "AND direction = 'in' AND is_muted IS NOT TRUE" % live, [])
         reveil = ("direction = 'in' AND is_handled IS NOT TRUE "
                   "AND is_muted IS NOT TRUE AND %s" % live, [])
         return neuf, reveil

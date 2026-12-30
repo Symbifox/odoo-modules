@@ -4,6 +4,164 @@ All notable changes to `bf_email_management` are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 This module follows Odoo's `MAJOR.MINOR.PATCH` convention prefixed with the Odoo series (`18.0.X.Y.Z`).
 
+## [18.0.11.94.1] - 2026-12-30
+
+### Fixed
+
+- **Odoo's stock company logo is recognised on the official image.** The
+  Thunderbird extension's icon leaves out Odoo's stock logo by its hash, but the
+  official `odoo:18` image ships a different build of that file. An instance
+  with an untouched logo therefore sent Odoo's generic logo instead of letting
+  the extension keep its own icon. Both hashes are now known. The pairing-notice
+  test sets the company's address, which a fresh database does not have.
+
+## [18.0.11.94.0] - 2026-12-29
+
+### Added
+
+- **Star from the phone.** `POST /flag` with `{"email_ids": [12], "flagged": true}`
+  sets or clears `\Flagged` on the messages sent (never on their whole thread),
+  through the same path as the desk star, IMAP write-back included. `flagged` is
+  required: missing or null gives a 400 and nothing changes. `/config` announces
+  `flag_api: 1`. Nothing changes on the web.
+
+## [18.0.11.93.3] - 2026-12-29
+
+### Security
+
+- **The email guards also hold over XML-RPC.** Odoo 18 serves XML-RPC and
+  `/jsonrpc` without an HTTP request on the stack, and the guards of `bf.email`
+  only judged calls carried by a request. An external script holding a user's
+  API key could therefore attach to its own row a message it cannot read and
+  read its body back (a private note, for instance), give its row to a colleague,
+  or file it on a private record. These guards now judge every call except the
+  superuser and scheduled actions, which carry a marker no RPC call can set.
+  Mail projection and ingestion are unchanged.
+- **A row only carries a mailbox of its owner.** A user could write a
+  colleague's IMAP account (`account_id`) on their own row: « Traité » then
+  archived, and the star flagged, the email with the same Message-ID in the
+  colleague's mailbox, since those writes run as superuser. The account set on
+  create or write must belong to the row's owner, including when it comes from a
+  default (context or `ir.default`). No exception for the email administrator.
+- **No default for a row's account, message, record link or owner.** A personal
+  default (`ir.default`, which a user can set for themselves) also applied to
+  rows created as superuser on their behalf, a send from the phone for
+  instance, and so skipped the guards. These fields now only take the values
+  given; a missing owner is the current user.
+- **Nothing goes into the mailbox of anyone but the row's owner.** Filing on
+  « Traité », rules, spam, restore to inbox, the star and the header reader act
+  only when the row's account is a mailbox of its owner. A row handed to a
+  colleague (« Confier à ») is handled in Odoo and its copy stays in the
+  original mailbox; « Traité », « Remettre en boîte » and « Appliquer les
+  règles » on such a row no longer raise an access error. A « Confier à » rule
+  that also files therefore leaves the message in the original mailbox (the
+  tooltip says so).
+
+## [18.0.11.93.2] - 2026-12-29
+
+### Added
+
+- **The star in the mobile API.** Every message carries `is_flagged`, and every
+  `/threads` row carries `thread_flagged`, true as soon as one message of the
+  thread is starred, even outside the list shown (a thread starred then
+  archived comes back flagged with its reply). Nothing changes on the web.
+
+## [18.0.11.93.1] - 2026-12-28
+
+### Changed
+
+- **The star shows by default.** The « Suivi » column is ticked by default in
+  the inbox (except for whoever unticked it), and the classic list view
+  (Emails > Emails) shows the star at the head of the row, read-only: it is set
+  from the inbox.
+
+## [18.0.11.93.0] - 2026-12-28
+
+### Added
+
+- **The server's star, both ways.** A « Suivi » column in the inbox and in the
+  IMAP browser, hidden by default and offered in the column selector. It is the
+  server's `\Flagged` mark: Gmail's star, Thunderbird's "Starred". In the inbox,
+  a click on the star (column or preview header) sets or clears it at once, and
+  the server follows within seconds. Search: `est:suivi`.
+- **Server to Odoo**: the INBOX is read again every five minutes by the mirror,
+  other folders every six hours by the reconcile pass, whole history. A star set
+  elsewhere (phone, webmail) therefore shows in the inbox.
+- **A click is never undone** by a server read taken before its write.
+- **IMAP browser**: the « Répondu » icon also reads the server's `\Answered`
+  (a reply sent from Thunderbird, the phone or the webmail).
+
+### Changed
+
+- **Phone**: the « Non lus » filter is the web one (unread incoming mail still
+  in the inbox). It used to count muted threads and mail filed outside the
+  INBOX. The browser extension's notice keeps its own, wider clause (an email a
+  rule filed is still announced).
+- **Invitation card**: an end that does not come after the start is ignored
+  (« 14:00 – 13:00 »).
+- **Bookings made online**: the invitee's « Accepted » files itself, like that
+  of a calendar meeting. A decline, a « maybe » and an answer from another
+  address stay in the inbox.
+
+## [18.0.11.92.0] - 2026-12-26
+
+### Added
+
+- **Pair a new device from an already paired one, without a password.** The
+  new device asks for a short code (`POST /auth/device/start`) and shows it. The
+  person types it on a device already paired to this instance
+  (`POST /auth/device/lookup`, then `/auth/device/approve`) or on the
+  `/bf_email_management/pair` page of a signed-in web session. The new device,
+  polling with its secret (`POST /auth/device/poll`), receives its token on
+  behalf of whoever approved.
+- **Bounds**: a setting « Pair a new device from an already paired one », off by
+  default; a request lives ten minutes, is single-use, its secret kept hashed;
+  three live requests per IP address, thirty for the instance; five missed
+  codes per ten minutes, per device or per web session. The approval page shows
+  the device, its IP address, and warns.
+- **Traces**: the paired device records who approved it
+  (`approved_by_device_id`, `approved_via`, `approval_ip`), and the person is
+  notified, by email too when they read their notifications in Odoo.
+- **A stolen token does not multiply**: a device born from an approval cannot
+  approve another; at most two approvals per approver per 24 h; revoking a
+  device (from the device list, through `/logout`, or by deletion) also revokes the devices it
+  approved, and refuses its approvals not yet claimed. Idle expiry does not
+  cascade. The notice tells the person.
+- **A revocation is final**: outside `sudo`, a revoked device can no longer be
+  re-activated (pair it again). A web session opened by a device's token no
+  longer pairs a new device through the consent page (`reauth_required`): that
+  path went around the bounds above.
+- `POST /auth/device/cancel`: a new device that gives up frees its slot at
+  once. Caps are counted after rewriting the same row, so parallel requests
+  serialize and Odoo replays the second on a fresh snapshot (an advisory lock
+  is not enough under repeatable read).
+- `GET /ping` announces `pairing_approval`.
+
+## [18.0.11.91.0] - 2026-12-26
+
+### Added
+
+- **Instance icon for the Thunderbird extension**: `GET /extension/icon` returns
+  a 128 px square PNG: the favicon of the company's website when it is its own,
+  else its logo centred, never Odoo's stock images. The extension puts it in
+  the spaces toolbar instead of its default icon.
+- **File into any record**: `GET /extension/targets` uses the web reroute
+  wizard's search (`bf_chatter_target`): every model with a chatter, shortcuts
+  (`task:22299`), `model,id` and pasted Odoo URLs. `/route` accepts those models,
+  write access checked as before. The configuration announces `target_search`
+  and `target_models`; an older client sees no change.
+- With `bf_chatter_target` 18.0.1.2.0: a pasted `/odoo/<model>/<id>` URL names
+  that model (it used to fall back to the task with the same number), abstract
+  mixins (`mail.thread`…) are no longer targets, and a `name_search` that
+  breaks on a filtered model no longer returns a 500.
+
+### Fixed
+
+- **The inbox opens from the extension.** The « Inbox » action carries the path
+  `bf-email`. The Thunderbird extension has opened `/odoo/bf-email` since its
+  0.7.0, and Odoo answered « Missing action »: session opened by the ticket,
+  but no inbox.
+
 ## [18.0.11.90.0] - 2026-12-23
 
 ### Changed

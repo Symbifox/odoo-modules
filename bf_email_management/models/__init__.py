@@ -67,6 +67,7 @@ from . import bf_email_report
 from . import bf_email_held
 # « Traité » sans attendre le serveur IMAP.
 from . import bf_email_writeback_pending
+from . import bf_email_suivi
 # Les envois automatiques dans l'historique d'un contact. En dernier :
 # il surcharge `_mobile_filter_sql` (bf_email_mobile) et `mail.mail`.
 from . import bf_email_avis
@@ -82,3 +83,7 @@ from . import bf_email_noise
 from . import bf_email_attente
 # Carte d'invitation dans l'aperçu (surcharge `inbox_get_body`).
 from . import bf_email_invitation_carte
+# Appariement approuvé depuis un appareil déjà apparié.
+from . import bf_email_pairing_request
+# La marque des crons, que les gardes de bf.email lisent au lieu de `request`.
+from . import ir_cron

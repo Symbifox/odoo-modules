@@ -12,8 +12,17 @@ from unittest.mock import patch
 from odoo.tests import TransactionCase, tagged
 
 from ..models import bf_email_imap as imap
+from ..models.chemin_interne import chemin_interne
 from .common import MobileApiCase
 from .test_imap_folders_and_uid_guard import FakeImap
+
+
+def ingerer_en_cron(modele, *args):
+    """L'ingestion court sous cron en production, donc sous la marque des
+    chemins internes : l'essai qui l'appelle en direct la pose aussi."""
+    with chemin_interne():
+        return modele._ingest_rfc822(*args)
+
 
 IMAP = "odoo.addons.bf_email_management.models.bf_email_imap"
 
@@ -278,7 +287,7 @@ class TestProjectionPasserelle(MobileApiCase):
                                 extra=b"X-Source: original\r\n")
         msg = self._message("<promo2@test>", original=original)
         msg.partner_ids = [(4, self.owner.partner_id.id)]
-        self.env["bf.email"].with_user(self.owner)._ingest_rfc822(
+        ingerer_en_cron(self.env["bf.email"].with_user(self.owner), 
             message_brut("<promo2@test>", extra=b"X-Source: imap\r\n"),
             562, "INBOX", self.account)
         row = self.env["bf.email"].sudo().search(
@@ -357,7 +366,7 @@ class TestRattrapageDuMiroir(MobileApiCase):
 
     def test_ingest_backfills_headers_of_an_existing_row(self):
         row = self._ligne_passerelle("<gw-1@test>")
-        created = self.env["bf.email"].with_user(self.owner)._ingest_rfc822(
+        created = ingerer_en_cron(self.env["bf.email"].with_user(self.owner), 
             message_brut("<gw-1@test>", extra=b"X-Signal: oui\r\n"),
             555, "Archives/2026", self.account)
         self.assertFalse(created)
@@ -371,7 +380,7 @@ class TestRattrapageDuMiroir(MobileApiCase):
                                      email_from="client@acme.test")
         brut = message_brut("<tiers@test>").replace(
             b"From: Client <client@acme.test>", b"From: Tiers <x@ailleurs.test>")
-        self.env["bf.email"].with_user(self.owner)._ingest_rfc822(
+        ingerer_en_cron(self.env["bf.email"].with_user(self.owner), 
             brut, 560, "INBOX", self.account)
         self.assertFalse(row.raw_headers)
         self.assertEqual(row.imap_uid, "560", "le reste du rattrapage suit")
@@ -386,13 +395,13 @@ class TestRattrapageDuMiroir(MobileApiCase):
         brut = message_brut("<notif@test>").replace(
             b"From: Client <client@acme.test>",
             b"From: Client <notifications@" + domaine.encode() + b">")
-        self.env["bf.email"].with_user(self.owner)._ingest_rfc822(
+        ingerer_en_cron(self.env["bf.email"].with_user(self.owner), 
             brut, 561, "INBOX", self.account)
         self.assertTrue(row.raw_headers)
 
     def test_ingest_never_overwrites_headers_already_there(self):
         row = self._ligne_passerelle("<gw-2@test>", raw_headers="X-Avant: 1")
-        self.env["bf.email"].with_user(self.owner)._ingest_rfc822(
+        ingerer_en_cron(self.env["bf.email"].with_user(self.owner), 
             message_brut("<gw-2@test>"), 556, "INBOX", self.account)
         self.assertEqual(row.raw_headers, "X-Avant: 1")
 
@@ -404,7 +413,7 @@ class TestRattrapageDuMiroir(MobileApiCase):
             "author_id": self.partner.id, "email_from": "client@acme.test",
             "partner_ids": [(4, self.owner.partner_id.id)],
         })
-        self.env["bf.email"].with_user(self.owner)._ingest_rfc822(
+        ingerer_en_cron(self.env["bf.email"].with_user(self.owner), 
             message_brut("<promu@test>", extra=b"X-Livre: oui\r\n"),
             557, "INBOX", self.account)
         row = self.env["bf.email"].sudo().search(

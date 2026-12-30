@@ -16,8 +16,17 @@ from unittest.mock import patch
 
 from odoo.tests import tagged
 
+from ..models.chemin_interne import chemin_interne
 from .common import MobileApiCase
 from .test_imap_folders_and_uid_guard import FakeImap
+
+
+def ingerer_en_cron(modele, *args):
+    """L'ingestion court sous cron en production, donc sous la marque des
+    chemins internes : l'essai qui l'appelle en direct la pose aussi."""
+    with chemin_interne():
+        return modele._ingest_rfc822(*args)
+
 
 IMAP = "odoo.addons.bf_email_management.models.bf_email_imap"
 
@@ -315,7 +324,7 @@ class TestCaptureHorsBoite(MobileApiCase):
             "Date: Tue, 15 Jul 2026 08:02:46 +0000\r\n"
             "\r\nCorps.\r\n" % message_id
         ).encode()
-        self.env["bf.email"].with_user(self.owner)._ingest_rfc822(
+        ingerer_en_cron(self.env["bf.email"].with_user(self.owner), 
             raw, 4242, folder, self.account)
         return self.env["bf.email"].with_context(active_test=False).search([
             ("message_id_header", "=", message_id)], limit=1)
@@ -386,7 +395,7 @@ class TestCaptureQuandOdooPorteDejaLeMessage(MobileApiCase):
             b"Subject: Avis d'activite de juin\r\n"
             b"Date: Tue, 30 Jun 2026 12:00:00 +0000\r\n\r\nCorps.\r\n"
         )
-        self.env["bf.email"].with_user(self.owner)._ingest_rfc822(
+        ingerer_en_cron(self.env["bf.email"].with_user(self.owner), 
             raw, 7007, folder, self.account)
         return self.env["bf.email"].with_context(active_test=False).search([
             ("message_id_header", "=", "<avis-juin@test.invalid>")], limit=1)

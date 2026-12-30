@@ -1966,6 +1966,41 @@ export class BfEmailInbox extends Component {
         if (!removes.length) await this.refreshCurrent();
     }
 
+    /**
+     * L'étoile (« Suivi ») : bascule tout de suite à l'écran, le
+     * serveur IMAP suit en quelques secondes (`_cron_imap_flag_writeback`).
+     * Pas de `_dispatch` : rien ne sort de la liste, et recharger la page
+     * ferait sauter la ligne sous le curseur pour un simple drapeau.
+     */
+    async toggleFlag(id, ev) {
+        if (ev) ev.stopPropagation();
+        if (!id || this.isDraftFolder || this.isHeldFolder) return;
+        const ligne = this.state.messages.find((x) => x.id === id);
+        const apercu = this.state.preview && this.state.preview.id === id
+            ? this.state.preview : null;
+        const avant = !!(ligne ? ligne.is_flagged : apercu && apercu.is_flagged);
+        const poser = (valeur) => {
+            if (ligne) ligne.is_flagged = valeur;
+            if (apercu) apercu.is_flagged = valeur;
+        };
+        poser(!avant);
+        try {
+            await this.orm.call("bf.email", "inbox_run_action", [], {
+                action: avant ? "unflag" : "flag", email_ids: [id],
+            });
+        } catch (err) {
+            poser(avant);
+            const texte = (err.data && err.data.message) || err.message || err;
+            this.notification.add(_t("Failed: ") + texte, { type: "danger" });
+        }
+    }
+
+    flagTitle(m) {
+        return m && m.is_flagged
+            ? _t("Starred: click to remove the star")
+            : _t("Not starred: click to add a star");
+    }
+
     async markHandledForRow(id, ev) {
         if (ev) ev.stopPropagation();
         if (this.isDraftFolder) return;
@@ -2220,6 +2255,9 @@ export class BfEmailInbox extends Component {
      */
     get columnDefs() {
         return [
+            // L'étoile du serveur (\Flagged), en tête comme dans
+            // Thunderbird et Gmail.
+            { key: "flagged", label: _t("Starred mail") },
             { key: "date", label: _t("Date") },
             { key: "correspondent", label: _t("Correspondent") },
             { key: "folder", label: _t("Filed under") },

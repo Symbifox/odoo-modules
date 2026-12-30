@@ -132,7 +132,8 @@ class TestPourrielAuTelephone(MobileApiCase):
 
     def test_un_courriel_classe_sur_une_fiche_est_refuse(self):
         tache = self.env["project.task"].create({"name": "Dossier"})
-        self.spam.write({"res_model": "project.task", "res_id": tache.id})
+        # État préexistant (par l'usager, la garde du dossier refuse).
+        self.spam.sudo().write({"res_model": "project.task", "res_id": tache.id})
         options = self.as_owner().mobile_report_options([self.spam.id])
         self.assertFalse(options["ok"])
         with self.assertRaises(UserError):
@@ -529,7 +530,8 @@ class TestPourrielAuTelephone(MobileApiCase):
             "authority_ids": [(6, 0, self.crtc.ids)],
         })
         tache = self.env["project.task"].create({"name": "Classé entre-temps"})
-        self.spam.write({"res_model": "project.task", "res_id": tache.id})
+        # État préexistant (par l'usager, la garde du dossier refuse).
+        self.spam.sudo().write({"res_model": "project.task", "res_id": tache.id})
         avant = self.env["mail.scheduled.message"].search_count([])
         with patch(f"{IMAP}.open_connection", return_value=fake):
             with self.assertRaises(UserError) as capture:

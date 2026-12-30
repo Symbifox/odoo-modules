@@ -218,14 +218,22 @@ class BfEmailInvitationCarte(models.Model):
     # ------------------------------------------------------------------
     @staticmethod
     def _bf_instants(ev):
-        """Début et fin en UTC naïf, ou (None, None)."""
+        """Début et fin en UTC naïf, ou (None, None).
+
+        Une fin qui ne vient pas APRÈS le début (DTEND fautif, ou
+        égal) est oubliée. La carte affichait « 14:00 – 13:00 », et les
+        chevauchements cherchaient dans un intervalle vide.
+        """
         if ev.get("allday"):
             return None, None
         try:
-            return (fields.Datetime.to_datetime(ev.get("start")),
-                    fields.Datetime.to_datetime(ev.get("stop")))
+            debut = fields.Datetime.to_datetime(ev.get("start"))
+            fin = fields.Datetime.to_datetime(ev.get("stop"))
         except (TypeError, ValueError):
             return None, None
+        if debut and fin and fin <= debut:
+            fin = None
+        return debut, fin
 
     def _bf_quand(self, ev, debut, fin, tz):
         """« lundi 12 janvier 2027, 14:00 – 14:30 », à l'heure du lecteur."""
