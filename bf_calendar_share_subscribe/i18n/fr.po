@@ -1,0 +1,38 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_calendar_share_subscribe
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: bf_calendar_share_subscribe
+#: model:ir.model.fields,field_description:bf_calendar_share_subscribe.field_bf_calendar_subscription__bf_share_default
+msgid "Shown in calendar links"
+msgstr "Montré dans les liens d'agenda"
+
+#. module: bf_calendar_share_subscribe
+#: model:ir.model.fields,help:bf_calendar_share_subscribe.field_bf_calendar_subscription__bf_share_default
+msgid ""
+"Calendar sharing links that show only ticked calendars show this one "
+"unless you untick it there."
+msgstr ""
+"Les liens de partage qui montrent seulement les agendas cochés montrent "
+"celui-ci, sauf si vous le décochez sur le lien."
+
+#. module: bf_calendar_share_subscribe
+#: model:ir.model.fields,field_description:bf_calendar_share_subscribe.field_bf_calendar_share_link__subscription_ids
+msgid "Subscribed calendars"
+msgstr "Agendas abonnés"
+
+#. module: bf_calendar_share_subscribe
+#: code:addons/bf_calendar_share_subscribe/models/scope.py:0
+msgid "A link can only show your own calendars."
+msgstr "Un lien ne peut montrer que vos propres agendas."
