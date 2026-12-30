@@ -734,7 +734,9 @@ msgstr ""
 
 #. module: bf_calendar_share
 #: model:ir.model.fields,help:bf_calendar_share.field_bf_calendar_share_link__full_history
-msgid "Every past meeting, with no limit, and the next ten years. The file gets large for a busy calendar, and anyone holding the address sees all of it."
+msgid ""
+"Every past meeting, with no limit, and the next ten years. The file gets "
+"large for a busy calendar, and anyone holding the address sees all of it."
 msgstr ""
 
 #. module: bf_calendar_share
@@ -744,7 +746,9 @@ msgstr ""
 
 #. module: bf_calendar_share
 #: model:ir.model.fields,help:bf_calendar_share.field_calendar_event__bf_occupes_info
-msgid "Colleagues invited to this meeting who already have something else at this time. Their other meeting is never named here."
+msgid ""
+"Colleagues invited to this meeting who already have something else at this "
+"time. Their other meeting is never named here."
 msgstr ""
 
 #. module: bf_calendar_share
@@ -756,4 +760,31 @@ msgstr ""
 #. module: bf_calendar_share
 #: model_terms:ir.actions.act_window,help:bf_calendar_share.bf_calendar_share_action_equipe
 msgid "Nothing in your colleagues' calendars for this period."
+msgstr ""
+
+#. module: bf_calendar_share
+#: model:ir.model.fields,field_description:bf_calendar_share.field_bf_calendar_share_link__bf_scope_restricted
+msgid "Only the ticked calendars"
+msgstr ""
+
+#. module: bf_calendar_share
+#: model:ir.model.fields,help:bf_calendar_share.field_bf_calendar_share_link__bf_scope_restricted
+msgid ""
+"Show only the calendars ticked below. Untick to show every calendar, "
+"including ones added later."
+msgstr ""
+
+#. module: bf_calendar_share
+#: model:ir.model.fields,field_description:bf_calendar_share.field_bf_calendar_share_link__include_unfiled
+msgid "Meetings in no calendar"
+msgstr ""
+
+#. module: bf_calendar_share
+#: model:ir.model.fields,help:bf_calendar_share.field_bf_calendar_share_link__include_unfiled
+msgid "Also show your meetings that belong to none of the calendars listed."
+msgstr ""
+
+#. module: bf_calendar_share
+#: model_terms:ir.ui.view,arch_db:bf_calendar_share.bf_calendar_share_link_view_form
+msgid "Calendars shown"
 msgstr ""

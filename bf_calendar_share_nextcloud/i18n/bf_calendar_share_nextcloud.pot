@@ -16,11 +16,6 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: bf_calendar_share_nextcloud
-#: model:ir.model.fields,help:bf_calendar_share_nextcloud.field_bf_calendar_share_link__include_odoo_only
-msgid "Also show meetings that exist only in Odoo."
-msgstr ""
-
-#. module: bf_calendar_share_nextcloud
 #: model:ir.model,name:bf_calendar_share_nextcloud.model_bf_calendar_share_link
 msgid "Calendar sharing link"
 msgstr ""
@@ -33,11 +28,6 @@ msgstr ""
 #. module: bf_calendar_share_nextcloud
 #: model:ir.model.fields,field_description:bf_calendar_share_nextcloud.field_bf_calendar_share_link__nc_config_ids
 msgid "Calendars"
-msgstr ""
-
-#. module: bf_calendar_share_nextcloud
-#: model:ir.model.fields,field_description:bf_calendar_share_nextcloud.field_bf_calendar_share_link__include_odoo_only
-msgid "Events not in a Nextcloud calendar"
 msgstr ""
 
 #. module: bf_calendar_share_nextcloud
@@ -56,6 +46,6 @@ msgid "Shown by default in calendar links"
 msgstr ""
 
 #. module: bf_calendar_share_nextcloud
-#: model:ir.model.fields,help:bf_calendar_share_nextcloud.field_bf_calendar_share_link__nc_config_ids
-msgid "The calendars this link shows. Empty: all of them."
+#: model:ir.model.fields,field_description:bf_calendar_share_nextcloud.field_bf_calendar_share_link__nc_config_ids
+msgid "Nextcloud or Google calendars"
 msgstr ""
