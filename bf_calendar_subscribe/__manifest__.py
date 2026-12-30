@@ -14,7 +14,13 @@
     #   de couleur des agendas abonnés supposait que calendar_nextcloud_sync
     #   l'avait déjà fait : sur une base sans lui, l'installation s'arrêtait
     #   (« Calendar Event has no free color »).
-    "version": "18.0.1.0.2",
+    # 18.0.1.1.0 : Symbifox voisins. Les Symbifox d'une même machine partagent la
+    #   même IP : la garde refusait l'abonnement au lien de partage d'un voisin
+    #   comme « adresse de ce serveur ». Le paramètre système
+    #   bf_calendar_subscribe.neighbour_hosts nomme les hôtes autorisés ; seul ce
+    #   test est levé pour eux, le refus des IP privées, du loopback et des
+    #   métadonnées reste, et chaque redirection est rejugée.
+    "version": "18.0.1.1.0",
     "category": "Productivity",
     "website": "https://symbifox.com",
     "author": "Les services de consultation Blue Fox, Inc.",

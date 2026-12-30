@@ -13,6 +13,7 @@ Les événements importés ne repartent jamais nulle part : ni vers Nextcloud
 que « Occupé » (ils sont privés par défaut), ni en invitation.
 """
 
+import ipaddress
 import logging
 import socket
 import threading
@@ -39,6 +40,14 @@ CTX_SYNCHRO = {
     "tracking_disable": True, "mail_create_nolog": True, "dont_notify": True,
     "mail_notrack": True,
 }
+
+
+def _est_une_ip(texte):
+    try:
+        ipaddress.ip_address(texte)
+    except ValueError:
+        return False
+    return True
 
 
 def _utc_naif(valeur, tz_defaut):
@@ -305,7 +314,7 @@ class BfCalendarSubscription(models.Model):
         try:
             statut, entetes, corps = fetch.lire(
                 sub.url, None if force else sub.http_etag, None if force else sub.http_last_modified,
-                hotes_interdits=hotes, ips_interdites=ips)
+                hotes_interdits=hotes, ips_interdites=ips, hotes_voisins=self._bf_hotes_voisins())
             if statut == 304:
                 sub.write({"last_fetch": fields.Datetime.now(), "state": "ok", "last_error": False})
                 return
@@ -409,8 +418,13 @@ class BfCalendarSubscription(models.Model):
         Par le nom seul, un autre domaine du même site (sans « www ») passait
         (relecture adverse, second tour, B).
         """
-        base = self.env["ir.config_parameter"].sudo().get_param("web.base.url", "") or ""
-        hotes = {base.split("//")[-1].split("/")[0].split(":")[0]}
+        Param = self.env["ir.config_parameter"].sudo()
+        hotes = set()
+        # L'adresse publique des liens de partage (bf_calendar_share.base_url, lue
+        # par son nom : aucune dépendance) est aussi un nom de ce serveur.
+        for cle in ("web.base.url", "bf_calendar_share.base_url"):
+            base = Param.get_param(cle, "") or ""
+            hotes.add(base.split("//")[-1].split("/")[0].split(":")[0])
         if "website" in self.env:
             for domaine in self.env["website"].sudo().search([]).mapped("domain"):
                 if domaine:
@@ -423,6 +437,26 @@ class BfCalendarSubscription(models.Model):
             except (OSError, UnicodeError):
                 continue
         return hotes, ips
+
+    @api.model
+    def _bf_hotes_voisins(self):
+        """Les Symbifox voisins autorisés malgré l'IP de ce serveur.
+
+        Paramètre système ``bf_calendar_subscribe.neighbour_hosts`` : des noms
+        d'hôte exacts, séparés par des virgules ou des espaces (sans schéma, sans
+        joker). Les Symbifox d'une même machine résolvent vers la même IP : sans cette
+        liste, un Odoo ne peut pas s'abonner au lien de partage d'un voisin.
+        """
+        brut = self.env["ir.config_parameter"].sudo().get_param("bf_calendar_subscribe.neighbour_hosts", "")
+        hotes = set()
+        for morceau in (brut or "").replace(",", " ").split():
+            hote = morceau.strip().lower().rstrip(".")
+            # Un nom d'hôte nu : un schéma, un chemin, un port ou un joker
+            # n'est pas un voisin déclaré, il est ignoré.
+            if hote and all(c.isalnum() or c in "-." for c in hote) and "." in hote \
+                    and not _est_une_ip(hote):
+                hotes.add(hote)
+        return hotes
 
     @api.model
     def _bf_hors_nextcloud(self, events):

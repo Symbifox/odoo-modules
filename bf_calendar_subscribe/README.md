@@ -29,10 +29,23 @@ the host is resolved once and pinned, any non-public address is refused
 (loopback, private networks, link-local, cloud metadata), each redirection is
 checked again, size is capped at 5 MB, the connection at 5 seconds and each wait for data at 20 seconds.
 
+## Another Symbifox on the same server (1.1.0)
+
+All the databases of one hosting server usually share one public address. The
+safety check above therefore refused a neighbour's calendar link as "this
+server's address". An administrator can name the neighbours allowed in the
+system parameter `bf_calendar_subscribe.neighbour_hosts`: exact host names,
+separated by commas or spaces, for example
+`projets.example.com, portail.example.com`. Only the "this server" test is
+lifted, for those names only. Private, loopback and cloud metadata addresses
+stay refused, every redirection is checked again, and this server's own names
+stay refused even when listed.
+
 ## Version History
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 18.0.1.1.0 | 2026-12-29 | Neighbouring Symbifox allowed by name (`bf_calendar_subscribe.neighbour_hosts`) |
 | 18.0.1.0.2 | 2026-10-16 | Installs on a database where no other module makes calendar events colorable |
 | 18.0.1.0.1 | 2026-10-15 | The example in the subscription name is now generic |
 | 18.0.1.0.0 | 2026-10-14 | External calendar subscriptions (lot 6) |

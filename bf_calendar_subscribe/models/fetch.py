@@ -41,7 +41,13 @@ def ip_publique(ip):
                 or (ip.version == 4 and ip in CGNAT))
 
 
-def ip_epinglee(hote, port, ips_interdites=()):
+def ip_epinglee(hote, port, ips_interdites=(), voisin=False):
+    """La seule IP retenue pour ``hote``, refusée si elle n'est pas publique.
+
+    ``voisin`` : l'hôte est un Symbifox voisin déclaré par l'administrateur
+    ; il partage l'IP de ce serveur, seul le test « adresse de ce
+    serveur » est levé. Le refus des adresses non publiques reste entier.
+    """
     try:
         infos = socket.getaddrinfo(hote, port, proto=socket.IPPROTO_TCP)
     except (socket.gaierror, UnicodeError) as exc:
@@ -51,7 +57,7 @@ def ip_epinglee(hote, port, ips_interdites=()):
         ip = ipaddress.ip_address(info[4][0])
         if not ip_publique(ip):
             raise LectureRefusee("adresse non publique")
-        if str(ip) in ips_interdites:
+        if str(ip) in ips_interdites and not voisin:
             raise LectureRefusee("adresse de ce serveur")
         choisie = choisie or str(ip)
     if not choisie:
@@ -70,18 +76,25 @@ def normaliser(url):
     return url
 
 
-def lire(url, etag=None, modifie=None, hotes_interdits=(), ips_interdites=()):
+def lire(url, etag=None, modifie=None, hotes_interdits=(), ips_interdites=(), hotes_voisins=()):
     """``(statut, en-têtes, corps)`` ; 304 rend un corps vide.
 
     ``hotes_interdits`` : les noms d'hôte refusés en plus des adresses non
     publiques (celui de l'Odoo lui-même : s'abonner à son propre lien de partage
     faisait croître l'agenda à chaque passage).
+
+    ``hotes_voisins`` : les noms d'hôte exacts d'autres Symbifox de la même
+    machine, que l'administrateur autorise malgré leur IP partagée.
+    Chaque saut de redirection est rejugé : un voisin qui redirige vers un hôte
+    non déclaré de la même IP est refusé. Un nom de ce serveur reste refusé
+    même déclaré voisin.
     """
     if urllib3 is None:
         raise LectureRefusee("urllib3 absent")
     url = normaliser(url)
     echeance = time.monotonic() + DUREE_MAX
     interdits = {h.lower() for h in hotes_interdits if h}
+    voisins = {h.lower() for h in hotes_voisins if h} - interdits
     for _saut in range(MAX_REDIRECTIONS + 1):
         parts = urlsplit(url)
         if parts.scheme != "https":
@@ -91,7 +104,7 @@ def lire(url, etag=None, modifie=None, hotes_interdits=(), ips_interdites=()):
         hote = parts.hostname
         if hote and hote.lower() in interdits:
             raise LectureRefusee("adresse de ce serveur")
-        ip = ip_epinglee(hote, 443, ips_interdites)
+        ip = ip_epinglee(hote, 443, ips_interdites, voisin=bool(hote) and hote.lower() in voisins)
         chemin = (parts.path or "/") + (f"?{parts.query}" if parts.query else "")
         # Pas de compression : la garde de taille porte alors sur ce qui arrive vraiment.
         entetes = {"Host": hote, "User-Agent": USER_AGENT, "Accept": "text/calendar, */*;q=0.5",
