@@ -42,12 +42,44 @@ class TestPortee(TransactionCase):
         self.assertIn("Née dans Odoo", corps)
         self.assertNotIn("Dentiste", corps)
 
-    def test_sans_odoo_seul(self):
-        corps = self._lien(include_odoo_only=False)._bf_ics()
+    def _sans_agendas_odoo(self):
+        # Avec bf_calendar_share_dav, chaque rencontre a aussi un agenda Odoo, qui
+        # jugerait « Née dans Odoo » : on n'en coche aucun.
+        return {"dav_calendar_ids": [(5, 0, 0)]} \
+            if "dav_calendar_ids" in self.env["bf.calendar.share.link"]._fields else {}
+
+    def test_sans_hors_agenda(self):
+        corps = self._lien(include_unfiled=False, **self._sans_agendas_odoo())._bf_ics()
         self.assertIn("Rencontre travail", corps)
         self.assertNotIn("Née dans Odoo", corps)
+        self.assertNotIn("Dentiste", corps)
 
-    def test_aucun_agenda_coche_tout(self):
-        corps = self._lien(nc_config_ids=[(5, 0, 0)])._bf_ics()
+    def test_aucun_agenda_coche_rien_des_siens(self):
+        # Avant la 18.0.1.1.0, une liste vide voulait dire « tous » : décocher le dernier
+        # agenda montrait tout. C'est la case « seulement les agendas cochés » qui le dit.
+        corps = self._lien(nc_config_ids=[(5, 0, 0)], include_unfiled=False,
+                           **self._sans_agendas_odoo())._bf_ics()
+        for nom in ("Rencontre travail", "Dentiste", "Née dans Odoo"):
+            self.assertNotIn(nom, corps)
+
+    def test_choix_eteint_tout(self):
+        corps = self._lien(nc_config_ids=[(5, 0, 0)], bf_scope_restricted=False)._bf_ics()
         for nom in ("Rencontre travail", "Dentiste", "Née dans Odoo"):
             self.assertIn(nom, corps)
+
+    def test_config_neuve_par_defaut_entre_dans_les_liens(self):
+        lien = self._lien()
+        Config = self.env["nextcloud.calendar.sync.config"]
+        neuve = Config.create({
+            "backend_type": "nextcloud", "nextcloud_base_url": "https://nc.example.test",
+            "nextcloud_user": "o", "nextcloud_app_password": "x", "sync_direction": "both",
+            "name": "Client t", "caldav_path": "/remote.php/dav/calendars/o/client/",
+            "bf_share_default": True, "calendar_owner_id": self.proprio.id})
+        self.assertIn(neuve, lien.nc_config_ids)
+
+    def test_config_archivee_ne_juge_plus(self):
+        lien = self._lien(include_unfiled=True)
+        self.perso.active = False
+        # « Dentiste » n'est plus rangé par Nextcloud : il tombe dans la famille
+        # suivante (son agenda Odoo par défaut, ou « hors de tout agenda »).
+        self.assertIn("Dentiste", lien._bf_ics())

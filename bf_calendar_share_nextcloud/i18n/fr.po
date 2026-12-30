@@ -14,11 +14,6 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
 #. module: bf_calendar_share_nextcloud
-#: model:ir.model.fields,help:bf_calendar_share_nextcloud.field_bf_calendar_share_link__include_odoo_only
-msgid "Also show meetings that exist only in Odoo."
-msgstr "Montrer aussi les rencontres qui n'existent que dans Odoo."
-
-#. module: bf_calendar_share_nextcloud
 #: model:ir.model,name:bf_calendar_share_nextcloud.model_bf_calendar_share_link
 msgid "Calendar sharing link"
 msgstr "Lien de partage d'agenda"
@@ -32,11 +27,6 @@ msgstr "Liens de partage d'agenda"
 #: model:ir.model.fields,field_description:bf_calendar_share_nextcloud.field_bf_calendar_share_link__nc_config_ids
 msgid "Calendars"
 msgstr "Agendas"
-
-#. module: bf_calendar_share_nextcloud
-#: model:ir.model.fields,field_description:bf_calendar_share_nextcloud.field_bf_calendar_share_link__include_odoo_only
-msgid "Events not in a Nextcloud calendar"
-msgstr "Événements hors d'un agenda Nextcloud"
 
 #. module: bf_calendar_share_nextcloud
 #: model:ir.model.fields,help:bf_calendar_share_nextcloud.field_nextcloud_calendar_sync_config__bf_share_default
@@ -55,6 +45,6 @@ msgid "Shown by default in calendar links"
 msgstr "Montré par défaut dans les liens d'agenda"
 
 #. module: bf_calendar_share_nextcloud
-#: model:ir.model.fields,help:bf_calendar_share_nextcloud.field_bf_calendar_share_link__nc_config_ids
-msgid "The calendars this link shows. Empty: all of them."
-msgstr "Les agendas que ce lien montre. Vide : tous."
+#: model:ir.model.fields,field_description:bf_calendar_share_nextcloud.field_bf_calendar_share_link__nc_config_ids
+msgid "Nextcloud or Google calendars"
+msgstr "Agendas Nextcloud ou Google"

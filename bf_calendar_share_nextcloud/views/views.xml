@@ -5,9 +5,9 @@
         <field name="model">bf.calendar.share.link</field>
         <field name="inherit_id" ref="bf_calendar_share.bf_calendar_share_link_view_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//group[@name='portee']" position="inside">
-                <field name="nc_config_ids" widget="many2many_checkboxes"/>
-                <field name="include_odoo_only"/>
+            <xpath expr="//group[@name='agendas']/field[@name='include_unfiled']" position="before">
+                <field name="nc_config_ids" widget="many2many_checkboxes"
+                       invisible="not bf_scope_restricted"/>
             </xpath>
         </field>
     </record>
