@@ -795,3 +795,32 @@ msgstr "Disponibilités de l'équipe"
 #: model_terms:ir.actions.act_window,help:bf_calendar_share.bf_calendar_share_action_equipe
 msgid "Nothing in your colleagues' calendars for this period."
 msgstr "Rien dans les agendas de vos collègues pour cette période."
+
+#. module: bf_calendar_share
+#: model:ir.model.fields,field_description:bf_calendar_share.field_bf_calendar_share_link__bf_scope_restricted
+msgid "Only the ticked calendars"
+msgstr "Seulement les agendas cochés"
+
+#. module: bf_calendar_share
+#: model:ir.model.fields,help:bf_calendar_share.field_bf_calendar_share_link__bf_scope_restricted
+msgid ""
+"Show only the calendars ticked below. Untick to show every calendar, "
+"including ones added later."
+msgstr ""
+"Montrer seulement les agendas cochés ci-dessous. Décocher pour montrer tous "
+"les agendas, y compris ceux ajoutés plus tard."
+
+#. module: bf_calendar_share
+#: model:ir.model.fields,field_description:bf_calendar_share.field_bf_calendar_share_link__include_unfiled
+msgid "Meetings in no calendar"
+msgstr "Rencontres hors de tout agenda"
+
+#. module: bf_calendar_share
+#: model:ir.model.fields,help:bf_calendar_share.field_bf_calendar_share_link__include_unfiled
+msgid "Also show your meetings that belong to none of the calendars listed."
+msgstr "Montrer aussi vos rencontres qui n'appartiennent à aucun des agendas listés."
+
+#. module: bf_calendar_share
+#: model_terms:ir.ui.view,arch_db:bf_calendar_share.bf_calendar_share_link_view_form
+msgid "Calendars shown"
+msgstr "Agendas montrés"

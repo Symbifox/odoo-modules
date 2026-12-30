@@ -26,6 +26,7 @@ import pytz
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.osv import expression
 from odoo.tools import html2plaintext
 from odoo.tools.misc import hmac
 
@@ -71,6 +72,13 @@ class BfCalendarShareLink(models.Model):
         string="Full history",
         help="Every past meeting, with no limit, and the next ten years. The file gets large "
              "for a busy calendar, and anyone holding the address sees all of it.")
+    bf_scope_restricted = fields.Boolean(
+        string="Only the ticked calendars", default=True, tracking=True,
+        help="Show only the calendars ticked below. Untick to show every calendar, "
+             "including ones added later.")
+    include_unfiled = fields.Boolean(
+        string="Meetings in no calendar", default=True,
+        help="Also show your meetings that belong to none of the calendars listed.")
     url_ics = fields.Char(string="Subscription (iCalendar)", compute="_compute_urls")
     url_webcal = fields.Char(string="Subscription (webcal)", compute="_compute_urls")
     url_freebusy = fields.Char(string="Availability (free/busy)", compute="_compute_urls")
@@ -190,7 +198,7 @@ class BfCalendarShareLink(models.Model):
         return link
 
     def _bf_domaine_portee(self):
-        """Le domaine des événements que ce lien peut montrer (étendu par le pont Nextcloud)."""
+        """Le domaine des événements que ce lien peut montrer."""
         self.ensure_one()
         debut, fin = self._bf_fenetre()
         moi = self.owner_id.partner_id
@@ -198,7 +206,56 @@ class BfCalendarShareLink(models.Model):
                    ("start", "<=", fin)]
         if debut:
             domaine.append(("stop", ">=", debut))
-        return domaine
+        if not self.bf_scope_restricted:
+            return domaine
+        # Le choix des agendas ne vaut que pour SES rencontres : celles d'un
+        # collègue vivent dans l'agenda du collègue, les exclure sous-déclarait
+        # les heures occupées. Elles paraissent
+        # selon la confidentialité de leur organisateur. Un événement sans
+        # organisateur suit le choix.
+        autrui = [("user_id", "!=", False), ("user_id", "!=", self.owner_id.id)]
+        return expression.AND([domaine, expression.OR([autrui, self._bf_domaine_choix()])])
+
+    def _bf_sources(self):
+        """Les familles d'agendas dont un lien choisit les siennes.
+
+        Chaque module d'agendas ajoute la sienne : abonnements externes, agendas
+        d'Odoo, agendas Nextcloud ou Google. Un élément est un dict :
+
+        - ``priorite`` : la famille la plus précise passe d'abord ;
+        - ``range`` : le domaine des événements que cette famille range ;
+        - ``hors`` : son contraire (les événements qu'elle ne range pas) ;
+        - ``montre`` : ceux qu'elle range dans un agenda coché sur ce lien.
+
+        Un événement est jugé par la PREMIÈRE famille qui le range : un créneau
+        importé d'un abonnement porte aussi l'agenda Odoo par défaut, et un
+        événement venu de Nextcloud garde son ancienne config archivée.
+        """
+        self.ensure_one()
+        return []
+
+    def _bf_domaine_choix(self):
+        """Les événements que le choix d'agendas de ce lien retient."""
+        self.ensure_one()
+        morceaux, pas_encore = [], []
+        for source in sorted(self._bf_sources(), key=lambda s: s["priorite"]):
+            morceaux.append(expression.AND(pas_encore + [source["range"], source["montre"]]))
+            pas_encore.append(source["hors"])
+        if self.include_unfiled:
+            morceaux.append(expression.AND(pas_encore))
+        return expression.OR(morceaux) if morceaux else expression.FALSE_DOMAIN
+
+    def _bf_agendas_neufs(self, owner, champ, agendas):
+        """Un agenda neuf « montré par défaut » entre dans les liens qui choisissent.
+
+        Sans ça, un consultant qui ajoute l'agenda d'un nouveau client devrait
+        penser à cocher la case sur chaque lien : ses heures chez ce client
+        paraîtraient libres. Appelé par les modules d'agendas, en sudo.
+        """
+        liens = self.sudo().with_context(active_test=True).search(
+            [("owner_id", "=", owner.id), ("bf_scope_restricted", "=", True)])
+        if liens and agendas:
+            liens.write({champ: [(4, a.id) for a in agendas]})
 
     def _bf_fenetre(self):
         """``(début, fin)`` de ce que le lien couvre ; début vide pour tout l'historique."""
@@ -260,11 +317,86 @@ class BfCalendarShareLink(models.Model):
         empreinte = hmac(self.env(su=True), "bf_calendar_share.uid", "%s:%s" % (self.id, event.id))
         return "%s@%s" % (empreinte[:32], domaine)
 
+    def _bf_periode(self, event, tz):
+        """``(début, fin)`` en UTC naïf ; une journée entière couvre ses jours à l'heure de l'agenda."""
+        if event.allday:
+            d = tz.localize(datetime.combine(event.start_date or event.start.date(), time.min))
+            f = tz.localize(datetime.combine((event.stop_date or event.stop.date())
+                                             + timedelta(days=1), time.min))
+            return (d.astimezone(pytz.utc).replace(tzinfo=None),
+                    f.astimezone(pytz.utc).replace(tzinfo=None))
+        return event.start, event.stop
+
+    @staticmethod
+    def _bf_fusion(periodes):
+        fusion = []
+        for d, f in sorted(periodes):
+            if fusion and d <= fusion[-1][1]:
+                fusion[-1] = (fusion[-1][0], max(fusion[-1][1], f))
+            else:
+                fusion.append((d, f))
+        return fusion
+
+    def _bf_blocs_occupes(self):
+        """Les heures occupées, fusionnées : ``[(début, fin, importé)]`` triés.
+
+        Au niveau « disponibilités », un « Occupé » par rencontre disait combien
+        de rencontres, de quelle durée, et, sur un agenda rassemblé, où deux
+        organisations se chevauchent. Les créneaux importés d'un
+        autre agenda se fusionnent à part : ils gardent leur marque, pour qu'un
+        autre Symbifox abonné à ce lien ne les réimporte pas.
+        """
+        self.ensure_one()
+        tz = pytz.timezone(self.owner_id.tz or "UTC")
+        propres, importes = [], []
+        for event in self._bf_evenements():
+            if event.show_as == "free":
+                continue
+            importe = "bf_subscription_id" in event._fields and bool(event.bf_subscription_id)
+            (importes if importe else propres).append(self._bf_periode(event, tz))
+        propres = self._bf_fusion(propres)
+        blocs = [(d, f, False) for d, f in propres]
+        # Les heures déjà couvertes par ses propres blocs sont retranchées des
+        # importés : deux blocs qui se recouvrent disaient qu'une organisation
+        # externe chevauche l'interne.
+        blocs += [(d, f, True) for d, f in self._bf_soustraire(self._bf_fusion(importes), propres)]
+        return sorted(blocs)
+
+    @staticmethod
+    def _bf_soustraire(periodes, a_retirer):
+        """``periodes`` moins ``a_retirer`` (deux listes triées et disjointes)."""
+        reste = []
+        for d, f in periodes:
+            for rd, rf in a_retirer:
+                if rf <= d or rd >= f:
+                    continue
+                if rd > d:
+                    reste.append((d, rd))
+                d = max(d, rf)
+                if d >= f:
+                    break
+            if d < f:
+                reste.append((d, f))
+        return reste
+
     def _bf_ics(self):
         self.ensure_one()
         link = self.with_context(lang=self.owner_id.lang)
         maintenant = fields.Datetime.now()
         composants = []
+        if self.level == "freebusy":
+            domaine = (self.env["ir.config_parameter"].sudo().get_param("web.base.url", "") or "symbifox")
+            domaine = domaine.split("//")[-1].split("/")[0] or "symbifox"
+            for debut, fin, importe in link._bf_blocs_occupes():
+                # UID tiré du début du bloc : un bloc qui s'allonge garde son UID
+                # et l'abonné le met à jour au lieu d'en ajouter un.
+                empreinte = hmac(self.env(su=True), "bf_calendar_share.uid", "%s:bloc:%s:%s" % (
+                    self.id, "i" if importe else "p", debut.isoformat()))
+                composants += ics.lignes_evenement(
+                    "%s@%s" % (empreinte[:32], domaine), debut, fin, False, link.env._("Busy"), maintenant,
+                    extra=["X-SYMBIFOX-IMPORTED:1"] if importe else ())
+            # Dans la langue du propriétaire, pas celle du client d'agenda.
+            return ics.calendrier(link.env._("Calendar of %s", self.owner_id.name), composants)
         for event in link._bf_evenements():
             vue = link._bf_vue(event)
             if vue is None:
@@ -290,26 +422,7 @@ class BfCalendarShareLink(models.Model):
         """VFREEBUSY (RFC 5545 §3.6.4) : les périodes occupées, fusionnées."""
         self.ensure_one()
         maintenant = fields.Datetime.now()
-        periodes = []
-        tz = pytz.timezone(self.owner_id.tz or "UTC")
-        for event in self._bf_evenements():
-            if event.show_as == "free":
-                continue
-            if event.allday:
-                d = tz.localize(datetime.combine(event.start_date or event.start.date(), time.min))
-                f = tz.localize(datetime.combine((event.stop_date or event.stop.date())
-                                                 + timedelta(days=1), time.min))
-                periodes.append((d.astimezone(pytz.utc).replace(tzinfo=None),
-                                 f.astimezone(pytz.utc).replace(tzinfo=None)))
-            else:
-                periodes.append((event.start, event.stop))
-        periodes.sort()
-        fusion = []
-        for d, f in periodes:
-            if fusion and d <= fusion[-1][1]:
-                fusion[-1] = (fusion[-1][0], max(fusion[-1][1], f))
-            else:
-                fusion.append((d, f))
+        fusion = self._bf_fusion([(d, f) for d, f, _i in self._bf_blocs_occupes()])
         debut, fin = self._bf_fenetre()
         debut = debut or (fusion[0][0] if fusion else maintenant)
         composant = ["BEGIN:VFREEBUSY", "UID:freebusy-%s@symbifox" % self.id,
@@ -327,6 +440,24 @@ class BfCalendarShareLink(models.Model):
         aujourd_hui = datetime.now(tz).date()
         limite = aujourd_hui + timedelta(weeks=semaines)
         jours = {}
+        if self.level == "freebusy":
+            # Les mêmes blocs fusionnés que le .ics : la page ne doit pas en dire plus.
+            vue = {"resume": link.env._("Busy"), "occupe": True, "transparent": False}
+            blocs = self._bf_fusion([(d, f) for d, f, _i in link._bf_blocs_occupes()])
+            for debut, fin in blocs:
+                local = pytz.utc.localize(debut).astimezone(tz)
+                local_fin = pytz.utc.localize(fin).astimezone(tz)
+                j = max(local.date(), aujourd_hui)
+                dernier = (local_fin - timedelta(seconds=1)).date()
+                while j <= dernier and j < limite:
+                    # Chaque jour montre la part du bloc qui lui revient.
+                    d = max(local, tz.localize(datetime.combine(j, time.min)))
+                    f = min(local_fin, tz.localize(datetime.combine(j + timedelta(days=1), time.min)))
+                    heure = link.env._("All day") if (f - d) >= timedelta(hours=23) else "%s – %s" % (
+                        d.strftime("%H:%M"), "24:00" if f.date() > j else f.strftime("%H:%M"))
+                    jours.setdefault(j, []).append((heure, vue))
+                    j += timedelta(days=1)
+            return sorted(jours.items())
         for event in link._bf_evenements():
             vue = link._bf_vue(event)
             if vue is None:

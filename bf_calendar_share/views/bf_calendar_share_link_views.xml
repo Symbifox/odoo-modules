@@ -49,6 +49,12 @@
                             <field name="future_days" invisible="full_history"/>
                         </group>
                     </group>
+                    <!-- Les modules d'agendas (Odoo, abonnements, Nextcloud) ajoutent leurs
+                         cases dans ce groupe. -->
+                    <group name="agendas" string="Calendars shown">
+                        <field name="bf_scope_restricted"/>
+                        <field name="include_unfiled" invisible="not bf_scope_restricted"/>
+                    </group>
                     <div class="alert alert-info" role="note">
                         Private meetings always show as Busy. Attendees, video call links and
                         tags are never shared through a link, at any level. Each opening of the

@@ -16,6 +16,9 @@ class TestLiensExternes(HttpCase):
         super().setUpClass()
         cls.env = cls.env(context=dict(cls.env.context, tracking_disable=True,
                                        no_mail_to_attendees=True, skip_nc_sync=True))
+        # Une base de production porte l'adresse publique des liens : les essais
+        # appelaient alors le vrai site, bloqué par le harnais.
+        cls.env["ir.config_parameter"].sudo().set_param("bf_calendar_share.base_url", False)
         cls.proprio = new_test_user(cls.env, login="proprio_lien", groups="base.group_user",
                                     tz="America/Toronto")
         cls.proprio.with_user(cls.proprio).calendar_default_privacy = "confidential"

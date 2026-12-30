@@ -22,7 +22,15 @@
     #   sens, voir bf_calendar_subscribe. Aucun protocole fermé.
     # 18.0.1.1.1 : paramètre système `bf_calendar_share.base_url` pour l'adresse publique
     #   des liens (une adresse www. qui redirige en 308 est mal suivie).
-    "version": "18.0.1.2.0",
+    # 18.0.1.3.0 : agenda rassemblé. Un lien choisit ses agendas
+    #   parmi toutes les familles qu'offrent les modules installés (agendas
+    #   d'Odoo, abonnements externes, Nextcloud ou Google) : cases à cocher,
+    #   modifiables après le partage, et un agenda neuf « montré par défaut »
+    #   entre de lui-même dans les liens qui choisissent. Au niveau
+    #   « disponibilités », le .ics et la page servent des blocs fusionnés,
+    #   comme le VFREEBUSY : on n'y lit plus le nombre ni la durée des
+    #   rencontres. Les liens existants gardent tout ce qu'ils montraient.
+    "version": "18.0.1.3.0",
     "category": "Productivity",
     "website": "https://symbifox.com",
     "author": "Les services de consultation Blue Fox, Inc.",

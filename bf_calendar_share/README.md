@@ -106,10 +106,44 @@ Two traps are worth knowing, both of them covered by the tests:
 An invitee who declined the other meeting is not busy, a meeting marked *free*
 occupies nobody, and two meetings end to end do not overlap.
 
+## One link for all your calendars (1.3.0)
+
+A consultant who works for several organisations can send a single link that
+shows only when they are free or busy, across all their calendars. Under
+*Calendars shown*, a link lists every calendar it can draw from, as
+checkboxes, from the modules installed alongside:
+
+- Odoo calendars, the ones Thunderbird, Apple Calendar and DAVx5 see
+  (`bf_calendar_share_dav`);
+- subscribed outside calendars: a client's Google or Outlook calendar, or
+  another Symbifox (`bf_calendar_share_subscribe`);
+- Nextcloud or Google calendars that are still synchronised
+  (`bf_calendar_share_nextcloud`).
+
+Ticking and unticking works after the link has been sent: its address does
+not change. A new calendar marked *Shown in calendar links* joins the links
+that show only ticked calendars by itself, so the hours spent with a new
+client never show as free by mistake. Untick that box for calendars that do
+not make you busy, such as birthdays. Untick *Only the ticked calendars* to
+show every calendar.
+
+Each event is judged by the most precise calendar it belongs to: a
+subscription first, then a Nextcloud calendar that is still active, then its
+Odoo calendar. Colleagues' meetings you attend are not affected by the
+choice: they show according to their organiser's privacy, as before.
+
+At the *Availability only* level, the subscription and the web page now give
+merged busy blocks, as the free/busy address already did: nobody can count
+your meetings or see where two organisations overlap. Busy times imported
+from another calendar are merged separately and keep their
+`X-SYMBIFOX-IMPORTED` mark, so two Symbifox that subscribe to each other do
+not import each other's copies.
+
 ## Version History
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 18.0.1.3.0 | 2026-12-29 | One link for all your calendars: calendars chosen by checkbox across every calendar family, new calendars join by themselves, merged busy blocks at the *Availability only* level |
 | 18.0.1.2.0 | 2026-12-07 | A meeting form names the invited colleagues who are already busy at that time, and a *Team availability* entry opens the colleagues' calendars. A link's token is returned to its owner only, administrators included: the inventory says what is shared, it does not open it |
 | 18.0.1.1.4 | 2026-10-15 | *Full history* on a link: every past meeting with no limit, and the next ten years |
 | 18.0.1.1.3 | 2026-10-15 | Web page of a link: the doctype was escaped and showed as text at the top of the page; the example in the link name is now generic |
