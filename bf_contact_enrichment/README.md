@@ -186,6 +186,11 @@ mobile number.
 
 ## Changelog
 
+- **18.0.2.7.0** — « Create / enrich the contact » leaves the Odoo header of
+  the email form, which `bf_email_management` 18.0.11.95.1 no longer renders,
+  for the anchor under the shared action ribbon (`bf_email_ribbon_extra`).
+  It is hidden on someone else's email. Requires `bf_email_management`
+  18.0.11.95.1 or later: the anchor does not exist before.
 - **18.0.2.6.5** — On `/scan`, a NEW card was sent as an update: the
   « update the existing contact » choice stayed checked inside the hidden
   « contact already known » block, and the server answered « No existing

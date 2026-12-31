@@ -7,9 +7,14 @@
         <field name="model">bf.email</field>
         <field name="inherit_id" ref="bf_email_management.bf_email_view_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//header" position="inside">
+            <!-- L'en-tête Odoo de la fiche n'est plus rendu ; le bouton
+                 rejoint le ruban, sous les gestes de la boîte. Exige
+                 bf_email_management 18.0.11.95.1 ou plus (l'ancre n'existe pas avant). -->
+            <xpath expr="//div[@name='bf_email_ribbon_extra']" position="inside">
                 <button name="action_bf_create_or_enrich_contact" type="object"
-                        string="Create / enrich the contact" class="btn-secondary"
+                        string="Create / enrich the contact" class="btn btn-sm btn-light"
+                        icon="fa-address-card-o"
+                        invisible="is_foreign_owner"
                         groups="bf_contact_enrichment.group_bf_contact_enrich"/>
             </xpath>
         </field>
