@@ -377,6 +377,22 @@ The **Boîte de réception** menu is an OWL client action (`bf_email_inbox`) lai
 
 The list view is still there under **Boîte de réception (liste)**: filters, group-by, pivot, export and server actions are things a client action does not provide, and there was no reason to lose them.
 
+### The email form takes the inbox ribbon (11.95.1+)
+The form of an email renders the same ribbon as the inbox preview: one shared
+template (`bf_email_management.EmailRibbon`, with `EmailGenPanel` for Gen's
+answer), three screens (inbox, systray panel, form). In the form, the
+`bf_email_ribbon` widget runs each gesture for that one row through the same
+server-side allow-list (`inbox_run_action`), then reloads the record; a pending
+edit is saved first, and an invalid field stops the gesture. Same buttons,
+labels, icons and keyboard shortcuts, same collapse preference; "Open the full
+form" is the only one left out. The Odoo header, status bar and smart buttons
+are gone; a compact header shows the context and the message takes the full
+width. Someone else's email (admin area) shows no ribbon: `form_ribbon_data`
+answers `can_act: false` and the form reads only. Other modules add their
+buttons under the ribbon, in `div[@name='bf_email_ribbon_extra']`. The widget
+is kept by Odoo from one record to the next (pager, "New"): it notes the email
+it targets at once and drops any answer that comes back for another one.
+
 ### Chatter handled indicator (9.0+)
 Every chatter message carries a badge — **À traiter**, **Traité** or **Reporté** — reflecting the current user's `bf.email` mirror. `mail.message._to_store` joins `bfEmailState` in one query per rendered batch, and only on the `for_current_user` path: the state is strictly personal and must never ride along in a broadcast. The message actions follow the same state, so « Traité » disappears once the mail is out of the inbox and « Remettre en boîte » only shows where it means something.
 
@@ -957,7 +973,7 @@ The 8 heuristic signals are based on empirical email-overload research:
 
 ### Views
 - **List** — inbox-style; rows without a linked Odoo record are highlighted in warning color with an inline "Import to chatter" button.
-- **Form** — full email detail with a **sanitized** rendered HTML body (`body_html_display`, parsed from raw RFC 2822 for IMAP-orphan rows), technical headers, smart buttons (Reply, Open chatter, Open record, Conversation thread).
+- **Form (11.95.1+)** — the inbox's action ribbon and a compact header (From, To, Cc, Date, Record, Contact, attachments), then the **sanitized** rendered HTML body at full width (`body_html_display`, parsed from raw RFC 2822 for IMAP-orphan rows). Technical headers, sender, recipient and enrichment details sit in the Technical tab. See *The email form takes the inbox ribbon* above.
 - **Kanban** — grouped by status for visual workflow.
 - **Search** — filters: To-reply / Stale > 7 days / Last 24-48h / Today / Week / Month / IMAP-only / With record / Without record / Archived. Group-by: direction, category, source, status, partner, model, thread, date.
 - **Graph & Pivot** — volume analysis and cross-tabulation.

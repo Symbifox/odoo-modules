@@ -4,6 +4,53 @@ All notable changes to `bf_email_management` are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 This module follows Odoo's `MAJOR.MINOR.PATCH` convention prefixed with the Odoo series (`18.0.X.Y.Z`).
 
+## [18.0.11.95.1] - 2026-12-30
+
+### Changed
+
+- **The email form takes the inbox ribbon.** The form view (opened from the list,
+  the kanban, "Open the full form" or the admin area) had its own Odoo-style
+  buttons: ten in the header, two more added by other modules, a New / Read /
+  Replied status bar, smart buttons that repeated Reply and Forward, and a
+  "Handled" ribbon. Eleven inbox gestures were missing (star, Trash, Spam, Noise,
+  Rule…, Mute, No follow-up, Send to Gen, Summarise, Suggest, Copy link). The
+  preview's action ribbon now lives in a shared template (`EmailRibbon` and
+  `EmailGenPanel`, `static/src/xml/bf_email_ribbon.xml`), rendered by the inbox,
+  the systray panel that mounts it, and the form. In the form, the
+  `bf_email_ribbon` field widget (`BfEmailFormRibbon`) holds the same gesture
+  names for one row, goes through the same `inbox_run_action`, then reloads the
+  record. Same keys (R, Shift+R, F, E, Y, H, T, M, B, L, O, `!`), same collapse
+  preference. Only "Open the full form" is left out.
+- **Less "stock Odoo".** The Odoo header is no longer rendered; it stays, empty
+  and invisible, because `bf_mail_vigie` and older `bf_contact_enrichment`
+  versions still add buttons to it. No status bar, no "Handled" ribbon: the
+  state is a badge next to the star. No smart buttons: Reply, Forward, Record and
+  Thread are on the ribbon. The sender, recipient and enrichment groups move to
+  the Technical tab; a compact header, as in the preview, shows From, To, Cc,
+  Date, Record, Contact and the attachments as badges. The message leaves its tab
+  and takes the full width. "Mark replied" stays, next to the status in the
+  Workflow group, with the response time.
+- **Admin area**: the form of someone else's email shows no ribbon
+  (`can_act` is false), and its header still reads.
+
+### Added
+
+- `form_ribbon_data(email_id)`: the `_inbox_row` line without the body, read
+  with the caller's rights, and WITHOUT turning "new" into "read".
+- An anchor, `div[@name='bf_email_ribbon_extra']`, under the ribbon for buttons
+  and notices of other modules (`bf_contact_enrichment` 18.0.2.7.0 puts
+  "Create / enrich the contact" there).
+
+### Fixed
+
+- Moving to another email inside the same form ("next", "New") reloads the
+  ribbon: Odoo keeps the same widget from one record to the next, and the
+  ribbon kept the previous email's header, state and right to act. A late
+  answer (a gesture on A, the form already on B) no longer writes A's ribbon on
+  B, nor does Gen's answer. The ribbon also reloads when the saved record
+  changes (status, contact, record). `!` yields to the systray panel opened
+  over the form and ignores key repeat; Spam and Router… save the form first.
+
 ## [18.0.11.94.1] - 2026-12-30
 
 ### Fixed

@@ -774,8 +774,11 @@ class BfEmail(models.Model):
             # dans Odoo, qui n'a pas de compte, et la pastille disparaît.
             # ``account_id`` puis ``company_id`` sont lus par lot grâce au
             # préchargement : deux requêtes par page, pas deux par ligne.
+            # ``sudo`` : la zone admin lit le courriel d'un collègue
+            # dont elle ne peut pas lire le COMPTE ; une couleur n'est pas un
+            # secret, et l'AccessError vidait tout l'en-tête de la fiche.
             "colour": (
-                self.account_id._brand_colour() if self.account_id else False
+                self.account_id.sudo()._brand_colour() if self.account_id else False
             ),
             "company_name": self.company_id.display_name or "",
         }

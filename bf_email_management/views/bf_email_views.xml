@@ -100,223 +100,108 @@
         <field name="name">bf.email.form</field>
         <field name="model">bf.email</field>
         <field name="arch" type="xml">
-            <form>
-                <header>
-                    <button name="action_reply"
-                            string="Reply"
-                            type="object"
-                            class="btn-primary"
-                            icon="fa-reply"/>
-                    <button name="action_reply_all"
-                            string="Reply all"
-                            type="object"
-                            class="btn-secondary"
-                            icon="fa-reply-all"
-                            invisible="direction != 'in'"/>
-                    <button name="action_forward"
-                            string="Forward"
-                            type="object"
-                            class="btn-primary"
-                            icon="fa-share"/>
-                    <widget name="bf_email_new_record_dropdown"
-                            invisible="is_foreign_owner"/>
-                    <button name="action_reroute"
-                            string="Link to a record"
-                            type="object"
-                            class="btn-secondary"
-                            icon="fa-sign-in"
-                            invisible="res_model"/>
-                    <button name="action_mark_read"
-                            string="Mark read"
-                            type="object"
-                            class="btn-secondary"
-                            invisible="status != 'new'"/>
-                    <button name="action_mark_replied"
-                            string="Mark replied"
-                            type="object"
-                            class="btn-secondary"
-                            invisible="status in ('replied', 'archived')"/>
-                    <button name="action_archive"
-                            string="Handle"
-                            type="object"
-                            class="btn-success"
-                            icon="fa-check"
-                            context="{'with_undo_redirect': True}"
-                            invisible="is_handled"/>
-                    <button name="action_unhandle"
-                            string="Back to inbox"
-                            type="object"
-                            class="btn-secondary"
-                            icon="fa-undo"
-                            invisible="not is_handled or not context.get('bf_email_just_handled')"
-                            help="Undo handling (visible until the page is reloaded)."/>
-                    <button name="action_snooze"
-                            string="Snooze"
-                            type="object"
-                            class="btn-secondary"
-                            icon="fa-clock-o"
-                            invisible="is_handled"/>
-                    <button name="action_create_reminder"
-                            string="Create a reminder"
-                            type="object"
-                            class="btn-secondary"
-                            icon="fa-bell"/>
-                    <button name="action_download_eml"
-                            string="Download .eml"
-                            type="object"
-                            class="btn-secondary"
-                            icon="fa-download"/>
-                    <field name="status" widget="statusbar"
-                           statusbar_visible="new,read,replied"/>
-                </header>
+            <form class="o_bf_email_form">
+                <!-- La fiche prend le ruban de la boîte (widget
+                     bf_email_ribbon, plus bas). Cet en-tête n'est plus rendu ;
+                     il reste vide et invisible parce que des modules qui
+                     héritent de la fiche y posent encore des boutons
+                     (bf_mail_vigie, anciennes versions de bf_contact_enrichment).
+                     Les retirer d'ici casserait leur montée. -->
+                <header invisible="1"/>
                 <sheet>
                     <field name="is_foreign_owner" invisible="1"/>
                     <field name="has_helpdesk" invisible="1"/>
                     <field name="has_expense" invisible="1"/>
                     <field name="has_crm" invisible="1"/>
+                    <field name="has_attachments" invisible="1"/>
+                    <field name="direction" invisible="1"/>
+                    <field name="source" invisible="1"/>
+                    <field name="partner_id" invisible="1"/>
                     <div class="alert alert-danger" role="alert"
                          invisible="not context.get('bf_admin_zone') and not is_foreign_owner">
                         <i class="fa fa-exclamation-triangle"/>
                         Admin zone — you are viewing other
                         users' emails (read-only).
                     </div>
-                    <widget name="web_ribbon"
-                            title="Handled"
-                            bg_color="text-bg-success"
-                            invisible="not is_handled or snoozed_until"/>
-                    <widget name="web_ribbon"
-                            title="Snoozed"
-                            bg_color="text-bg-info"
-                            invisible="not snoozed_until"/>
-                    <div class="oe_button_box" name="button_box">
-                        <button name="action_reply"
-                                type="object"
-                                class="oe_stat_button"
-                                icon="fa-reply">
-                            <div class="o_stat_info">
-                                <span class="o_stat_text">Reply</span>
-                            </div>
-                        </button>
-                        <button name="action_forward"
-                                type="object"
-                                class="oe_stat_button"
-                                icon="fa-share">
-                            <div class="o_stat_info">
-                                <span class="o_stat_text">Forward</span>
-                            </div>
-                        </button>
-                        <button name="action_open_in_chatter"
-                                type="object"
-                                class="oe_stat_button"
-                                icon="fa-comments"
-                                invisible="not res_model">
-                            <div class="o_stat_info">
-                                <span class="o_stat_text">Chatter</span>
-                            </div>
-                        </button>
-                        <button name="action_open_source_record"
-                                type="object"
-                                class="oe_stat_button"
-                                icon="fa-external-link"
-                                invisible="not res_model">
-                            <div class="o_stat_info">
-                                <span class="o_stat_text">Record</span>
-                            </div>
-                        </button>
-                        <button name="action_open_conversation"
-                                type="object"
-                                class="oe_stat_button"
-                                icon="fa-comments-o"
-                                invisible="thread_count &lt; 2">
-                            <field name="thread_count" widget="statinfo" string="Thread"/>
-                        </button>
-                    </div>
 
-                    <div class="oe_title">
+                    <!-- Gardé vide : bf_studio_light greffe ses boutons intelligents
+                         sous `//div[@name='button_box']` par des vues sans identifiant
+                         XML ; l'ôter ferait planter la fiche à leur première
+                         ouverture. -->
+                    <div class="oe_button_box" name="button_box"/>
+
+                    <div class="oe_title mb-1">
                         <h1>
                             <field name="subject" placeholder="(no subject)"/>
                         </h1>
                     </div>
 
-                    <group>
-                        <group string="Sender / Recipient">
-                            <field name="direction"/>
-                            <field name="email_from"/>
-                            <field name="email_to"/>
-                            <field name="email_cc"/>
-                            <field name="date"/>
-                        </group>
-                        <group string="Enrichment">
-                            <field name="category"/>
-                            <field name="source"/>
-                            <field name="priority" widget="priority"/>
-                            <field name="partner_id"/>
-                            <field name="author_id"/>
-                            <field name="response_time_hours"
-                                   invisible="response_time_hours == 0"/>
-                        </group>
-                    </group>
+                    <widget name="bf_email_ribbon"/>
+                    <!-- Ancre des boutons que d'autres modules ajoutent à la
+                         fiche (bf_contact_enrichment). -->
+                    <div name="bf_email_ribbon_extra" class="d-flex flex-wrap gap-1 mb-2"/>
+
+                    <field name="blocked_image_count" invisible="1"/>
+                    <field name="remote_image_count" invisible="1"/>
+                    <field name="remote_images_reason" invisible="1"/>
+                    <field name="remote_images_domain_allowed" invisible="1"/>
+                    <field name="remote_images_refused" invisible="1"/>
+                    <div class="alert alert-info d-flex flex-wrap align-items-center gap-2 mb-2"
+                         role="status"
+                         invisible="blocked_image_count == 0">
+                        <i class="fa fa-eye-slash" aria-hidden="true"/>
+                        <span>
+                            <field name="blocked_image_count" nolabel="1" readonly="1"
+                                   class="fw-bold d-inline"/>
+                            remote image(s) blocked. Loading them tells
+                        the sender you read it.
+                        </span>
+                        <span class="text-danger w-100" invisible="remote_images_refused != 'dmarc'">
+                            This sender is in your allowed images,
+                            but this message failed authentication
+                            (DMARC): its images stay blocked.
+                        </span>
+                        <span class="text-muted w-100" invisible="remote_images_refused != 'headers'">
+                            This sender is in your allowed images,
+                            but this email lacks its original headers:
+                            nothing shows it really comes from them.
+                        </span>
+                        <div class="ms-auto d-flex flex-wrap gap-2">
+                            <button name="action_load_remote_images" type="object"
+                                    class="btn btn-sm btn-secondary"
+                                    string="Show images"/>
+                            <button name="action_allow_remote_images_sender" type="object"
+                                    class="btn btn-sm btn-link"
+                                    invisible="remote_images_refused or not remote_images_sender"
+                                    string="Always for this sender"/>
+                            <button name="action_allow_remote_images_domain" type="object"
+                                    class="btn btn-sm btn-link"
+                                    invisible="remote_images_refused or not remote_images_domain_allowed"
+                                    string="Always for this domain"/>
+                        </div>
+                    </div>
+                    <div class="alert alert-light d-flex align-items-center gap-2 mb-2 small"
+                         role="status"
+                         invisible="remote_image_count == 0 or remote_images_reason not in ('sender', 'domain')">
+                        <i class="fa fa-picture-o" aria-hidden="true"/>
+                        <span invisible="remote_images_reason != 'sender'">
+                            Images shown:
+                            <field name="remote_images_sender" nolabel="1" readonly="1" class="d-inline"/>
+                            is one of your allowed senders.
+                        </span>
+                        <span invisible="remote_images_reason != 'domain'">
+                            Images shown: @<field name="remote_images_domain" nolabel="1" readonly="1" class="d-inline"/>
+                            is one of your allowed domains.
+                        </span>
+                        <button name="action_forget_remote_images" type="object"
+                                class="btn btn-sm btn-link ms-auto"
+                                string="Stop showing automatically"/>
+                    </div>
+                    <!-- Le message, en pleine largeur, hors onglet. -->
+                    <field name="body_html_reading" readonly="1" nolabel="1"
+                           class="o_bf_email_form_body d-block mb-4"/>
 
                     <notebook>
-                        <page string="Body" name="body">
-                            <field name="blocked_image_count" invisible="1"/>
-                            <field name="remote_image_count" invisible="1"/>
-                            <field name="remote_images_reason" invisible="1"/>
-                            <field name="remote_images_domain_allowed" invisible="1"/>
-                            <field name="remote_images_refused" invisible="1"/>
-                            <div class="alert alert-info d-flex flex-wrap align-items-center gap-2 mb-2"
-                                 role="status"
-                                 invisible="blocked_image_count == 0">
-                                <i class="fa fa-eye-slash" aria-hidden="true"/>
-                                <span>
-                                    <field name="blocked_image_count" nolabel="1" readonly="1"
-                                           class="fw-bold d-inline"/>
-                                    remote image(s) blocked. Loading them tells
-                                the sender you read it.
-                                </span>
-                                <span class="text-danger w-100" invisible="remote_images_refused != 'dmarc'">
-                                    This sender is in your allowed images,
-                                    but this message failed authentication
-                                    (DMARC): its images stay blocked.
-                                </span>
-                                <span class="text-muted w-100" invisible="remote_images_refused != 'headers'">
-                                    This sender is in your allowed images,
-                                    but this email lacks its original headers:
-                                    nothing shows it really comes from them.
-                                </span>
-                                <div class="ms-auto d-flex flex-wrap gap-2">
-                                    <button name="action_load_remote_images" type="object"
-                                            class="btn btn-sm btn-secondary"
-                                            string="Show images"/>
-                                    <button name="action_allow_remote_images_sender" type="object"
-                                            class="btn btn-sm btn-link"
-                                            invisible="remote_images_refused or not remote_images_sender"
-                                            string="Always for this sender"/>
-                                    <button name="action_allow_remote_images_domain" type="object"
-                                            class="btn btn-sm btn-link"
-                                            invisible="remote_images_refused or not remote_images_domain_allowed"
-                                            string="Always for this domain"/>
-                                </div>
-                            </div>
-                            <div class="alert alert-light d-flex align-items-center gap-2 mb-2 small"
-                                 role="status"
-                                 invisible="remote_image_count == 0 or remote_images_reason not in ('sender', 'domain')">
-                                <i class="fa fa-picture-o" aria-hidden="true"/>
-                                <span invisible="remote_images_reason != 'sender'">
-                                    Images shown:
-                                    <field name="remote_images_sender" nolabel="1" readonly="1" class="d-inline"/>
-                                    is one of your allowed senders.
-                                </span>
-                                <span invisible="remote_images_reason != 'domain'">
-                                    Images shown: @<field name="remote_images_domain" nolabel="1" readonly="1" class="d-inline"/>
-                                    is one of your allowed domains.
-                                </span>
-                                <button name="action_forget_remote_images" type="object"
-                                        class="btn btn-sm btn-link ms-auto"
-                                        string="Stop showing automatically"/>
-                            </div>
-                            <field name="body_html_reading" readonly="1" nolabel="1"/>
-                        </page>
                         <page string="Signals" name="insights">
                             <p class="text-muted small">
                                 Heuristic signals (Dabbish &amp; Kraut 2006,
@@ -342,6 +227,24 @@
                                            invisible="not partner_id"/>
                                 </group>
                                 <group string="Workflow">
+                                    <!-- La barre d'états est partie. Le statut
+                                         reste en lecture : « Nouveau » serait remis à « Lu »
+                                         au rechargement et « Archivé » n'a plus de sens ;
+                                         seul « Répondu » se pose à la main (une réponse
+                                         donnée hors d'Odoo). -->
+                                    <label for="status"/>
+                                    <div class="o_row">
+                                        <field name="status" readonly="1"/>
+                                        <button name="action_mark_replied" type="object"
+                                                string="Mark replied"
+                                                class="btn btn-sm btn-link p-0"
+                                                invisible="is_foreign_owner or status in ('replied', 'archived')"/>
+                                    </div>
+                                    <!-- bf_work_category_email greffe la catégorie de
+                                         travail (modifiable) après ce champ : il reste
+                                         dans un onglet de travail, pas dans Technique. -->
+                                    <field name="response_time_hours"
+                                           invisible="response_time_hours == 0"/>
                                     <field name="is_handled" readonly="1"/>
                                     <field name="handled_at" readonly="1"
                                            invisible="not is_handled"/>
@@ -373,6 +276,24 @@
                         </page>
                         <page string="Technical" name="technical">
                             <group>
+                                <!-- Les deux groupes du haut de l'ancienne
+                                     fiche (« Expéditeur / Destinataire »,
+                                     « Enrichissement »). L'en-tête compact montre
+                                     déjà De, À, Cc, Date et le contact. -->
+                                <group string="Sender / Recipient">
+                                    <field name="direction"/>
+                                    <field name="email_from"/>
+                                    <field name="email_to"/>
+                                    <field name="email_cc"/>
+                                    <field name="date"/>
+                                </group>
+                                <group string="Enrichment">
+                                    <field name="category"/>
+                                    <field name="source"/>
+                                    <field name="priority" widget="priority"/>
+                                    <field name="partner_id"/>
+                                    <field name="author_id"/>
+                                </group>
                                 <group string="RFC 2822">
                                     <field name="message_id_header"/>
                                     <field name="in_reply_to"/>

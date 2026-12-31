@@ -10081,12 +10081,6 @@ msgid "Snoozed"
 msgstr ""
 
 #. module: bf_email_management
-#: model_terms:ir.ui.view,arch_db:bf_email_management.bf_email_view_form
-msgctxt "bf_email_management: Reporté"
-msgid "Snoozed"
-msgstr ""
-
-#. module: bf_email_management
 #. odoo-javascript
 #: code:addons/bf_email_management/static/src/xml/bf_email_browser.xml:0
 msgid "Snoozed (snooze active)"
@@ -14237,4 +14231,46 @@ msgstr ""
 #. odoo-python
 #: code:addons/bf_email_management/models/bf_email_mobile_device.py:0
 msgid "A revoked device cannot be restored: pair it again."
+msgstr ""
+
+#. module: bf_email_management
+#. odoo-javascript
+#: code:addons/bf_email_management/static/src/xml/bf_email_ribbon.xml:0
+msgid "Contact:"
+msgstr ""
+
+#. module: bf_email_management
+#. odoo-javascript
+#: code:addons/bf_email_management/static/src/js/bf_email_form_ribbon.js:0
+msgid "Filed as noise."
+msgstr ""
+
+#. module: bf_email_management
+#. odoo-javascript
+#: code:addons/bf_email_management/static/src/js/bf_email_form_ribbon.js:0
+msgid "Email snoozed"
+msgstr ""
+
+#. module: bf_email_management
+#. odoo-javascript
+#: code:addons/bf_email_management/static/src/js/bf_email_form_ribbon.js:0
+msgid "Email handled"
+msgstr ""
+
+#. module: bf_email_management
+#. odoo-javascript
+#: code:addons/bf_email_management/static/src/js/bf_email_form_ribbon.js:0
+msgid "Email new"
+msgstr ""
+
+#. module: bf_email_management
+#. odoo-javascript
+#: code:addons/bf_email_management/static/src/js/bf_email_form_ribbon.js:0
+msgid "Email read"
+msgstr ""
+
+#. module: bf_email_management
+#. odoo-javascript
+#: code:addons/bf_email_management/static/src/js/bf_email_form_ribbon.js:0
+msgid "Email replied"
 msgstr ""

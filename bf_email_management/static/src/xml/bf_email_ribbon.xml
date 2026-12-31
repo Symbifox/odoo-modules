@@ -1,0 +1,301 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- Le ruban d'actions de l'aperçu, sorti de bf_email_management.Inbox pour
+         que la fiche d'un courriel rende EXACTEMENT le même. Appelé par t-call : il lit
+         le composant appelant (`state.preview`, `runAction`, `markHandled`…). La boîte
+         (et le panneau du systray, qui la monte) et la fiche (BfEmailFormRibbon)
+         tiennent chacune ces noms. `ribbonInForm` cache « Ouvrir la fiche complète ». -->
+    <t t-name="bf_email_management.EmailRibbon">
+                            <div t-att-class="ribbonClass">
+                                <button class="btn btn-sm btn-primary"
+                                        t-att-disabled="state.acting"
+                                        t-on-click="() => this.runAction('reply')"
+                                        title="Shortcut R">
+                                    <i class="fa fa-reply me-1"/><span class="o_bf_ribbon_label"> Reply</span>
+                                </button>
+                                <button class="btn btn-sm btn-light"
+                                        t-att-disabled="state.acting"
+                                        t-on-click="() => this.runAction('reply_all')"
+                                        title="Shortcut Shift+R">
+                                    <i class="fa fa-reply-all me-1"/><span class="o_bf_ribbon_label"> Reply all</span>
+                                </button>
+                                <button class="btn btn-sm btn-light"
+                                        t-att-disabled="state.acting"
+                                        t-on-click="() => this.runAction('forward')"
+                                        title="Shortcut F">
+                                    <i class="fa fa-share me-1"/><span class="o_bf_ribbon_label"> Forward</span>
+                                </button>
+                                <button t-if="!state.preview.is_handled"
+                                        class="btn btn-sm btn-success"
+                                        t-att-disabled="state.acting"
+                                        t-on-click="markHandled"
+                                        title="Handle and archive on the IMAP side (shortcut E)">
+                                    <i class="fa fa-check me-1"/><span class="o_bf_ribbon_label"> Handled</span>
+                                </button>
+                                <button t-else=""
+                                        class="btn btn-sm btn-secondary"
+                                        t-att-disabled="state.acting"
+                                        t-on-click="markUnhandled"
+                                        title="Move this email back to the inbox">
+                                    <i class="fa fa-inbox me-1"/><span class="o_bf_ribbon_label"> Back to inbox</span>
+                                </button>
+                                <button class="btn btn-sm btn-light"
+                                        t-att-disabled="state.acting"
+                                        t-on-click="() => this.runAction('snooze')"
+                                        title="Snooze (shortcut H)">
+                                    <i class="fa fa-moon-o me-1"/><span class="o_bf_ribbon_label"> Snooze</span>
+                                </button>
+                                <button t-if="state.genAvailable"
+                                        class="btn btn-sm btn-light"
+                                        t-att-disabled="state.genLoading"
+                                        t-on-click="() => this.askGen('summary')"
+                                        title="Summarize the thread (the text is not kept)">
+                                    <i class="fa fa-compress me-1"/><span class="o_bf_ribbon_label"> Summarize</span>
+                                </button>
+                                <button t-if="state.genAvailable"
+                                        class="btn btn-sm btn-light"
+                                        t-att-disabled="state.genLoading"
+                                        t-on-click="() => this.askGen('reply')"
+                                        title="Suggest a reply (draft, never sent)">
+                                    <i class="fa fa-magic me-1"/><span class="o_bf_ribbon_label"> Suggest</span>
+                                </button>
+                                <button t-if="state.preview.is_awaiting_reply"
+                                        class="btn btn-sm btn-light o_bf_no_followup"
+                                        t-att-disabled="state.acting"
+                                        t-on-click="dismissAwaiting"
+                                        title="This thread is not waiting for a reply: take it out of &quot;Follow-up due&quot; without handling it">
+                                    <i class="fa fa-hourglass-end me-1"/><span class="o_bf_ribbon_label"> No follow-up</span>
+                                </button>
+                                <button t-if="state.genChatAvailable"
+                                        class="btn btn-sm btn-light o_bf_send_to_gen"
+                                        t-att-disabled="state.genSending"
+                                        t-on-click="() => this.sendToGen([state.selectedId])"
+                                        title="Send to Gen: a conversation about this email, the brief is written in the background. The email stays in the inbox.">
+                                    <span class="o_bf_gen_wand" aria-hidden="true">🪄</span><span class="o_bf_ribbon_label"> Send to Gen</span>
+                                </button>
+                                <button t-if="!state.preview.is_noise and state.preview.direction === 'in'"
+                                        class="btn btn-sm btn-light o_bf_mark_noise"
+                                        t-on-click="() => this.markNoise()"
+                                        title="Noise: I don't really read it. Leaves the inbox and waits for Monday's review (key B)">
+                                    <i class="fa fa-volume-off me-1"/><span class="o_bf_ribbon_label"> Noise</span>
+                                </button>
+                                <button t-elif="state.preview.is_noise"
+                                        class="btn btn-sm btn-light o_bf_unmark_noise"
+                                        t-att-disabled="state.acting"
+                                        t-on-click="() => this.unmarkNoise()"
+                                        title="Not noise: remove from the review list">
+                                    <i class="fa fa-volume-up me-1"/><span class="o_bf_ribbon_label"> Not noise</span>
+                                </button>
+                                <button class="btn btn-sm btn-light"
+                                        t-att-disabled="state.acting"
+                                        t-on-click="() => this.runAction('trash')"
+                                        title="Move to trash">
+                                    <i class="fa fa-trash-o me-1"/><span class="o_bf_ribbon_label"> Trash</span>
+                                </button>
+                                <button class="btn btn-sm btn-light o_bf_report_spam"
+                                        t-att-disabled="state.acting"
+                                        t-on-click="reportSpam"
+                                        title="Report as spam: file in Junk, block, file a complaint (key !)">
+                                    <i class="fa fa-ban me-1"/><span class="o_bf_ribbon_label"> Spam</span>
+                                </button>
+                                <button class="btn btn-sm btn-light"
+                                        t-att-disabled="state.acting"
+                                        t-on-click="() => this.runAction('create_rule')"
+                                        title="Create a rule on this sender">
+                                    <i class="fa fa-filter me-1"/><span class="o_bf_ribbon_label"> Rule…</span>
+                                </button>
+                                <button class="btn btn-sm btn-light"
+                                        t-att-disabled="state.acting"
+                                        t-on-click="() => this.runAction('link_partner')"
+                                        title="Link or create the contact">
+                                    <i class="fa fa-user-plus me-1"/><span class="o_bf_ribbon_label"> Contact</span>
+                                </button>
+                                <button class="btn btn-sm btn-light"
+                                        t-att-disabled="state.acting"
+                                        t-on-click="() => this.toggleMute()"
+                                        t-att-title="muteTitle">
+                                    <i class="fa me-1"
+                                       t-att-class="state.preview.is_muted ? 'fa-bell' : 'fa-bell-slash'"/>
+                                    <span class="o_bf_ribbon_label">
+                                        <t t-if="state.preview.is_muted"> Wake</t>
+                                        <t t-else=""> Mute thread</t>
+                                    </span>
+                                </button>
+                                <button class="btn btn-sm btn-light"
+                                        t-att-disabled="state.acting"
+                                        t-on-click="() => this.runAction('activity')"
+                                        title="Create an activity (shortcut T)">
+                                    <i class="fa fa-bell me-1"/><span class="o_bf_ribbon_label"> Activity</span>
+                                </button>
+                                <!-- « Router… » tant que le courriel n'est classé
+                                     nulle part, « Re-router… » dès qu'il l'est : le
+                                     second DÉPLACE le message et le retire du chatter
+                                     où il se trouve, ce que le premier ne fait pas. -->
+                                <div class="btn-group btn-group-sm">
+                                    <button class="btn btn-secondary"
+                                            t-att-disabled="state.acting"
+                                            t-on-click="() => this.quickReroute(null)"
+                                            t-att-title="rerouteTitle">
+                                        <i t-att-class="isRouted ? 'fa fa-exchange me-1' : 'fa fa-share me-1'"/>
+                                        <span class="o_bf_ribbon_label"><t t-esc="rerouteLabel"/></span>
+                                    </button>
+                                    <button class="btn btn-secondary dropdown-toggle dropdown-toggle-split"
+                                            data-bs-toggle="dropdown"
+                                            t-att-disabled="state.acting">
+                                        <span class="visually-hidden">Quick targets</span>
+                                    </button>
+                                    <ul class="dropdown-menu">
+                                        <li t-if="isRouted" class="dropdown-header small text-truncate">
+                                            Currently in: <t t-esc="state.preview.record_name or state.preview.res_model"/>
+                                        </li>
+                                        <li t-if="isRouted"><hr class="dropdown-divider"/></li>
+                                        <li><button class="dropdown-item" type="button" t-on-click="() => this.quickReroute('project.task')"><i class="fa fa-tasks me-2"/>To a task</button></li>
+                                        <li><button class="dropdown-item" type="button" t-on-click="() => this.quickReroute('helpdesk.ticket')"><i class="fa fa-life-ring me-2"/>To a ticket</button></li>
+                                        <li><button class="dropdown-item" type="button" t-on-click="() => this.quickReroute('res.partner')"><i class="fa fa-user me-2"/>To a contact</button></li>
+                                        <li><hr class="dropdown-divider"/></li>
+                                        <li><button class="dropdown-item" type="button" t-on-click="() => this.quickReroute(null)"><i class="fa fa-folder-open-o me-2"/>Other target…</button></li>
+                                    </ul>
+                                </div>
+                                <!-- « Ajouter » — créer une fiche À PARTIR du courriel,
+                                     comme le « Nouveau ▾ » de la fiche complète. Les
+                                     entrées absentes de cette base ne sont pas offertes. -->
+                                <div class="btn-group btn-group-sm">
+                                    <button class="btn btn-light dropdown-toggle"
+                                            data-bs-toggle="dropdown"
+                                            t-att-disabled="state.acting"
+                                            title="Create a record from this email and import it there">
+                                        <i class="fa fa-plus me-1"/><span class="o_bf_ribbon_label"> Add</span>
+                                    </button>
+                                    <ul class="dropdown-menu">
+                                        <li><button class="dropdown-item" type="button" t-on-click="() => this.createRecord('create_task')"><i class="fa fa-tasks me-2"/>Task</button></li>
+                                        <li t-if="canCreate.lead"><button class="dropdown-item" type="button" t-on-click="() => this.createRecord('create_lead')"><i class="fa fa-star-o me-2"/>Lead</button></li>
+                                        <li t-if="canCreate.ticket"><button class="dropdown-item" type="button" t-on-click="() => this.createRecord('create_ticket')"><i class="fa fa-life-ring me-2"/>Ticket</button></li>
+                                        <li t-if="canCreate.expense"><button class="dropdown-item" type="button" t-on-click="() => this.createRecord('create_expense')"><i class="fa fa-money me-2"/>Expense claim</button></li>
+                                        <li><hr class="dropdown-divider"/></li>
+                                        <li><button class="dropdown-item" type="button" t-on-click="() => this.createRecord('create_vendor_bill')"><i class="fa fa-file-text-o me-2"/>Vendor bill</button></li>
+                                        <li><button class="dropdown-item" type="button" t-on-click="() => this.createRecord('create_customer_invoice')"><i class="fa fa-file-text me-2"/>Customer invoice</button></li>
+                                    </ul>
+                                </div>
+                                <button t-if="state.preview.thread_count > 1"
+                                        class="btn btn-sm btn-light"
+                                        t-att-disabled="state.acting"
+                                        t-on-click="() => this.runAction('conversation')"
+                                        title="See the full thread">
+                                    <i class="fa fa-comments-o me-1"/><span class="o_bf_ribbon_label"> Thread (<t t-esc="state.preview.thread_count"/>)</span>
+                                </button>
+                                <!-- Le lien direct de ce courriel, pour le coller dans
+                                     une tâche ou un message. Il ne s'ouvre que pour son
+                                     titulaire : un collègue a « Dossier » pour la fiche. -->
+                                <button class="btn btn-sm btn-light ms-auto o_bf_email_copy_link"
+                                        t-on-click="copyLink"
+                                        title="Copy the direct link to this email (shortcut L). It only opens for you.">
+                                    <i class="fa fa-link"/>
+                                </button>
+                                <button class="btn btn-sm btn-light"
+                                        t-att-disabled="state.acting"
+                                        t-on-click="() => this.runAction('download_eml')"
+                                        title="Download as .eml">
+                                    <i class="fa fa-download"/>
+                                </button>
+                                <button t-if="state.preview.res_model"
+                                        class="btn btn-sm btn-light"
+                                        t-on-click="openSourceRecord"
+                                        title="Open the linked record (shortcut O)">
+                                    <i class="fa fa-external-link me-1"/><span class="o_bf_ribbon_label"> Folder</span>
+                                </button>
+                                <button t-if="!ribbonInForm"
+                                        class="btn btn-sm btn-light"
+                                        t-att-disabled="state.acting"
+                                        t-on-click="() => this.runAction('open_form')"
+                                        title="Open the full email record">
+                                    <i class="fa fa-expand"/>
+                                </button>
+                            </div>
+    </t>
+
+    <!-- La réponse de Gen (Résumer, Suggérer), sous le ruban. -->
+    <t t-name="bf_email_management.EmailGenPanel">
+                        <div t-if="state.genLoading or state.genText"
+                             class="px-3 py-2 border-bottom small"
+                             style="background: #f6f4ff;">
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <i class="fa fa-magic text-muted"/>
+                                <strong class="flex-grow-1">
+                                    <t t-if="state.genKind === 'reply'">Suggested reply</t>
+                                    <t t-else="">Thread summary</t>
+                                </strong>
+                                <span class="text-muted" style="font-size: .85em;">
+                                    not kept
+                                </span>
+                                <button class="btn btn-sm btn-light"
+                                        t-on-click="() => this.closeGen()">
+                                    <i class="fa fa-times"/>
+                                </button>
+                            </div>
+                            <div t-if="state.genLoading" class="text-muted">
+                                Gen is reading the thread…
+                            </div>
+                            <div t-else="" style="white-space: pre-wrap;"
+                                 t-esc="state.genText"/>
+                        </div>
+    </t>
+
+    <!-- L'en-tête de la fiche d'un courriel, façon aperçu de la boîte.
+         L'objet reste le champ de la vue, au-dessus ; ici l'étoile, l'état en
+         pastille, De / À / Cc / Date, le dossier, le contact, les pièces jointes,
+         puis le ruban partagé. Rien ne s'affiche sans données (courriel neuf). -->
+    <t t-name="bf_email_management.FormRibbon">
+        <div t-if="state.preview" class="o_bf_email_form_head mb-3">
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <button t-if="canAct"
+                        class="btn btn-sm btn-link py-0 px-1 o_bf_email_flag_btn"
+                        t-on-click="(ev) => this.toggleFlag(state.preview.id, ev)"
+                        t-att-title="flagTitle(state.preview)">
+                    <i t-att-class="state.preview.is_flagged ? 'fa fa-star text-warning' : 'fa fa-star-o text-muted'"/>
+                </button>
+                <span t-if="statusLabel"
+                      class="badge rounded-pill o_bf_email_state_pill"
+                      t-att-class="state.preview.is_handled ? 'text-bg-success' : (state.preview.is_snoozed ? 'text-bg-info' : 'bg-light text-dark border')"
+                      t-esc="statusLabel"/>
+                <span t-if="state.preview.is_muted" class="badge rounded-pill bg-light text-muted border">
+                    <i class="fa fa-bell-slash me-1"/>Muted thread
+                </span>
+                <span class="flex-grow-1"/>
+                <button t-if="canAct"
+                        class="btn btn-sm btn-light py-0 px-1"
+                        t-on-click="toggleRibbon"
+                        t-att-title="ribbonToggleTitle">
+                    <i t-att-class="ribbonCollapsed ? 'fa fa-angle-double-down' : 'fa fa-angle-double-up'"/>
+                </button>
+            </div>
+            <div class="small text-muted">
+                <span class="me-2"><strong>From:</strong> <t t-esc="state.preview.from"/></span>
+                <span t-if="state.preview.to" class="me-2"><strong>To:</strong> <t t-esc="state.preview.to"/></span>
+                <span t-if="state.preview.cc" class="me-2"><strong>Cc:</strong> <t t-esc="state.preview.cc"/></span>
+                <span><strong>Date:</strong> <t t-esc="formatDate(state.preview.date)"/></span>
+            </div>
+            <div t-if="state.preview.record_name or state.preview.partner_name" class="small text-muted">
+                <span t-if="state.preview.record_name" class="me-2">
+                    <strong>Record:</strong>
+                    <a href="#" t-on-click.prevent="openSourceRecord" t-esc="state.preview.record_name"/>
+                </span>
+                <span t-if="state.preview.partner_name">
+                    <strong>Contact:</strong>
+                    <a href="#" t-on-click.prevent="openPartner" t-esc="state.preview.partner_name"/>
+                </span>
+            </div>
+            <t t-call="bf_email_management.AttachmentChips">
+                <t t-set="atts" t-value="state.preview.attachments"/>
+                <t t-set="attsOpen" t-value="state.attachmentsOpen"/>
+            </t>
+            <t t-if="canAct">
+                <div class="mt-2">
+                    <t t-call="bf_email_management.EmailRibbon"/>
+                </div>
+            </t>
+            <t t-call="bf_email_management.EmailGenPanel"/>
+        </div>
+    </t>
+
+</templates>

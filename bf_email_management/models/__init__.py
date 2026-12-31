@@ -87,3 +87,5 @@ from . import bf_email_invitation_carte
 from . import bf_email_pairing_request
 # La marque des crons, que les gardes de bf.email lisent au lieu de `request`.
 from . import ir_cron
+# Le ruban de la boîte dans la fiche d'un courriel.
+from . import bf_email_form_ribbon

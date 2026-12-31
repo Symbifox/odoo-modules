@@ -277,3 +277,42 @@
         max-width: 100%;
     }
 }
+
+// La fiche d'un courriel rend le même ruban, hors du cadre de la
+// boîte (`.o_bf_email_browser`). Même repli en une rangée d'icônes.
+.o_bf_email_form_head .o_bf_email_ribbon_compact {
+    overflow-x: auto;
+    scrollbar-width: thin;
+
+    .o_bf_ribbon_label {
+        display: none;
+    }
+
+    > button > .fa,
+    > .btn-group > button > .fa {
+        margin-right: 0 !important;
+    }
+
+    .ms-auto {
+        margin-left: .25rem !important;
+    }
+}
+
+// Le message de la fiche en pleine largeur, comme dans l'aperçu.
+.o_bf_email_form .o_bf_email_form_body {
+    width: 100%;
+}
+
+// Sur un téléphone, le ruban de la fiche se range sur UNE rangée qui
+// défile, comme celui de la boîte, sans toucher à la préférence.
+@include media-breakpoint-down(md) {
+    .o_bf_email_form_head .o_bf_email_ribbon {
+        flex-wrap: nowrap !important;
+        overflow-x: auto;
+        scrollbar-width: thin;
+
+        .o_bf_ribbon_label {
+            display: none;
+        }
+    }
+}

@@ -10732,12 +10732,6 @@ msgid "Snoozed"
 msgstr "Reportés"
 
 #. module: bf_email_management
-#: model_terms:ir.ui.view,arch_db:bf_email_management.bf_email_view_form
-msgctxt "bf_email_management: Reporté"
-msgid "Snoozed"
-msgstr "Reporté"
-
-#. module: bf_email_management
 #. odoo-javascript
 #: code:addons/bf_email_management/static/src/xml/bf_email_browser.xml:0
 msgid "Snoozed (snooze active)"
@@ -15276,3 +15270,45 @@ msgstr "Pas suivi : cliquer pour poser l'étoile"
 #: code:addons/bf_email_management/static/src/xml/bf_email_browser.xml:0
 msgid "Starred on the server"
 msgstr "Suivi au serveur"
+
+#. module: bf_email_management
+#. odoo-javascript
+#: code:addons/bf_email_management/static/src/xml/bf_email_ribbon.xml:0
+msgid "Contact:"
+msgstr "Contact :"
+
+#. module: bf_email_management
+#. odoo-javascript
+#: code:addons/bf_email_management/static/src/js/bf_email_form_ribbon.js:0
+msgid "Filed as noise."
+msgstr "Rangé dans le bruit."
+
+#. module: bf_email_management
+#. odoo-javascript
+#: code:addons/bf_email_management/static/src/js/bf_email_form_ribbon.js:0
+msgid "Email snoozed"
+msgstr "Reporté"
+
+#. module: bf_email_management
+#. odoo-javascript
+#: code:addons/bf_email_management/static/src/js/bf_email_form_ribbon.js:0
+msgid "Email handled"
+msgstr "Traité"
+
+#. module: bf_email_management
+#. odoo-javascript
+#: code:addons/bf_email_management/static/src/js/bf_email_form_ribbon.js:0
+msgid "Email new"
+msgstr "Nouveau"
+
+#. module: bf_email_management
+#. odoo-javascript
+#: code:addons/bf_email_management/static/src/js/bf_email_form_ribbon.js:0
+msgid "Email read"
+msgstr "Lu"
+
+#. module: bf_email_management
+#. odoo-javascript
+#: code:addons/bf_email_management/static/src/js/bf_email_form_ribbon.js:0
+msgid "Email replied"
+msgstr "Répondu"

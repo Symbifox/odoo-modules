@@ -3,7 +3,7 @@
     "summary": "Inbox unifiée IMAP + chatters Odoo, avec re-routage UI",
     # 18.0.11.60.1: bf_email.last_sync_date ne passe plus par set_param, qui vidait le
     #   cache de tous les processus à chaque courriel synchronisé.
-    "version": "18.0.11.94.1",
+    "version": "18.0.11.95.1",
     "category": "Productivity",
     'website': 'https://symbifox.com',
     "author": "Les services de consultation Blue Fox, Inc.",
@@ -115,9 +115,11 @@
             "bf_email_management/static/src/js/bf_email_browser.js",
             "bf_email_management/static/src/js/bf_email_inbox.js",
             "bf_email_management/static/src/js/bf_email_new_record_dropdown.js",
+            "bf_email_management/static/src/js/bf_email_form_ribbon.js",
             "bf_email_management/static/src/xml/bf_email_dashboard.xml",
             "bf_email_management/static/src/xml/bf_email_browser.xml",
             "bf_email_management/static/src/xml/bf_email_inbox.xml",
+            "bf_email_management/static/src/xml/bf_email_ribbon.xml",
             "bf_email_management/static/src/xml/bf_email_chatter_badge.xml",
             "bf_email_management/static/src/xml/bf_email_new_record_dropdown.xml",
         ],
