@@ -283,8 +283,13 @@ class TestBookingEmails(_Montage, _Outbox, HttpCase):
         self.assertNotIn(ROUTE, ics)
 
     def test_confirmation_page_keeps_the_room(self):
-        """A booking reader can open this page: no page address on it."""
+        """A booking reader can open this page: never the page's token on it.
+        The page without token (/rencontre/acces/<id>) is offered
+        there, and proves nothing by itself."""
         response = self.url_open(
             f"/appointment/b/{self.booking.id}/{self.booking.access_token}")
         self.assertEqual(response.status_code, 200)
-        self.assertNotIn(ROUTE, response.text)
+        token = self.booking.meeting_id.sudo().bf_landing_token
+        self.assertTrue(token)
+        self.assertNotIn(token, response.text)
+        self.assertNotIn(ROUTE + token, response.text)

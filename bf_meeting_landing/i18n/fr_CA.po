@@ -159,6 +159,8 @@ msgstr "Paramètres de configuration"
 #: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_device__create_uid
 #: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_otp__create_uid
 #: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_sent_document__create_uid
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_request__create_uid
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_resend__create_uid
 msgid "Created by"
 msgstr "Créé par"
 
@@ -166,6 +168,8 @@ msgstr "Créé par"
 #: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_device__create_date
 #: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_otp__create_date
 #: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_sent_document__create_date
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_request__create_date
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_resend__create_date
 msgid "Created on"
 msgstr "Créé le"
 
@@ -198,6 +202,8 @@ msgstr "Empreinte du navigateur"
 #: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_device__display_name
 #: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_otp__display_name
 #: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_sent_document__display_name
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_request__display_name
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_resend__display_name
 msgid "Display Name"
 msgstr "Nom d'affichage"
 
@@ -254,12 +260,16 @@ msgstr ""
 #: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_device__id
 #: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_otp__id
 #: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_sent_document__id
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_request__id
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_resend__id
 msgid "ID"
 msgstr "ID"
 
 #. module: bf_meeting_landing
 #: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_device__ip_address
 #: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_otp__ip_address
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_request__ip_address
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_resend__ip_address
 msgid "IP address"
 msgstr "Adresse IP"
 
@@ -304,6 +314,8 @@ msgstr "Jeton de la page d'atterrissage"
 #: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_device__write_uid
 #: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_otp__write_uid
 #: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_sent_document__write_uid
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_request__write_uid
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_resend__write_uid
 msgid "Last Updated by"
 msgstr "Dernière mise à jour par"
 
@@ -311,6 +323,8 @@ msgstr "Dernière mise à jour par"
 #: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_device__write_date
 #: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_otp__write_date
 #: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_sent_document__write_date
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_request__write_date
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_resend__write_date
 msgid "Last Updated on"
 msgstr "Dernière mise à jour le"
 
@@ -570,6 +584,7 @@ msgstr "Envoyé le"
 
 #. module: bf_meeting_landing
 #: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_otp__email
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_resend__email
 msgid "Sent to"
 msgstr "Envoyé à"
 
@@ -793,3 +808,461 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:bf_meeting_landing.mail_link_only
 msgid "of «"
 msgstr ""
+
+#. module: bf_meeting_landing
+#. odoo-python
+#: code:addons/bf_meeting_landing/models/landing_request.py:0
+msgid "%(guest)s invited %(who)s from the meeting page."
+msgstr "%(guest)s a invité %(who)s depuis la page de la rencontre."
+
+#. module: bf_meeting_landing
+#. odoo-python
+#: code:addons/bf_meeting_landing/models/landing_request.py:0
+msgid ""
+"%(proposer)s proposes to invite %(who)s to « %(meeting)s ». Invite, give "
+"access to the page, or refuse."
+msgstr ""
+"%(proposer)s propose d'inviter %(who)s à « %(meeting)s ». Inviter, donner "
+"accès à la page ou refuser."
+
+#. module: bf_meeting_landing
+#. odoo-python
+#: code:addons/bf_meeting_landing/models/landing_request.py:0
+msgid ""
+"%(who)s asks to reach the page of « %(meeting)s ». Invite, give access to "
+"the page, or refuse."
+msgstr ""
+"%(who)s demande l'accès à la page de « %(meeting)s ». Inviter, donner accès "
+"à la page ou refuser."
+
+#. module: bf_meeting_landing
+#. odoo-python
+#: code:addons/bf_meeting_landing/models/landing_request.py:0
+msgid "Access asked: %(who)s"
+msgstr "Accès demandé : %(who)s"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields.selection,name:bf_meeting_landing.selection__bf_meeting_landing_request__state__reader
+msgid "Access given"
+msgstr "Accès donné"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_request__message_needaction
+msgid "Action Needed"
+msgstr "Nécessite une action"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_request__activity_ids
+msgid "Activities"
+msgstr "Activités"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_request__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "Décoration d'activité d'exception"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_request__activity_state
+msgid "Activity State"
+msgstr "État de l'activité"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_request__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "Icône de type d'activité"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields.selection,name:bf_meeting_landing.selection__bf_meeting_landing_resend__kind__agenda
+msgid "Agenda"
+msgstr "Ordre du jour"
+
+#. module: bf_meeting_landing
+#: model_terms:ir.ui.view,arch_db:bf_meeting_landing.bf_meeting_landing_request_view_list
+msgid "Asked on"
+msgstr "Demandée le"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields.selection,name:bf_meeting_landing.selection__bf_meeting_landing_request__origin__self
+msgid "Asked on the page"
+msgstr "Demandée sur la page"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_request__message_attachment_count
+msgid "Attachment Count"
+msgstr "Nombre de pièces jointes"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_request__partner_id
+msgid "Contact"
+msgstr "Contact"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_request__decided_by_id
+msgid "Decided by"
+msgstr "Tranchée par"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_request__decided_at
+msgid "Decided on"
+msgstr "Tranchée le"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_request__email
+msgid "Email"
+msgstr "Courriel"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_request__failed_message_ids
+msgid "Failed Messages"
+msgstr "Messages en échec"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_request__message_follower_ids
+msgid "Followers"
+msgstr "Abonnés"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_request__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "Abonnés (Partenaires)"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,help:bf_meeting_landing.field_bf_meeting_landing_request__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "Icône Font Awesome, p. ex. fa-tasks"
+
+#. module: bf_meeting_landing
+#: model_terms:ir.ui.view,arch_db:bf_meeting_landing.bf_meeting_landing_request_view_form
+msgid "Give access"
+msgstr "Donner accès"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_request__has_message
+msgid "Has Message"
+msgstr "A un message"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_request__activity_exception_icon
+msgid "Icon"
+msgstr "Icône"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,help:bf_meeting_landing.field_bf_meeting_landing_request__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "Icône indiquant une activité d'exception."
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,help:bf_meeting_landing.field_bf_meeting_landing_request__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "Si coché, de nouveaux messages demandent votre attention."
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,help:bf_meeting_landing.field_bf_meeting_landing_request__message_has_error
+#: model:ir.model.fields,help:bf_meeting_landing.field_bf_meeting_landing_request__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "Si coché, certains messages ont une erreur de livraison."
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields.selection,name:bf_meeting_landing.selection__bf_meeting_landing_resend__kind__invitation
+msgid "Invitation"
+msgstr "Invitation"
+
+#. module: bf_meeting_landing
+#: model_terms:ir.ui.view,arch_db:bf_meeting_landing.bf_meeting_landing_request_view_form
+msgid "Invite"
+msgstr "Inviter"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields.selection,name:bf_meeting_landing.selection__bf_meeting_landing_request__state__invited
+msgid "Invited"
+msgstr "Invité"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_request__message_is_follower
+msgid "Is Follower"
+msgstr "Est abonné"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_request__lang
+msgid "Language"
+msgstr "Langue"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,help:bf_meeting_landing.field_bf_meeting_landing_request__lang
+msgid "Language of the page the request came from."
+msgstr "Langue de la page d'où vient la demande."
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_request__event_id
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_resend__event_id
+msgid "Meeting"
+msgstr "Rencontre"
+
+#. module: bf_meeting_landing
+#: model:ir.actions.act_window,name:bf_meeting_landing.bf_meeting_landing_request_action
+#: model:ir.ui.menu,name:bf_meeting_landing.bf_meeting_landing_request_menu
+msgid "Meeting page requests"
+msgstr "Demandes d'accès aux pages de rencontre"
+
+#. module: bf_meeting_landing
+#: model:ir.model,name:bf_meeting_landing.model_bf_meeting_landing_resend
+msgid "Meeting page: sent again"
+msgstr "Page de rencontre : envoi à nouveau"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields.selection,name:bf_meeting_landing.selection__bf_meeting_landing_resend__kind__report
+msgid "Meeting report"
+msgstr "Compte rendu"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_request__message_content
+msgid "Message Content"
+msgstr "Contenu du message"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_request__message_has_error
+msgid "Message Delivery error"
+msgstr "Erreur de livraison du message"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_request__message_search
+msgid "Message Search"
+msgstr "Recherche de message"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,help:bf_meeting_landing.field_bf_meeting_landing_request__message_content
+msgid "Message content, to be used only in searches"
+msgstr "Contenu du message, à n'utiliser que dans les recherches"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,help:bf_meeting_landing.field_bf_meeting_landing_request__message_search
+msgid "Message search, to be used only in searches"
+msgstr "Recherche de message, à n'utiliser que dans les recherches"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_request__message_ids
+msgid "Messages"
+msgstr "Messages"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_request__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "Échéance de mon activité"
+
+#. module: bf_meeting_landing
+#: model_terms:ir.ui.view,arch_db:bf_meeting_landing.bf_meeting_landing_request_view_search
+msgid "My meetings"
+msgstr "Mes rencontres"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_request__name
+msgid "Name"
+msgstr "Nom"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_request__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr "Prochain événement d'activité"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_request__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "Échéance de la prochaine activité"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_request__activity_summary
+msgid "Next Activity Summary"
+msgstr "Résumé de la prochaine activité"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_request__activity_type_id
+msgid "Next Activity Type"
+msgstr "Type de la prochaine activité"
+
+#. module: bf_meeting_landing
+#: model_terms:ir.actions.act_window,help:bf_meeting_landing.bf_meeting_landing_request_action
+msgid "No request to decide"
+msgstr "Aucune demande à trancher"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_request__message_needaction_counter
+msgid "Number of Actions"
+msgstr "Nombre d'actions"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_request__message_has_error_counter
+msgid "Number of errors"
+msgstr "Nombre d'erreurs"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,help:bf_meeting_landing.field_bf_meeting_landing_request__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "Nombre de messages nécessitant une action"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,help:bf_meeting_landing.field_bf_meeting_landing_request__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "Nombre de messages avec une erreur de livraison"
+
+#. module: bf_meeting_landing
+#. odoo-python
+#: code:addons/bf_meeting_landing/models/landing_request.py:0
+msgid "Only the organizer of the meeting decides."
+msgstr "Seule la personne qui organise la rencontre décide."
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_request__organizer_id
+msgid "Organizer"
+msgstr "Organisation"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_request__origin
+msgid "Origin"
+msgstr "Origine"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_calendar_event__bf_landing_reader_ids
+msgid "Page readers"
+msgstr "Lecteurs de la page"
+
+#. module: bf_meeting_landing
+#. odoo-python
+#: code:addons/bf_meeting_landing/models/landing_request.py:0
+msgid "Participant proposed: %(who)s"
+msgstr "Participant proposé : %(who)s"
+
+#. module: bf_meeting_landing
+#: model_terms:ir.ui.view,arch_db:bf_meeting_landing.bf_meeting_landing_request_view_form
+msgid "Participant: invitation with the .ics, and the agenda."
+msgstr "Participant : invitation avec le .ics, et l'ordre du jour."
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_request__proposer_email
+msgid "Proposed by"
+msgstr "Proposée par"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields.selection,name:bf_meeting_landing.selection__bf_meeting_landing_request__origin__guest
+msgid "Proposed by a guest"
+msgstr "Proposée par un invité"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_request__rating_ids
+msgid "Ratings"
+msgstr "Évaluations"
+
+#. module: bf_meeting_landing
+#: model_terms:ir.ui.view,arch_db:bf_meeting_landing.bf_meeting_landing_request_view_form
+msgid "Reads the meeting page with a code, without being invited."
+msgstr "Lit la page de la rencontre avec un code, sans être invité."
+
+#. module: bf_meeting_landing
+#: model_terms:ir.ui.view,arch_db:bf_meeting_landing.bf_meeting_landing_request_view_form
+msgid "Refuse"
+msgstr "Refuser"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields.selection,name:bf_meeting_landing.selection__bf_meeting_landing_request__state__refused
+msgid "Refused"
+msgstr "Refusée"
+
+#. module: bf_meeting_landing
+#: model:ir.model,name:bf_meeting_landing.model_bf_meeting_landing_request
+msgid "Request to reach a meeting page"
+msgstr "Demande d'accès à une page de rencontre"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_request__activity_user_id
+msgid "Responsible User"
+msgstr "Utilisateur responsable"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_request__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "Erreur de livraison du SMS"
+
+#. module: bf_meeting_landing
+#: model_terms:ir.actions.act_window,help:bf_meeting_landing.bf_meeting_landing_request_action
+msgid ""
+"Someone who is not invited asks for a meeting page, or a guest proposes a\n"
+"               participant to a protected meeting: the organizer decides here."
+msgstr ""
+"Une personne non invitée demande une page de rencontre, ou un invité propose un\n"
+"               participant à une rencontre protégée : l'organisation tranche ici."
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,help:bf_meeting_landing.field_bf_meeting_landing_request__event_start
+msgid "Start date of an event, without time for full days events"
+msgstr ""
+"Date de début d'un événement, sans heure pour les événements d'une journée "
+"entière"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_request__event_start
+msgid "Starts"
+msgstr "Début"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_request__state
+msgid "Status"
+msgstr "Statut"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,help:bf_meeting_landing.field_bf_meeting_landing_request__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+"Statut selon les activités\n"
+"En retard : l'échéance est déjà passée\n"
+"Aujourd'hui : l'activité est prévue aujourd'hui\n"
+"Planifiée : activités futures."
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,help:bf_meeting_landing.field_bf_meeting_landing_request__proposer_email
+msgid "The address the proposing guest proved."
+msgstr "L'adresse prouvée par l'invité qui propose."
+
+#. module: bf_meeting_landing
+#. odoo-python
+#: code:addons/bf_meeting_landing/models/landing_request.py:0
+msgid ""
+"This meeting has started or is cancelled: nobody can be invited to it any "
+"more."
+msgstr ""
+"Cette rencontre a commencé ou est annulée : on ne peut plus y inviter "
+"personne."
+
+#. module: bf_meeting_landing
+#. odoo-python
+#: code:addons/bf_meeting_landing/models/landing_request.py:0
+msgid "This request was already decided."
+msgstr "Cette demande a déjà été tranchée."
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields.selection,name:bf_meeting_landing.selection__bf_meeting_landing_request__state__pending
+#: model_terms:ir.ui.view,arch_db:bf_meeting_landing.bf_meeting_landing_request_view_search
+msgid "To decide"
+msgstr "À trancher"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,help:bf_meeting_landing.field_bf_meeting_landing_request__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "Type de l'activité d'exception sur la fiche."
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_request__website_message_ids
+msgid "Website Messages"
+msgstr "Messages du site web"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,help:bf_meeting_landing.field_bf_meeting_landing_request__website_message_ids
+msgid "Website communication history"
+msgstr "Historique des communications du site web"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_resend__kind
+msgid "What"
+msgstr "Quoi"

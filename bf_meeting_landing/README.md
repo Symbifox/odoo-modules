@@ -23,7 +23,13 @@ meeting, and their `.ics`, point to it instead of the raw video-call room.
   token is a write access.
 - **Order of the sections**: before the meeting, the agenda leads; after it,
   the report, then the recording, then the agenda (« Prepared before the
-  meeting »). A menu of the sections stays at the top of the screen.
+  meeting »). Each section folds; the one the moment is about opens on
+  arrival (the agenda before the meeting, the report after it), and a link to
+  a section, or printing, opens it (18.0.2.5.0).
+- **The cycle of the meeting**, at the top of the screen: booked (or
+  scheduled), agenda, meeting, report, recording when there is one. Done
+  steps are ticked, the current one stands out; a step with a section opens
+  it. Not on a locked page or a cancelled meeting.
 - **Reschedule** and **Cancel**, for an upcoming appointment, through
   bf_appointment's own pages.
 - **PDF downloads** (`/rencontre/<token>/compte-rendu.pdf` and
@@ -52,6 +58,71 @@ meeting, and their `.ics`, point to it instead of the raw video-call room.
 The page opens with its token, without login: whoever receives the invitation,
 including by forwarding, can read the agenda and the report, unless the meeting
 is sensitive (below).
+
+## The page without its token (18.0.2.5.0)
+
+`/rencontre/acces/<event id>` is the page's door for a link that proves
+nothing: the appointment confirmation page offers it (« Agenda and
+documents »), next to « Join the meeting », which stays a direct link to the
+room. Ids are guessed, so the door shows nothing of the meeting: not its
+title, not its organizer, not its date.
+
+- A recognised visitor (an internal user allowed to read it, or a browser
+  recognised by its code) goes straight to `/rencontre/<token>`.
+- Anyone else types an address. Allowed (an attendee, a recipient of what the
+  page shows, a page reader below): a code leaves, and the right code opens the
+  page. Not allowed: a **request** goes to the organizer. The answer on screen
+  is the same either way, and the same for an id with no page behind it.
+- The appointment confirmation page shows neither button once the appointment
+  is cancelled.
+
+## Requests to the organizer
+
+Calendar, **Meeting page requests**. The organizer (else the event's
+creator) gets a to-do activity; a meeting manager or an administrator may
+also decide. Three answers:
+
+- **Invite**: the person becomes a participant (invitation and `.ics`; added to
+  the agenda's participants while the agenda is not done). An appointment
+  receives an additional guest, as from the booking's form.
+- **Give access**: the person reads the page (code required) without becoming
+  a participant (`bf_landing_reader_ids`). They receive the tokenless link. A
+  reader reads and may receive the agenda and the report again; they neither
+  invite, nor propose a topic, nor post a message.
+- **Refuse**: nothing is sent; the same address cannot ask again for 24 h.
+
+Limits: 20 requests a meeting a day, 10 an IP address an hour; one pending
+request per address; none once the meeting is over or cancelled. Neither the
+request nor the activity carries the page's token. The activity is written in
+the organizer's language; what the visitor typed is escaped. No organizer
+(or an archived one): no activity, a meeting manager decides.
+
+At the gate, the code is checked only for the address asked from the same
+browser: an event id and someone's address are not enough to use up that
+person's tries.
+
+## Inviting from the page
+
+A recognised guest of an upcoming meeting may invite someone (name and
+address). On an ordinary meeting, at once: invitation, and a note to the
+organizer on the event. The newcomer becomes a participant of the agenda only
+while it has not been sent: the participants are part of what left, and
+adding one would show « changed since it was sent » to everyone. As before
+this version, an outside guest added after a sending hides the agenda's PDF
+until the agenda is sent again. On an appointment, an address the booker had
+already named is reused. On a sensitive meeting, a request
+to the organizer, who decides. 5 a guest a day, 20 a meeting a day.
+
+## Receive it again
+
+A recognised guest may receive again, at the address they proved only: the
+invitation (a participant of an upcoming meeting), the agenda (as the page
+shows it, unchanged since its sending) and the report. The agenda and the
+report leave by a standalone email (the page's link; the PDF when the page
+serves it; on a sensitive meeting, neither title nor PDF). Never a message on
+the agenda or the report: bf_meeting would take its snapshot again and the
+page would lose its proof of sending. 3 of each a day. When nothing left (mail
+blocked, nothing queued), the page says so and the try is not counted.
 
 ## The recognised guest
 
@@ -211,7 +282,7 @@ The page's address goes into the email that leaves, and nowhere else.
 
 What Odoo keeps gives the room: the chatter copy of a sent email, its stored
 `.ics`, the composer preview, a `.ics` downloaded from the backend, the booking
-confirmation page. Why: any internal user who reads an event reads its chatter,
+confirmation page (which offers the tokenless door, 18.0.2.5.0). Why: any internal user who reads an event reads its chatter,
 while the page shows the agenda, the report and the booking's Reschedule and
 Cancel. Version 1.0.0 put the page into the invitation body and its chatter
 copy; 1.1.0 removed that.

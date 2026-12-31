@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+      Requests to reach a meeting page. The organizer lands
+      here from the activity; buttons decide. No address of the page here.
+    -->
+    <record id="bf_meeting_landing_request_view_list" model="ir.ui.view">
+        <field name="name">bf.meeting.landing.request.list</field>
+        <field name="model">bf.meeting.landing.request</field>
+        <field name="arch" type="xml">
+            <list create="false" delete="false" decoration-muted="state in ('refused',)"
+                  decoration-bf="state == 'pending'">
+                <field name="create_date" string="Asked on"/>
+                <field name="event_id"/>
+                <field name="event_start"/>
+                <field name="name"/>
+                <field name="email"/>
+                <field name="origin"/>
+                <field name="proposer_email" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-warning="state == 'pending'"
+                       decoration-success="state in ('invited', 'reader')"/>
+                <field name="decided_by_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="bf_meeting_landing_request_view_form" model="ir.ui.view">
+        <field name="name">bf.meeting.landing.request.form</field>
+        <field name="model">bf.meeting.landing.request</field>
+        <field name="arch" type="xml">
+            <form create="false" delete="false">
+                <header>
+                    <button name="action_bf_invite" type="object" string="Invite"
+                            class="btn-primary" invisible="state != 'pending'"
+                            help="Participant: invitation with the .ics, and the agenda."/>
+                    <button name="action_bf_give_access" type="object" string="Give access"
+                            invisible="state != 'pending'"
+                            help="Reads the meeting page with a code, without being invited."/>
+                    <button name="action_bf_refuse" type="object" string="Refuse"
+                            invisible="state != 'pending'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="pending"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="email"/>
+                            <field name="origin"/>
+                            <field name="proposer_email" invisible="origin != 'guest'"/>
+                        </group>
+                        <group>
+                            <field name="event_id"/>
+                            <field name="event_start"/>
+                            <field name="organizer_id"/>
+                            <field name="partner_id" invisible="not partner_id"/>
+                            <field name="decided_by_id" invisible="not decided_by_id"/>
+                            <field name="decided_at" invisible="not decided_at"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="bf_meeting_landing_request_view_search" model="ir.ui.view">
+        <field name="name">bf.meeting.landing.request.search</field>
+        <field name="model">bf.meeting.landing.request</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="email"/>
+                <field name="name"/>
+                <field name="event_id"/>
+                <filter name="pending" string="To decide" domain="[('state', '=', 'pending')]"/>
+                <separator/>
+                <filter name="mine" string="My meetings" domain="[('event_id.user_id', '=', uid)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="bf_meeting_landing_request_action" model="ir.actions.act_window">
+        <field name="name">Meeting page requests</field>
+        <field name="res_model">bf.meeting.landing.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_pending': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No request to decide</p>
+            <p>Someone who is not invited asks for a meeting page, or a guest proposes a
+               participant to a protected meeting: the organizer decides here.</p>
+        </field>
+    </record>
+
+    <menuitem id="bf_meeting_landing_request_menu"
+              name="Meeting page requests"
+              parent="calendar.mail_menu_calendar"
+              action="bf_meeting_landing_request_action"
+              groups="base.group_user"
+              sequence="20"/>
+</odoo>

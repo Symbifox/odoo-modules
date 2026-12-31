@@ -243,28 +243,52 @@ class LandingOtp(models.Model):
             "minutes": self._minutes(),
             **brand_values(company),
         }
+        return self._bf_standalone_mail(
+            self.email, company, "Your access code" if en else "Votre code d'accès",
+            "bf_meeting_landing.mail_access_code", values)
+
+    @api.model
+    def _bf_standalone_mail(self, email_to, company, subject, template, values,
+                            attachments=None):
+        """A mail attached to no record, deleted once sent, queued and the
+        queue woken (generalises the access code's). Returns the
+        mail.mail, empty when it could not be queued.
+
+        What Odoo keeps must never carry the page's address: a mail attached
+        to a record would leave a copy in its chatter. `attachments`: list of
+        (name, bytes, mimetype); stored on the mail only, deleted with it.
+        """
+        Mail = self.env["mail.mail"].sudo()
         try:
-            body = self.env["ir.qweb"].sudo()._render(
-                "bf_meeting_landing.mail_access_code", values)
-            mail = self.env["mail.mail"].sudo().create({
-                "subject": "Your access code" if en else "Votre code d'accès",
+            body = self.env["ir.qweb"].sudo()._render(template, values)
+            mail = Mail.create({
+                "subject": subject,
                 "body_html": body,
-                "email_to": self.email,
+                "email_to": email_to,
                 "email_from": company.partner_id.email_formatted or company.email,
                 "auto_delete": True,
                 "state": "outgoing",
             })
+            if attachments:
+                atts = self.env["ir.attachment"].sudo().create([{
+                    "name": name,
+                    "raw": raw,
+                    "mimetype": mimetype,
+                    "res_model": "mail.message",
+                    "res_id": mail.mail_message_id.id,
+                } for name, raw, mimetype in attachments])
+                mail.attachment_ids = [(6, 0, atts.ids)]
         except (IntegrityError, OperationalError):
             raise  # concurrency: Odoo replays the request
         except Exception:
             # Wide on purpose: a tenant's stack of mail.mail overrides can raise
             # a UserError, which would answer 404 on a valid link.
-            _logger.exception("bf_meeting_landing: access code not queued")
-            return self.env["mail.mail"].sudo().browse()
+            _logger.exception("bf_meeting_landing: standalone mail not queued")
+            return Mail.browse()
         try:
             self.env.ref("mail.ir_cron_mail_scheduler_action").sudo()._trigger()
         except Exception:
-            _logger.warning("bf_meeting_landing: queue not woken; the code leaves "
+            _logger.warning("bf_meeting_landing: queue not woken; the mail leaves "
                             "at its next run")
         return mail
 

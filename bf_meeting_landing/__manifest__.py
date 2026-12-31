@@ -51,7 +51,18 @@
     #   grid: the page address draws a token. Same guard as before for the
     #   meeting page; the appointment page for appointment users only (it
     #   carries the requester's token), never for a cancelled appointment.
-    "version": "18.0.2.4.0",
+    # 18.0.2.5.0: two kinds of links. The tokened link (emails) proves the
+    #   invitation; the tokenless link `/rencontre/acces/<id>` (appointment
+    #   confirmation page) proves nothing: nothing of the meeting before an
+    #   invited internal session or a code, same page for an id that does not
+    #   exist. « Join » stays a direct link to the room on the confirmation page,
+    #   absent from a cancelled appointment. An address that is not invited
+    #   becomes a request to the organizer (Invite / Give access / Refuse). A
+    #   recognised guest invites someone (directly for an ordinary meeting, with
+    #   approval for a sensitive one) and receives the invitation, agenda and
+    #   report again, at their own address only. Collapsible sections, the cycle
+    #   of the meeting at the top.
+    "version": "18.0.2.5.0",
     "category": "Productivity/Calendar",
     "website": "https://symbifox.com",
     "author": "Les services de consultation Blue Fox, Inc.",
@@ -64,8 +75,11 @@
     ],
     "data": [
         "security/ir.model.access.csv",
+        "security/landing_request_rules.xml",
         "views/landing_templates.xml",
         "views/mail_templates.xml",
+        "views/appointment_confirmation_views.xml",
+        "views/landing_request_views.xml",
         "views/res_config_settings_views.xml",
         "views/sensitive_views.xml",
     ],

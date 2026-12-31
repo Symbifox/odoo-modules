@@ -2,3 +2,6 @@ id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_bf_meeting_landing_otp_system,landing otp system,model_bf_meeting_landing_otp,base.group_system,1,0,0,0
 access_bf_meeting_landing_device_system,landing device system,model_bf_meeting_landing_device,base.group_system,1,0,0,1
 access_bf_meeting_landing_sent_document_system,landing sent document system,model_bf_meeting_landing_sent_document,base.group_system,1,0,0,0
+access_bf_meeting_landing_request_user,landing request user,model_bf_meeting_landing_request,base.group_user,1,0,0,0
+access_bf_meeting_landing_request_system,landing request system,model_bf_meeting_landing_request,base.group_system,1,1,0,0
+access_bf_meeting_landing_resend_system,landing resend system,model_bf_meeting_landing_resend,base.group_system,1,0,0,0

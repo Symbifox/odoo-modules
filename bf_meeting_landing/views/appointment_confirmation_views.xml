@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+      The confirmation page of an
+      appointment (`/appointment/b/<id>/<token>`, bf_appointment) is read by
+      whoever holds the booking's link, which internal users of the
+      appointments get too. So it never gets the page's TOKEN: its new button
+      leads to the page without it (`/rencontre/acces/<id>`), where a code (or
+      the session of an allowed internal user) opens it. « Join » stays a
+      direct link to the room, which this page already gave.
+
+      A cancelled appointment offers nothing to join.
+    -->
+    <template id="appointment_confirmation_page_landing" name="Appointment confirmation: meeting page"
+              inherit_id="bf_appointment.appointment_confirmation_page">
+        <xpath expr="//t[@t-if='booking_sudo.videocall_location']" position="after">
+            <t t-set="bf_landing_access_url" t-value="booking_sudo._bf_landing_access_url('en' if _en else 'fr')"/>
+            <t t-if="bf_landing_access_url">
+                <div class="d-flex align-items-center bf-landing-access">
+                    <div class="bf-info-icon">
+                        <i class="fa fa-file-text-o"/>
+                    </div>
+                    <div>
+                        <div class="small text-muted"
+                             t-out="'Agenda, report, documents' if _en else 'Ordre du jour, compte rendu, documents'"/>
+                        <a t-att-href="bf_landing_access_url"
+                           class="btn btn-sm btn-outline-secondary mt-1">
+                            <i class="fa fa-arrow-right me-1"/>
+                            <t t-out="'Agenda and documents' if _en else 'Ordre du jour et documents'"/>
+                        </a>
+                    </div>
+                </div>
+            </t>
+        </xpath>
+        <xpath expr="//t[@t-if='booking_sudo.videocall_location']" position="attributes">
+            <attribute name="t-if">booking_sudo.videocall_location and booking_sudo.state != 'canceled'</attribute>
+        </xpath>
+    </template>
+</odoo>

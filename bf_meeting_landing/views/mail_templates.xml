@@ -50,4 +50,55 @@
             <p style="margin:0; font-size:13px; color:#6B7280;"><t t-esc="company"/></p>
         </div>
     </template>
+
+    <!--
+      Standalone emails too (no record, auto_delete), built like the
+      access code: what Odoo keeps never carries the page's address.
+
+      mail_access_given: the organizer gave access to the page. The
+      link is the page WITHOUT its token: a code lets the reader in.
+      mail_resend: « Receive it again », to the proven address only.
+      A sensitive meeting: the link only, without title nor PDF.
+    -->
+    <template id="mail_access_given" name="Meetings: access to the page given">
+        <div style="font-family:'Lexend','Segoe UI',Arial,sans-serif; font-size:15px; line-height:24px; color:#374151; max-width:560px;">
+            <div t-attf-style="background:#{dark or '#2E3132'}; padding:14px 20px; border-radius:8px 8px 0 0;">
+                <img t-if="logo_url" t-att-src="logo_url" alt="" style="max-height:30px; vertical-align:middle;"/>
+                <span style="color:#ffffff; font-weight:600; font-size:15px; vertical-align:middle; margin-left:8px;"><t t-esc="company"/></span>
+            </div>
+            <div t-attf-style="height:4px; background:#{primary or '#29ABE2'}; margin-bottom:18px;"/>
+            <p style="margin:0 0 12px 0;"><t t-out="'Hello,' if _en else 'Bonjour,'"/></p>
+            <p style="margin:0 0 12px 0;"><t t-out="'You now have access to the meeting page. Open it with this address; a code will be sent to you by email the first time, on each browser.' if _en else 'Vous avez maintenant accès à la page du rendez-vous. Ouvrez-la avec cette adresse ; un code vous sera envoyé par courriel la première fois, sur chaque navigateur.'"/></p>
+            <p style="margin:0 0 16px 0;">
+                <a t-att-href="url" style="display:inline-block; padding:11px 18px; border-radius:8px; background:#2E3132; color:#ffffff; font-weight:600; text-decoration:none;"><t t-out="'Open the meeting page' if _en else 'Ouvrir la page du rendez-vous'"/></a>
+            </p>
+            <p style="margin:16px 0 0; font-size:13px; color:#6B7280;"><t t-esc="company"/></p>
+        </div>
+    </template>
+
+    <template id="mail_resend" name="Meetings: sent again from the page">
+        <div style="font-family:'Lexend','Segoe UI',Arial,sans-serif; font-size:15px; line-height:24px; color:#374151; max-width:560px;">
+            <div t-attf-style="background:#{dark or '#2E3132'}; padding:14px 20px; border-radius:8px 8px 0 0;">
+                <img t-if="logo_url" t-att-src="logo_url" alt="" style="max-height:30px; vertical-align:middle;"/>
+                <span style="color:#ffffff; font-weight:600; font-size:15px; vertical-align:middle; margin-left:8px;"><t t-esc="company"/></span>
+            </div>
+            <div t-attf-style="height:4px; background:#{primary or '#29ABE2'}; margin-bottom:18px;"/>
+            <p style="margin:0 0 12px 0;"><t t-out="'Hello,' if _en else 'Bonjour,'"/></p>
+            <p style="margin:0 0 12px 0;">
+                <t t-if="_en">
+                    <t t-if="kind == 'agenda'">Here is the agenda</t><t t-else="">Here is the meeting report</t><t t-if="title"> of « <t t-esc="title"/> »</t><t t-if="when"> (<t t-esc="when"/>)</t>, as you asked on the meeting page.
+                </t>
+                <t t-else="">
+                    <t t-if="kind == 'agenda'">Voici l'ordre du jour</t><t t-else="">Voici le compte rendu</t><t t-if="title"> de « <t t-esc="title"/> »</t><t t-if="when"> (<t t-esc="when"/>)</t>, comme demandé sur la page du rendez-vous.
+                </t>
+            </p>
+            <p t-if="pdf" style="margin:0 0 12px 0;"><t t-out="'It is attached as a PDF, and on the meeting page.' if _en else 'Il est joint en PDF, et sur la page du rendez-vous.'"/></p>
+            <p t-elif="sensitive" style="margin:0 0 12px 0;"><t t-out="'This meeting is protected: its content is on the meeting page only.' if _en else 'Cette rencontre est protégée : son contenu est seulement sur la page du rendez-vous.'"/></p>
+            <p style="margin:0 0 16px 0;">
+                <a t-att-href="url" style="display:inline-block; padding:11px 18px; border-radius:8px; background:#2E3132; color:#ffffff; font-weight:600; text-decoration:none;"><t t-out="'Open the meeting page' if _en else 'Ouvrir la page du rendez-vous'"/></a>
+            </p>
+            <p style="margin:0; font-size:13px; line-height:20px; color:#6B7280;"><t t-out="'If you did not ask for this message, you can ignore it.' if _en else 'Si vous n\'avez rien demandé, ignorez ce message.'"/></p>
+            <p style="margin:16px 0 0; font-size:13px; color:#6B7280;"><t t-esc="company"/></p>
+        </div>
+    </template>
 </odoo>
