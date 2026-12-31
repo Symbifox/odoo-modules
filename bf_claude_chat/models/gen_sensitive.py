@@ -77,6 +77,7 @@ instance où Gen a la coquille de l'hôte, il peut lire la base sans
 passer par Odoo : le verrou n'y tient pas.
 """
 import contextlib
+import functools
 import hashlib
 import itertools
 import logging
@@ -157,9 +158,9 @@ CONSENTEMENT_VERSION = "2026-11-30"
 CLE_INCARNATION = "bf_impersonate"
 
 
-#: La marque de fil d'un appel XML-RPC / JSON-RPC en cours (voir
-#: ``controllers/rpc_canal.py`` : Odoo retire la requête de la pile pendant
-#: l'appel, et ``request`` y est vide).
+#: La marque de fil d'un appel XML-RPC / JSON-RPC en cours, posée par
+#: ``envelopper_execute`` : Odoo retire la requête de la pile pendant l'appel
+#: (``borrow_request``), et ``request`` y est vide.
 _FIL = threading.local()
 
 
@@ -473,7 +474,7 @@ class _SurRegistre:
 
 
 def garder_appel_externe(service, methode_rpc, params, registre=None, verifier=None):
-    """À l'entrée de l'API externe (``controllers/rpc_canal.py``) : sur un modèle
+    """À l'entrée de l'API externe (``envelopper_execute``) : sur un modèle
     sensible, seules les méthodes de ``METHODES_DE_LECTURE`` passent, qu'il y
     ait un jeton de tour ou non. Le reste est refusé AVANT tout appel, par une
     erreur d'accès qui ne nomme aucune fiche.
@@ -520,6 +521,59 @@ def message_lecture_seule(registre, uid):
         return env._(
             "Through the external API, a sensitive journal is read only: this call "
             "is refused.")
+
+
+def _identite_deja_verifiee(base, uid, mdp):
+    """À l'entrée d'``execute``, ``dispatch`` d'Odoo a déjà vérifié l'identité
+    (``security.check``) : rien n'est vérifié deux fois."""
+
+
+#: Le modèle qui dit que le module est installé sur la base appelée.
+MODELE_TEMOIN = "bf.gen.consent"
+
+
+def garder_execute(d_origine, registre_de=None):
+    """L'``execute`` de l'API externe, gardé : la marque du canal ``api`` et la
+    garde d'entrée, sur une base où le module est installé.
+
+    🔴 Jusqu'en 1.48.0, la marque se posait dans un héritage du
+    contrôleur RPC. Or une requête qu'Odoo ne rattache à aucune base (plusieurs
+    bases, sans ``dbfilter`` qui en retienne une seule) passe par
+    ``_serve_nodb``, dont le routage ne connaît que les modules ``server_wide``
+    (``base``, ``web``) : l'héritage n'y était pas, le canal valait ``serveur``
+    et le verrou s'ouvrait à un script muni d'une clé API.
+
+    Ici, rien ne dépend du routage. ``/xmlrpc``, ``/xmlrpc/2`` et ``/jsonrpc``
+    passent tous par ``odoo.service.model.dispatch``, qui vérifie l'identité
+    (``security.check``, ce qui charge le registre, donc ce module), puis
+    appelle ``execute`` par son nom global, relu à chaque appel. Le tout
+    premier appel d'un processus est donc gardé, lui aussi.
+
+    La garde se lève hors des bases où le module n'est pas installé : le
+    processus est partagé entre les bases d'une instance, et un module qui se
+    déclare sensible sans Gen ne doit pas y perdre ses écritures."""
+    if registre_de is None:
+        from odoo.modules.registry import Registry as registre_de
+
+    @functools.wraps(d_origine)
+    def execute(db, uid, obj, method, *args, **kw):
+        registre = registre_de(db)
+        if MODELE_TEMOIN not in registre:
+            return d_origine(db, uid, obj, method, *args, **kw)
+        garder_appel_externe("object", "execute", [db, uid, None, obj, method],
+                             registre=registre, verifier=_identite_deja_verifiee)
+        with appel_api():
+            return d_origine(db, uid, obj, method, *args, **kw)
+
+    execute._bf_gen_garde = d_origine
+    return execute
+
+
+def envelopper_execute():
+    """Pose la garde sur ``odoo.service.model.execute``, une fois par processus."""
+    from odoo.service import model as service_model
+    if getattr(service_model.execute, "_bf_gen_garde", None) is None:
+        service_model.execute = garder_execute(service_model.execute)
 
 
 def preparer_tour(env, session, pending, payload):
@@ -815,3 +869,6 @@ class BfGenConsent(models.Model):
                          ("withdrawn_date", "=", False)]).write(
                 {"withdrawn_date": fields.Datetime.now()})
         return bool(given)
+
+
+envelopper_execute()

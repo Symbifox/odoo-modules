@@ -312,7 +312,7 @@ class TestJetonObligatoire(TransactionCase):
     tour vivant, présenté sous l'identité de la personne qui tient le tour.
 
     Le canal API est posé par la vraie marque de fil (`appel_api`), celle que
-    `controllers/rpc_canal.py` pose autour de chaque appel XML-RPC."""
+    `envelopper_execute` pose autour de chaque appel XML-RPC."""
 
     @classmethod
     def setUpClass(cls):
@@ -611,7 +611,7 @@ class TestConversationRetientSesPortees(TransactionCase):
 @tagged("post_install", "-at_install", "verrou_gen")
 class TestEntreeApiLectureSeule(TransactionCase):
     """À l'entrée de l'API externe, un modèle
-    sensible n'accepte que la lecture, jeton ou non (`controllers/rpc_canal.py`).
+    sensible n'accepte que la lecture, jeton ou non (`garder_execute`).
     Les vrais appels XML-RPC et JSON-RPC s'éprouvent dans le pont famille-santé
     (`bf_household_family_health/tests/test_verrou_gen.py`)."""
 

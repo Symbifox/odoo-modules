@@ -1,5 +1,23 @@
 # Changelog - Gen (bf_claude_chat)
 
+## 18.0.1.48.1 - 2026-12-30
+
+Sécurité : le verrou de Gen ne dépend plus du routage des appels XML-RPC et JSON-RPC.
+
+- **Le trou.** Odoo 18 retire la requête de la pile pendant un appel XML-RPC ou `/jsonrpc`.
+  La marque du canal API se posait donc dans un héritage du contrôleur RPC. Or une requête
+  qu'Odoo ne rattache à aucune base passe par un routage qui ne connaît que `base` et `web`.
+  Cela arrive sur une instance à plusieurs bases sans `dbfilter` qui en retienne une seule.
+  L'héritage n'y était pas chargé : un script muni d'une clé API lisait alors les modèles
+  sensibles, et pouvait appeler leurs méthodes d'écriture. Il pouvait aussi créer le
+  consentement de la personne (`bf.gen.consent`), qui ne se donne qu'à l'écran.
+- **La parade.** La marque et la garde d'entrée se posent sur `odoo.service.model.execute`,
+  où passent tous les appels de l'API externe, quelle que soit la route. Elles ne jouent
+  que sur une base où le module est installé. L'héritage du contrôleur est retiré.
+- Une instance dont le `dbfilter` ne retient qu'une base n'était pas exposée.
+- Essais : vrais appels `/xmlrpc/2` et `/jsonrpc` sous la clé API d'un usager, avec et sans
+  base rattachée, et un témoin qui montre la fiche sortir quand la garde est retirée.
+
 ## 18.0.1.48.0 - 2026-12-20
 
 Les portes de Gen : une entrée nommée vers Gen, avec sa tuile, son appli installable, sa

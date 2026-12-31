@@ -424,6 +424,12 @@ call (`models/gen_sensitive.py`), on the channel its MCP server uses (XML-RPC, J
   refusal names no record. Since 18.0.1.47.0, `get_views` and `get_view` pass as well: they
   return a screen's layout (its arch, fields and the caller's saved filters), never a
   record.
+- **Whatever the route.** Odoo 18 takes the request off the stack during an XML-RPC or
+  `/jsonrpc` call, so the API channel is marked, and the read-only check applied, on
+  `odoo.service.model.execute`, wrapped once per process. Every external API call passes
+  there, including one that Odoo does not tie to a database (an instance with several
+  databases and no `dbfilter` that keeps a single one), which a controller override never
+  sees. The wrapper only acts on a database where the module is installed (18.0.1.48.1).
 - **Consent** is kept in `bf.gen.consent` the way an activation notice is: date, text
   version, language and fingerprint of the text read. Only the person reads it,
   administrators included. It is given on screen by the person in their own session,
@@ -903,4 +909,4 @@ After updating, force a browser asset reload: `Ctrl+Shift+R`.
 ## Licence
 
 Business Source License 1.1, see `LICENSE`. This version becomes available
-under LGPL-3.0-or-later on the Change Date the `LICENSE` sets (2028-12-20).
+under LGPL-3.0-or-later on the Change Date the `LICENSE` sets (2028-12-30).
