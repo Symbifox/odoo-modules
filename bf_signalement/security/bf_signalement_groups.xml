@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+      Un seul groupe : la réception. Tout le personnel signale par l'assistant et
+      suit son accusé ; il n'a besoin d'aucun groupe pour ça. L'administration
+      règle le canal, elle ne lit pas les dossiers (elle n'est pas la réception).
+    -->
+    <record id="group_signalement_reception" model="res.groups">
+        <field name="name">Reporting channel: receives the reports</field>
+        <field name="category_id" ref="base.module_category_human_resources"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="comment">Receives the reports of the company and follows them up. Never a report about oneself, nor one's own.</field>
+    </record>
+</odoo>

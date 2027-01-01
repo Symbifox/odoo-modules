@@ -1,0 +1,1252 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_signalement
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: bf_signalement 18.0.1.0.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2027-01-01 02:04+0000\n"
+"PO-Revision-Date: 2027-01-01 02:04+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: bf_signalement
+#. odoo-python
+#: code:addons/bf_signalement/models/res_company.py:0
+msgid ""
+"%(user)s cannot be in the reception of %(company)s: the reception is made of"
+" employees who have access to the company."
+msgstr ""
+
+#. module: bf_signalement
+#: model:mail.template,body_html:bf_signalement.mail_template_signalement_sans_destinataire
+msgid ""
+"<div>\n"
+"    <p style=\"margin:0 0 12px 0;\">Hello,</p>\n"
+"    <p style=\"margin:0 0 12px 0;\">\n"
+"        A report was made in the reporting channel of\n"
+"        <strong t-out=\"object.company_id.name or ''\"/>, and nobody can receive it:\n"
+"        no one in the reception group other than the people involved, and no\n"
+"        external recourse address (or the email to it could not leave).\n"
+"    </p>\n"
+"    <p style=\"margin:0 0 12px 0;\">\n"
+"        Add someone to the group \"Reporting channel: receives the reports\", or\n"
+"        set an external recourse address in the settings. The report will go\n"
+"        to them on its own, at the next pass.\n"
+"    </p>\n"
+"    <p style=\"margin:0;font-size:13px;color:#6B7280;\">\n"
+"        This email says nothing about the report, and you cannot read it: the\n"
+"        administration is not the reception.\n"
+"    </p>\n"
+"</div>\n"
+"            "
+msgstr ""
+
+#. module: bf_signalement
+#: model:mail.template,body_html:bf_signalement.mail_template_signalement_recours_change
+msgid ""
+"<div>\n"
+"    <p style=\"margin:0 0 12px 0;\">Hello,</p>\n"
+"    <p style=\"margin:0 0 12px 0;\">The external recourse address of the reporting channel of <strong t-out=\"object.name or ''\"/> changed.</p>\n"
+"    <table role=\"presentation\" cellpadding=\"6\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse;margin:0 0 16px 0;\">\n"
+"        <tr><td style=\"color:#6B7280;\">Before</td><td t-out=\"ctx.get('bf_sig_avant') or ''\"/></tr>\n"
+"        <tr><td style=\"color:#6B7280;\">Now</td><td t-out=\"ctx.get('bf_sig_apres') or ''\"/></tr>\n"
+"        <tr><td style=\"color:#6B7280;\">Changed by</td><td t-out=\"ctx.get('bf_sig_qui') or ''\"/></tr>\n"
+"    </table>\n"
+"    <p style=\"margin:0;font-size:13px;color:#6B7280;\">\n"
+"        The external recourse receives the reports that nobody inside the\n"
+"        organisation can receive, for example a report about the\n"
+"        administration. If you did not expect this change, say so.\n"
+"    </p>\n"
+"</div>\n"
+"            "
+msgstr ""
+
+#. module: bf_signalement
+#: model:mail.template,body_html:bf_signalement.mail_template_signalement_reception_changee
+msgid ""
+"<div>\n"
+"    <p style=\"margin:0 0 12px 0;\">Hello,</p>\n"
+"    <p style=\"margin:0 0 12px 0;\">The reception of the reporting channel of <strong t-out=\"object.name or ''\"/> changed.</p>\n"
+"    <table role=\"presentation\" cellpadding=\"6\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse;margin:0 0 16px 0;\">\n"
+"        <tr><td style=\"color:#6B7280;\">Before</td><td t-out=\"ctx.get('bf_sig_avant') or ''\"/></tr>\n"
+"        <tr><td style=\"color:#6B7280;\">Now</td><td t-out=\"ctx.get('bf_sig_apres') or ''\"/></tr>\n"
+"        <tr><td style=\"color:#6B7280;\">Changed by</td><td t-out=\"ctx.get('bf_sig_qui') or ''\"/></tr>\n"
+"    </table>\n"
+"    <p style=\"margin:0;font-size:13px;color:#6B7280;\">\n"
+"        Being in the reception opens the reports of the organisation that are\n"
+"        still open. If you did not expect this change, tell your administration.\n"
+"    </p>\n"
+"</div>\n"
+"            "
+msgstr ""
+
+#. module: bf_signalement
+#: model:mail.template,body_html:bf_signalement.mail_template_signalement_recours
+msgid ""
+"<div>\n"
+"    <t t-set=\"natures\" t-value=\"dict(object._fields['nature']._description_selection(object.env))\"/>\n"
+"    <p style=\"margin:0 0 12px 0;\">Hello,</p>\n"
+"    <p style=\"margin:0 0 12px 0;\">\n"
+"        You are the external recourse of <strong t-out=\"object.company_id.name or ''\"/>\n"
+"        for its reporting channel. A report was made, and nobody inside the\n"
+"        organisation can receive it without being the person who reported or\n"
+"        the person concerned. Here it is.\n"
+"    </p>\n"
+"    <table role=\"presentation\" cellpadding=\"6\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse;margin:0 0 16px 0;\">\n"
+"        <tr><td style=\"color:#6B7280;\">Reference</td><td t-out=\"object.name or ''\"/></tr>\n"
+"        <tr><td style=\"color:#6B7280;\">Sent on</td><td t-out=\"format_datetime(object.create_date, tz=object.company_id.partner_id.tz or 'UTC', dt_format='d MMMM y, HH:mm')\"/></tr>\n"
+"        <tr><td style=\"color:#6B7280;\">Nature</td><td t-out=\"natures.get(object.nature) or ''\"/></tr>\n"
+"        <tr><td style=\"color:#6B7280;\">Reported by</td><td><t t-out=\"object.auteur_id.name or ''\"/> <t t-if=\"object.auteur_id.email\">(<t t-out=\"object.auteur_id.email\"/>)</t></td></tr>\n"
+"        <tr t-if=\"object.personne_visee_nom or object.personne_visee_texte\"><td style=\"color:#6B7280;\">Person concerned</td><td><t t-out=\"object.personne_visee_nom or ''\"/> <t t-out=\"object.personne_visee_texte or ''\"/></td></tr>\n"
+"        <tr t-if=\"object.date_faits\"><td style=\"color:#6B7280;\">When</td><td t-out=\"format_date(object.date_faits)\"/></tr>\n"
+"    </table>\n"
+"    <p style=\"margin:0 0 6px 0;\"><strong>What happened</strong></p>\n"
+"    <p style=\"margin:0 0 16px 0;white-space:pre-wrap;\" t-out=\"object.faits or ''\"/>\n"
+"    <t t-if=\"object.temoins\">\n"
+"        <p style=\"margin:0 0 6px 0;\"><strong>Witnesses</strong></p>\n"
+"        <p style=\"margin:0 0 16px 0;white-space:pre-wrap;\" t-out=\"object.temoins\"/>\n"
+"    </t>\n"
+"    <p t-if=\"object.identite == 'confidentiel'\" style=\"margin:0 0 12px 0;padding:12px;border-left:3px solid #22303B;background-color:#F5F7FA;\">\n"
+"        <strong>Confidential.</strong> The person asked that their name not be\n"
+"        revealed to the person concerned, nor to anyone else, without their\n"
+"        agreement.\n"
+"    </p>\n"
+"    <p style=\"margin:0;font-size:13px;color:#6B7280;\">\n"
+"        This email is the only copy that leaves the organisation: it is not\n"
+"        kept in its outgoing mail. Reply to the person who reported directly.\n"
+"    </p>\n"
+"</div>\n"
+"            "
+msgstr ""
+
+#. module: bf_signalement
+#: model:mail.template,body_html:bf_signalement.mail_template_signalement_recu
+msgid ""
+"<div>\n"
+"    <t t-set=\"societe\" t-value=\"object.company_id\"/>\n"
+"    <t t-set=\"accent\" t-value=\"('report_brand_primary' in societe._fields and societe.report_brand_primary) or societe.email_secondary_color or '#29ABE2'\"/>\n"
+"    <p style=\"margin:0 0 12px 0;\">Hello,</p>\n"
+"    <p style=\"margin:0 0 12px 0;\">A report is waiting for you in the reporting channel.</p>\n"
+"    <p style=\"margin:24px 0;\">\n"
+"        <a t-attf-href=\"{{ object.get_base_url() }}/mail/view?model=bf.signalement&amp;res_id={{ object.id }}\" t-attf-style=\"background-color:{{ accent }};color:#FFFFFF;text-decoration:none;padding:12px 24px;border-radius:6px;font-weight:600;display:inline-block;\">\n"
+"            Open the report\n"
+"        </a>\n"
+"    </p>\n"
+"    <p style=\"margin:0;font-size:13px;color:#6B7280;\">\n"
+"        To keep it confidential, this email says neither what is reported nor\n"
+"        who reported it.\n"
+"    </p>\n"
+"</div>\n"
+"            "
+msgstr ""
+
+#. module: bf_signalement
+#: model:mail.template,body_html:bf_signalement.mail_template_signalement_suivi
+msgid ""
+"<div>\n"
+"    <t t-set=\"societe\" t-value=\"object.company_id\"/>\n"
+"    <t t-set=\"accent\" t-value=\"('report_brand_primary' in societe._fields and societe.report_brand_primary) or societe.email_secondary_color or '#29ABE2'\"/>\n"
+"    <p style=\"margin:0 0 12px 0;\">Hello,</p>\n"
+"    <p style=\"margin:0 0 12px 0;\">Your report <strong t-out=\"object.name or ''\"/> has moved. Its receipt tells you where it stands.</p>\n"
+"    <p style=\"margin:24px 0;\">\n"
+"        <a t-attf-href=\"{{ object.get_base_url() }}/odoo/action-bf_signalement.action_signalement_recu/{{ object.id }}\" t-attf-style=\"background-color:{{ accent }};color:#FFFFFF;text-decoration:none;padding:12px 24px;border-radius:6px;font-weight:600;display:inline-block;\">\n"
+"            See my receipt\n"
+"        </a>\n"
+"    </p>\n"
+"</div>\n"
+"            "
+msgstr ""
+
+#. module: bf_signalement
+#: model_terms:ir.ui.view,arch_db:bf_signalement.view_signalement_form
+msgid ""
+"<strong>Confidential.</strong> Do not reveal the name of the person who\n"
+"                    reported to the person concerned, nor to anyone else, without their agreement."
+msgstr ""
+
+#. module: bf_signalement
+#. odoo-python
+#: code:addons/bf_signalement/models/mail_message.py:0
+msgid "A message on a report goes to the reception only."
+msgstr ""
+
+#. module: bf_signalement
+#: model_terms:ir.ui.view,arch_db:bf_signalement.view_signalement_assistant_form
+msgid ""
+"A problem, a behaviour, a situation. Your report goes to the person designated\n"
+"                    by your organisation, never to the person concerned. You follow it from\n"
+"                    \"My reports\"."
+msgstr ""
+
+#. module: bf_signalement
+#. odoo-python
+#: code:addons/bf_signalement/models/mail_message.py:0
+msgid "A report does not receive emails."
+msgstr ""
+
+#. module: bf_signalement
+#: model_terms:ir.actions.act_window,help:bf_signalement.action_signalement_recu
+msgid ""
+"A report goes to the person designated by your organisation. You follow it "
+"here."
+msgstr ""
+
+#. module: bf_signalement
+#: model:mail.template,subject:bf_signalement.mail_template_signalement_sans_destinataire
+msgid "A report has nobody to receive it"
+msgstr ""
+
+#. module: bf_signalement
+#. odoo-python
+#: code:addons/bf_signalement/models/signalement.py:0
+msgid "A report is handled, it is not rewritten. Fields refused: %s."
+msgstr ""
+
+#. module: bf_signalement
+#. odoo-python
+#: code:addons/bf_signalement/models/signalement.py:0
+msgid ""
+"A report is kept at least two years after it is closed (Act respecting "
+"labour standards, s. 81.19)."
+msgstr ""
+
+#. module: bf_signalement
+#. odoo-python
+#: code:addons/bf_signalement/models/signalement.py:0
+msgid "A report is sent through the report dialog."
+msgstr ""
+
+#. module: bf_signalement
+#: model:mail.template,subject:bf_signalement.mail_template_signalement_recu
+msgid "A report is waiting for you"
+msgstr ""
+
+#. module: bf_signalement
+#. odoo-python
+#: code:addons/bf_signalement/models/signalement.py:0
+msgid "A report needs the person who reports."
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__message_needaction
+msgid "Action Needed"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__activity_ids
+msgid "Activities"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model,name:bf_signalement.model_mail_activity
+msgid "Activity"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__activity_state
+msgid "Activity State"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__activity_type_icon
+msgid "Activity Type Icon"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__admin_avise
+msgid "Administration told"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__date_levee
+msgid "Agreed on"
+msgstr ""
+
+#. module: bf_signalement
+#. odoo-python
+#: code:addons/bf_signalement/models/mail_message.py:0
+msgid ""
+"An activity on a report goes to the reception only, never to the person who "
+"reported nor to the person concerned."
+msgstr ""
+
+#. module: bf_signalement
+#: model_terms:ir.ui.view,arch_db:bf_signalement.view_signalement_search
+msgid "Assigned to me"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__message_attachment_count
+msgid "Attachment Count"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields.selection,name:bf_signalement.selection__bf_signalement__state__en_cours
+#: model:ir.model.fields.selection,name:bf_signalement.selection__bf_signalement_recu__state__en_cours
+msgid "Being handled"
+msgstr ""
+
+#. module: bf_signalement
+#: model_terms:ir.ui.view,arch_db:bf_signalement.view_signalement_assistant_form
+msgid "Cancel"
+msgstr ""
+
+#. module: bf_signalement
+#: model_terms:ir.ui.view,arch_db:bf_signalement.view_signalement_form
+msgid "Close"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields.selection,name:bf_signalement.selection__bf_signalement__state__clos
+#: model:ir.model.fields.selection,name:bf_signalement.selection__bf_signalement_recu__state__clos
+#: model_terms:ir.ui.view,arch_db:bf_signalement.view_signalement_search
+msgid "Closed"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__date_cloture
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement_recu__date_cloture
+msgid "Closed on"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__mot_de_cloture
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement_recu__mot_de_cloture
+#: model_terms:ir.ui.view,arch_db:bf_signalement.view_signalement_form
+#: model_terms:ir.ui.view,arch_db:bf_signalement.view_signalement_recu_form
+msgid "Closing word"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model,name:bf_signalement.model_res_company
+msgid "Companies"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__company_id
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement_recu__company_id
+msgid "Company"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields.selection,name:bf_signalement.selection__bf_signalement__identite__confidentiel
+#: model:ir.model.fields.selection,name:bf_signalement.selection__bf_signalement_assistant__identite__confidentiel
+#: model:ir.model.fields.selection,name:bf_signalement.selection__bf_signalement_recu__identite__confidentiel
+msgid "Confidential"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,help:bf_signalement.field_bf_signalement__identite
+msgid ""
+"Confidential: the reception knows who reported, but nothing is revealed to "
+"the person reported or to anyone else without the agreement of the person "
+"who reported."
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model,name:bf_signalement.model_res_config_settings
+msgid "Config Settings"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__create_uid
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement_assistant__create_uid
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement_recu__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__create_date
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement_assistant__create_date
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement_recu__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__responsable_id
+msgid "Designated person"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields.selection,name:bf_signalement.selection__bf_signalement__nature__discrimination
+#: model:ir.model.fields.selection,name:bf_signalement.selection__bf_signalement_assistant__nature__discrimination
+#: model:ir.model.fields.selection,name:bf_signalement.selection__bf_signalement_recu__nature__discrimination
+msgid "Discrimination"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__display_name
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement_assistant__display_name
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement_recu__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields.selection,name:bf_signalement.selection__bf_signalement__nature__ethique
+#: model:ir.model.fields.selection,name:bf_signalement.selection__bf_signalement_assistant__nature__ethique
+#: model:ir.model.fields.selection,name:bf_signalement.selection__bf_signalement_recu__nature__ethique
+msgid "Ethics or misconduct"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement_recu__recours_adresse
+#: model_terms:ir.ui.view,arch_db:bf_signalement.res_config_settings_view_form
+msgid "External recourse"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_res_company__bf_signalement_recours_email
+#: model:ir.model.fields,field_description:bf_signalement.field_res_config_settings__bf_signalement_recours_email
+msgid "External recourse address"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__recours_fige
+msgid "External recourse at sending"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__recours_echec
+msgid "External recourse failed"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__failed_message_ids
+msgid "Failed Messages"
+msgstr ""
+
+#. module: bf_signalement
+#: model_terms:ir.ui.view,arch_db:bf_signalement.view_signalement_form
+msgid "Follow-up"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__message_follower_ids
+msgid "Followers"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__message_partner_ids
+msgid "Followers (Partners)"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,help:bf_signalement.field_bf_signalement__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,help:bf_signalement.field_bf_signalement__personne_visee_user_id
+msgid ""
+"Frozen when the report is sent. This person never receives nor reads the "
+"report, even if they are in the reception."
+msgstr ""
+
+#. module: bf_signalement
+#: model_terms:ir.ui.view,arch_db:bf_signalement.view_signalement_search
+msgid "Group By"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_res_company__bf_signalement_politique_url
+#: model:ir.model.fields,field_description:bf_signalement.field_res_config_settings__bf_signalement_politique_url
+#: model_terms:ir.ui.view,arch_db:bf_signalement.res_config_settings_view_form
+msgid "Harassment prevention policy"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__has_message
+msgid "Has Message"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields.selection,name:bf_signalement.selection__bf_signalement__nature__sante_securite
+#: model:ir.model.fields.selection,name:bf_signalement.selection__bf_signalement_assistant__nature__sante_securite
+#: model:ir.model.fields.selection,name:bf_signalement.selection__bf_signalement_recu__nature__sante_securite
+msgid "Health and safety"
+msgstr ""
+
+#. module: bf_signalement
+#: model_terms:ir.ui.view,arch_db:bf_signalement.view_signalement_recu_form
+msgid "I agree to my name being shared"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__id
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement_assistant__id
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement_recu__id
+msgid "ID"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__activity_exception_icon
+msgid "Icon"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,help:bf_signalement.field_bf_signalement__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__identite
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement_assistant__identite
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement_recu__identite
+msgid "Identity"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,help:bf_signalement.field_bf_signalement__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,help:bf_signalement.field_bf_signalement__message_has_error
+#: model:ir.model.fields,help:bf_signalement.field_bf_signalement__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields.selection,name:bf_signalement.selection__bf_signalement__identite__nomme
+#: model:ir.model.fields.selection,name:bf_signalement.selection__bf_signalement_assistant__identite__nomme
+#: model:ir.model.fields.selection,name:bf_signalement.selection__bf_signalement_recu__identite__nomme
+msgid "In my name"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__message_is_follower
+msgid "Is Follower"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__write_uid
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement_assistant__write_uid
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement_recu__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__write_date
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement_assistant__write_date
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement_recu__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,help:bf_signalement.field_bf_signalement_recu__politique_url
+#: model:ir.model.fields,help:bf_signalement.field_res_company__bf_signalement_politique_url
+#: model:ir.model.fields,help:bf_signalement.field_res_config_settings__bf_signalement_politique_url
+msgid ""
+"Link to the policy of the organisation: a document, a shared file, a page. "
+"Shown on the report form and on the receipt."
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model,name:bf_signalement.model_mail_message
+msgid "Message"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__message_content
+msgid "Message Content"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__message_has_error
+msgid "Message Delivery error"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__message_search
+msgid "Message Search"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,help:bf_signalement.field_bf_signalement__message_content
+msgid "Message content, to be used only in searches"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,help:bf_signalement.field_bf_signalement__message_search
+msgid "Message search, to be used only in searches"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__message_ids
+msgid "Messages"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr ""
+
+#. module: bf_signalement
+#. odoo-python
+#: code:addons/bf_signalement/models/signalement_assistant.py:0
+#: model_terms:ir.ui.view,arch_db:bf_signalement.view_signalement_recu_form
+msgid "My report"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.actions.act_window,name:bf_signalement.action_signalement_recu
+#: model:ir.ui.menu,name:bf_signalement.menu_signalement_mes_recus
+#: model_terms:ir.ui.view,arch_db:bf_signalement.view_signalement_recu_list
+msgid "My reports"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__levee_consentie
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement_recu__levee_consentie
+msgid "Name may be shared"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__nature
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement_assistant__nature
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement_recu__nature
+#: model_terms:ir.ui.view,arch_db:bf_signalement.view_signalement_search
+msgid "Nature"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__activity_summary
+msgid "Next Activity Summary"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__activity_type_id
+msgid "Next Activity Type"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__sans_destinataire
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement_recu__sans_destinataire
+msgid "No recipient"
+msgstr ""
+
+#. module: bf_signalement
+#: model_terms:ir.actions.act_window,help:bf_signalement.action_signalement
+msgid "No report to handle."
+msgstr ""
+
+#. module: bf_signalement
+#. odoo-python
+#: code:addons/bf_signalement/models/signalement_recu.py:0
+msgid ""
+"Nobody can receive it yet: it is kept, and it will go as soon as someone is "
+"designated. You can also turn to the person named in your organisation's "
+"policy, or to the CNESST."
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,help:bf_signalement.field_bf_signalement__sans_destinataire
+msgid ""
+"Nobody could receive this report: no reception member other than the people "
+"involved, and no external recourse address."
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,help:bf_signalement.field_bf_signalement__recours_externe
+msgid ""
+"Nobody in the reception could receive this report: it went to the external "
+"recourse address of the company."
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__message_needaction_counter
+msgid "Number of Actions"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__message_has_error_counter
+msgid "Number of errors"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,help:bf_signalement.field_bf_signalement__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,help:bf_signalement.field_bf_signalement__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr ""
+
+#. module: bf_signalement
+#. odoo-python
+#: code:addons/bf_signalement/models/signalement_recu.py:0
+msgid "Only the person who reported can agree."
+msgstr ""
+
+#. module: bf_signalement
+#: model_terms:ir.ui.view,arch_db:bf_signalement.view_signalement_search
+msgid "Open"
+msgstr ""
+
+#. module: bf_signalement
+#: model_terms:ir.ui.view,arch_db:bf_signalement.view_signalement_assistant_form
+msgid "Optional."
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,help:bf_signalement.field_bf_signalement_assistant__personne_visee_texte
+msgid ""
+"Optional. A person outside the organisation, or someone without an employee "
+"record. A person named here cannot be kept away from the report: if they are"
+" an employee, choose them in the list above."
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,help:bf_signalement.field_bf_signalement_assistant__personne_visee_id
+msgid ""
+"Optional. The person concerned never receives nor reads the report, even if "
+"they are in the reception."
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__personne_visee_texte
+msgid "Other person concerned"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model,name:bf_signalement.model_mail_mail
+msgid "Outgoing Mails"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__personne_visee_nom
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement_assistant__personne_visee_id
+msgid "Person concerned"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__personne_visee_employee_id
+msgid "Person concerned (record)"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement_assistant__politique_url
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement_recu__politique_url
+msgid "Policy"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields.selection,name:bf_signalement.selection__bf_signalement__nature__harcelement
+#: model:ir.model.fields.selection,name:bf_signalement.selection__bf_signalement_assistant__nature__harcelement
+#: model:ir.model.fields.selection,name:bf_signalement.selection__bf_signalement_recu__nature__harcelement
+msgid "Psychological or sexual harassment"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__rating_ids
+msgid "Ratings"
+msgstr ""
+
+#. module: bf_signalement
+#: model_terms:ir.ui.view,arch_db:bf_signalement.view_signalement_assistant_form
+msgid "Read the policy of your organisation"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__recu_id
+msgid "Receipt"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields.selection,name:bf_signalement.selection__bf_signalement__state__recu
+#: model:ir.model.fields.selection,name:bf_signalement.selection__bf_signalement_recu__state__recu
+msgid "Received"
+msgstr ""
+
+#. module: bf_signalement
+#: model:res.groups,comment:bf_signalement.group_signalement_reception
+msgid ""
+"Receives the reports of the company and follows them up. Never a report "
+"about oneself, nor one's own."
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_res_company__bf_signalement_reception_ids
+#: model:ir.model.fields,field_description:bf_signalement.field_res_config_settings__bf_signalement_reception_ids
+#: model_terms:ir.ui.view,arch_db:bf_signalement.res_config_settings_view_form
+msgid "Reception"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__name
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement_recu__name
+msgid "Reference"
+msgstr ""
+
+#. module: bf_signalement
+#: model_terms:ir.ui.view,arch_db:bf_signalement.view_signalement_form
+msgid "Reopen"
+msgstr ""
+
+#. module: bf_signalement
+#. odoo-python
+#: code:addons/bf_signalement/models/signalement.py:0
+msgid "Reopen the report to change its closing word."
+msgstr ""
+
+#. module: bf_signalement
+#. odoo-python
+#: code:addons/bf_signalement/models/signalement.py:0
+#: model:ir.model,name:bf_signalement.model_bf_signalement
+#: model_terms:ir.ui.view,arch_db:bf_signalement.view_signalement_form
+msgid "Report"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.actions.act_window,name:bf_signalement.action_signalement_assistant
+#: model:ir.model,name:bf_signalement.model_bf_signalement_assistant
+#: model:ir.ui.menu,name:bf_signalement.menu_signalement_signaler
+#: model_terms:ir.ui.view,arch_db:bf_signalement.view_signalement_assistant_form
+msgid "Report a situation"
+msgstr ""
+
+#. module: bf_signalement
+#. odoo-python
+#: code:addons/bf_signalement/models/signalement.py:0
+msgid "Report no. %s"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model,name:bf_signalement.model_bf_signalement_recu
+msgid "Report receipt"
+msgstr ""
+
+#. module: bf_signalement
+#. odoo-python
+#: code:addons/bf_signalement/models/signalement.py:0
+msgid "Report to handle"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__auteur_id
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement_assistant__auteur_nom
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement_recu__user_id
+msgid "Reported by"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.ui.menu,name:bf_signalement.menu_signalement_root
+#: model_terms:ir.ui.view,arch_db:bf_signalement.res_config_settings_view_form
+#: model:ir.module.module,shortdesc:base.module_bf_signalement
+msgid "Reporting channel"
+msgstr ""
+
+#. module: bf_signalement
+#: model:mail.template,name:bf_signalement.mail_template_signalement_recours
+msgid "Reporting channel: external recourse"
+msgstr ""
+
+#. module: bf_signalement
+#: model:mail.template,name:bf_signalement.mail_template_signalement_sans_destinataire
+msgid "Reporting channel: no recipient"
+msgstr ""
+
+#. module: bf_signalement
+#: model:res.groups,name:bf_signalement.group_signalement_reception
+msgid "Reporting channel: receives the reports"
+msgstr ""
+
+#. module: bf_signalement
+#: model:mail.template,name:bf_signalement.mail_template_signalement_recu
+msgid "Reporting channel: report to handle"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.actions.server,name:bf_signalement.ir_cron_signalement_reacheminer_ir_actions_server
+msgid "Reporting channel: send the reports still waiting for a recipient"
+msgstr ""
+
+#. module: bf_signalement
+#: model:mail.template,name:bf_signalement.mail_template_signalement_recours_change
+#: model:mail.template,subject:bf_signalement.mail_template_signalement_recours_change
+msgid "Reporting channel: the external recourse changed"
+msgstr ""
+
+#. module: bf_signalement
+#: model:mail.template,name:bf_signalement.mail_template_signalement_reception_changee
+#: model:mail.template,subject:bf_signalement.mail_template_signalement_reception_changee
+msgid "Reporting channel: the reception changed"
+msgstr ""
+
+#. module: bf_signalement
+#: model:mail.template,name:bf_signalement.mail_template_signalement_suivi
+msgid "Reporting channel: your report moved"
+msgstr ""
+
+#. module: bf_signalement
+#: model_terms:ir.ui.view,arch_db:bf_signalement.view_signalement_list
+msgid "Reports"
+msgstr ""
+
+#. module: bf_signalement
+#: model_terms:ir.actions.act_window,help:bf_signalement.action_signalement
+msgid "Reports about you, or that you made, never appear here."
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.actions.act_window,name:bf_signalement.action_signalement
+#: model:ir.ui.menu,name:bf_signalement.menu_signalement_dossiers
+msgid "Reports to handle"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__activity_user_id
+msgid "Responsible User"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr ""
+
+#. module: bf_signalement
+#: model_terms:ir.ui.view,arch_db:bf_signalement.view_signalement_assistant_form
+msgid "Send"
+msgstr ""
+
+#. module: bf_signalement
+#: model_terms:ir.ui.view,arch_db:bf_signalement.view_signalement_form
+#: model_terms:ir.ui.view,arch_db:bf_signalement.view_signalement_list
+#: model_terms:ir.ui.view,arch_db:bf_signalement.view_signalement_recu_form
+#: model_terms:ir.ui.view,arch_db:bf_signalement.view_signalement_recu_list
+msgid "Sent on"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement_recu__acheminement
+msgid "Sent to"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__recours_externe
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement_recu__recours_externe
+msgid "Sent to the external recourse"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.actions.act_window,name:bf_signalement.action_signalement_config
+#: model:ir.ui.menu,name:bf_signalement.menu_signalement_config
+msgid "Settings"
+msgstr ""
+
+#. module: bf_signalement
+#: model_terms:ir.ui.view,arch_db:bf_signalement.res_config_settings_view_form
+msgid "Shown on the report form and on the receipt."
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement_assistant__personne_visee_texte
+msgid "Someone else"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields.selection,name:bf_signalement.selection__bf_signalement__nature__autre
+#: model:ir.model.fields.selection,name:bf_signalement.selection__bf_signalement_assistant__nature__autre
+#: model:ir.model.fields.selection,name:bf_signalement.selection__bf_signalement_recu__nature__autre
+msgid "Something else"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__state
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement_recu__state
+#: model_terms:ir.ui.view,arch_db:bf_signalement.view_signalement_search
+msgid "State"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,help:bf_signalement.field_bf_signalement__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+
+#. module: bf_signalement
+#: model_terms:ir.ui.view,arch_db:bf_signalement.view_signalement_form
+msgid "Take charge"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,help:bf_signalement.field_bf_signalement__admin_avise
+msgid ""
+"The administration was told once that this report waits for a recipient. The"
+" hourly pass does not tell it again."
+msgstr ""
+
+#. module: bf_signalement
+#. odoo-python
+#: code:addons/bf_signalement/models/signalement.py:0
+msgid ""
+"The designated person must be in the reception, and cannot be the person who"
+" reported nor the person concerned."
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,help:bf_signalement.field_bf_signalement__recours_echec
+msgid ""
+"The email to the external recourse could not leave. It was discarded, "
+"content included; it will be retried."
+msgstr ""
+
+#. module: bf_signalement
+#. odoo-python
+#: code:addons/bf_signalement/models/signalement_recu.py:0
+msgid ""
+"The external person designated by your organisation (%s). They follow up "
+"with you directly."
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,help:bf_signalement.field_bf_signalement__recours_fige
+msgid ""
+"The external recourse address as it was when the report was sent. A later "
+"change of the setting never reaches this report."
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,help:bf_signalement.field_bf_signalement__personne_visee_nom
+msgid "The name as it was when the report was sent."
+msgstr ""
+
+#. module: bf_signalement
+#: model_terms:ir.ui.view,arch_db:bf_signalement.view_signalement_recu_form
+msgid ""
+"The people involved may then learn that you made this report. This cannot be"
+" undone."
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,help:bf_signalement.field_res_company__bf_signalement_reception_ids
+#: model:ir.model.fields,help:bf_signalement.field_res_config_settings__bf_signalement_reception_ids
+msgid ""
+"The people who receive and handle the reports of this company. Access to the"
+" company is not enough: only the people listed here receive its reports. A "
+"person reported, or reporting, never receives that report."
+msgstr ""
+
+#. module: bf_signalement
+#: model_terms:ir.ui.view,arch_db:bf_signalement.res_config_settings_view_form
+msgid ""
+"The people who receive the reports of this company. Access to the company is"
+" not enough. Nobody ever receives a report that concerns them, or that they "
+"made."
+msgstr ""
+
+#. module: bf_signalement
+#. odoo-python
+#: code:addons/bf_signalement/models/signalement_recu.py:0
+msgid "The person designated by your organisation."
+msgstr ""
+
+#. module: bf_signalement
+#: model_terms:ir.ui.view,arch_db:bf_signalement.view_signalement_assistant_form
+msgid ""
+"The person who receives your report knows it is you, and nobody else will\n"
+"                    without your agreement. To answer without anyone knowing who you are, use the\n"
+"                    pulse: it is anonymous, and nobody can follow up with you there."
+msgstr ""
+
+#. module: bf_signalement
+#. odoo-python
+#: code:addons/bf_signalement/models/signalement.py:0
+#: model_terms:ir.ui.view,arch_db:bf_signalement.view_signalement_form
+msgid ""
+"The person who reported agreed to their name being shared with the people "
+"involved."
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,help:bf_signalement.field_bf_signalement__levee_consentie
+msgid ""
+"The person who reported agreed, from their receipt, to their name being "
+"shared with the people involved."
+msgstr ""
+
+#. module: bf_signalement
+#: model_terms:ir.ui.view,arch_db:bf_signalement.view_signalement_form
+msgid "The report"
+msgstr ""
+
+#. module: bf_signalement
+#. odoo-python
+#: code:addons/bf_signalement/models/mail_message.py:0
+msgid "This report does not exist."
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,help:bf_signalement.field_bf_signalement__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__personne_visee_user_id
+msgid "User concerned"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields.selection,name:bf_signalement.selection__bf_signalement__nature__violence
+#: model:ir.model.fields.selection,name:bf_signalement.selection__bf_signalement_assistant__nature__violence
+#: model:ir.model.fields.selection,name:bf_signalement.selection__bf_signalement_recu__nature__violence
+msgid "Violence or threat"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__website_message_ids
+msgid "Website Messages"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,help:bf_signalement.field_bf_signalement__website_message_ids
+msgid "Website communication history"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement_recu__faits
+#: model_terms:ir.ui.view,arch_db:bf_signalement.view_signalement_recu_form
+msgid "What I reported"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__faits
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement_assistant__faits
+#: model_terms:ir.ui.view,arch_db:bf_signalement.view_signalement_assistant_form
+#: model_terms:ir.ui.view,arch_db:bf_signalement.view_signalement_form
+msgid "What happened"
+msgstr ""
+
+#. module: bf_signalement
+#: model_terms:ir.ui.view,arch_db:bf_signalement.view_signalement_assistant_form
+msgid "What happened, where, and what you would like to change."
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__date_faits
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement_assistant__date_faits
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement_recu__date_faits
+msgid "When"
+msgstr ""
+
+#. module: bf_signalement
+#: model_terms:ir.ui.view,arch_db:bf_signalement.res_config_settings_view_form
+msgid ""
+"Where a report goes when nobody in the reception can receive it. This "
+"address receives the report itself."
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,help:bf_signalement.field_res_company__bf_signalement_recours_email
+#: model:ir.model.fields,help:bf_signalement.field_res_config_settings__bf_signalement_recours_email
+msgid ""
+"Where a report goes when nobody in the reception group can receive it "
+"(everyone there is the person reported, or the person reporting). For "
+"example an external HR adviser. It receives the report itself, since it has "
+"no access here."
+msgstr ""
+
+#. module: bf_signalement
+#: model_terms:ir.ui.view,arch_db:bf_signalement.view_signalement_form
+msgid "Who is concerned"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__reception_user_ids
+msgid "Who may handle it"
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement__temoins
+#: model:ir.model.fields,field_description:bf_signalement.field_bf_signalement_assistant__temoins
+#: model_terms:ir.ui.view,arch_db:bf_signalement.view_signalement_assistant_form
+#: model_terms:ir.ui.view,arch_db:bf_signalement.view_signalement_form
+msgid "Witnesses"
+msgstr ""
+
+#. module: bf_signalement
+#. odoo-python
+#: code:addons/bf_signalement/models/signalement.py:0
+msgid ""
+"Write the closing word before closing: it is what the person who reported "
+"reads on their receipt."
+msgstr ""
+
+#. module: bf_signalement
+#: model_terms:ir.ui.view,arch_db:bf_signalement.view_signalement_form
+msgid ""
+"Written for the person who reported: it is what they read on their\n"
+"                            receipt when the report is closed. Your notes stay below, in the report."
+msgstr ""
+
+#. module: bf_signalement
+#: model:ir.model.fields,help:bf_signalement.field_bf_signalement__mot_de_cloture
+msgid ""
+"Written for the person who reported: it is what they read on their receipt "
+"when the report is closed. Notes and exchanges of the reception stay here."
+msgstr ""
+
+#. module: bf_signalement
+#. odoo-python
+#: code:addons/bf_signalement/models/signalement_assistant.py:0
+msgid "You cannot name this person here."
+msgstr ""
+
+#. module: bf_signalement
+#: model_terms:ir.actions.act_window,help:bf_signalement.action_signalement_recu
+msgid "You have not made any report."
+msgstr ""
+
+#. module: bf_signalement
+#: model_terms:ir.ui.view,arch_db:bf_signalement.view_signalement_recu_form
+msgid ""
+"You see where your report stands, not the work of the person who handles it:\n"
+"                        their notes and exchanges stay confidential too."
+msgstr ""
+
+#. module: bf_signalement
+#: model:mail.template,subject:bf_signalement.mail_template_signalement_suivi
+msgid "Your report has moved"
+msgstr ""
+
+#. module: bf_signalement
+#. odoo-python
+#: code:addons/bf_signalement/models/res_company.py:0
+msgid "nobody"
+msgstr ""
+
+#. module: bf_signalement
+#. odoo-python
+#: code:addons/bf_signalement/models/res_company.py:0
+msgid "none"
+msgstr ""
+
+#. module: bf_signalement
+#: model:mail.template,subject:bf_signalement.mail_template_signalement_recours
+msgid "{{ object.company_id.name }}: a report for you to handle"
+msgstr ""

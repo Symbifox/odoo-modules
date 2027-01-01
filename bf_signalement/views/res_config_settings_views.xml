@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.bf_signalement</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Reporting channel" string="Reporting channel" name="bf_signalement">
+                    <block title="Reporting channel" name="bf_signalement_block">
+                        <setting string="Reception"
+                                 help="The people who receive the reports of this company. Access to the company is not enough. Nobody ever receives a report that concerns them, or that they made.">
+                            <field name="bf_signalement_reception_ids" widget="many2many_tags"
+                                   options="{'no_create': True}"/>
+                        </setting>
+                        <setting string="Harassment prevention policy"
+                                 help="Shown on the report form and on the receipt.">
+                            <field name="bf_signalement_politique_url" widget="url"/>
+                        </setting>
+                        <setting string="External recourse"
+                                 help="Where a report goes when nobody in the reception can receive it. This address receives the report itself.">
+                            <field name="bf_signalement_recours_email" widget="email"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_signalement_config" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">inline</field>
+        <field name="context">{'module': 'bf_signalement', 'bin_size': False}</field>
+    </record>
+</odoo>

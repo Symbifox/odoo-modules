@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!--
+          Le corps seulement : bandeau, police et pied viennent de la mise en page
+          passée à l'envoi (`bluefox_branding` s'il est installé, la mise en page
+          légère d'Odoo sinon).
+
+          🔴 Trois de ces quatre courriels ne disent RIEN du signalement : ni la
+          nature, ni qui signale, ni qui est visé. Le quatrième (recours externe)
+          porte le signalement, parce que son destinataire n'a pas accès ici.
+          Tous partent de l'adresse de la société (`_expediteur`), créés en
+          superutilisateur, rattachés à aucun document, effacés à l'envoi.
+        -->
+        <record id="mail_template_signalement_recu" model="mail.template">
+            <field name="name">Reporting channel: report to handle</field>
+            <field name="model_id" ref="model_bf_signalement"/>
+            <field name="subject">A report is waiting for you</field>
+            <field name="email_from">{{ object.company_id.email_formatted }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+<div>
+    <t t-set="societe" t-value="object.company_id"/>
+    <t t-set="accent" t-value="('report_brand_primary' in societe._fields and societe.report_brand_primary) or societe.email_secondary_color or '#29ABE2'"/>
+    <p style="margin:0 0 12px 0;">Hello,</p>
+    <p style="margin:0 0 12px 0;">A report is waiting for you in the reporting channel.</p>
+    <p style="margin:24px 0;">
+        <a t-attf-href="{{ object.get_base_url() }}/mail/view?model=bf.signalement&amp;res_id={{ object.id }}"
+           t-attf-style="background-color:{{ accent }};color:#FFFFFF;text-decoration:none;padding:12px 24px;border-radius:6px;font-weight:600;display:inline-block;">
+            Open the report
+        </a>
+    </p>
+    <p style="margin:0;font-size:13px;color:#6B7280;">
+        To keep it confidential, this email says neither what is reported nor
+        who reported it.
+    </p>
+</div>
+            </field>
+        </record>
+
+        <record id="mail_template_signalement_recours" model="mail.template">
+            <field name="name">Reporting channel: external recourse</field>
+            <field name="model_id" ref="model_bf_signalement"/>
+            <field name="subject">{{ object.company_id.name }}: a report for you to handle</field>
+            <field name="email_from">{{ object.company_id.email_formatted }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+<div>
+    <t t-set="natures" t-value="dict(object._fields['nature']._description_selection(object.env))"/>
+    <p style="margin:0 0 12px 0;">Hello,</p>
+    <p style="margin:0 0 12px 0;">
+        You are the external recourse of <strong t-out="object.company_id.name or ''"/>
+        for its reporting channel. A report was made, and nobody inside the
+        organisation can receive it without being the person who reported or
+        the person concerned. Here it is.
+    </p>
+    <table role="presentation" cellpadding="6" cellspacing="0" border="0" style="border-collapse:collapse;margin:0 0 16px 0;">
+        <tr><td style="color:#6B7280;">Reference</td><td t-out="object.name or ''"/></tr>
+        <tr><td style="color:#6B7280;">Sent on</td><td t-out="format_datetime(object.create_date, tz=object.company_id.partner_id.tz or 'UTC', dt_format='d MMMM y, HH:mm')"/></tr>
+        <tr><td style="color:#6B7280;">Nature</td><td t-out="natures.get(object.nature) or ''"/></tr>
+        <tr><td style="color:#6B7280;">Reported by</td><td><t t-out="object.auteur_id.name or ''"/> <t t-if="object.auteur_id.email">(<t t-out="object.auteur_id.email"/>)</t></td></tr>
+        <tr t-if="object.personne_visee_nom or object.personne_visee_texte"><td style="color:#6B7280;">Person concerned</td><td><t t-out="object.personne_visee_nom or ''"/> <t t-out="object.personne_visee_texte or ''"/></td></tr>
+        <tr t-if="object.date_faits"><td style="color:#6B7280;">When</td><td t-out="format_date(object.date_faits)"/></tr>
+    </table>
+    <p style="margin:0 0 6px 0;"><strong>What happened</strong></p>
+    <p style="margin:0 0 16px 0;white-space:pre-wrap;" t-out="object.faits or ''"/>
+    <t t-if="object.temoins">
+        <p style="margin:0 0 6px 0;"><strong>Witnesses</strong></p>
+        <p style="margin:0 0 16px 0;white-space:pre-wrap;" t-out="object.temoins"/>
+    </t>
+    <p t-if="object.identite == 'confidentiel'" style="margin:0 0 12px 0;padding:12px;border-left:3px solid #22303B;background-color:#F5F7FA;">
+        <strong>Confidential.</strong> The person asked that their name not be
+        revealed to the person concerned, nor to anyone else, without their
+        agreement.
+    </p>
+    <p style="margin:0;font-size:13px;color:#6B7280;">
+        This email is the only copy that leaves the organisation: it is not
+        kept in its outgoing mail. Reply to the person who reported directly.
+    </p>
+</div>
+            </field>
+        </record>
+
+        <record id="mail_template_signalement_sans_destinataire" model="mail.template">
+            <field name="name">Reporting channel: no recipient</field>
+            <field name="model_id" ref="model_bf_signalement"/>
+            <field name="subject">A report has nobody to receive it</field>
+            <field name="email_from">{{ object.company_id.email_formatted }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+<div>
+    <p style="margin:0 0 12px 0;">Hello,</p>
+    <p style="margin:0 0 12px 0;">
+        A report was made in the reporting channel of
+        <strong t-out="object.company_id.name or ''"/>, and nobody can receive it:
+        no one in the reception group other than the people involved, and no
+        external recourse address (or the email to it could not leave).
+    </p>
+    <p style="margin:0 0 12px 0;">
+        Add someone to the group "Reporting channel: receives the reports", or
+        set an external recourse address in the settings. The report will go
+        to them on its own, at the next pass.
+    </p>
+    <p style="margin:0;font-size:13px;color:#6B7280;">
+        This email says nothing about the report, and you cannot read it: the
+        administration is not the reception.
+    </p>
+</div>
+            </field>
+        </record>
+
+        <record id="mail_template_signalement_suivi" model="mail.template">
+            <field name="name">Reporting channel: your report moved</field>
+            <field name="model_id" ref="model_bf_signalement_recu"/>
+            <field name="subject">Your report has moved</field>
+            <field name="email_from">{{ object.company_id.email_formatted }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+<div>
+    <t t-set="societe" t-value="object.company_id"/>
+    <t t-set="accent" t-value="('report_brand_primary' in societe._fields and societe.report_brand_primary) or societe.email_secondary_color or '#29ABE2'"/>
+    <p style="margin:0 0 12px 0;">Hello,</p>
+    <p style="margin:0 0 12px 0;">Your report <strong t-out="object.name or ''"/> has moved. Its receipt tells you where it stands.</p>
+    <p style="margin:24px 0;">
+        <a t-attf-href="{{ object.get_base_url() }}/odoo/action-bf_signalement.action_signalement_recu/{{ object.id }}"
+           t-attf-style="background-color:{{ accent }};color:#FFFFFF;text-decoration:none;padding:12px 24px;border-radius:6px;font-weight:600;display:inline-block;">
+            See my receipt
+        </a>
+    </p>
+</div>
+            </field>
+        </record>
+
+        <!--
+          Avis de réglage : la réception ou le recours externe ont changé. Envoyés à
+          l'ancienne et à la nouvelle personne (ou adresse) et à la réception, par
+          `res.company._bf_sig_aviser`. Les valeurs viennent du contexte (`ctx`).
+        -->
+        <record id="mail_template_signalement_reception_changee" model="mail.template">
+            <field name="name">Reporting channel: the reception changed</field>
+            <field name="model_id" ref="base.model_res_company"/>
+            <field name="subject">Reporting channel: the reception changed</field>
+            <field name="email_from">{{ object.email_formatted }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+<div>
+    <p style="margin:0 0 12px 0;">Hello,</p>
+    <p style="margin:0 0 12px 0;">The reception of the reporting channel of <strong t-out="object.name or ''"/> changed.</p>
+    <table role="presentation" cellpadding="6" cellspacing="0" border="0" style="border-collapse:collapse;margin:0 0 16px 0;">
+        <tr><td style="color:#6B7280;">Before</td><td t-out="ctx.get('bf_sig_avant') or ''"/></tr>
+        <tr><td style="color:#6B7280;">Now</td><td t-out="ctx.get('bf_sig_apres') or ''"/></tr>
+        <tr><td style="color:#6B7280;">Changed by</td><td t-out="ctx.get('bf_sig_qui') or ''"/></tr>
+    </table>
+    <p style="margin:0;font-size:13px;color:#6B7280;">
+        Being in the reception opens the reports of the organisation that are
+        still open. If you did not expect this change, tell your administration.
+    </p>
+</div>
+            </field>
+        </record>
+
+        <record id="mail_template_signalement_recours_change" model="mail.template">
+            <field name="name">Reporting channel: the external recourse changed</field>
+            <field name="model_id" ref="base.model_res_company"/>
+            <field name="subject">Reporting channel: the external recourse changed</field>
+            <field name="email_from">{{ object.email_formatted }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+<div>
+    <p style="margin:0 0 12px 0;">Hello,</p>
+    <p style="margin:0 0 12px 0;">The external recourse address of the reporting channel of <strong t-out="object.name or ''"/> changed.</p>
+    <table role="presentation" cellpadding="6" cellspacing="0" border="0" style="border-collapse:collapse;margin:0 0 16px 0;">
+        <tr><td style="color:#6B7280;">Before</td><td t-out="ctx.get('bf_sig_avant') or ''"/></tr>
+        <tr><td style="color:#6B7280;">Now</td><td t-out="ctx.get('bf_sig_apres') or ''"/></tr>
+        <tr><td style="color:#6B7280;">Changed by</td><td t-out="ctx.get('bf_sig_qui') or ''"/></tr>
+    </table>
+    <p style="margin:0;font-size:13px;color:#6B7280;">
+        The external recourse receives the reports that nobody inside the
+        organisation can receive, for example a report about the
+        administration. If you did not expect this change, say so.
+    </p>
+</div>
+            </field>
+        </record>
+    </data>
+</odoo>

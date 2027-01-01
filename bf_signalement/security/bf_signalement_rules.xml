@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+      🔴 La réception lit les dossiers des sociétés dont la LISTE la nomme (l'accès à
+      une société ne suffit pas), sauf ceux qui la visent et
+      ceux qu'elle a elle-même signalés. Le domaine traverse les données (aucune
+      liste collée) : le cache des règles est par utilisateur, une liste ne suivrait
+      pas une mutation. La personne visée est écartée deux fois : l'utilisateur figé
+      à l'envoi, et celui de sa fiche aujourd'hui (une fiche sans compte à l'envoi
+      peut en recevoir un). Une fiche ARCHIVÉE reste vue : Odoo cherche à travers
+      un many2one avec `active_test=False` (`osv/expression.py`), mesuré par essai.
+    -->
+    <record id="rule_signalement_reception" model="ir.rule">
+        <field name="name">Reporting channel: reception reads the reports, never about or by itself</field>
+        <field name="model_id" ref="model_bf_signalement"/>
+        <field name="groups" eval="[(6, 0, [ref('group_signalement_reception')])]"/>
+        <field name="domain_force">[('company_id.bf_signalement_reception_ids', 'in', user.id), ('personne_visee_user_id', '!=', user.id), ('personne_visee_employee_id', 'not any', [('user_id', '=', user.id)]), ('auteur_id', '!=', user.id)]</field>
+    </record>
+
+    <!-- 🔴 Multi-société : une règle sans groupe s'ajoute à toutes les autres. -->
+    <record id="rule_signalement_societe" model="ir.rule">
+        <field name="name">Reporting channel: the reports of my companies</field>
+        <field name="model_id" ref="model_bf_signalement"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <!-- L'accusé appartient à la personne qui a signalé, et à elle seule. -->
+    <record id="rule_recu_le_mien" model="ir.rule">
+        <field name="name">Reporting channel: my own receipts</field>
+        <field name="model_id" ref="model_bf_signalement_recu"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+    </record>
+
+    <!-- 🔴 Un transitoire n'est PAS réservé à son créateur en Odoo 18. -->
+    <record id="rule_assistant_le_mien" model="ir.rule">
+        <field name="name">Reporting channel: my report dialog</field>
+        <field name="model_id" ref="model_bf_signalement_assistant"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+</odoo>

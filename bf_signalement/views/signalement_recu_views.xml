@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_signalement_recu_form" model="ir.ui.view">
+        <field name="name">bf.signalement.recu.form</field>
+        <field name="model">bf.signalement.recu</field>
+        <field name="arch" type="xml">
+            <form string="My report" create="false" edit="false" delete="false" duplicate="false">
+                <header>
+                    <button name="action_consentir_levee" type="object"
+                            string="I agree to my name being shared"
+                            confirm="The people involved may then learn that you made this report. This cannot be undone."
+                            invisible="identite != 'confidentiel' or levee_consentie"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="create_date" string="Sent on"/>
+                            <field name="nature"/>
+                            <field name="identite"/>
+                            <field name="levee_consentie" invisible="identite != 'confidentiel'"/>
+                        </group>
+                        <group>
+                            <field name="acheminement"/>
+                            <field name="politique_url" widget="url" invisible="not politique_url"/>
+                        </group>
+                    </group>
+                    <group string="Closing word" invisible="state != 'clos'">
+                        <field name="date_cloture"/>
+                        <field name="mot_de_cloture" nolabel="1" colspan="2"/>
+                    </group>
+                    <group string="What I reported">
+                        <field name="date_faits"/>
+                        <field name="faits" nolabel="1" colspan="2"/>
+                    </group>
+                    <div class="text-muted">
+                        You see where your report stands, not the work of the person who handles it:
+                        their notes and exchanges stay confidential too.
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_signalement_recu_list" model="ir.ui.view">
+        <field name="name">bf.signalement.recu.list</field>
+        <field name="model">bf.signalement.recu</field>
+        <field name="arch" type="xml">
+            <list string="My reports" create="false" delete="false">
+                <field name="name"/>
+                <field name="create_date" string="Sent on"/>
+                <field name="nature"/>
+                <field name="state" widget="badge"
+                       decoration-warning="state == 'recu'"
+                       decoration-info="state == 'en_cours'"
+                       decoration-success="state == 'clos'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_signalement_recu" model="ir.actions.act_window">
+        <field name="name">My reports</field>
+        <field name="res_model">bf.signalement.recu</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">You have not made any report.</p>
+            <p>A report goes to the person designated by your organisation. You follow it here.</p>
+        </field>
+    </record>
+</odoo>

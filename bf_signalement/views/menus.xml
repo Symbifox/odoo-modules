@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_signalement_root" name="Reporting channel"
+              web_icon="bf_signalement,static/description/icon.png"
+              groups="base.group_user" sequence="60"/>
+    <menuitem id="menu_signalement_signaler" name="Report a situation"
+              parent="menu_signalement_root" action="action_signalement_assistant"
+              groups="base.group_user" sequence="10"/>
+    <menuitem id="menu_signalement_mes_recus" name="My reports"
+              parent="menu_signalement_root" action="action_signalement_recu"
+              groups="base.group_user" sequence="20"/>
+    <menuitem id="menu_signalement_dossiers" name="Reports to handle"
+              parent="menu_signalement_root" action="action_signalement"
+              groups="group_signalement_reception" sequence="30"/>
+    <menuitem id="menu_signalement_config" name="Settings"
+              parent="menu_signalement_root" action="action_signalement_config"
+              groups="base.group_system" sequence="90"/>
+</odoo>

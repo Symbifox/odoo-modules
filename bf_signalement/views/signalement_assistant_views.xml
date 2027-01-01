@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_signalement_assistant_form" model="ir.ui.view">
+        <field name="name">bf.signalement.assistant.form</field>
+        <field name="model">bf.signalement.assistant</field>
+        <field name="arch" type="xml">
+            <form string="Report a situation">
+                <p class="text-muted">
+                    A problem, a behaviour, a situation. Your report goes to the person designated
+                    by your organisation, never to the person concerned. You follow it from
+                    "My reports".
+                </p>
+                <group>
+                    <field name="auteur_nom"/>
+                    <field name="identite" widget="radio"/>
+                </group>
+                <div class="text-muted mb-3" invisible="identite != 'confidentiel'">
+                    The person who receives your report knows it is you, and nobody else will
+                    without your agreement. To answer without anyone knowing who you are, use the
+                    pulse: it is anonymous, and nobody can follow up with you there.
+                </div>
+                <group>
+                    <field name="nature"/>
+                    <field name="date_faits"/>
+                    <field name="personne_visee_id" options="{'no_create': True, 'no_open': True}"/>
+                    <field name="personne_visee_texte"/>
+                </group>
+                <group string="What happened">
+                    <field name="faits" nolabel="1" colspan="2"
+                           placeholder="What happened, where, and what you would like to change."/>
+                </group>
+                <group string="Witnesses">
+                    <field name="temoins" nolabel="1" colspan="2" placeholder="Optional."/>
+                </group>
+                <div invisible="not politique_url">
+                    <field name="politique_url" widget="url" readonly="1"
+                           string="Read the policy of your organisation"/>
+                </div>
+                <footer>
+                    <button name="action_envoyer" type="object" string="Send" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_signalement_assistant" model="ir.actions.act_window">
+        <field name="name">Report a situation</field>
+        <field name="res_model">bf.signalement.assistant</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

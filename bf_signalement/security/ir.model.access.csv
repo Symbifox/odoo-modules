@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_signalement_reception,bf.signalement réception,model_bf_signalement,group_signalement_reception,1,1,0,0
+access_signalement_recu_user,bf.signalement.recu personnel,model_bf_signalement_recu,base.group_user,1,0,0,0
+access_signalement_assistant_user,bf.signalement.assistant personnel,model_bf_signalement_assistant,base.group_user,1,1,1,0
