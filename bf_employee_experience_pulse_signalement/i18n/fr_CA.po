@@ -1,0 +1,74 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_employee_experience_pulse_signalement
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: bf_employee_experience_pulse_signalement 18.0.1.0.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-30 01:10+0000\n"
+"PO-Revision-Date: 2026-12-30 01:10+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: fr_CA\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: bf_employee_experience_pulse_signalement
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse_signalement.renvoi
+msgid ""
+"(you will be asked to sign in). Nothing passes from this page to that one."
+msgstr ""
+"(on vous demandera de vous connecter). Rien ne passe de cette page à "
+"l'autre."
+
+#. module: bf_employee_experience_pulse_signalement
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse_signalement.courriel_renvoi
+msgid ""
+".\n"
+"                Nothing passes from the pulse to the channel."
+msgstr ""
+".\n"
+"                Rien ne passe du pouls au canal."
+
+#. module: bf_employee_experience_pulse_signalement
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse_signalement.renvoi
+msgid ""
+"<b>Want to be followed in your own name?</b>\n"
+"                This pulse is anonymous: nobody can answer you here, or follow up\n"
+"                with you. To report a situation and be followed, in your name or\n"
+"                confidentially, use the"
+msgstr ""
+"<b>Vous voulez un suivi à votre nom?</b>\n"
+"                Ce pouls est anonyme : personne ne peut vous y répondre ni vous\n"
+"                faire de suivi. Pour signaler une situation et être suivi, en votre nom\n"
+"                ou en toute confidentialité, utilisez le"
+
+#. module: bf_employee_experience_pulse_signalement
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse_signalement.courriel_renvoi
+msgid ""
+"<b>Want to be followed in your own name?</b>\n"
+"                This pulse is anonymous: nobody can answer you there. To report a\n"
+"                situation and be followed, in your name or confidentially, use the"
+msgstr ""
+"<b>Vous voulez un suivi à votre nom?</b>\n"
+"                Ce pouls est anonyme : personne ne peut vous y répondre. Pour signaler\n"
+"                une situation et être suivi, en votre nom ou en toute confidentialité, utilisez le"
+
+#. module: bf_employee_experience_pulse_signalement
+#: model:ir.model,name:bf_employee_experience_pulse_signalement.model_bf_ex_pulse_invitation
+msgid "Pulse invitation"
+msgstr "Invitation au pouls"
+
+#. module: bf_employee_experience_pulse_signalement
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse_signalement.courriel_renvoi
+#: model_terms:ir.ui.view,arch_db:bf_employee_experience_pulse_signalement.renvoi
+msgid "reporting channel"
+msgstr "canal de signalement"
+
+#. module: bf_employee_experience_pulse_signalement
+#: model:ir.module.module,shortdesc:base.module_bf_employee_experience_pulse_signalement
+msgid "Employee Experience: link to the reporting channel"
+msgstr "Expérience employé : renvoi au canal de signalement"
