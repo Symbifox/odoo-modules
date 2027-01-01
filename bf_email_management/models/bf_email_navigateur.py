@@ -203,7 +203,7 @@ class BfEmail(models.Model):
     @api.model
     def _navigateur_ligne(self, rec, mode):
         data = rec._mobile_message_dict(full=False)
-        account = rec.account_id
+        account = rec.account_id.sudo()  # ligne confiée
         data.update({
             # Un dossier suivi tient l'avis Odoo les trente secondes pleines ;
             # côté navigateur, l'avis reste jusqu'à ce qu'on le ferme.

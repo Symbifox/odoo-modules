@@ -194,7 +194,9 @@ class BfEmailPopup(models.AbstractModel):
         """
         if rec.bf_no_popup:
             return "none"
-        account = rec.account_id
+        # Une ligne confiée garde le compte du titulaire, que le
+        # collègue ne lit pas. Réglages d'affichage, sans secret.
+        account = rec.account_id.sudo()
         mode = account.popup_mode if account else "none"
         if mode not in ("transient", "sticky"):
             return "none"
@@ -390,7 +392,7 @@ class BfEmail(models.Model):
         records = self._mobile_browse([email_id])
         records.ensure_one()
         if minutes is None:
-            minutes = records.account_id.popup_snooze_minutes or 60
+            minutes = records.account_id.sudo().popup_snooze_minutes or 60
         try:
             minutes = int(minutes)
         except (TypeError, ValueError):

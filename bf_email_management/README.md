@@ -1101,6 +1101,14 @@ The five-minute mirror used to ask the server, on every pass, for the header of 
 - **One pass per mailbox at a time**: an advisory lock (`pg_try_advisory_xact_lock`) keyed on the account; the cron and *Synchroniser maintenant* skip a mailbox another transaction is already mirroring.
 - **Privacy**: no group reads the registry through the ORM (access line with no right at all). It is emptied when the account is deactivated, points to another server, login or authentication mode, or is deleted, and a UID that left the INBOX leaves it on the next pass; each mirror pass also sweeps what inactive accounts left behind.
 
+### A row handed over is handled in Odoo (11.96.1+)
+"Assign to" (`user_id` changed by a rule or by the out-of-office pass) hands a row to a colleague and leaves it on the account holder's `account_id`. From 11.96.1 every path that acts on the mailbox checks who holds the row (`_bf_compte_du_proprietaire()`), not whose account it sits on:
+
+- the INBOX mirror and the per-folder reconciliation no longer move, star or mark "Handled" a handed-over row from what the account holder does with their own copy, and the reconciliation and the ingestion no longer capture the same Message-ID again as a new row of the account holder;
+- unsubscribing checks `check_access("write")` on the row and leaves from the account holder's address (read as superuser, login only);
+- `raw_headers` and `raw_rfc822` are refused to any non-creation `write` outside the mail fetch (`_BF_CHAMPS_BRUTS`), since they decide unsubscribe, spam and `is_bulk`;
+- iMIP notices, the spam report, the pop-ups and the browser extension no longer act on, or read, the account holder's account on the colleague's behalf.
+
 ### IMAP write-back sweep (9.0+)
 `_cron_imap_writeback_sweep(dry_run=False)`, hourly. `_cron_imap_reconcile` and `_cron_imap_mirror` both run server → Odoo; this one closes the other direction. It reads the Message-IDs actually sitting in INBOX, resolves each owner's row, and replays `_imap_writeback_archive` on the ones already marked handled — covering both a write-back that failed on a transient error (nothing ever retried it) and any code path that sets `is_handled` without going through `action_archive`. Rows born from the chatter carry no `account_id` and would be skipped by the write-back; since the sweep has just observed their physical copy in that account's INBOX, it binds them to it first. Bounded by INBOX size, idempotent, and `dry_run=True` turns it into a plain gap report.
 

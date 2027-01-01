@@ -1733,6 +1733,14 @@ msgstr ""
 #. module: bf_email_management
 #. odoo-python
 #: code:addons/bf_email_management/models/bf_email.py:0
+msgid ""
+"The original headers and raw copy of an email are written by the mail fetch "
+"only."
+msgstr ""
+
+#. module: bf_email_management
+#. odoo-python
+#: code:addons/bf_email_management/models/bf_email.py:0
 msgid "An email does not change owner."
 msgstr ""
 

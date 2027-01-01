@@ -381,8 +381,13 @@ class BfEmailAttente(models.Model):
         tuile « VIP ». Même chemin que le geste « Traité », écriture IMAP
         différée au cron : on est au milieu d'une relève.
         """
+        # Une ligne confiée se traite dans Odoo, par le collègue.
+        # La relève applique la réponse APRÈS les règles et la relève
+        # d'absence, qui ont pu confier la ligne : l'agenda du titulaire ne la
+        # range pas.
         a_traiter = self.filtered(
-            lambda r: r.direction == "in" and not r.is_handled)
+            lambda r: r.direction == "in" and not r.is_handled
+            and r._bf_compte_du_proprietaire())
         if a_traiter:
             a_traiter.with_context(bf_email_defer_writeback=True).action_archive()
 

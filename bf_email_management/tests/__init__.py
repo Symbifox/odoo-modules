@@ -102,3 +102,4 @@ from . import test_compte_proprietaire
 from . import test_gardes_xmlrpc
 from . import test_fiche_ruban
 from . import test_registre_miroir
+from . import test_ligne_confiee

@@ -2024,6 +2024,7 @@ class BfEmail(models.Model):
 
     # Ces champs ne prennent JAMAIS de défaut.
     _BF_CHAMPS_SANS_DEFAUT = ("account_id", "mail_message_id", "res_model", "res_id")
+    _BF_CHAMPS_BRUTS = frozenset(("raw_headers", "raw_rfc822"))
 
     @api.model
     def _bf_sans_defauts_sensibles(self, vals_list):
@@ -2112,6 +2113,13 @@ class BfEmail(models.Model):
         self._bf_garde_compte(vals, creation)
         if est_interne():
             return
+        # Les en-têtes et la copie brute décident du désabonnement, du pourriel, de `is_bulk`. Sur une ligne
+        # confiée, le collègue y posait un `mailto:` et faisait partir des
+        # courriels de l'adresse du titulaire. Seule la relève les écrit.
+        if not creation and self._BF_CHAMPS_BRUTS.intersection(vals):
+            raise AccessError(_(
+                "The original headers and raw copy of an email are written "
+                "by the mail fetch only."))
         if "user_id" in vals:
             nouveau = vals["user_id"]
             nouveau = nouveau.id if hasattr(nouveau, "id") else nouveau
@@ -5296,6 +5304,18 @@ class BfEmail(models.Model):
                                 ("user_id", "=", account.user_id.id),
                             ], ["message_id_header"])
                         }
+                        # Une ligne confiée (« Confier à ») est à
+                        # un collègue et garde ce compte. Elle est connue : la
+                        # recapter ferait un doublon chez le titulaire.
+                        known |= {
+                            row["message_id_header"]
+                            for row in self.sudo().with_context(
+                                active_test=False
+                            ).search_read([
+                                ("message_id_header", "in", list(wanted)),
+                                ("account_id", "=", account.id),
+                            ], ["message_id_header"])
+                        }
                         # Relecture adverse : un courriel retenu,
                         # ignoré ou en cours d'ajout est connu aussi. Sans ça
                         # la passe retéléchargeait en entier chaque vieux
@@ -5573,6 +5593,11 @@ class BfEmail(models.Model):
         for row in rows:
             if str(row.imap_uid) in live_uids:
                 continue
+            # Une ligne confiée se traite dans Odoo. Que le
+            # titulaire archive sa copie ne la sort pas de la boîte du
+            # collègue. Elle reste dans `claimed` : son UID n'est pas à adopter.
+            if row.user_id != account.user_id:
+                continue
             vals = {"imap_in_inbox": False}
             flipped_out += 1
             if not row.is_handled:
@@ -5584,8 +5609,10 @@ class BfEmail(models.Model):
         # 2 (une ligne réancrée porte son UID neuf). Lue sur `live_uids`
         # seulement : une ligne qui vient de sortir n'a plus d'UID ici.
         if flagged_uids is not None:
+            # Ni l'étoile du titulaire sur une ligne confiée.
             en_boite = Rows.search(anchored_scope).filtered(
-                lambda r: str(r.imap_uid) in live_uids)
+                lambda r: str(r.imap_uid) in live_uids
+                and r.user_id == account.user_id)
             etoiles = en_boite._bf_suivi_depuis_serveur(
                 {uid: uid in flagged_uids for uid in live_uids},
                 lambda r: str(r.imap_uid))
@@ -6081,6 +6108,13 @@ class BfEmail(models.Model):
             ("message_id_header", "=", message_id),
             ("user_id", "=", account.user_id.id),
         ], limit=1)
+        # Confiée à un collègue, la ligne reste celle de ce compte.
+        # Rien à créer ni à compléter : elle se traite dans Odoo.
+        if not existing and self.sudo().with_context(active_test=False).search_count([
+            ("message_id_header", "=", message_id),
+            ("account_id", "=", account.id),
+        ], limit=1):
+            return False
         if existing:
             # Already represented (chatter, gateway, or earlier IMAP poll).
             # Backfill IMAP traceability on any source that lacks it — the
@@ -6119,7 +6153,10 @@ class BfEmail(models.Model):
                 # est alors la seule copie durable — on la garde.
                 backfill["raw_rfc822"] = bf_email_imap.attachment_to_b64(raw_bytes)
             if backfill:
-                existing.write(backfill)
+                # La copie brute ne s'écrit plus par un appel
+                # d'usager (garde de `write`) ; « Synchroniser maintenant »
+                # tourne sous l'usager, hors des crons.
+                existing.sudo().write(backfill)
             return False
 
         # Un vieux courriel jamais vu n'entre pas seul. Après la
@@ -6739,7 +6776,9 @@ class BfEmail(models.Model):
         ], order="date asc, id asc")
         ranges = self.sudo().browse()
         for row in lignes:
-            owner = row.account_id.user_id
+            # Garde à l'effet. Une ligne confiée se traite dans
+            # Odoo par la personne qui l'a : l'agenda du titulaire ne la range pas.
+            owner = row._bf_compte_du_proprietaire().user_id
             if not owner:
                 continue
             try:
@@ -7095,7 +7134,12 @@ class BfEmail(models.Model):
         for row in self.sudo().with_context(active_test=False).search(
             domain, order="date asc, id asc"
         ):
-            owner = row.account_id.user_id
+            # Garde à l'effet, comme le rangement des avis. Une
+            # ligne confiée n'agit pas sur l'agenda au nom du titulaire. La
+            # relève, elle, applique la réponse à l'arrivée (le courriel était
+            # adressé au titulaire), même si les règles viennent de confier la
+            # ligne ; seul le rangement de l'avis en tient compte.
+            owner = row._bf_compte_du_proprietaire().user_id
             if not owner:
                 continue
             try:

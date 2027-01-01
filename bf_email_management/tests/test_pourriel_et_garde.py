@@ -224,7 +224,8 @@ class TestPourriel(MobileApiCase):
             direction="in", status="new", root=False,
             body="Achetez maintenant.", uid="201",
         ))
-        cls.spam.raw_headers = (
+        # La copie brute ne s'écrit que par la relève (superutilisateur).
+        cls.spam.sudo().raw_headers = (
             "Received-SPF: pass (mx: domain of spam.test designates 203.0.113.9 "
             "as permitted sender)\nAuthentication-Results: mx; dkim=pass "
             "header.d=spam.test; spf=pass; dmarc=pass\nX-Migadu-Country: US\n"
@@ -393,6 +394,9 @@ class TestPourriel(MobileApiCase):
         self.spam.write({
             "subject": "Votre facture.pdf",
             "body_html": "<p>Appelez le 514 555-1234. Pour vous désabonner, cliquez.</p>",
+        })
+        # La copie brute ne s'écrit que par la relève (superutilisateur).
+        self.spam.sudo().write({
             "raw_headers": "Authentication-Results: mx; spf=pass\n",
         })
         _objet, corps = self.spam._report_complaint(crtc)

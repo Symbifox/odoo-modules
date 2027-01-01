@@ -109,8 +109,15 @@ class BfEmailUnsubscribe(models.Model):
         l'expéditeur l'annonce, un courriel vide à l'adresse de désabonnement,
         ou l'ouverture de la page. Les deux premiers ne demandent rien au
         lecteur ; le troisième lui rend la main.
+
+        Seule la personne qui tient la ligne
+        se désabonne. L'administrateur courriel lit toutes les lignes ; le
+        désabonnement d'une ligne confiée part de l'adresse du titulaire, et
+        sans ce contrôle il aurait fait partir un courriel, ou un POST, au nom
+        de n'importe qui.
         """
         self.ensure_one()
+        self.check_access("write")
         if self.unsubscribe_one_click and self.unsubscribe_url:
             return self._unsubscribe_one_click()
         if self.unsubscribe_mailto:
@@ -153,8 +160,12 @@ class BfEmailUnsubscribe(models.Model):
         adresse = adresse.split("?", 1)[0].strip()
         if not adresse:
             raise UserError(_("The unsubscribe address is unreadable."))
+        # Une ligne confiée (« Confier à ») garde le compte du titulaire, que
+        # le collègue ne lit pas. Le courriel était adressé au titulaire :
+        # c'est SON adresse qui se retire de la liste. Lu en
+        # superutilisateur, le login seul.
         expediteur = (
-            self.account_id.login
+            self.account_id.sudo().login
             or self.env.user.email
             or self.env.user.partner_id.email
         )

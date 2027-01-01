@@ -350,6 +350,9 @@ class BfEmailSuivi(models.Model):
         Rows = self.sudo().with_context(active_test=False, prefetch_fields=False)
         base = [
             ("account_id", "=", account.id),
+            # Une ligne confiée (« Confier à ») garde ce compte mais se
+            # traite dans Odoo : l'étoile du titulaire ne la décide pas.
+            ("user_id", "=", account.user_id.id),
             ("imap_folder", "=", folder),
             ("imap_flag_pending", "!=", True),
             # `not in` de l'ORM garde les NULL : une ligne sans Message-ID

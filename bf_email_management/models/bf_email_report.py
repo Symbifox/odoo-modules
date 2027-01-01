@@ -276,8 +276,11 @@ class BfEmailReport(models.Model):
         self.check_access("write")
         par_compte = {}
         for rec in self:
-            par_compte.setdefault(rec.account_id, self.browse())
-            par_compte[rec.account_id] |= rec
+            # Garde à l'effet. Une ligne confiée n'a pas de boîte
+            # où ranger : elle sort de la liste dans Odoo seulement.
+            compte = rec._bf_compte_du_proprietaire()
+            par_compte.setdefault(compte, self.browse())
+            par_compte[compte] |= rec
         for compte, lignes in par_compte.items():
             if not compte:
                 continue

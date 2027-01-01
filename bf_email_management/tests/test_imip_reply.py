@@ -653,3 +653,52 @@ class ImipReplyCase(TransactionCase):
         with patch.object(imip, "_texte_du_corps", side_effect=ValueError("piège")):
             self.assertFalse(self._deliver_raw_flag(raw))
         self.assertEqual(self._state(event, self.guest), "accepted")
+
+    # -- Une ligne confiée (« Confier à ») -----------------
+
+    def _avis_essai(self, uid, date, confie=True):
+        """L'avis reçu par le titulaire, puis confié à un collègue."""
+        row = self.BfEmail.sudo().create({
+            "subject": "Réponse", "email_from": GUEST, "email_to": OWNER,
+            "date": date, "direction": "in", "account_id": self.account.id,
+            "user_id": self.owner.id, "has_calendar_part": True,
+            "imap_in_inbox": True,
+            "raw_rfc822": base64.b64encode(self._raw(
+                GUEST, self._ics(uid, [(GUEST, "ACCEPTED")])).encode()).decode(),
+        })
+        if confie:
+            collegue = self.env["res.users"].create({
+                "name": "Collègue", "login": "collegue-essai-%s@example.com" % row.id})
+            row.write({"user_id": collegue.id})
+        return row
+
+    def test_le_rejeu_n_agit_pas_au_nom_du_titulaire_essai(self):
+        event, uid = self._meeting()
+        confie = self._avis_essai(uid, datetime(2030, 1, 1))
+        report = self.BfEmail._imip_replay_replies(since="2029-12-31")
+        self.assertNotIn(confie.id, [r["bf_email"] for r in report])
+        self.assertEqual(self._state(event, self.guest), "needsAction")
+
+    def test_temoin_le_rejeu_d_une_ligne_du_titulaire_essai(self):
+        event, uid = self._meeting()
+        self._avis_essai(uid, datetime(2030, 1, 1), confie=False)
+        self.BfEmail._imip_replay_replies(since="2029-12-31")
+        self.assertEqual(self._state(event, self.guest), "accepted")
+
+    def test_l_avis_confie_ne_se_range_pas_par_l_agenda_du_titulaire_essai(self):
+        event, uid = self._meeting()
+        self._line(event, self.guest).state = "accepted"
+        # Passe à vide d'abord : une base réelle peut porter ses propres avis.
+        self.BfEmail._bf_ranger_avis_de_reponse_en_place()
+        confie = self._avis_essai(uid, datetime(2030, 1, 1))
+        # Le décompte aussi (celui que la montée 11.87.0 consigne) : l'avis
+        # confié n'est pas même retenu, la garde en aval n'est qu'un filet.
+        self.assertEqual(self.BfEmail._bf_ranger_avis_de_reponse_en_place(), 0)
+        self.assertFalse(confie.is_handled)
+
+    def test_temoin_l_avis_du_titulaire_se_range_essai(self):
+        event, uid = self._meeting()
+        self._line(event, self.guest).state = "accepted"
+        a_lui = self._avis_essai(uid, datetime(2030, 1, 1), confie=False)
+        self.BfEmail._bf_ranger_avis_de_reponse_en_place()
+        self.assertTrue(a_lui.is_handled)

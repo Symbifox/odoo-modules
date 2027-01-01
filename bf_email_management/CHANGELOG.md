@@ -4,6 +4,38 @@ All notable changes to `bf_email_management` are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 This module follows Odoo's `MAJOR.MINOR.PATCH` convention prefixed with the Odoo series (`18.0.X.Y.Z`).
 
+## [18.0.11.96.1] - 2027-01-01
+
+### Fixed
+
+"Assign to" (a rule or the out-of-office pass) hands a row to a colleague and leaves it on
+the account of the person who received it. Several paths still acted as if the row had
+stayed with that account holder. A row handed over is now handled in Odoo, by the
+colleague, all the way:
+
+- **INBOX mirror**: when the account holder archives or stars their own copy (webmail,
+  phone), the handed-over row no longer leaves the colleague's inbox, no longer turns
+  "Handled" and no longer takes the star. Same rule for the per-folder pass of the
+  reconciliation.
+- **No duplicate for the account holder**: the reconciliation (every 6 h, 30 days back)
+  and the ingestion took the handed-over message for unknown and captured it again as a
+  new row of the account holder, undoing the out-of-office pass.
+- **Unsubscribe**: on a handed-over row, "Unsubscribe" raised an access error; it now
+  leaves from the account holder's address, to whom the message was sent. It requires the
+  right to write the row: the email administrator, who reads every row, no longer
+  unsubscribes anyone in their place.
+- **Original headers and raw copy** (`raw_headers`, `raw_rfc822`) are written by the mail
+  fetch only. A user call could set a `mailto:` of its choice there, then send
+  unsubscribe emails from the account holder's address.
+- **Calendar replies (iMIP)**: the notice on a handed-over row is no longer filed by the
+  account holder's calendar, neither at fetch time nor by the catch-up pass, and the
+  reply replay no longer uses it.
+- **Spam report, pop-ups, browser extension**: they no longer read the account holder's
+  account on the colleague's behalf, nor file the handed-over row in that mailbox.
+
+Each refusal has its control test: the same row handed back to the account holder gets
+the previous behaviour.
+
 ## [18.0.11.96.0] - 2027-01-01
 
 ### Changed
