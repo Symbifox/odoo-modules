@@ -7,7 +7,7 @@ Custom Odoo 18 Community Edition modules developed by [Les services de consultat
 Every module in this repository ships its full source. What differs is what you
 may do with it, and there are three regimes.
 
-**149 modules are LGPL-3.** Use them, modify them, redistribute them, build a
+**150 modules are LGPL-3.** Use them, modify them, redistribute them, build a
 product on them. Nothing is asked in return. These are the single-purpose
 modules — the UI fixes, the shared helpers, the Nextcloud integrations, the
 productivity pack. They are free because they are more useful to us being
@@ -354,6 +354,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_labour_relations_union` | Labour Relations: union side | 18.0.1.1.0 | BUSL-1.1 | Memberships, dues collected and reconciled, meetings and votes, stewards and release time, the grievance seen from the complainant |
 | `bf_letter_writer` | Letter Writer | 18.0.2.2.2 | BUSL-1.1 | Branded official-letter editor: 5 letterhead modes, field merge (`{{ }}`), a library of 12 everyday business letters and quick-text blocks in French and English, email + PDF send |
 | `bf_lexend` | Lexend Typeface | 18.0.3.1.2 | LGPL-3 | Self-hosted Lexend font (two weights, WOFF2 on screen, TTF in PDFs) for the backend and website, plus a Lexend option on the company font for PDF reports |
+| `bf_link_tracker_no_cache` | Link Tracker: redirect without cache | 18.0.1.0.0 | LGPL-3 | Short links /r/ answer with a 302 that browsers do not cache, so changing a link's destination reaches everyone |
 | `bf_linkpage` | Pages de liens | 18.0.10.2.0 | BUSL-1.1 | Public link page for a person, a client organisation or a one-off, whose links are resolved from your own records rather than retyped, with a branded QR code for email signatures |
 | `bf_list_open_new_tab` | Ouvrir une ligne de liste dans un nouvel onglet | 18.0.1.1.1 | LGPL-3 | Ctrl+click, Cmd+click or middle-click on a list row opens the record in a new tab, like a link; My Activities opens the related document |
 | `bf_live_base` | Séance en direct : le socle | 18.0.1.1.0 | BUSL-1.1 | The projected palette, the contrast calculation and the brand ramp, shared by every live-session screen |
@@ -690,7 +691,7 @@ file inside each module governs and carries its exact parameters.
   parties requires an agreement. Each version converts to
   **LGPL-3.0-or-later two years after its release** (four years until
   2026-12-16, when every published version was brought forward).
-- **149 modules: LGPL-3.** Use, modify and redistribute them freely. The
+- **150 modules: LGPL-3.** Use, modify and redistribute them freely. The
   repository-root [`LICENSE`](LICENSE) carries the LGPL-3 text.
 - **16 modules: AGPL-3**, inherited rather than chosen: they extend Odoo
   Community Association code that is itself AGPL-3. Five are the fundraising
