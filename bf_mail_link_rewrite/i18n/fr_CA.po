@@ -1,0 +1,562 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_mail_link_rewrite
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0-20261124\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2027-01-01 00:57+0000\n"
+"PO-Revision-Date: 2026-12-30 06:06+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: fr_CA\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: bf_mail_link_rewrite
+#. odoo-python
+#: code:addons/bf_mail_link_rewrite/wizard/link_repoint.py:0
+msgid "%(count)s link(s) now lead to %(url)s."
+msgstr "%(count)s lien(s) mènent maintenant à %(url)s."
+
+#. module: bf_mail_link_rewrite
+#: model_terms:ir.ui.view,arch_db:bf_mail_link_rewrite.bf_mail_link_repoint_view_form
+msgid "Cancel"
+msgstr "Annuler"
+
+#. module: bf_mail_link_rewrite
+#: model_terms:ir.ui.view,arch_db:bf_mail_link_rewrite.bf_mail_link_repoint_view_form
+msgid "Change"
+msgstr "Changer"
+
+#. module: bf_mail_link_rewrite
+#: model:ir.ui.menu,name:bf_mail_link_rewrite.menu_bf_mail_links_repoint
+msgid "Change an address everywhere"
+msgstr "Changer une adresse partout"
+
+#. module: bf_mail_link_rewrite
+#: model:ir.actions.act_window,name:bf_mail_link_rewrite.action_bf_repoint_everywhere
+msgid "Change an address in every sent email"
+msgstr "Changer une adresse dans tous les courriels envoyés"
+
+#. module: bf_mail_link_rewrite
+#: model_terms:ir.ui.view,arch_db:bf_mail_link_rewrite.link_tracker_view_list_rewritten
+msgid "Change destination"
+msgstr "Changer la destination"
+
+#. module: bf_mail_link_rewrite
+#: model:ir.model,name:bf_mail_link_rewrite.model_bf_mail_link_repoint_log
+msgid "Change of destination of a link sent by email"
+msgstr "Changement de destination d'un lien envoyé par courriel"
+
+#. module: bf_mail_link_rewrite
+#. odoo-python
+#: code:addons/bf_mail_link_rewrite/models/link_tracker.py:0
+#: model_terms:ir.ui.view,arch_db:bf_mail_link_rewrite.bf_mail_link_repoint_view_form
+msgid "Change the destination"
+msgstr "Changer la destination"
+
+#. module: bf_mail_link_rewrite
+#: model:ir.model,name:bf_mail_link_rewrite.model_bf_mail_link_repoint
+msgid "Change the destination of links sent by email"
+msgstr "Changer la destination de liens envoyés par courriel"
+
+#. module: bf_mail_link_rewrite
+#: model:ir.model.fields,field_description:bf_mail_link_rewrite.field_bf_mail_link_repoint_log__user_id
+msgid "Changed by"
+msgstr "Modifié par"
+
+#. module: bf_mail_link_rewrite
+#: model:ir.model.fields,help:bf_mail_link_rewrite.field_mail_mail__bf_link_rewrite
+#: model:ir.model.fields,help:bf_mail_link_rewrite.field_mail_message__bf_link_rewrite
+msgid ""
+"Choice made when writing this message: it takes precedence over the "
+"recipient, the project and the general setting."
+msgstr ""
+"Choix fait en écrivant ce message : il l'emporte sur le destinataire, le "
+"projet et le réglage général."
+
+#. module: bf_mail_link_rewrite
+#: model_terms:ir.ui.view,arch_db:bf_mail_link_rewrite.link_tracker_view_search_rewritten
+msgid "Clicked"
+msgstr "Cliqués"
+
+#. module: bf_mail_link_rewrite
+#: model_terms:ir.ui.view,arch_db:bf_mail_link_rewrite.link_tracker_view_list_rewritten
+msgid "Clicks"
+msgstr "Clics"
+
+#. module: bf_mail_link_rewrite
+#: model:ir.model,name:bf_mail_link_rewrite.model_res_config_settings
+msgid "Config Settings"
+msgstr "Paramètres de configuration"
+
+#. module: bf_mail_link_rewrite
+#: model:ir.model,name:bf_mail_link_rewrite.model_res_partner
+msgid "Contact"
+msgstr "Contact"
+
+#. module: bf_mail_link_rewrite
+#: model:ir.model.fields,field_description:bf_mail_link_rewrite.field_bf_mail_link_repoint__create_uid
+#: model:ir.model.fields,field_description:bf_mail_link_rewrite.field_bf_mail_link_repoint_log__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: bf_mail_link_rewrite
+#: model:ir.model.fields,field_description:bf_mail_link_rewrite.field_bf_mail_link_repoint__create_date
+#: model:ir.model.fields,field_description:bf_mail_link_rewrite.field_bf_mail_link_repoint_log__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: bf_mail_link_rewrite
+#: model:ir.model.fields,field_description:bf_mail_link_rewrite.field_bf_mail_link_repoint__old_url
+msgid "Current destination"
+msgstr "Destination actuelle"
+
+#. module: bf_mail_link_rewrite
+#: model:ir.model.fields,field_description:bf_mail_link_rewrite.field_bf_mail_link_repoint_log__date
+msgid "Date"
+msgstr "Date"
+
+#. module: bf_mail_link_rewrite
+#: model:ir.model.fields.selection,name:bf_mail_link_rewrite.selection__mail_compose_message__bf_link_rewrite__default
+#: model:ir.model.fields.selection,name:bf_mail_link_rewrite.selection__mail_message__bf_link_rewrite__default
+#: model:ir.model.fields.selection,name:bf_mail_link_rewrite.selection__project_project__bf_link_rewrite__default
+#: model:ir.model.fields.selection,name:bf_mail_link_rewrite.selection__res_partner__bf_link_rewrite__default
+msgid "Default"
+msgstr "Par défaut"
+
+#. module: bf_mail_link_rewrite
+#. odoo-python
+#: code:addons/bf_mail_link_rewrite/wizard/link_repoint.py:0
+msgid ""
+"Destination of %(count)s link(s) of sent email(s) changed: %(old)s → %(new)s"
+msgstr ""
+"Destination de %(count)s lien(s) de courriel(s) envoyé(s) changée : %(old)s "
+"→ %(new)s"
+
+#. module: bf_mail_link_rewrite
+#: model:ir.model.fields,field_description:bf_mail_link_rewrite.field_bf_mail_link_repoint__display_name
+#: model:ir.model.fields,field_description:bf_mail_link_rewrite.field_bf_mail_link_repoint_log__display_name
+msgid "Display Name"
+msgstr "Nom d'affichage"
+
+#. module: bf_mail_link_rewrite
+#: model:ir.model.fields,field_description:bf_mail_link_rewrite.field_bf_mail_link_repoint_log__record_name
+#: model:ir.model.fields,field_description:bf_mail_link_rewrite.field_link_tracker__bf_mail_record_name
+msgid "Document"
+msgstr "Document"
+
+#. module: bf_mail_link_rewrite
+#: model_terms:ir.actions.act_window,help:bf_mail_link_rewrite.action_bf_repoint_log
+msgid ""
+"Each change of destination of a link sent by email is recorded here: when,\n"
+"               by whom, the former and the new address. Nobody can change or "
+"delete it."
+msgstr ""
+"Chaque changement de destination d'un lien envoyé par courriel est consigné "
+"ici : quand,\n"
+"               par qui, l'ancienne et la nouvelle adresse. Personne ne peut "
+"le modifier ni le supprimer."
+
+#. module: bf_mail_link_rewrite
+#: model:ir.model,name:bf_mail_link_rewrite.model_mail_thread
+msgid "Email Thread"
+msgstr ""
+
+#. module: bf_mail_link_rewrite
+#: model:ir.model,name:bf_mail_link_rewrite.model_mail_compose_message
+msgid "Email composition wizard"
+msgstr "Assistant de rédaction de courriel"
+
+#. module: bf_mail_link_rewrite
+#. odoo-python
+#: code:addons/bf_mail_link_rewrite/wizard/link_repoint.py:0
+msgid ""
+"Enter the complete address of the new destination, starting with https://."
+msgstr ""
+"Saisissez l'adresse complète de la nouvelle destination, qui commence par "
+"https://."
+
+#. module: bf_mail_link_rewrite
+#: model_terms:ir.ui.view,arch_db:bf_mail_link_rewrite.bf_mail_link_repoint_view_form
+msgid ""
+"Every link that leads to this address, in every email sent with tracked\n"
+"                    links, will lead to the new one. Useful when a page or a "
+"tool moves."
+msgstr ""
+"Tous les liens qui mènent à cette adresse, dans tous les courriels envoyés "
+"avec des liens suivis, mèneront à la nouvelle. Utile quand une page ou un "
+"outil déménage."
+
+#. module: bf_mail_link_rewrite
+#: model:ir.model.fields,field_description:bf_mail_link_rewrite.field_bf_mail_link_repoint_log__old_url
+msgid "Former destination"
+msgstr "Ancienne destination"
+
+#. module: bf_mail_link_rewrite
+#: model:ir.model.fields,field_description:bf_mail_link_rewrite.field_link_tracker__bf_mail_rewritten
+msgid "From a sent email"
+msgstr "D'un courriel envoyé"
+
+#. module: bf_mail_link_rewrite
+#: model_terms:ir.ui.view,arch_db:bf_mail_link_rewrite.link_tracker_view_search_rewritten
+msgid "Group By"
+msgstr "Regrouper par"
+
+#. module: bf_mail_link_rewrite
+#: model:ir.model.fields,field_description:bf_mail_link_rewrite.field_bf_mail_link_repoint__id
+#: model:ir.model.fields,field_description:bf_mail_link_rewrite.field_bf_mail_link_repoint_log__id
+msgid "ID"
+msgstr "ID"
+
+#. module: bf_mail_link_rewrite
+#: model:ir.model.fields,help:bf_mail_link_rewrite.field_link_tracker__bf_mail_sender_user_id
+msgid ""
+"Internal user who sent the email, recorded when it was sent. With the "
+"administrators, the only person who sees this link and can change where it "
+"leads."
+msgstr ""
+"Personne (usager interne) qui a envoyé le courriel, consignée au moment de "
+"l'envoi. Avec l'administration, la seule personne qui voit ce lien et peut "
+"changer où il mène."
+
+#. module: bf_mail_link_rewrite
+#: model:ir.actions.act_window,name:bf_mail_link_rewrite.action_bf_repoint_log
+#: model:ir.ui.menu,name:bf_mail_link_rewrite.menu_bf_mail_links_log
+#: model_terms:ir.ui.view,arch_db:bf_mail_link_rewrite.bf_mail_link_repoint_log_view_list
+msgid "Journal of changed links"
+msgstr "Journal des liens modifiés"
+
+#. module: bf_mail_link_rewrite
+#: model:ir.model.fields,field_description:bf_mail_link_rewrite.field_bf_mail_link_repoint__write_uid
+#: model:ir.model.fields,field_description:bf_mail_link_rewrite.field_bf_mail_link_repoint_log__write_uid
+msgid "Last Updated by"
+msgstr "Dernière mise à jour par"
+
+#. module: bf_mail_link_rewrite
+#: model:ir.model.fields,field_description:bf_mail_link_rewrite.field_bf_mail_link_repoint__write_date
+#: model:ir.model.fields,field_description:bf_mail_link_rewrite.field_bf_mail_link_repoint_log__write_date
+msgid "Last Updated on"
+msgstr "Dernière mise à jour le"
+
+#. module: bf_mail_link_rewrite
+#: model:ir.model,name:bf_mail_link_rewrite.model_link_tracker
+msgid "Link Tracker"
+msgstr ""
+
+#. module: bf_mail_link_rewrite
+#: model:ir.model,name:bf_mail_link_rewrite.model_link_tracker_code
+msgid "Link Tracker Code"
+msgstr ""
+
+#. module: bf_mail_link_rewrite
+#: model:ir.model.fields,field_description:bf_mail_link_rewrite.field_mail_compose_message__bf_link_rewrite
+#: model:ir.model.fields,field_description:bf_mail_link_rewrite.field_mail_mail__bf_link_rewrite
+#: model:ir.model.fields,field_description:bf_mail_link_rewrite.field_mail_message__bf_link_rewrite
+msgid "Links"
+msgstr "Liens"
+
+#. module: bf_mail_link_rewrite
+#: model:ir.model.fields,field_description:bf_mail_link_rewrite.field_bf_mail_link_repoint__match_count
+msgid "Links affected"
+msgstr "Liens touchés"
+
+#. module: bf_mail_link_rewrite
+#: model:ir.model.fields,field_description:bf_mail_link_rewrite.field_res_partner__bf_link_rewrite
+#: model:ir.model.fields,field_description:bf_mail_link_rewrite.field_res_users__bf_link_rewrite
+msgid "Links in emails sent to this contact"
+msgstr "Liens des courriels envoyés à ce contact"
+
+#. module: bf_mail_link_rewrite
+#: model:ir.model.fields,field_description:bf_mail_link_rewrite.field_project_project__bf_link_rewrite
+msgid "Links in outgoing emails"
+msgstr "Liens des courriels sortants"
+
+#. module: bf_mail_link_rewrite
+#: model:ir.actions.act_window,name:bf_mail_link_rewrite.action_link_tracker_rewritten
+#: model:ir.ui.menu,name:bf_mail_link_rewrite.menu_bf_mail_links
+#: model_terms:ir.ui.view,arch_db:bf_mail_link_rewrite.link_tracker_view_list_rewritten
+#: model_terms:ir.ui.view,arch_db:bf_mail_link_rewrite.res_config_settings_view_form_bf_link_rewrite
+msgid "Links in sent emails"
+msgstr "Liens des courriels envoyés"
+
+#. module: bf_mail_link_rewrite
+#: model:ir.model.fields,help:bf_mail_link_rewrite.field_link_tracker__bf_mail_rewritten
+msgid ""
+"Made by the rewrite of an outgoing email's links. One tracker per link and "
+"per message, so the destination of a single email can be changed."
+msgstr ""
+"Créé par la réécriture des liens d'un courriel sortant. Un lien suivi par "
+"lien et par message : on peut changer la destination d'un seul courriel."
+
+#. module: bf_mail_link_rewrite
+#: model:ir.model,name:bf_mail_link_rewrite.model_ir_mail_server
+msgid "Mail Server"
+msgstr ""
+
+#. module: bf_mail_link_rewrite
+#: model:ir.model,name:bf_mail_link_rewrite.model_mail_message
+msgid "Message"
+msgstr "Message"
+
+#. module: bf_mail_link_rewrite
+#: model:ir.model.fields,field_description:bf_mail_link_rewrite.field_bf_mail_link_repoint__mode
+#: model:ir.model.fields,field_description:bf_mail_link_rewrite.field_bf_mail_link_repoint_log__mode
+msgid "Mode"
+msgstr "Mode"
+
+#. module: bf_mail_link_rewrite
+#: model_terms:ir.ui.view,arch_db:bf_mail_link_rewrite.link_tracker_view_search_rewritten
+msgid "My emails"
+msgstr "Mes courriels"
+
+#. module: bf_mail_link_rewrite
+#: model:ir.model.fields.selection,name:bf_mail_link_rewrite.selection__mail_compose_message__bf_link_rewrite__never
+#: model:ir.model.fields.selection,name:bf_mail_link_rewrite.selection__mail_message__bf_link_rewrite__never
+#: model:ir.model.fields.selection,name:bf_mail_link_rewrite.selection__project_project__bf_link_rewrite__never
+#: model:ir.model.fields.selection,name:bf_mail_link_rewrite.selection__res_partner__bf_link_rewrite__never
+msgid "Never track links"
+msgstr "Ne jamais suivre les liens"
+
+#. module: bf_mail_link_rewrite
+#: model:ir.model.fields,field_description:bf_mail_link_rewrite.field_bf_mail_link_repoint__new_url
+#: model:ir.model.fields,field_description:bf_mail_link_rewrite.field_bf_mail_link_repoint_log__new_url
+msgid "New destination"
+msgstr "Nouvelle destination"
+
+#. module: bf_mail_link_rewrite
+#: model_terms:ir.actions.act_window,help:bf_mail_link_rewrite.action_bf_repoint_log
+msgid "No destination changed yet"
+msgstr "Aucune destination modifiée pour l'instant"
+
+#. module: bf_mail_link_rewrite
+#. odoo-python
+#: code:addons/bf_mail_link_rewrite/wizard/link_repoint.py:0
+msgid "No link sent by email leads to this address."
+msgstr "Aucun lien envoyé par courriel ne mène à cette adresse."
+
+#. module: bf_mail_link_rewrite
+#: model_terms:ir.actions.act_window,help:bf_mail_link_rewrite.action_link_tracker_rewritten
+msgid "No tracked link yet"
+msgstr "Aucun lien suivi pour le moment"
+
+#. module: bf_mail_link_rewrite
+#. odoo-python
+#: code:addons/bf_mail_link_rewrite/wizard/link_repoint.py:0
+msgid "Only the links of sent emails can be changed here."
+msgstr "Seuls les liens des courriels envoyés peuvent être changés ici."
+
+#. module: bf_mail_link_rewrite
+#. odoo-python
+#: code:addons/bf_mail_link_rewrite/wizard/link_repoint.py:0
+msgid ""
+"Only the sender of the email, or an administrator, can change where its "
+"links lead. Changing an address in every sent email is reserved to "
+"administrators."
+msgstr ""
+"Seule la personne qui a envoyé le courriel, ou une personne administratrice, "
+"peut changer où mènent ses liens. Changer une adresse dans tous les "
+"courriels envoyés est réservé à l'administration."
+
+#. module: bf_mail_link_rewrite
+#. odoo-python
+#: code:addons/bf_mail_link_rewrite/models/link_tracker.py:0
+msgid "Only the sending of an email can create its tracked links."
+msgstr "Seul l'envoi d'un courriel peut créer ses liens suivis."
+
+#. module: bf_mail_link_rewrite
+#: model_terms:ir.ui.view,arch_db:bf_mail_link_rewrite.bf_mail_link_repoint_view_form
+msgid ""
+"Only this link of this email changes. People who already clicked will\n"
+"                    land on the new destination next time."
+msgstr ""
+"Seul ce lien de ce courriel change. Les personnes qui ont déjà cliqué "
+"arriveront à la nouvelle destination la prochaine fois."
+
+#. module: bf_mail_link_rewrite
+#: model:ir.model,name:bf_mail_link_rewrite.model_mail_mail
+msgid "Outgoing Mails"
+msgstr ""
+
+#. module: bf_mail_link_rewrite
+#: model:ir.model,name:bf_mail_link_rewrite.model_project_project
+msgid "Project"
+msgstr "Projet"
+
+#. module: bf_mail_link_rewrite
+#: model:ir.model.fields,help:bf_mail_link_rewrite.field_res_config_settings__bf_mail_link_rewrite_enabled
+msgid ""
+"Replace the links of outgoing emails by tracked short links (/r/...), so "
+"their destination can be changed after sending. Projects, contacts and "
+"messages can override this."
+msgstr ""
+"Remplacer les liens des courriels sortants par des liens courts suivis (/"
+"r/...), dont on peut changer la destination après l'envoi. Les projets, les "
+"contacts et les messages peuvent en décider autrement."
+
+#. module: bf_mail_link_rewrite
+#: model_terms:ir.ui.view,arch_db:bf_mail_link_rewrite.res_config_settings_view_form_bf_link_rewrite
+msgid ""
+"Replace the links of outgoing emails by tracked short links, so you can "
+"change where they lead after sending. Projects, contacts and each message "
+"can override this."
+msgstr ""
+"Remplacer les liens des courriels sortants par des liens courts suivis, pour "
+"pouvoir changer où ils mènent après l'envoi. Les projets, les contacts et "
+"chaque message peuvent en décider autrement."
+
+#. module: bf_mail_link_rewrite
+#: model:ir.model,name:bf_mail_link_rewrite.model_bf_mail_link_rewrite
+msgid "Rewrite of links in outgoing emails"
+msgstr "Réécriture des liens des courriels sortants"
+
+#. module: bf_mail_link_rewrite
+#: model:ir.model.fields,field_description:bf_mail_link_rewrite.field_bf_mail_link_repoint_log__sender_user_id
+#: model:ir.model.fields,field_description:bf_mail_link_rewrite.field_link_tracker__bf_mail_sender_user_id
+msgid "Sender"
+msgstr "Envoyé par"
+
+#. module: bf_mail_link_rewrite
+#: model:ir.model.fields,field_description:bf_mail_link_rewrite.field_bf_mail_link_repoint_log__message_id
+#: model:ir.model.fields,field_description:bf_mail_link_rewrite.field_link_tracker__bf_mail_message_id
+#: model_terms:ir.ui.view,arch_db:bf_mail_link_rewrite.link_tracker_view_search_rewritten
+msgid "Sent message"
+msgstr "Message envoyé"
+
+#. module: bf_mail_link_rewrite
+#: model_terms:ir.ui.view,arch_db:bf_mail_link_rewrite.link_tracker_view_list_rewritten
+msgid "Sent on"
+msgstr "Envoyé le"
+
+#. module: bf_mail_link_rewrite
+#: model:ir.model.fields,field_description:bf_mail_link_rewrite.field_bf_mail_link_repoint_log__short_url
+msgid "Short link"
+msgstr "Lien court"
+
+#. module: bf_mail_link_rewrite
+#: model:ir.model.fields,field_description:bf_mail_link_rewrite.field_link_tracker__bf_mail_subject
+msgid "Subject"
+msgstr "Objet"
+
+#. module: bf_mail_link_rewrite
+#. odoo-python
+#: code:addons/bf_mail_link_rewrite/models/link_tracker.py:0
+msgid "The code of a link of a sent email cannot be added or changed."
+msgstr ""
+"Le code d'un lien de courriel envoyé ne peut être ni ajouté ni modifié."
+
+#. module: bf_mail_link_rewrite
+#. odoo-python
+#: code:addons/bf_mail_link_rewrite/models/link_tracker.py:0
+msgid ""
+"The links of sent emails can only be changed with \"Change destination\", by "
+"the sender of the email or an administrator (fields: %(fields)s)."
+msgstr ""
+"Les liens des courriels envoyés ne peuvent être modifiés qu'avec « Changer "
+"la destination », par la personne qui a envoyé le courriel ou une personne "
+"administratrice (champs : %(fields)s)."
+
+#. module: bf_mail_link_rewrite
+#: model:ir.model.fields.selection,name:bf_mail_link_rewrite.selection__bf_mail_link_repoint__mode__all
+#: model:ir.model.fields.selection,name:bf_mail_link_rewrite.selection__bf_mail_link_repoint_log__mode__all
+msgid "This address in every sent email"
+msgstr "Cette adresse dans tous les courriels envoyés"
+
+#. module: bf_mail_link_rewrite
+#: model:ir.model.fields.selection,name:bf_mail_link_rewrite.selection__bf_mail_link_repoint__mode__one
+#: model:ir.model.fields.selection,name:bf_mail_link_rewrite.selection__bf_mail_link_repoint_log__mode__one
+msgid "This link of this email"
+msgstr "Ce lien de ce courriel"
+
+#. module: bf_mail_link_rewrite
+#. odoo-python
+#: code:addons/bf_mail_link_rewrite/models/link_tracker.py:0
+msgid ""
+"This message already has a tracked link for %(url)s with the label \"%"
+"(label)s\"."
+msgstr ""
+"Ce message a déjà un lien suivi vers %(url)s avec le libellé « %(label)s »."
+
+#. module: bf_mail_link_rewrite
+#: model:ir.model.fields.selection,name:bf_mail_link_rewrite.selection__mail_compose_message__bf_link_rewrite__always
+#: model:ir.model.fields.selection,name:bf_mail_link_rewrite.selection__mail_message__bf_link_rewrite__always
+#: model:ir.model.fields.selection,name:bf_mail_link_rewrite.selection__project_project__bf_link_rewrite__always
+#: model:ir.model.fields.selection,name:bf_mail_link_rewrite.selection__res_partner__bf_link_rewrite__always
+msgid "Track links"
+msgstr "Suivre les liens"
+
+#. module: bf_mail_link_rewrite
+#: model:ir.model.fields,field_description:bf_mail_link_rewrite.field_res_config_settings__bf_mail_link_rewrite_enabled
+msgid "Track links in outgoing emails"
+msgstr "Suivre les liens des courriels sortants"
+
+#. module: bf_mail_link_rewrite
+#: model:ir.model.fields,help:bf_mail_link_rewrite.field_mail_compose_message__bf_link_rewrite
+msgid ""
+"Track links: the links of this email become tracked short links (/r/...), "
+"whose destination can be changed after sending. Default follows the "
+"recipient, the project, then the general setting."
+msgstr ""
+"Suivre les liens : les liens de ce courriel deviennent des liens courts "
+"suivis (/r/...), dont on peut changer la destination après l'envoi. Par "
+"défaut, on suit le destinataire, le projet, puis le réglage général."
+
+#. module: bf_mail_link_rewrite
+#: model:ir.model.fields,field_description:bf_mail_link_rewrite.field_bf_mail_link_repoint__tracker_id
+#: model:ir.model.fields,field_description:bf_mail_link_rewrite.field_bf_mail_link_repoint_log__tracker_id
+msgid "Tracked link"
+msgstr "Lien suivi"
+
+#. module: bf_mail_link_rewrite
+#: model:ir.ui.menu,name:bf_mail_link_rewrite.menu_bf_mail_links_list
+msgid "Tracked links"
+msgstr "Liens suivis"
+
+#. module: bf_mail_link_rewrite
+#: model_terms:ir.actions.act_window,help:bf_mail_link_rewrite.action_link_tracker_rewritten
+msgid ""
+"When links in outgoing emails are tracked (Settings, a project, a contact "
+"or\n"
+"               the message itself), each link of each email appears here. "
+"You can then change\n"
+"               where it leads, even after the email was sent."
+msgstr ""
+"Quand les liens des courriels sortants sont suivis (Paramètres, un projet, "
+"un contact ou le message lui-même), chaque lien de chaque courriel apparaît "
+"ici. Vous pouvez ensuite changer où il mène, même après l'envoi du courriel."
+
+#. module: bf_mail_link_rewrite
+#: model:ir.model.fields,help:bf_mail_link_rewrite.field_project_project__bf_link_rewrite
+msgid ""
+"Whether links in emails sent from this project and its tasks are replaced by "
+"tracked short links (/r/...), whose destination can be changed after "
+"sending. Default follows the general setting. A choice made on a message or "
+"a recipient takes precedence."
+msgstr ""
+"Si les liens des courriels envoyés depuis ce projet et ses tâches sont "
+"remplacés par des liens courts suivis (/r/...), dont on peut changer la "
+"destination après l'envoi. Par défaut, on suit le réglage général. Un choix "
+"fait sur un message ou un destinataire l'emporte."
+
+#. module: bf_mail_link_rewrite
+#: model:ir.model.fields,help:bf_mail_link_rewrite.field_res_partner__bf_link_rewrite
+#: model:ir.model.fields,help:bf_mail_link_rewrite.field_res_users__bf_link_rewrite
+msgid ""
+"Whether links in emails sent to this contact are replaced by tracked short "
+"links (/r/...). Takes precedence over the project and the general setting; a "
+"choice made on the message itself takes precedence over this one. When an "
+"email goes to several contacts, a single \"Never\" wins."
+msgstr ""
+"Si les liens des courriels envoyés à ce contact sont remplacés par des liens "
+"courts suivis (/r/...). L'emporte sur le projet et le réglage général ; un "
+"choix fait sur le message lui-même l'emporte sur celui-ci. Quand un courriel "
+"part vers plusieurs contacts, un seul « Jamais » l'emporte."
+
+#. module: bf_mail_link_rewrite
+#: model_terms:ir.ui.view,arch_db:bf_mail_link_rewrite.bf_mail_link_repoint_view_form
+msgid "https://..."
+msgstr "https://..."

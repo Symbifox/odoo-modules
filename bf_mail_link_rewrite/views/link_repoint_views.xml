@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="bf_mail_link_repoint_view_form" model="ir.ui.view">
+        <field name="name">bf.mail.link.repoint.form</field>
+        <field name="model">bf.mail.link.repoint</field>
+        <field name="arch" type="xml">
+            <form string="Change the destination">
+                <field name="mode" invisible="1"/>
+                <p class="text-muted" invisible="mode != 'one'">
+                    Only this link of this email changes. People who already clicked will
+                    land on the new destination next time.
+                </p>
+                <p class="text-muted" invisible="mode != 'all'">
+                    Every link that leads to this address, in every email sent with tracked
+                    links, will lead to the new one. Useful when a page or a tool moves.
+                </p>
+                <group>
+                    <field name="tracker_id" invisible="mode != 'one'"/>
+                    <field name="old_url" readonly="mode == 'one'" required="mode == 'all'"
+                           placeholder="https://..."/>
+                    <field name="new_url" placeholder="https://..."/>
+                    <field name="match_count"/>
+                </group>
+                <footer>
+                    <button name="action_apply" type="object" string="Change" class="btn-primary"
+                            data-hotkey="q"/>
+                    <button string="Cancel" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

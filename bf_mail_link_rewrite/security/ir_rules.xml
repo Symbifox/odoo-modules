@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- A tracker made from a sent email holds the email's link, which may be
+         personal (a shared folder, a meeting room). Internal users see those of the
+         emails they sent; administrators see all. Trackers made by other means are
+         not affected. "Sent" is the sender recorded on the tracker when the email
+         left (bf_mail_sender_user_id), never the author of the message, which its
+         recipients and the editors of the document can rewrite. -->
+    <record id="rule_link_tracker_rewritten_own" model="ir.rule">
+        <field name="name">Link trackers of sent emails: own emails</field>
+        <field name="model_id" ref="link_tracker.model_link_tracker"/>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="domain_force">['|', ('bf_mail_rewritten', '=', False), ('bf_mail_sender_user_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_link_tracker_rewritten_admin" model="ir.rule">
+        <field name="name">Link trackers of sent emails: administrators</field>
+        <field name="model_id" ref="link_tracker.model_link_tracker"/>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="rule_link_tracker_code_rewritten_own" model="ir.rule">
+        <field name="name">Short link codes of sent emails: own emails</field>
+        <field name="model_id" ref="link_tracker.model_link_tracker_code"/>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="domain_force">['|', ('link_id.bf_mail_rewritten', '=', False), ('link_id.bf_mail_sender_user_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_link_tracker_code_rewritten_admin" model="ir.rule">
+        <field name="name">Short link codes of sent emails: administrators</field>
+        <field name="model_id" ref="link_tracker.model_link_tracker_code"/>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="rule_link_tracker_click_rewritten_own" model="ir.rule">
+        <field name="name">Clicks on links of sent emails: own emails</field>
+        <field name="model_id" ref="link_tracker.model_link_tracker_click"/>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="domain_force">['|', ('link_id.bf_mail_rewritten', '=', False), ('link_id.bf_mail_sender_user_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_link_tracker_click_rewritten_admin" model="ir.rule">
+        <field name="name">Clicks on links of sent emails: administrators</field>
+        <field name="model_id" ref="link_tracker.model_link_tracker_click"/>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <!-- Journal of the changes of destination: the sender recorded on the link, and
+         the administrators. Read only for everyone (see ir.model.access.csv). -->
+    <record id="rule_repoint_log_own" model="ir.rule">
+        <field name="name">Journal of changed links: own emails</field>
+        <field name="model_id" ref="model_bf_mail_link_repoint_log"/>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="domain_force">[('sender_user_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_repoint_log_admin" model="ir.rule">
+        <field name="name">Journal of changed links: administrators</field>
+        <field name="model_id" ref="model_bf_mail_link_repoint_log"/>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+</odoo>

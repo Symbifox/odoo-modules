@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="link_tracker_view_list_rewritten" model="ir.ui.view">
+        <field name="name">link.tracker.list.bf.mail.link.rewrite</field>
+        <field name="model">link.tracker</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list string="Links in sent emails" create="false" edit="false" delete="false"
+                  default_order="create_date desc">
+                <field name="create_date" string="Sent on"/>
+                <field name="bf_mail_sender_user_id"/>
+                <field name="bf_mail_record_name"/>
+                <field name="bf_mail_subject" optional="show"/>
+                <field name="label"/>
+                <field name="url" widget="url"/>
+                <field name="short_url" widget="url" optional="hide"/>
+                <field name="count" string="Clicks"/>
+                <button name="action_bf_change_destination" type="object" string="Change destination"
+                        icon="fa-share"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="link_tracker_view_search_rewritten" model="ir.ui.view">
+        <field name="name">link.tracker.search.bf.mail.link.rewrite</field>
+        <field name="model">link.tracker</field>
+        <field name="priority">90</field>
+        <field name="mode">primary</field>
+        <field name="inherit_id" ref="link_tracker.link_tracker_view_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <field name="bf_mail_record_name"/>
+                <field name="bf_mail_sender_user_id"/>
+                <filter name="bf_mine" string="My emails"
+                        domain="[('bf_mail_sender_user_id', '=', uid)]"/>
+                <filter name="bf_clicked" string="Clicked" domain="[('count', '>', 0)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="bf_group_message" string="Sent message"
+                            context="{'group_by': 'bf_mail_message_id'}"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_link_tracker_rewritten" model="ir.actions.act_window">
+        <field name="name">Links in sent emails</field>
+        <field name="res_model">link.tracker</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="link_tracker_view_list_rewritten"/>
+        <field name="search_view_id" ref="link_tracker_view_search_rewritten"/>
+        <field name="domain">[('bf_mail_rewritten', '=', True)]</field>
+        <field name="context">{'search_default_bf_mine': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No tracked link yet</p>
+            <p>When links in outgoing emails are tracked (Settings, a project, a contact or
+               the message itself), each link of each email appears here. You can then change
+               where it leads, even after the email was sent.</p>
+        </field>
+    </record>
+
+    <record id="action_bf_repoint_everywhere" model="ir.actions.act_window">
+        <field name="name">Change an address in every sent email</field>
+        <field name="res_model">bf.mail.link.repoint</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'default_mode': 'all'}</field>
+    </record>
+
+    <record id="bf_mail_link_repoint_log_view_list" model="ir.ui.view">
+        <field name="name">bf.mail.link.repoint.log.list</field>
+        <field name="model">bf.mail.link.repoint.log</field>
+        <field name="arch" type="xml">
+            <list string="Journal of changed links" create="false" edit="false" delete="false"
+                  duplicate="false" import="false">
+                <field name="date"/>
+                <field name="user_id"/>
+                <field name="sender_user_id"/>
+                <field name="record_name"/>
+                <field name="short_url" widget="url" optional="hide"/>
+                <field name="old_url"/>
+                <field name="new_url"/>
+                <field name="mode" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="bf_mail_link_repoint_log_view_search" model="ir.ui.view">
+        <field name="name">bf.mail.link.repoint.log.search</field>
+        <field name="model">bf.mail.link.repoint.log</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="record_name"/>
+                <field name="old_url"/>
+                <field name="new_url"/>
+                <field name="user_id"/>
+                <field name="sender_user_id"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_bf_repoint_log" model="ir.actions.act_window">
+        <field name="name">Journal of changed links</field>
+        <field name="res_model">bf.mail.link.repoint.log</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No destination changed yet</p>
+            <p>Each change of destination of a link sent by email is recorded here: when,
+               by whom, the former and the new address. Nobody can change or delete it.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_bf_mail_links"
+              name="Links in sent emails"
+              parent="mail.menu_configuration"
+              sequence="40"
+              groups="base.group_user"/>
+    <menuitem id="menu_bf_mail_links_list"
+              name="Tracked links"
+              parent="menu_bf_mail_links"
+              action="action_link_tracker_rewritten"
+              sequence="1"/>
+    <menuitem id="menu_bf_mail_links_repoint"
+              name="Change an address everywhere"
+              parent="menu_bf_mail_links"
+              action="action_bf_repoint_everywhere"
+              sequence="2"
+              groups="base.group_system"/>
+    <menuitem id="menu_bf_mail_links_log"
+              name="Journal of changed links"
+              parent="menu_bf_mail_links"
+              action="action_bf_repoint_log"
+              sequence="3"/>
+</odoo>

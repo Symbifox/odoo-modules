@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mail_compose_message_view_form_bf_link_rewrite" model="ir.ui.view">
+        <field name="name">mail.compose.message.form.bf.link.rewrite</field>
+        <field name="model">mail.compose.message</field>
+        <field name="inherit_id" ref="mail.email_compose_message_wizard_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='subject']" position="after">
+                <field name="bf_link_rewrite" widget="radio" options="{'horizontal': true}"
+                       invisible="subtype_is_log"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="edit_project_bf_link_rewrite" model="ir.ui.view">
+        <field name="name">project.project.form.bf.link.rewrite</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.edit_project"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='settings']//field[@name='privacy_visibility']" position="after">
+                <field name="bf_link_rewrite"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_partner_form_bf_link_rewrite" model="ir.ui.view">
+        <field name="name">res.partner.form.bf.link.rewrite</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='misc']" position="inside">
+                <field name="bf_link_rewrite" groups="base.group_user"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="res_config_settings_view_form_bf_link_rewrite" model="ir.ui.view">
+        <field name="name">res.config.settings.form.bf.link.rewrite</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="mail.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@id='emails']" position="inside">
+                <setting id="bf_mail_link_rewrite_setting"
+                         help="Replace the links of outgoing emails by tracked short links, so you can change where they lead after sending. Projects, contacts and each message can override this.">
+                    <field name="bf_mail_link_rewrite_enabled"/>
+                    <div class="mt8">
+                        <button name="%(action_link_tracker_rewritten)d" type="action"
+                                string="Links in sent emails" icon="oi-arrow-right" class="btn-link"/>
+                    </div>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>

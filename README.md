@@ -13,7 +13,7 @@ modules — the UI fixes, the shared helpers, the Nextcloud integrations, the
 productivity pack. They are free because they are more useful to us being
 widely used than being held.
 
-**382 modules are BUSL-1.1.** The source is published and auditable, and **you
+**383 modules are BUSL-1.1.** The source is published and auditable, and **you
 may run them in production for your own internal business operations** — as a
 company, as a freelancer, as one person on a laptop. What needs an agreement is
 using them to provide a product or service to someone else: hosting them for a
@@ -361,6 +361,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_llm` | Symbifox — LLM Provider | 18.0.1.2.0 | LGPL-3 | Provider-agnostic LLM access (chat + document/vision extraction) for Symbifox modules |
 | `bf_mail_company_voice` | Company Voice for Automatic Notices | 18.0.1.2.0 | LGPL-3 | Automatic notices speak for the company, never as « Public user » or a bot. |
 | `bf_mail_import` | BF Import courriel (.eml) | 18.0.1.5.2 | LGPL-3 | Import .eml files into the Odoo chatter |
+| `bf_mail_link_rewrite` | Tracked links in outgoing emails | 18.0.1.0.0 | BUSL-1.1 | Replace the links of outgoing emails by tracked short links, and change where they lead after sending |
 | `bf_mail_subject_clean` | BF Nettoyage des sujets de courriel | 18.0.1.2.0 | LGPL-3 | Prevents "Re: Re: Re:" stacking on subjects sent through the chatter |
 | `bf_mail_tracking_guard` | Garde RPC de mail_tracking | 18.0.1.0.0 | AGPL-3 | Ferme au RPC les trois méthodes publiques de mail_tracking qui écrivent en sudo (send_email, smtp_error, event_create) |
 | `bf_mail_vigie` | BF Vigie courriels (re-router) | 18.0.2.4.1 | BUSL-1.1 | "Re-route" button on `bf.email` to move a misrouted email to the correct chatter |
@@ -686,7 +687,7 @@ Three regimes — see [Licensing](#licensing) above for the details, and the
 `License` column of the table for the module you care about. The `LICENSE`
 file inside each module governs and carries its exact parameters.
 
-- **382 modules: BUSL-1.1.** Production use for your own internal business
+- **383 modules: BUSL-1.1.** Production use for your own internal business
   operations is permitted; providing them as a product or service to third
   parties requires an agreement. Each version converts to
   **LGPL-3.0-or-later two years after its release** (four years until
