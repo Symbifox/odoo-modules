@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 18.0-20261124\n"
+"Project-Id-Version: bf_mail_link_rewrite 18.0.1.0.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2027-01-01 00:57+0000\n"
 "PO-Revision-Date: 2026-12-30 06:06+0000\n"
@@ -154,13 +154,10 @@ msgstr "Document"
 #: model_terms:ir.actions.act_window,help:bf_mail_link_rewrite.action_bf_repoint_log
 msgid ""
 "Each change of destination of a link sent by email is recorded here: when,\n"
-"               by whom, the former and the new address. Nobody can change or "
-"delete it."
+"               by whom, the former and the new address. Nobody can change or delete it."
 msgstr ""
-"Chaque changement de destination d'un lien envoyé par courriel est consigné "
-"ici : quand,\n"
-"               par qui, l'ancienne et la nouvelle adresse. Personne ne peut "
-"le modifier ni le supprimer."
+"Chaque changement de destination d'un lien envoyé par courriel est consigné ici : quand,\n"
+"               par qui, l'ancienne et la nouvelle adresse. Personne ne peut le modifier ni le supprimer."
 
 #. module: bf_mail_link_rewrite
 #: model:ir.model,name:bf_mail_link_rewrite.model_mail_thread
@@ -185,8 +182,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:bf_mail_link_rewrite.bf_mail_link_repoint_view_form
 msgid ""
 "Every link that leads to this address, in every email sent with tracked\n"
-"                    links, will lead to the new one. Useful when a page or a "
-"tool moves."
+"                    links, will lead to the new one. Useful when a page or a tool moves."
 msgstr ""
 "Tous les liens qui mènent à cette adresse, dans tous les courriels envoyés "
 "avec des liens suivis, mèneront à la nouvelle. Utile quand une page ou un "
@@ -358,8 +354,8 @@ msgid ""
 "links lead. Changing an address in every sent email is reserved to "
 "administrators."
 msgstr ""
-"Seule la personne qui a envoyé le courriel, ou une personne administratrice, "
-"peut changer où mènent ses liens. Changer une adresse dans tous les "
+"Seule la personne qui a envoyé le courriel, ou une personne administratrice,"
+" peut changer où mènent ses liens. Changer une adresse dans tous les "
 "courriels envoyés est réservé à l'administration."
 
 #. module: bf_mail_link_rewrite
@@ -394,9 +390,9 @@ msgid ""
 "their destination can be changed after sending. Projects, contacts and "
 "messages can override this."
 msgstr ""
-"Remplacer les liens des courriels sortants par des liens courts suivis (/"
-"r/...), dont on peut changer la destination après l'envoi. Les projets, les "
-"contacts et les messages peuvent en décider autrement."
+"Remplacer les liens des courriels sortants par des liens courts suivis "
+"(/r/...), dont on peut changer la destination après l'envoi. Les projets, "
+"les contacts et les messages peuvent en décider autrement."
 
 #. module: bf_mail_link_rewrite
 #: model_terms:ir.ui.view,arch_db:bf_mail_link_rewrite.res_config_settings_view_form_bf_link_rewrite
@@ -405,8 +401,8 @@ msgid ""
 "change where they lead after sending. Projects, contacts and each message "
 "can override this."
 msgstr ""
-"Remplacer les liens des courriels sortants par des liens courts suivis, pour "
-"pouvoir changer où ils mènent après l'envoi. Les projets, les contacts et "
+"Remplacer les liens des courriels sortants par des liens courts suivis, pour"
+" pouvoir changer où ils mènent après l'envoi. Les projets, les contacts et "
 "chaque message peuvent en décider autrement."
 
 #. module: bf_mail_link_rewrite
@@ -453,8 +449,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/bf_mail_link_rewrite/models/link_tracker.py:0
 msgid ""
-"The links of sent emails can only be changed with \"Change destination\", by "
-"the sender of the email or an administrator (fields: %(fields)s)."
+"The links of sent emails can only be changed with \"Change destination\", by"
+" the sender of the email or an administrator (fields: %(fields)s)."
 msgstr ""
 "Les liens des courriels envoyés ne peuvent être modifiés qu'avec « Changer "
 "la destination », par la personne qui a envoyé le courriel ou une personne "
@@ -476,8 +472,8 @@ msgstr "Ce lien de ce courriel"
 #. odoo-python
 #: code:addons/bf_mail_link_rewrite/models/link_tracker.py:0
 msgid ""
-"This message already has a tracked link for %(url)s with the label \"%"
-"(label)s\"."
+"This message already has a tracked link for %(url)s with the label "
+"\"%(label)s\"."
 msgstr ""
 "Ce message a déjà un lien suivi vers %(url)s avec le libellé « %(label)s »."
 
@@ -519,10 +515,8 @@ msgstr "Liens suivis"
 #. module: bf_mail_link_rewrite
 #: model_terms:ir.actions.act_window,help:bf_mail_link_rewrite.action_link_tracker_rewritten
 msgid ""
-"When links in outgoing emails are tracked (Settings, a project, a contact "
-"or\n"
-"               the message itself), each link of each email appears here. "
-"You can then change\n"
+"When links in outgoing emails are tracked (Settings, a project, a contact or\n"
+"               the message itself), each link of each email appears here. You can then change\n"
 "               where it leads, even after the email was sent."
 msgstr ""
 "Quand les liens des courriels sortants sont suivis (Paramètres, un projet, "
@@ -532,8 +526,8 @@ msgstr ""
 #. module: bf_mail_link_rewrite
 #: model:ir.model.fields,help:bf_mail_link_rewrite.field_project_project__bf_link_rewrite
 msgid ""
-"Whether links in emails sent from this project and its tasks are replaced by "
-"tracked short links (/r/...), whose destination can be changed after "
+"Whether links in emails sent from this project and its tasks are replaced by"
+" tracked short links (/r/...), whose destination can be changed after "
 "sending. Default follows the general setting. A choice made on a message or "
 "a recipient takes precedence."
 msgstr ""
@@ -547,16 +541,30 @@ msgstr ""
 #: model:ir.model.fields,help:bf_mail_link_rewrite.field_res_users__bf_link_rewrite
 msgid ""
 "Whether links in emails sent to this contact are replaced by tracked short "
-"links (/r/...). Takes precedence over the project and the general setting; a "
-"choice made on the message itself takes precedence over this one. When an "
+"links (/r/...). Takes precedence over the project and the general setting; a"
+" choice made on the message itself takes precedence over this one. When an "
 "email goes to several contacts, a single \"Never\" wins."
 msgstr ""
-"Si les liens des courriels envoyés à ce contact sont remplacés par des liens "
-"courts suivis (/r/...). L'emporte sur le projet et le réglage général ; un "
-"choix fait sur le message lui-même l'emporte sur celui-ci. Quand un courriel "
-"part vers plusieurs contacts, un seul « Jamais » l'emporte."
+"Si les liens des courriels envoyés à ce contact sont remplacés par des liens"
+" courts suivis (/r/...). L'emporte sur le projet et le réglage général ; un "
+"choix fait sur le message lui-même l'emporte sur celui-ci. Quand un courriel"
+" part vers plusieurs contacts, un seul « Jamais » l'emporte."
 
 #. module: bf_mail_link_rewrite
 #: model_terms:ir.ui.view,arch_db:bf_mail_link_rewrite.bf_mail_link_repoint_view_form
 msgid "https://..."
 msgstr "https://..."
+
+#. module: bf_mail_link_rewrite
+#: model:ir.module.module,shortdesc:base.module_bf_mail_link_rewrite
+msgid "Tracked links in outgoing emails"
+msgstr "Liens suivis dans les courriels sortants"
+
+#. module: bf_mail_link_rewrite
+#: model:ir.module.module,summary:base.module_bf_mail_link_rewrite
+msgid ""
+"Replace the links of outgoing emails by tracked short links, and change "
+"where they lead after sending"
+msgstr ""
+"Remplace les liens des courriels sortants par des liens courts suivis, dont "
+"on peut changer la destination après l'envoi"

@@ -1,0 +1,29 @@
+# Translation of Link Tracker: redirect without cache - French (Canada).
+# This catalogue carries the French that users of fr_CA read.
+msgid ""
+msgstr ""
+"Project-Id-Version: bf_link_tracker_no_cache 18.0.1.0.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2027-01-01 05:49+0000\n"
+"PO-Revision-Date: 2027-01-01 05:49+0000\n"
+"Last-Translator: \n"
+"Language-Team: French (Canada)\n"
+"Language: fr_CA\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: bf_link_tracker_no_cache
+#: model:ir.module.module,shortdesc:base.module_bf_link_tracker_no_cache
+msgid "Link Tracker: redirect without cache"
+msgstr "Tracker de liens : redirection sans cache"
+
+#. module: bf_link_tracker_no_cache
+#: model:ir.module.module,summary:base.module_bf_link_tracker_no_cache
+msgid ""
+"Short links /r/ answer with a 302 that browsers do not cache, so changing a "
+"link's destination reaches everyone"
+msgstr ""
+"Les liens courts /r/ répondent par une redirection 302 que les navigateurs "
+"ne gardent pas : changer la destination d'un lien rejoint tout le monde"

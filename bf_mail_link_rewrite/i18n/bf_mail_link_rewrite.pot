@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 18.0-20261124\n"
+"Project-Id-Version: bf_mail_link_rewrite 18.0.1.0.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2027-01-01 00:57+0000\n"
 "PO-Revision-Date: 2027-01-01 00:57+0000\n"
@@ -506,4 +506,16 @@ msgstr ""
 #. module: bf_mail_link_rewrite
 #: model_terms:ir.ui.view,arch_db:bf_mail_link_rewrite.bf_mail_link_repoint_view_form
 msgid "https://..."
+msgstr ""
+
+#. module: bf_mail_link_rewrite
+#: model:ir.module.module,shortdesc:base.module_bf_mail_link_rewrite
+msgid "Tracked links in outgoing emails"
+msgstr ""
+
+#. module: bf_mail_link_rewrite
+#: model:ir.module.module,summary:base.module_bf_mail_link_rewrite
+msgid ""
+"Replace the links of outgoing emails by tracked short links, and change "
+"where they lead after sending"
 msgstr ""

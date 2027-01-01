@@ -35,7 +35,8 @@ only reaches people who never clicked.
 
 ## Languages
 
-The module shows no text of its own: nothing to translate.
+The module shows no text of its own. Its name and summary in Apps ship in French
+(`fr_CA`) in `i18n/`.
 
 ## Version history
 
