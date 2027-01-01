@@ -60,6 +60,10 @@ def _write_watermark(env, key, value):
 
 _logger = logging.getLogger(__name__)
 
+# Classe du verrou consultatif du miroir (`pg_try_advisory_xact_lock(classe, compte)`) :
+# une passe par boîte à la fois, entre le cron et « Synchroniser maintenant ».
+MIRROR_LOCK_CLASS = 0x4D49
+
 # Objets que les clients d'agenda posent sur une invitation ou sa réponse, en
 # français comme en anglais. Relevé sur le corpus BF : 14 « Invitation: », 66
 # « Accepted: », 13 « Declined: », plus les formes « mise à jour » et
@@ -5425,6 +5429,12 @@ class BfEmail(models.Model):
                     "bf.email IMAP mirror (%s): passe annulée",
                     account.display_name, exc_info=True,
                 )
+        try:
+            with self.env.cr.savepoint():
+                self.env["bf.email.imap.index"].sudo()._bf_purger_inactifs()
+        except Exception:
+            _logger.warning("bf.email IMAP mirror : registre des comptes "
+                            "inactifs non purgé", exc_info=True)
 
     def _imap_mirror_account(self, account):
         """Passes 1, 3 et 2 du miroir pour UN compte (voir `_cron_imap_mirror`).
@@ -5438,6 +5448,17 @@ class BfEmail(models.Model):
         Rows = self.sudo().with_context(active_test=False)
         if not (account.host and account.login and account.password):
             return 0
+        # Le cron et « Synchroniser maintenant » peuvent viser la même boîte au
+        # même moment : le second passe son tour au lieu d'attendre le premier
+        # ou d'échouer en sérialisation sur les mêmes lignes.
+        self.env.cr.execute(
+            "SELECT pg_try_advisory_xact_lock(%s, %s)",
+            (MIRROR_LOCK_CLASS, account.id))
+        if not self.env.cr.fetchone()[0]:
+            _logger.info(
+                "bf.email IMAP mirror (%s) : passe déjà en cours, sautée",
+                account.display_name)
+            return 0
         try:
             conn = account._ouvrir_imap()
         except bf_email_imap.ImapConnectionError as exc:
@@ -5446,7 +5467,10 @@ class BfEmail(models.Model):
             )
             return 0
         folders = []
+        search_ok = False
         returned = anchored = sent_handled = etoiles = 0
+        # La passe 1 a-t-elle lu tous les UID non revendiqués ?
+        adoption_complete = True
         # Les UID étoilés de l'INBOX. ``None`` = pas lus : rien à
         # conclure (un ensemble vide retirerait toutes les étoiles).
         flagged_uids = None
@@ -5478,7 +5502,10 @@ class BfEmail(models.Model):
                 )
             if not bf_email_imap.select_folder(conn, "INBOX", readonly=True):
                 return 0
+            # lue tout de suite, le SELECT suivant l'efface.
+            uidvalidity = bf_email_imap.selected_uidvalidity(conn)
             status, data = conn.uid("SEARCH", None, "ALL")
+            search_ok = status == "OK"
             if status != "OK" or not data or not data[0]:
                 live_uids = set()
             else:
@@ -5486,14 +5513,20 @@ class BfEmail(models.Model):
                 if isinstance(raw, bytes):
                     raw = raw.decode("ascii", errors="ignore")
                 live_uids = {x for x in raw.split() if x.isdigit()}
+            # élaguer seulement sur une réponse franche. Un SEARCH
+            # raté rend une boîte vide, et viderait le registre pour rien : la
+            # passe suivante relirait alors chaque en-tête.
+            if uidvalidity and search_ok:
+                self.env["bf.email.imap.index"].sudo()._bf_elaguer(
+                    account, uidvalidity, live_uids)
             flagged_uids = bf_email_imap.search_flagged_uids(conn)
 
             # Passe 1, connexion encore ouverte : ce que l'INBOX contient
             # et qu'aucune ligne ancrée ne revendique.
             unclaimed = sorted(live_uids - claimed, key=int)
             if unclaimed:
-                returned, anchored = self._imap_mirror_adopt(
-                    conn, account, unclaimed,
+                returned, anchored, adoption_complete = self._imap_mirror_adopt_complet(
+                    conn, account, unclaimed, uidvalidity=uidvalidity,
                 )
             # Passe 3, même connexion : nos copies « Sent » non
             # traitées que leur propriétaire a rangées au serveur.
@@ -5515,7 +5548,26 @@ class BfEmail(models.Model):
 
         # Passe 2 : ce qu'on croyait en boîte et qui n'y est plus. Relue
         # après la passe 1, qui vient peut-être d'en réancrer.
-        rows = Rows.search(anchored_scope)
+        # un SEARCH refusé rendait une boîte
+        # vide, et la passe 2 passait alors TOUTE l'INBOX à « Traité ».
+        if not search_ok:
+            _logger.warning(
+                "bf.email IMAP mirror (%s) : SEARCH refusé, rien n'est conclu "
+                "sur les sorties", account.display_name)
+            return sent_handled
+        # seule la passe 1 redonne son UID à une
+        # ligne dont le message a changé de numéro sans quitter la boîte
+        # (UIDVALIDITY neuve). Tant qu'elle n'a pas tout lu, une ligne
+        # au-delà du plafond paraîtrait sortie à tort — et le balayage
+        # horaire archiverait alors le message pour de vrai. Les sorties
+        # attendent la fin du remplissage.
+        if not adoption_complete:
+            _logger.info(
+                "bf.email IMAP mirror (%s) : remplissage du registre en cours, "
+                "sorties remises à la passe suivante", account.display_name)
+            rows = Rows.browse()
+        else:
+            rows = Rows.search(anchored_scope)
         flipped_out = auto_handled = 0
         now = fields.Datetime.now()
         for row in rows:
@@ -5644,7 +5696,17 @@ class BfEmail(models.Model):
                 handled += 1
         return handled
 
-    def _imap_mirror_adopt(self, conn, account, uids):
+    def _imap_mirror_adopt(self, conn, account, uids, uidvalidity=None):
+        """Rend ``(retours, ancrages)`` ; voir `_imap_mirror_adopt_complet`.
+
+        La signature à deux valeurs est gardée pour les appelants
+        existants ; le miroir, lui, a besoin de savoir si tout a été lu.
+        """
+        returned, anchored, _complet = self._imap_mirror_adopt_complet(
+            conn, account, uids, uidvalidity=uidvalidity)
+        return returned, anchored
+
+    def _imap_mirror_adopt_complet(self, conn, account, uids, uidvalidity=None):
         """Rattacher les UID de l'INBOX qu'aucune ligne ancrée ne revendique.
 
         Deux situations derrière un UID inconnu, et elles ne se traitent pas
@@ -5666,12 +5728,46 @@ class BfEmail(models.Model):
         Message-ID est bien là : son ``imap_uid`` décrit sa propre copie dans
         sa propre boîte. Voir la docstring de ``_imap_writeback_move``.
 
-        Rend ``(retours, ancrages)``.
+        Le Message-ID d'un UID déjà lu vient du registre
+        (``bf.email.imap.index``), pas du serveur. Seuls les UID neufs sont
+        lus, puis inscrits. Sans ``uidvalidity`` (serveur muet, faux serveur
+        d'essai), rien n'est mémorisé et tout est relu, comme avant.
+
+        Rend ``(retours, ancrages, complet)`` : ``complet`` est faux quand le
+        plafond a laissé des UID neufs sans les lire (voir l'appelant).
         """
         Rows = self.sudo().with_context(active_test=False)
+        Index = self.env["bf.email.imap.index"].sudo()
+        complet = True
         returned = anchored = 0
-        for start in range(0, len(uids), 200):
-            chunk = uids[start:start + 200]
+        uids = [str(u) for u in uids]
+        owner_id = account.user_id.id
+        # Les jointures ci-dessous lisent `bf_email` en SQL : ce que l'ORM
+        # tient encore en mémoire doit y être d'abord.
+        self.env["bf.email"].flush_model(["message_id_header", "user_id"])
+        if uidvalidity:
+            connus = Index._bf_connus(account, uidvalidity, uids)
+            mids = Index._bf_connus_avec_ligne(
+                account, uidvalidity, uids, owner_id)
+        else:
+            connus, mids = set(), {}
+        neufs = [u for u in uids if u not in connus]
+        if uidvalidity:
+            # Une boîte jamais lue se remplit par morceaux, les plus récents
+            # d'abord : chaque passe reste courte et chaque morceau est
+            # acquis au commit du cron, au lieu d'une première passe de
+            # plusieurs minutes qui perd tout au moindre incident.
+            plafond = self._bf_plafond_uid_neufs()
+            if plafond and len(neufs) > plafond:
+                _logger.info(
+                    "bf.email IMAP mirror (%s) : %s UID neufs, %s lus cette "
+                    "passe (les plus récents)", account.display_name,
+                    len(neufs), plafond)
+                neufs = sorted(neufs, key=int, reverse=True)[:plafond]
+                complet = False
+        lus = {}
+        for start in range(0, len(neufs), 200):
+            chunk = neufs[start:start + 200]
             try:
                 headers = bf_email_imap.fetch_headers_bulk(conn, chunk)
             except Exception:
@@ -5680,11 +5776,25 @@ class BfEmail(models.Model):
                     "%s UID", account.display_name, len(chunk), exc_info=True,
                 )
                 continue
-            by_mid = {}
             for uid, (msg, _seen) in headers.items():
-                message_id = str(msg.get("Message-ID", "")).strip()
-                if message_id:
-                    by_mid.setdefault(message_id, str(uid))
+                lus[str(uid)] = str(msg.get("Message-ID", "")).strip()
+        if uidvalidity and lus:
+            Index._bf_inscrire(account, uidvalidity, lus)
+        nouveaux = sorted({m for m in lus.values() if m})
+        if nouveaux:
+            self.env.cr.execute(
+                """SELECT DISTINCT message_id_header FROM bf_email
+                    WHERE user_id = %s AND message_id_header = ANY(%s)""",
+                (owner_id, nouveaux),
+            )
+            avec_ligne = {row[0] for row in self.env.cr.fetchall()}
+            mids.update({u: m for u, m in lus.items() if m in avec_ligne})
+        candidats = sorted(mids, key=int)
+        for start in range(0, len(candidats), 200):
+            chunk = candidats[start:start + 200]
+            by_mid = {}
+            for uid in chunk:
+                by_mid.setdefault(mids[uid], uid)
             if not by_mid:
                 continue
             rows = Rows.search([
@@ -5742,7 +5852,17 @@ class BfEmail(models.Model):
                 row.write(vals)
             if sans_entetes:
                 self._bf_ecrire_entetes_imap(conn, sans_entetes, account)
-        return returned, anchored
+        return returned, anchored, complet
+
+    @api.model
+    def _bf_plafond_uid_neufs(self):
+        """UID neufs lus au plus par passe et par compte ; 0 = sans plafond."""
+        brut = self.env["ir.config_parameter"].sudo().get_param(
+            "bf_email.mirror_max_new_uids", "5000")
+        try:
+            return max(int(brut), 0)
+        except (TypeError, ValueError):
+            return 5000
 
     def _bf_ecrire_entetes_imap(self, conn, rows_by_uid, account):
         """Écrire ``raw_headers`` depuis le dossier SÉLECTIONNÉ.

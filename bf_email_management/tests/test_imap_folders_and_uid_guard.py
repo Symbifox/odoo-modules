@@ -33,7 +33,7 @@ class FakeImap:
     """
 
     def __init__(self, mailboxes=None, inbox=None, folders=None,
-                 fail_copy=False, unselectable=()):
+                 fail_copy=False, unselectable=(), uidvalidity="1"):
         self.mailboxes = {k: dict(v) for k, v in (mailboxes or {}).items()}
         if inbox is not None:
             self.mailboxes["INBOX"] = dict(inbox)
@@ -46,6 +46,9 @@ class FakeImap:
         self.deleted = set()
         self.selected = "INBOX"
         self._next_uid = 900
+        # un vrai serveur annonce son UIDVALIDITY au SELECT ; le
+        # miroir s'en sert pour son registre. ``None`` = serveur muet.
+        self.uidvalidity = uidvalidity
 
     # -- protocole ----------------------------------------------------
     def select(self, mailbox, readonly=True):
@@ -59,6 +62,11 @@ class FakeImap:
 
     def list(self):
         return ("OK", list(self.folders))
+
+    def response(self, code):
+        if code == "UIDVALIDITY" and self.uidvalidity:
+            return (code, [str(self.uidvalidity).encode()])
+        return (code, [None])
 
     def _current(self):
         return self.mailboxes.setdefault(self.selected, {})

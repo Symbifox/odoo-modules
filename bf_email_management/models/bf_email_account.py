@@ -73,9 +73,17 @@ class BfEmailAccount(models.Model):
     )
 
 
+    # changer l'un de ces champs, c'est viser une autre boîte (ou plus
+    # aucune) ; le registre des Message-ID du miroir ne vaut plus rien.
+    _BF_CHAMPS_DE_BOITE = frozenset({"host", "port", "login", "auth_mode", "active"})
+
     def write(self, vals):
         # Garde propriétaire : voir owner_guard.py.
         garder_proprietaire(self, vals)
+        # Purger AVANT d'écrire le compte : le cron verrouille le registre
+        # puis la ligne du compte ; l'ordre inverse ici les ferait se croiser.
+        if self._BF_CHAMPS_DE_BOITE & set(vals):
+            self.env["bf.email.imap.index"].sudo()._bf_purger(self)
         return super().write(vals)
 
     def _brand_colour(self):

@@ -148,7 +148,12 @@ class TestRetourEnBoite(MiroirCase):
             "imap_in_inbox": True,
             "imap_uid": "101",
         })
-        self._mirror(FakeImap(inbox={"70001": self.inbound.message_id_header}))
+        # un vrai changement d'UIDVALIDITY, registre déjà rempli sous
+        # l'ancienne : rien de ce qu'il tient ne doit servir.
+        self._mirror(FakeImap(inbox={"101": self.inbound.message_id_header},
+                              uidvalidity="1"))
+        self._mirror(FakeImap(inbox={"70001": self.inbound.message_id_header},
+                              uidvalidity="2"))
         self.assertEqual(self.inbound.imap_uid, "70001")
         self.assertTrue(self.inbound.imap_in_inbox)
         self.assertFalse(

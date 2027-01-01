@@ -4,6 +4,36 @@ All notable changes to `bf_email_management` are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 This module follows Odoo's `MAJOR.MINOR.PATCH` convention prefixed with the Odoo series (`18.0.X.Y.Z`).
 
+## [18.0.11.96.0] - 2027-01-01
+
+### Changed
+
+- **The mirror no longer rereads the whole mailbox on every pass.** It used to ask
+  the server for the header of every INBOX message that no row tracks. A mailbox of
+  tens of thousands of messages that nobody archives cost over three minutes per pass,
+  every five minutes, on the cron thread that also sends the mail. A registry (`bf.email.imap.index`) keeps
+  the Message-ID of each UID once read; only new UIDs are read from the server
+  (measured on a simulated 60,000-message mailbox: about 1 s per pass once filled).
+  - A row created after its UID was read is still anchored: the registry keeps the
+    Message-ID, not a mere "already seen".
+  - A mailbox never read before fills in by chunks of at most 5,000 UIDs per pass,
+    newest first (`bf_email.mirror_max_new_uids`, 0 = no cap). Until it is filled,
+    the mirror concludes no exit from the inbox.
+  - A new UIDVALIDITY rereads everything; an entry under a stale UIDVALIDITY is
+    never used, even when pruning failed.
+  - A failed write to the registry does not fail the pass: the headers are reread.
+  - One pass per mailbox at a time (advisory lock) between the cron and
+    "Synchronise now".
+  - Privacy: no group reads the registry through the ORM; it is emptied when the
+    account is deactivated, points to another mailbox or is deleted, and a UID that
+    left the INBOX leaves it on the next pass.
+
+### Fixed
+
+- **A SEARCH refused by the server no longer marks the whole INBOX "Handled".** The
+  failed answer read as an empty mailbox, and every row still in the inbox was
+  concluded gone.
+
 ## [18.0.11.95.1] - 2026-12-30
 
 ### Changed

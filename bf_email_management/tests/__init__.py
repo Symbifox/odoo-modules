@@ -101,3 +101,4 @@ from . import test_mobile_etoile_geste
 from . import test_compte_proprietaire
 from . import test_gardes_xmlrpc
 from . import test_fiche_ruban
+from . import test_registre_miroir

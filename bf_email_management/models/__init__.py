@@ -65,6 +65,8 @@ from . import owner_guard_parents
 from . import bf_email_report
 # Les anciens courriels retenus à l'ingestion.
 from . import bf_email_held
+# Registre des Message-ID de l'INBOX, que le miroir lit au lieu du serveur.
+from . import bf_email_imap_index
 # « Traité » sans attendre le serveur IMAP.
 from . import bf_email_writeback_pending
 from . import bf_email_suivi

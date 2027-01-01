@@ -391,6 +391,28 @@ def fetch_headers_bulk_flags(conn, uids):
 FLAGGED = "\\flagged"
 
 
+def selected_uidvalidity(conn):
+    """``UIDVALIDITY`` du dossier qu'on vient de SELECTionner, en texte.
+
+    imaplib la garde dans les réponses non sollicitées du SELECT, qu'il
+    vide au SELECT suivant : la lire juste après ``select_folder``. Rend
+    ``None`` quand le serveur ne l'a pas donnée ou que la connexion ne sait pas
+    la rendre : l'appelant ne doit alors se fier à aucun UID mémorisé.
+    """
+    lire = getattr(conn, "response", None)
+    if lire is None:
+        return None
+    try:
+        _code, data = lire("UIDVALIDITY")
+    except Exception:
+        return None
+    valeur = data[-1] if data else None
+    if isinstance(valeur, bytes):
+        valeur = valeur.decode("ascii", errors="ignore")
+    valeur = (valeur or "").strip()
+    return valeur if valeur.isdigit() else None
+
+
 def search_flagged_uids(conn):
     """UID (texte) des messages ``\\Flagged`` du dossier SÉLECTIONNÉ.
 

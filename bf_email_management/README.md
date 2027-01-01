@@ -1091,6 +1091,16 @@ The inbox client action calls these `@api.model` methods on `bf.email`. They sta
 - `inbox_sync_now()` — same work as the list view's *Synchroniser maintenant*, but returns only the notification text. `action_sync_now` ends with `next: {tag: reload}`, which reloads the whole web client and would throw away the open preview and selection.
 - *Synchroniser maintenant* (11.64.1+) runs the IMAP mirror after ingestion, on the caller's own accounts only (`_mirror_own_accounts`, same guard as `_sync_own_accounts`): a message archived in Thunderbird or the webmail is marked handled on the click instead of at the next 5-minute mirror pass. One savepoint per account. The per-account body of `_cron_imap_mirror` lives in `_imap_mirror_account(account)`; the cron still walks every active account.
 
+### The mirror's UID registry (11.96+)
+The five-minute mirror used to ask the server, on every pass, for the header of every INBOX message that no row tracks. A mailbox nobody archives holds tens of thousands of them: measured on one, over three minutes per pass, on the single cron thread that also sends the mail. `bf.email.imap.index` now keeps, per account and per `UIDVALIDITY`, the Message-ID of each UID once read. The next pass resolves those UIDs in the database (raw SQL, one query) and reads from the server only the UIDs it has never seen: about 1 s per pass once the registry is filled, on a simulated 60,000-message mailbox.
+
+- **A row born after its UID was read is still anchored**: the registry keeps the Message-ID, not a mere "already seen", and the lookup joins it against the owner's rows on every pass.
+- **Filling in**: a mailbox never read before is filled by chunks of at most `bf_email.mirror_max_new_uids` UIDs per pass (5,000 by default, `0` = no cap), newest first. Until it is filled, the pass concludes no exit from the inbox and skips its second step, so a message not yet read can never be taken for one that left.
+- **UIDVALIDITY** is read right after the `SELECT`. A new value rereads everything, and an entry under a stale value is never used, even when its pruning failed. A server that announces none gets no registry (the headers are read, as before).
+- **Failures**: a refused `SEARCH` skips the pass (it used to read as an empty INBOX and mark every row in it handled); a failed `FETCH` or registry write costs a reread next time, never the pass.
+- **One pass per mailbox at a time**: an advisory lock (`pg_try_advisory_xact_lock`) keyed on the account; the cron and *Synchroniser maintenant* skip a mailbox another transaction is already mirroring.
+- **Privacy**: no group reads the registry through the ORM (access line with no right at all). It is emptied when the account is deactivated, points to another server, login or authentication mode, or is deleted, and a UID that left the INBOX leaves it on the next pass; each mirror pass also sweeps what inactive accounts left behind.
+
 ### IMAP write-back sweep (9.0+)
 `_cron_imap_writeback_sweep(dry_run=False)`, hourly. `_cron_imap_reconcile` and `_cron_imap_mirror` both run server → Odoo; this one closes the other direction. It reads the Message-IDs actually sitting in INBOX, resolves each owner's row, and replays `_imap_writeback_archive` on the ones already marked handled — covering both a write-back that failed on a transient error (nothing ever retried it) and any code path that sets `is_handled` without going through `action_archive`. Rows born from the chatter carry no `account_id` and would be skipped by the write-back; since the sweep has just observed their physical copy in that account's INBOX, it binds them to it first. Bounded by INBOX size, idempotent, and `dry_run=True` turns it into a plain gap report.
 
@@ -1244,7 +1254,7 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2028-12-30, this version converts automatically to
+- **Change Date**: on 2029-01-01, this version converts automatically to
   **LGPL-3.0-or-later**.
 
 ## Changelog
