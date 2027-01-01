@@ -6,11 +6,11 @@ provable, tamper-evident simple electronic signature (SES), with an optional
 **PAdES digital seal** (a "signed / not altered" document in a PDF reader, the
 way DocuSeal does it).
 
-- **Version**: `18.0.3.33.1` — see [`CHANGELOG.md`](CHANGELOG.md).
+- **Version**: `18.0.3.33.2` — see [`CHANGELOG.md`](CHANGELOG.md).
 - **Licence**: **BUSL-1.1**. Production use is allowed for your **own internal
   business operations**; providing the module as a product or service to third
   parties (hosted, managed or resold) requires a written agreement. Converts to
-  **LGPL-3.0-or-later** on **2028-12-17**. See [`LICENSE`](LICENSE). It does not
+  **LGPL-3.0-or-later** on **2029-01-01**. See [`LICENSE`](LICENSE). It does not
   cover embedded third-party works (typefaces): see
   [`THIRD-PARTY.md`](THIRD-PARTY.md).
 - **Threat model & non-guarantees**: see [`SECURITY.md`](SECURITY.md).
@@ -89,7 +89,7 @@ signed document is then **posted back into the source record's thread**.
 - **RFC 3161 trusted timestamping** *(optional)*: a TSA token over the signed content, **shown in the certificate**, giving independent proof of date.
 - **The verification link and a QR on the completion certificate**, so the pointer to the proof travels inside the signed bundle even when the QR on the document pages is off (it is, by default). Embedded as a `data:` URI, so rendering never depends on an HTTP callback into the server.
 - **"Share the verification link"** from the Proof tab, which opens a prefilled composer. It refuses to mint a token for a request finalised before the verification page existed, rather than quietly altering a signed record to make a button work.
-- **One-click integrity verification**: recomputes the log chain, the sealed document's hash, the PAdES seal and the timestamp token.
+- **One-click integrity verification**: recomputes the log chain, the sealed document's hash, the PAdES seal and the timestamp token, and posts the verdict to the request's chatter as a formatted note (bold heading, one line per proof; 3.33.2).
 
 ### Integration & experience
 - **Sending for signature from other modules** through `bf.sign.mixin` (Sales, Purchasing, … — see "Integration"), with the **signed document posted back** into the source record's thread.
@@ -418,7 +418,7 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2028-12-17, this version converts automatically to
+- **Change Date**: on 2029-01-01, this version converts automatically to
   **LGPL-3.0-or-later**.
 
 Embedded third-party works (typefaces) remain under their own licences: see

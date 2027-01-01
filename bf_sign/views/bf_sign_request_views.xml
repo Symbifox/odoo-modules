@@ -203,7 +203,7 @@
                        decoration-success="state == 'signed'"
                        decoration-info="state in ('sent','in_progress')"/>
                 <field name="signed_on"/>
-                <field name="create_date"/>
+                <field name="create_date" string="Créé le"/>
             </list>
         </field>
     </record>

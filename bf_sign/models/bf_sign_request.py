@@ -1301,7 +1301,11 @@ class BfSignRequest(models.Model):
             lines.append(_("Sceau numérique (PAdES) : %s") % (
                 _("valide") if res["seal_ok"] else _("INVALIDE")))
         title = _("Intégrité confirmée") if ok else _("Problème d'intégrité")
-        self.message_post(body="<strong>%s</strong><br/>%s" % (title, "<br/>".join(lines)))
+        # Un `str` passé à `message_post` est du TEXTE pour Odoo 18,
+        # qui l'échappe — le fil montrait les balises. `Markup % …` et
+        # `Markup.join` échappent chaque morceau, et rien d'autre.
+        self.message_post(body=Markup("<strong>%s</strong><br/>%s") % (
+            title, Markup("<br/>").join(lines)))
         return {
             "type": "ir.actions.client",
             "tag": "display_notification",

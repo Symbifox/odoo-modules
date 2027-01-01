@@ -2,6 +2,14 @@
 
 Versioning follows the Odoo `18.0.MAJOR.MINOR.PATCH` convention.
 
+## 18.0.3.33.2
+
+Affichage au fil de la demande.
+
+- « Vérifier l'intégrité » : le constat s'affiche en gras avec ses sauts de ligne.
+  Odoo 18 échappait le message, et le fil montrait les balises `<strong>` et `<br/>`.
+- Liste des demandes : la colonne « Created on » s'intitule « Créé le ».
+
 ## 18.0.3.33.1
 
 - Case à cocher : un clic n'importe où dans sa zone, pastille numérotée comprise, la
