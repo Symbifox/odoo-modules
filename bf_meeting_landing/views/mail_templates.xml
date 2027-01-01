@@ -4,33 +4,28 @@
       Two emails of sensitive meetings, rendered with ir.qweb and handed whole to
       mail.mail. Both languages are written here, like the page (`_en`).
 
+      The CONTENT only. The common email layout
+      (bf_onboarding_base.bf_mail_layout) draws the header and
+      the footer, by `envelop` in models/landing_access.py. Font and text
+      colour come from it; a button's colour (`button`) is chosen in Python,
+      ink under a house layout, with its white text in the same style.
+
       mail_access_code: the code, attached to no record (auto_delete).
       mail_link_only: what a guest receives instead of the agenda or report
       of a sensitive meeting. It says only what the locked page shows.
     -->
     <template id="mail_access_code" name="Meetings: access code email">
-        <div style="font-family:'Lexend','Segoe UI',Arial,sans-serif; font-size:15px; line-height:24px; color:#374151; max-width:560px;">
-            <div t-attf-style="background:#{dark or '#2E3132'}; padding:14px 20px; border-radius:8px 8px 0 0;">
-                <img t-if="logo_url" t-att-src="logo_url" alt="" style="max-height:30px; vertical-align:middle;"/>
-                <span style="color:#ffffff; font-weight:600; font-size:15px; vertical-align:middle; margin-left:8px;"><t t-esc="company"/></span>
-            </div>
-            <div t-attf-style="height:4px; background:#{primary or '#29ABE2'}; margin-bottom:18px;"/>
+        <div>
             <p style="margin:0 0 12px 0;"><t t-out="'Hello,' if _en else 'Bonjour,'"/></p>
             <p style="margin:0 0 4px 0;"><t t-out="'Your access code for the meeting page:' if _en else 'Votre code d\'accès à la page du rendez-vous :'"/></p>
-            <p t-attf-style="margin:12px 0 16px 0; font-size:30px; line-height:38px; font-weight:600; letter-spacing:0.22em; color:#{dark or '#2E3132'};"><t t-esc="code"/></p>
+            <p style="margin:12px 0 16px 0; font-size:30px; line-height:38px; font-weight:600; letter-spacing:0.22em;"><t t-esc="code"/></p>
             <p style="margin:0 0 12px 0;"><t t-if="_en">It expires in <t t-esc="minutes"/> minutes.</t><t t-else="">Il expire dans <t t-esc="minutes"/> minutes.</t></p>
             <p style="margin:0; font-size:13px; line-height:20px; color:#6B7280;"><t t-out="'If you did not ask for this code, you can ignore this message.' if _en else 'Si vous n\'avez pas demandé ce code, ignorez ce message.'"/></p>
-            <p style="margin:16px 0 0; font-size:13px; color:#6B7280;"><t t-esc="company"/></p>
         </div>
     </template>
 
     <template id="mail_link_only" name="Meetings: sensitive meeting, link only">
-        <div style="font-family:'Lexend','Segoe UI',Arial,sans-serif; font-size:15px; line-height:24px; color:#374151; max-width:560px;">
-            <div t-attf-style="background:#{dark or '#2E3132'}; padding:14px 20px; border-radius:8px 8px 0 0;">
-                <img t-if="logo_url" t-att-src="logo_url" alt="" style="max-height:30px; vertical-align:middle;"/>
-                <span style="color:#ffffff; font-weight:600; font-size:15px; vertical-align:middle; margin-left:8px;"><t t-esc="company"/></span>
-            </div>
-            <div t-attf-style="height:4px; background:#{primary or '#29ABE2'}; margin-bottom:18px;"/>
+        <div>
             <p style="margin:0 0 12px 0;"><t t-out="'Hello,' if _en else 'Bonjour,'"/></p>
             <p style="margin:0 0 12px 0;">
                 <t t-if="_en">
@@ -43,11 +38,10 @@
             <t t-if="landing">
                 <p style="margin:0 0 16px 0;"><t t-out="'This meeting is protected: its content is on the meeting page. The first time, on each browser, a code will be sent to you by email to open it.' if _en else 'Cette rencontre est protégée : son contenu est sur la page du rendez-vous. La première fois, sur chaque navigateur, un code vous sera envoyé par courriel pour l\'ouvrir.'"/></p>
                 <p style="margin:0 0 16px 0;">
-                    <a t-att-href="landing" style="display:inline-block; padding:11px 18px; border-radius:8px; background:#2E3132; color:#ffffff; font-weight:600; text-decoration:none;"><t t-out="'Open the meeting page' if _en else 'Ouvrir la page du rendez-vous'"/></a>
+                    <a t-att-href="landing" t-attf-style="display:inline-block; padding:11px 18px; border-radius:8px; background-color:#{button}; color:#FFFFFF; font-weight:600; text-decoration:none;"><t t-out="'Open the meeting page' if _en else 'Ouvrir la page du rendez-vous'"/></a>
                 </p>
             </t>
             <p t-else="" style="margin:0 0 16px 0;"><t t-out="'This meeting is protected: its content is not sent by email. Please ask the organizer.' if _en else 'Cette rencontre est protégée : son contenu ne part pas par courriel. Demandez-le à l\'organisation de la rencontre.'"/></p>
-            <p style="margin:0; font-size:13px; color:#6B7280;"><t t-esc="company"/></p>
         </div>
     </template>
 
@@ -61,28 +55,17 @@
       A sensitive meeting: the link only, without title nor PDF.
     -->
     <template id="mail_access_given" name="Meetings: access to the page given">
-        <div style="font-family:'Lexend','Segoe UI',Arial,sans-serif; font-size:15px; line-height:24px; color:#374151; max-width:560px;">
-            <div t-attf-style="background:#{dark or '#2E3132'}; padding:14px 20px; border-radius:8px 8px 0 0;">
-                <img t-if="logo_url" t-att-src="logo_url" alt="" style="max-height:30px; vertical-align:middle;"/>
-                <span style="color:#ffffff; font-weight:600; font-size:15px; vertical-align:middle; margin-left:8px;"><t t-esc="company"/></span>
-            </div>
-            <div t-attf-style="height:4px; background:#{primary or '#29ABE2'}; margin-bottom:18px;"/>
+        <div>
             <p style="margin:0 0 12px 0;"><t t-out="'Hello,' if _en else 'Bonjour,'"/></p>
             <p style="margin:0 0 12px 0;"><t t-out="'You now have access to the meeting page. Open it with this address; a code will be sent to you by email the first time, on each browser.' if _en else 'Vous avez maintenant accès à la page du rendez-vous. Ouvrez-la avec cette adresse ; un code vous sera envoyé par courriel la première fois, sur chaque navigateur.'"/></p>
             <p style="margin:0 0 16px 0;">
-                <a t-att-href="url" style="display:inline-block; padding:11px 18px; border-radius:8px; background:#2E3132; color:#ffffff; font-weight:600; text-decoration:none;"><t t-out="'Open the meeting page' if _en else 'Ouvrir la page du rendez-vous'"/></a>
+                <a t-att-href="url" t-attf-style="display:inline-block; padding:11px 18px; border-radius:8px; background-color:#{button}; color:#FFFFFF; font-weight:600; text-decoration:none;"><t t-out="'Open the meeting page' if _en else 'Ouvrir la page du rendez-vous'"/></a>
             </p>
-            <p style="margin:16px 0 0; font-size:13px; color:#6B7280;"><t t-esc="company"/></p>
         </div>
     </template>
 
     <template id="mail_resend" name="Meetings: sent again from the page">
-        <div style="font-family:'Lexend','Segoe UI',Arial,sans-serif; font-size:15px; line-height:24px; color:#374151; max-width:560px;">
-            <div t-attf-style="background:#{dark or '#2E3132'}; padding:14px 20px; border-radius:8px 8px 0 0;">
-                <img t-if="logo_url" t-att-src="logo_url" alt="" style="max-height:30px; vertical-align:middle;"/>
-                <span style="color:#ffffff; font-weight:600; font-size:15px; vertical-align:middle; margin-left:8px;"><t t-esc="company"/></span>
-            </div>
-            <div t-attf-style="height:4px; background:#{primary or '#29ABE2'}; margin-bottom:18px;"/>
+        <div>
             <p style="margin:0 0 12px 0;"><t t-out="'Hello,' if _en else 'Bonjour,'"/></p>
             <p style="margin:0 0 12px 0;">
                 <t t-if="_en">
@@ -95,10 +78,9 @@
             <p t-if="pdf" style="margin:0 0 12px 0;"><t t-out="'It is attached as a PDF, and on the meeting page.' if _en else 'Il est joint en PDF, et sur la page du rendez-vous.'"/></p>
             <p t-elif="sensitive" style="margin:0 0 12px 0;"><t t-out="'This meeting is protected: its content is on the meeting page only.' if _en else 'Cette rencontre est protégée : son contenu est seulement sur la page du rendez-vous.'"/></p>
             <p style="margin:0 0 16px 0;">
-                <a t-att-href="url" style="display:inline-block; padding:11px 18px; border-radius:8px; background:#2E3132; color:#ffffff; font-weight:600; text-decoration:none;"><t t-out="'Open the meeting page' if _en else 'Ouvrir la page du rendez-vous'"/></a>
+                <a t-att-href="url" t-attf-style="display:inline-block; padding:11px 18px; border-radius:8px; background-color:#{button}; color:#FFFFFF; font-weight:600; text-decoration:none;"><t t-out="'Open the meeting page' if _en else 'Ouvrir la page du rendez-vous'"/></a>
             </p>
             <p style="margin:0; font-size:13px; line-height:20px; color:#6B7280;"><t t-out="'If you did not ask for this message, you can ignore it.' if _en else 'Si vous n\'avez rien demandé, ignorez ce message.'"/></p>
-            <p style="margin:16px 0 0; font-size:13px; color:#6B7280;"><t t-esc="company"/></p>
         </div>
     </template>
 </odoo>

@@ -23,7 +23,7 @@ from markupsafe import Markup, escape
 from odoo import models, tools
 from odoo.addons.bf_meeting.models.linkify import place_without_links
 
-from .landing_access import brand_values
+from .landing_access import brand_values, envelop
 
 _logger = logging.getLogger(__name__)
 
@@ -319,8 +319,10 @@ class MailMail(models.Model):
                 with self.env.cr.savepoint():
                     landing = event._bf_landing_url()
                     values = self._bf_landing_link_only_values(record, event, landing)
-                    body = self.env["ir.qweb"].sudo()._render(
+                    content = self.env["ir.qweb"].sudo()._render(
                         "bf_meeting_landing.mail_link_only", values)
+                    body = envelop(self.env, values["brand_company"], content,
+                                   values["_en"])
                     subject = values["subject"]
             except Exception:
                 _logger.exception("bf_meeting_landing: mail %s left with the bare notice",
@@ -368,6 +370,7 @@ class MailMail(models.Model):
             "title": event.name if preview == "title" else "",
             "organizer": event.user_id.partner_id.name if preview != "brand" else "",
             **brand_values(company),
+            "brand_company": company,
             "landing": landing,
             "subject": subject,
         }

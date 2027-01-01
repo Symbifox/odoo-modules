@@ -5,3 +5,4 @@ from . import test_acces
 from . import test_enregistrement
 from . import test_liens_bulle
 from . import test_porte_et_demandes
+from . import test_common_layout

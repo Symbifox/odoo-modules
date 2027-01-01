@@ -62,7 +62,12 @@
     #   approval for a sensitive one) and receives the invitation, agenda and
     #   report again, at their own address only. Collapsible sections, the cycle
     #   of the meeting at the top.
-    "version": "18.0.2.5.0",
+    # 18.0.2.6.0: the module's four own emails (access code, link only of a
+    #   sensitive meeting, access given, « Receive again ») no longer draw their
+    #   own small shell: the common email layout
+    #   (`bf_onboarding_base.bf_mail_layout`) dresses them, in the reader's
+    #   language. Buttons carry their background and their white text together.
+    "version": "18.0.2.6.0",
     "category": "Productivity/Calendar",
     "website": "https://symbifox.com",
     "author": "Les services de consultation Blue Fox, Inc.",

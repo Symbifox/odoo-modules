@@ -27,6 +27,7 @@ when the mail provider slows down).
 import hashlib
 import hmac
 import logging
+import re
 import secrets
 
 from markupsafe import Markup, escape
@@ -261,6 +262,18 @@ class LandingOtp(models.Model):
         Mail = self.env["mail.mail"].sudo()
         try:
             body = self.env["ir.qweb"].sudo()._render(template, values)
+            try:
+                # No flush: envelop writes nothing, and a flushing savepoint that
+                # rolls back clears the caller's precommit hooks (its tracking).
+                with self.env.cr.savepoint(flush=False):
+                    body = envelop(self.env, company, body, values.get("_en"))
+            except (IntegrityError, OperationalError):
+                raise
+            except Exception:
+                # The code, the notice or the copy still leaves, without the
+                # house layout: its content alone says nothing more.
+                _logger.warning("bf_meeting_landing: %s left without the mail layout",
+                                template, exc_info=True)
             mail = Mail.create({
                 "subject": subject,
                 "body_html": body,
@@ -420,18 +433,95 @@ class LandingSentDocument(models.Model):
         return attachments.filtered(lambda a: a.id in ok)
 
 
+MAIL_LAYOUT = "bf_onboarding_base.bf_mail_layout"
+# Ink of a house layout (field bf_mail_sentier): a button is ink with white text.
+SENTIER_INK = "#16222D"
+BODY_MARK = "BFX-LANDING-BODY-MARK"
+HEX_COLOUR = re.compile(r"^#(?:[0-9A-Fa-f]{3}){1,2}$")
+
+
+def _colour(value, fallback):
+    """A colour that may go into a style attribute: a hex value, else the fallback."""
+    value = (value or "").strip() if isinstance(value, str) else ""
+    return value if HEX_COLOUR.match(value) else fallback
+
+
 def brand_values(company):
-    """Logo, colours and name for the module's own emails: without them they
-    arrived bare, without logo (the lesson of bf_stepbystep_clients)."""
+    """The colours the module's own emails still read, now that the common
+    layout draws the header and footer.
+
+    `button`: white text must stand on it. House layout (bf_mail_sentier): ink. Elsewhere, the
+    brand accent darkened just enough for white text (bluefox_branding), else
+    the dark brand colour; a light accent can fall well under 4.5:1 with white.
+    """
+    company = company.sudo()
     fields_ = company._fields
-    base = (company.get_base_url() or "").rstrip("/")
-    return {
-        "company": company.name or "",
-        "logo_url": f"{base}/brand/logo/{company.id}/brand" if base else "",
-        "dark": company.report_brand_dark if "report_brand_dark" in fields_ else False,
-        "primary": company.report_brand_primary if "report_brand_primary" in fields_
-        else False,
-    }
+    dark = _colour(company.report_brand_dark if "report_brand_dark" in fields_ else "",
+                   "#2E3132")
+    if "bf_mail_sentier" in fields_ and company.bf_mail_sentier:
+        button = SENTIER_INK
+    elif hasattr(company, "_brand_primary_on_white") and "report_brand_primary" in fields_ \
+            and company.report_brand_primary:
+        button = _colour(company._brand_primary_on_white(), dark)
+    else:
+        button = dark
+    return {"dark": dark, "button": button}
+
+
+def layout_lang(env, company, en):
+    """The language the layout renders in: its translatable parts (tagline,
+    footer, legal links) follow the reader. Always an ACTIVE language: a
+    context in an inactive one raises (« Invalid language code »).
+
+    English: en_CA, else any active en_*, else en_US. French: the company's own
+    language when it is French, else fr_CA, else any active fr_*. Nothing that
+    fits: the current context's language.
+    """
+    active = [code for code, _name in env["res.lang"].get_installed()]
+    if en:
+        # en_US is always accepted in a context, active or not.
+        wanted = ["en_CA"] + [c for c in active if c.startswith("en")]
+        return next((c for c in wanted if c in active), "en_US")
+    else:
+        own = company.sudo().partner_id.lang or ""
+        wanted = ([own] if own.startswith("fr") else []) + ["fr_CA"] \
+            + [c for c in active if c.startswith("fr")]
+    return next((c for c in wanted if c in active), env.lang or None)
+
+
+def envelop(env, company, body, en):
+    """The module's own email inside the common email layout
+    (bf_onboarding_base.bf_mail_layout): bluefox_branding's layout (a dependency
+    through bf_appointment), or a house layout that replaces it where the company
+    ticks `bf_mail_sentier`.
+    The four templates keep only their content; they used to draw their own
+    small shell.
+
+    The layout is rendered around a mark, replaced afterwards by the body:
+    `mail.message.body` would pass it through the sanitizer. Rendered as superuser: whoever
+    triggers the email (the organizer giving access) may not read the
+    company. Local links (a banner, the logo) are made absolute: the
+    reader's mailbox has no base URL.
+    """
+    from odoo.tools import is_html_empty
+
+    env = env(context=dict(env.context, lang=layout_lang(env, company, en)), su=True)
+    company = company.with_env(env)
+    message = env["mail.message"].new({"body": Markup(f"<p>{BODY_MARK}</p>"), "preview": ""})
+    html = str(env["ir.qweb"]._render(MAIL_LAYOUT, {
+        "message": message,
+        "company": company,
+        "is_html_empty": is_html_empty,
+        "has_button_access": False,
+        "subtitles": [],
+        "tracking_values": [],
+        "signature": "",
+        "email_add_signature": False,
+    }, minimal_qcontext=True))
+    if html.count(f"<p>{BODY_MARK}</p>") != 1:
+        raise ValueError("bf_meeting_landing: the body mark left the mail layout")
+    html = html.replace(f"<p>{BODY_MARK}</p>", str(body))
+    return Markup(env["mail.render.mixin"]._replace_local_links(html))
 
 
 def mask(email):

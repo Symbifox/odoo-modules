@@ -300,6 +300,32 @@ Known limits:
 The room itself stays in `videocall_location`: the mobile app, CalDAV, the
 subscribed feed and the room maintenance keep using it.
 
+### The module's own emails (18.0.2.6.0)
+
+Four emails are the module's own: the access code, the link only of a
+sensitive meeting, « access given » and « Receive it again ». Their templates
+(`views/mail_templates.xml`) hold the content only. `envelop()`
+(`models/landing_access.py`) renders the common email layout,
+`bf_onboarding_base.bf_mail_layout`, around them. bluefox_branding (a
+dependency through bf_appointment) replaces that layout with the company's
+branded one. Header, footer and company name come from the layout; until
+18.0.2.5.0 these four emails drew their own small shell.
+
+- Rendered as superuser: the organizer who gives access may not read the
+  organizer's company.
+- The layout's language follows the reader, among ACTIVE languages (en_CA
+  before en_US, the company's French before fr_CA): its tagline and footer are
+  translatable.
+- The button's colour is chosen in Python (`brand_values`): the brand accent
+  darkened just enough for white text, else the dark brand colour. Background
+  and white text sit in the same style attribute. A company whose house layout
+  sets `bf_mail_sentier` gets that layout's ink instead.
+- Local links of the layout (logo, banner) are made absolute: a mailbox has no
+  base URL.
+- If the layout cannot render, the code, the notice or the copy leaves with
+  its content alone (warning in the log); the link only keeps its bare
+  fallback notice.
+
 ## Recurring series
 
 Moving a series (« all events », « this and following ») makes core archive
