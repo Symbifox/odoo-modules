@@ -289,90 +289,116 @@ class TestPulseParcours(PulseCase, HttpCase):
                     "le texte du bandeau ne passe pas AA",
                 )
 
+    def _courriel_envoye(self, lang="en_US"):
+        """Le courriel tel qu'il part : gabarit rendu, PUIS mise en page."""
+        gabarit = self.env.ref(
+            "bf_employee_experience_pulse.mail_template_pulse_invite")
+        self.invitation._bf_pulse_send(gabarit, lang)
+        return self.env["mail.mail"].sudo().search(
+            [("email_to", "=", self.employe.work_email)], order="id desc", limit=1)
+
     def test_le_courriel_d_invitation_porte_la_marque(self):
-        """Le gabarit rendu, pas le gabarit écrit."""
-        # ⚠️ L'accent se pose ici : l'essai ne vaut que pour un accent trop
-        # pâle pour porter du blanc. Une société neuve hérite sinon de la
-        # couleur par défaut d'Odoo (#714B67), déjà assez sombre : le bouton
-        # prend alors l'accent tel quel, à bon droit, et la dernière assertion
-        # échouait sur une base vierge alors que le code faisait juste.
-        # Les deux champs que lit `couleurs()`, dans son ordre : le premier
-        # présent gagne, et `report_brand_primary` vaut lui aussi #714B67
-        # sur une société neuve.
-        self.company.write({
-            nom: "#29ABE2"
-            for nom in ("report_brand_primary", "primary_color")
-            if nom in self.company._fields
-        })
+        """Le courriel envoyé, pas le gabarit écrit (18.0.1.3.3).
+
+        Le corps ne dessine plus sa coquille : bandeau, logo et police viennent
+        de la mise en page de la société. Le bouton, lui, reste du corps.
+        """
         gabarit = self.env.ref(
             "bf_employee_experience_pulse.mail_template_pulse_invite")
         corps = gabarit._render_field(
             "body_html", self.invitation.ids)[self.invitation.id]
         couleurs = self.env["bf.ex.pulse.marque"].couleurs(self.company)
 
-        # Même règle que pour la page : chaque déclaration, pas le mot.
-        # ⚠️ Déséchapper d'abord : le rendu écrit les apostrophes en `&#39;`,
-        # qui se TERMINE par un point-virgule. Une coupe sur `;` tombait donc
-        # au milieu de l'entité et rendait `&#39` en guise de police.
+        # Le corps ne déclare aucune police à lui : elle vient de la mise en page.
+        # ⚠️ Déséchapper d'abord : le rendu écrit les apostrophes en `&#39;`.
         lisible = html.unescape(corps)
-        declarations = re.findall(r"font-family\s*:\s*([^;]+)", lisible)
-        self.assertTrue(declarations, "le courriel ne déclare aucune police")
-        fautives = [d.strip() for d in declarations if "lexend" not in d.lower()]
-        self.assertFalse(
-            fautives,
-            "des déclarations de police du courriel ne nomment pas la typo "
-            "maison : %s" % fautives,
-        )
+        fautives = [d.strip() for d in re.findall(r"font-family\s*:\s*([^;]+)", lisible)
+                    if "lexend" not in d.lower()]
+        self.assertFalse(fautives, "le corps impose une police : %s" % fautives)
+        self.assertNotIn('width="600"', corps, "le corps dessine encore sa coquille")
 
-        self.assertIn("/logo.png?company=", corps, "le courriel n'a pas de logo")
-
-        # Le bandeau, vérifié comme FOND d'une cellule et non comme couleur
-        # présente quelque part : l'anthracite sert aussi au texte du corps,
-        # donc sa seule présence ne prouve rien. Une mutation l'a prouvé.
-        self.assertRegex(
-            corps,
-            r"background-color:\s*%s\s*;\s*padding:16px 24px" % re.escape(
-                couleurs["sombre"]),
-            "le bandeau du courriel n'est pas au fond anthracite",
-        )
         self.assertRegex(
             corps,
             r"background-color:\s*%s\s*;\s*color:\s*#FFFFFF" % re.escape(
                 couleurs["bouton"]),
             "le bouton n'emploie pas la variante lisible de l'accent",
         )
-        self.assertIn("/pulse/%s" % self.invitation.token, corps)
+        # ⚠️ Un accent assez foncé EST sa propre variante lisible (le violet par
+        # défaut d'Odoo, dans la société d'essai) : la règle ne vaut que si les
+        # deux diffèrent. D'où le bleu de marque, qui, lui, doit être assombri.
+        # Les deux champs que lit `couleurs()`, dans son ordre : le premier présent
+        # gagne (`report_brand_primary` n'existe qu'avec `bluefox_branding`).
+        self.company.write({
+            nom: "#29ABE2"
+            for nom in ("report_brand_primary", "primary_color")
+            if nom in self.company._fields
+        })
+        couleurs = self.env["bf.ex.pulse.marque"].couleurs(self.company)
+        self.assertNotEqual(couleurs["bouton"], couleurs["accent"])
+        corps = gabarit._render_field(
+            "body_html", self.invitation.ids)[self.invitation.id]
+        self.assertRegex(
+            corps,
+            r"background-color:\s*%s\s*;\s*color:\s*#FFFFFF" % re.escape(
+                couleurs["bouton"]))
         self.assertNotRegex(
             corps,
             r"background-color:\s*%s\s*;\s*color:\s*#FFFFFF" % re.escape(
                 couleurs["accent"]),
             "du texte blanc est posé sur l'accent brut",
         )
+        self.assertIn("/pulse/%s" % self.invitation.token, corps)
+
+        courriel = self._courriel_envoye()
+        self.assertTrue(courriel, "aucun courriel en file")
+        self.assertIn("/pulse/%s" % self.invitation.token, courriel.body_html)
+        if not self.env.ref("bluefox_branding.bf_mail_layout", raise_if_not_found=False):
+            self.skipTest("mise en page bluefox_branding absente")
+        # 🔴 Le bandeau est celui de la société de la VAGUE, pas de la session.
+        self.assertIn("/brand/logo/%s/brand" % self.company.id, courriel.body_html,
+                      "le courriel n'est pas dans la mise en page de la société")
+        # La police est celle de la société, pas du pouls.
+        police = ("font" in self.company._fields and self.company.font) or "Lexend"
+        self.assertIn("font-family:%s" % police.lower(), courriel.body_html.lower())
+        # Une coquille et une seule : un logo de mise en page, aucun de l'ancienne.
+        self.assertEqual(courriel.body_html.count("/brand/logo/"), 1)
+        self.assertNotIn("/logo.png?company=", courriel.body_html,
+                         "la coquille du pouls est dans la mise en page")
+
+    def test_sous_sentier_le_bouton_prend_l_accent_que_sentier_passe_a_l_encre(self):
+        if "bf_mail_sentier" not in self.company._fields:
+            self.skipTest("bf_sentier absent")
+        self.company.bf_mail_sentier = True
+        self.company.report_brand_primary = "#29ABE2"
+        couleurs = self.env["bf.ex.pulse.marque"].couleurs(self.company)
+        gabarit = self.env.ref(
+            "bf_employee_experience_pulse.mail_template_pulse_invite")
+        corps = gabarit._render_field(
+            "body_html", self.invitation.ids)[self.invitation.id]
+        self.assertRegex(
+            corps,
+            r"background-color:\s*%s\s*;\s*color:\s*#FFFFFF" % re.escape(
+                couleurs["accent"]))
 
     def test_le_gabarit_en_base_est_bien_celui_du_fichier(self):
         """🔴 Le XML peut dire vrai pendant que la base dit autre chose.
 
         Le gabarit vit dans un bloc `noupdate="1"` : une correction de son
-        corps ne rejoint PAS une installation existante, et les courriels
-        continuent de sortir avec l'ancien. Vécu en production sur ce
-        module même. La migration `18.0.1.1.1` retire la paire
-        enregistrement + `ir.model.data` avant le chargement des données.
-
-        L'essai compare ce que la BASE porte à ce que le module promet, au lieu
-        de relire le fichier.
+        corps ne rejoint PAS une installation existante. Vécu deux fois, dont une où le FRANÇAIS était resté au
+        corps nu d'avant 18.0.1.2.4. D'où la
+        lecture de CHAQUE langue installée, pas seulement de l'anglais.
         """
         gabarit = self.env.ref(
             "bf_employee_experience_pulse.mail_template_pulse_invite")
-        corps = gabarit.body_html or ""
-        self.assertIn(
-            "Lexend", corps,
-            "le gabarit en base n'est pas la version de marque : une migration "
-            "manque, ou le noupdate a gagné",
-        )
-        # ⚠️ Le corps STOCKÉ porte l'expression QWeb, pas l'URL : `logo.png`
-        # n'apparaît qu'au rendu. C'est l'essai du rendu qui vérifie l'URL.
-        self.assertIn("marque['logo']", corps)
-        self.assertIn("marque['sombre']", corps)
+        langues = [code for code, _nom in self.env["res.lang"].get_installed()]
+        for langue in langues:
+            with self.subTest(langue=langue):
+                corps = gabarit.with_context(lang=langue).body_html or ""
+                self.assertIn("marque['bouton']", corps,
+                              "le corps en %s n'est pas celui du module" % langue)
+                self.assertNotIn("marque['sombre']", corps,
+                                 "le corps en %s dessine encore la coquille" % langue)
+                self.assertNotIn("system-ui", corps)
 
     def test_le_lien_du_courriel_ouvre_le_formulaire(self):
         """🔴 Lacune signalée en revue : les liens des boutons
@@ -435,11 +461,11 @@ class TestPulseParcours(PulseCase, HttpCase):
         self.assertTrue(self.invitation.used)
 
     def test_l_image_du_logo_est_une_url_absolue(self):
-        """Une image relative ne s'affiche pas dans un client mail."""
-        gabarit = self.env.ref(
-            "bf_employee_experience_pulse.mail_template_pulse_invite")
-        corps = gabarit._render_field(
-            "body_html", self.invitation.ids)[self.invitation.id]
+        """Une image relative ne s'affiche pas dans un client mail. Lue dans le
+        courriel envoyé : depuis 18.0.1.3.3 le logo vient de la mise en page."""
+        if not self.env.ref("bluefox_branding.bf_mail_layout", raise_if_not_found=False):
+            self.skipTest("mise en page bluefox_branding absente")
+        corps = self._courriel_envoye().body_html
         images = [html.unescape(s) for s in
                   re.findall(r'<img\b[^>]*src="([^"]+)"', corps)]
         self.assertTrue(images, "le courriel ne porte aucune image")

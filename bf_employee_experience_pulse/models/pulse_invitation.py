@@ -12,7 +12,12 @@ l'anonymat et laisser Odoo dater le geste.
 
 import secrets
 
-from odoo import SUPERUSER_ID, fields, models
+from odoo import SUPERUSER_ID, api, fields, models
+
+# La mise en page des courriels de la société, la première présente.
+MISES_EN_PAGE = ("bluefox_branding.bf_mail_layout", "mail.mail_notification_light")
+# Ce que seul l'ancien corps (avant 18.0.1.3.3) porte : sa propre coquille.
+ANCIENNE_COQUILLE = ("marque['sombre']",)
 
 
 class PulseInvitation(models.Model):
@@ -106,10 +111,43 @@ class PulseInvitation(models.Model):
         Seule la personne invitée le lit ; il s'efface à l'envoi.
         """
         self.ensure_one()
-        template.with_user(SUPERUSER_ID).with_context(lang=lang).send_mail(
-            self.id, force_send=False, email_values={
-                "model": False, "res_id": False,
-                "author_id": self.campaign_id.company_id.partner_id.id,
-                "auto_delete": True,
-            })
+        societe = self.campaign_id.company_id or self.env.company
+        # 🔴 `with_company` : la mise en page prend la société du document, et une
+        # invitation n'a pas de `company_id` ; sans lui, le bandeau et le pied
+        # seraient ceux de la société de la session.
+        template.with_user(SUPERUSER_ID).with_company(societe).with_context(lang=lang).send_mail(
+            self.id, force_send=False,
+            email_values=self._bf_pulse_email_values(template, lang),
+            email_layout_xmlid=self._bf_pulse_mise_en_page(template, lang))
+
+    @api.model
+    def _bf_pulse_mise_en_page(self, template, lang):
+        """La mise en page des courriels de la société, ou rien.
+
+        Le gabarit livré depuis 18.0.1.3.3 n'est plus qu'un corps. Un locataire
+        qui a retouché l'ancien (la migration le garde) a encore un corps qui
+        dessine sa propre coquille : l'habiller empilerait deux bandeaux.
+        """
+        source = template.with_context(lang=lang).body_html or ""
+        if any(marque in source for marque in ANCIENNE_COQUILLE):
+            return False
+        for xmlid in MISES_EN_PAGE:
+            if self.env.ref(xmlid, raise_if_not_found=False):
+                return xmlid
+        return False
+
+    def _bf_pulse_email_values(self, template, lang):
+        """Les valeurs d'envoi de l'invitation. Point d'accroche des ponts.
+
+        Un pont qui ajoute au courriel (le renvoi au canal de signalement,
+        par exemple) rend le corps et le complète ici : le gabarit est
+        `noupdate`, on ne réécrit pas son corps. Un pont garde les quatre
+        valeurs ci-dessous, qui tiennent le lien personnel hors de portée.
+        """
+        self.ensure_one()
+        return {
+            "model": False, "res_id": False,
+            "author_id": self.campaign_id.company_id.partner_id.id,
+            "auto_delete": True,
+        }
 

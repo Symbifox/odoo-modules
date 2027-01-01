@@ -10,7 +10,13 @@
     #   événement, la publication se fait par période close, les répondants
     #   se comptent en personnes sur les invitations, et les segments
     #   emboîtés se masquent par complément. Engagements de l'équipe.
-    "version": "18.0.1.3.1",
+    # 18.0.1.3.2: `_bf_pulse_email_values`, point d'accroche des ponts qui
+    #   ajoutent au courriel d'invitation sans réécrire un gabarit noupdate.
+    # 18.0.1.3.3: l'invitation n'est plus qu'un corps, habillé par la mise en
+    #   page des courriels de la société. La migration remplace les corps
+    #   livrés, dont le français nu que recevait le personnel francophone, et
+    #   garde une retouche.
+    "version": "18.0.1.3.3",
     "category": "Human Resources",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",

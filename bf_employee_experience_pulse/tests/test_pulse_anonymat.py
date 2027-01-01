@@ -247,9 +247,14 @@ class TestPulseAnonymat(PulseCase):
 
     def test_les_trois_modeles_de_collecte_portent_le_garde(self):
         """Un quatrième modèle sans journal doit hériter du même ménage."""
+        # Lu du côté du garde (`_inherit_children`), pas sur `_inherit` du
+        # modèle final : une extension par un pont (`_inherit = "…invitation"`)
+        # remplace `_inherit` de la classe finale, et l'essai rougissait sans
+        # que le garde ait bougé (vu avec le pont du canal de signalement).
+        enfants = self.env["bf.ex.pulse.sans.journal"]._inherit_children
         for nom in ("bf.ex.pulse.answer", "bf.ex.pulse.invitation",
                     "bf.ex.pulse.staging"):
             self.assertIn(
-                "bf.ex.pulse.sans.journal", self.env[nom]._inherit,
+                nom, enfants,
                 "%s ne porte pas le garde des colonnes de journal" % nom,
             )

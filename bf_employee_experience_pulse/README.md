@@ -210,6 +210,12 @@ The invitation email and the public page read their colours from the company
 record rather than from hard-coded values, so a tenant that changes its brand
 changes its pages without a code edit.
 
+Since 18.0.1.3.3 the invitation is a body only. The header, logo, font and
+footer come from the company's email layout (`bluefox_branding.bf_mail_layout`
+when it is installed, Odoo's light notification layout otherwise), the same as
+the company's other emails. The pulse used to draw its own shell, which followed
+neither the company's footer nor its house layout.
+
 ⚠️ The raw accent colour never carries text. White on a typical accent blue
 renders at **2.62:1**, well under the 4.5 that WCAG AA requires, so anything
 bearing text uses a darkened variant computed at render time. The raw accent is
@@ -250,6 +256,21 @@ nothing.
 Labels and messages are written in English in the source; the French ships in `i18n/fr_CA.po`. Before this version they read in French for every user, including users set to English. The invitation goes out in the employee's language (their user's, otherwise their work contact's, otherwise the company's). The "whole company" segment label and the refusal message follow the reader's language. What a scheduled job writes without anyone at the screen (status changes in the chatter, creation messages) is written in the company's language.
 
 ## Changelog
+
+### 18.0.1.3.3
+
+- **The invitation goes out in the company's email layout.** It is now a body
+  only; the layout brings the header, logo, footer and font. A migration replaces
+  the delivered bodies, recognised by their fingerprint, including the plain
+  French body delivered up to 18.0.1.2.3, which the 18.0.1.2.4 migration had kept
+  as an edit: French-speaking staff received the invitation without any layout. A
+  body that was really edited is kept, and the log says so.
+
+### 18.0.1.3.2
+
+- `_bf_pulse_email_values()`: a hook for bridges that add to the invitation email
+  without rewriting the `noupdate` template (used by
+  `bf_employee_experience_pulse_signalement`).
 
 ### 18.0.1.3.1
 
