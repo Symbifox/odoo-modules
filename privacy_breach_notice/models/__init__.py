@@ -7,3 +7,4 @@ from . import mail_compose_message
 from . import mail_activity
 from . import mail_attached
 from . import mail_followers
+from . import res_partner

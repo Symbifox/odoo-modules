@@ -1,7 +1,10 @@
 {
     "name": "Vie privée : avis de violation au responsable",
     # 18.0.1.1.0: Source in English; French moved to i18n/fr_CA.po.
-    "version": "18.0.1.1.1",
+    # 18.0.1.2.0: the controller of a notice can be an individual who is a client
+    # in their own name, and the designation of the receiving address is practicable (shown
+    # on an individual's record, named in the refusal, followed by drafts). Never guessed.
+    "version": "18.0.1.2.0",
     "category": "Privacy/Compliance",
     "summary": "Le mandataire avise le responsable de la protection des renseignements "
                "personnels de son client : daté, versionné, avec un accusé qui prouve "
@@ -42,6 +45,7 @@ ne dit ni quoi écrire, ni comment le prouver. Ce module le fait.
         "data/mail_template.xml",
         "report/privacy_breach_notice_report.xml",
         "views/privacy_breach_notice_views.xml",
+        "views/res_partner_views.xml",
         "views/privacy_breach_notice_ack_templates.xml",
         "views/privacy_breach_notice_menus.xml",
     ],

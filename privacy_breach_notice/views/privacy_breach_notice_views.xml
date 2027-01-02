@@ -66,6 +66,10 @@
                     <div class="alert alert-info" role="alert" invisible="state != 'draft'">
                         The notice sets out the facts we observe, never the conclusion on the risk of serious injury: that belongs to the controller. No information that identifies a person: a list of affected accounts goes separately, through a secure transfer.
                     </div>
+                    <div class="alert alert-warning" role="alert" invisible="state != 'draft' or not responsible_id or officer_email">
+                        <p class="mb-2">No receiving address is designated on this client's record: the notice cannot be sent. The address is never taken from the general email of the record. A Privacy Manager enters it on the client's record, under the "Privacy (Law 25)" tab, in "Designated receiving address".</p>
+                        <button name="action_open_responsible_record" type="object" string="Open the client's record" class="btn btn-secondary"/>
+                    </div>
                     <group>
                         <group string="Controller">
                             <field name="responsible_id" readonly="state != 'draft'"/>

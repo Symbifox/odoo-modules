@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- La désignation de l'adresse de réception, aussi pour un particulier.
+         Le socle (privacy_consent) ne montrait ce groupe que sur une organisation : un
+         particulier client en son propre nom n'avait aucun endroit où désigner l'adresse, et
+         aucun avis ne pouvait lui être envoyé. Il reste caché sur un contact rattaché à une
+         autre fiche : la désignation se lit sur la fiche du client, jamais sur ses contacts. -->
+    <record id="view_partner_form_privacy_designation" model="ir.ui.view">
+        <field name="name">res.partner.form.privacy.designation</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="privacy_consent.view_partner_form_privacy"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='privacy_officer']" position="attributes">
+                <attribute name="invisible">not is_company and parent_id</attribute>
+            </xpath>
+            <xpath expr="//group[@name='privacy_officer']/field[@name='privacy_officer_partner_id']" position="attributes">
+                <attribute name="invisible">not is_company</attribute>
+            </xpath>
+            <xpath expr="//group[@name='privacy_officer']/field[@name='privacy_officer_public_url']" position="attributes">
+                <attribute name="invisible">not is_company</attribute>
+            </xpath>
+            <xpath expr="//group[@name='privacy_officer']" position="inside">
+                <div colspan="2" class="text-muted" invisible="is_company or parent_id">
+                    An individual who is a client in their own name receives the notices that concern them: enter here the address they designated to receive them. It is never taken from their general email.
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

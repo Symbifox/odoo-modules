@@ -1717,3 +1717,42 @@ msgstr "%s (approximatif)"
 #, python-format
 msgid "%(count)s, including %(quebec)s residing in Québec"
 msgstr "%(count)s, dont %(quebec)s résidant au Québec"
+
+# --- incidents ---
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.view_partner_form_privacy_designation
+msgid "An individual who is a client in their own name receives the notices that concern them: enter here the address they designated to receive them. It is never taken from their general email."
+msgstr "Une personne cliente en son propre nom reçoit les avis qui la concernent : saisissez ici l'adresse qu'elle a désignée pour les recevoir. Elle n'est jamais prise de son courriel général."
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.view_breach_notice_form
+msgid "No receiving address is designated on this client's record: the notice cannot be sent. The address is never taken from the general email of the record. A Privacy Manager enters it on the client's record, under the \"Privacy (Law 25)\" tab, in \"Designated receiving address\"."
+msgstr "Aucune adresse de réception n'est désignée sur la fiche de ce client : l'avis ne peut pas être envoyé. L'adresse n'est jamais prise du courriel général de la fiche. Une personne qui a le rôle de gestionnaire de la vie privée la saisit sur la fiche du client, sous l'onglet « Vie privée (Loi 25) », dans « Adresse de réception désignée »."
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.view_breach_notice_form
+msgid "Open the client's record"
+msgstr "Ouvrir la fiche du client"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,help:privacy_breach_notice.field_privacy_breach_notice__officer_partner_id
+msgid "Taken from the designation on the client's record. An individual who is a client in their own name receives their own notices."
+msgstr "Repris de la désignation faite sur la fiche du client. Une personne cliente en son propre nom reçoit elle-même ses avis."
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,help:privacy_breach_notice.field_privacy_breach_notice__responsible_id
+msgid "The client whose personal information is affected, and for which we act as service provider: an organization, or an individual who is a client in their own name. Never a contact attached to another record."
+msgstr "Le client dont les renseignements personnels sont touchés, et pour qui nous exerçons le mandat : une organisation, ou une personne cliente en son propre nom. Jamais un contact rattaché à une autre fiche."
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/privacy_breach_notice.py:0
+msgid "The controller of a notice is the client itself, an organization or an individual, never a contact attached to another record: %(contact)s is attached to %(parent)s. Check its record before sending."
+msgstr "Le responsable d'un avis est le client lui-même, organisation ou particulier, jamais un contact rattaché à une autre fiche : %(contact)s est rattaché à %(parent)s. Vérifiez sa fiche avant l'envoi."
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/privacy_breach_notice.py:0
+msgid "The receiving address is the one designated on the record of %(client)s, under the \"Privacy (Law 25)\" tab, in \"Designated receiving address\". A Privacy Manager enters it there. It is never taken from the general email of the record: without a designation, the notice is not sent."
+msgstr "L'adresse de réception est celle que désigne la fiche de %(client)s, sous l'onglet « Vie privée (Loi 25) », dans « Adresse de réception désignée ». Une personne qui a le rôle de gestionnaire de la vie privée l'y saisit. Elle n'est jamais prise du courriel général de la fiche : sans désignation, l'avis ne part pas."

@@ -48,6 +48,13 @@ notice never goes to a guessed address, not even the designated person's own ema
 general mailbox.
 A document is presumed received once it is accessible there (CQLR c. C-1.1, s. 31).
 
+The client may be an **individual** doing business in their own name (18.0.1.2.0): they are then
+their own recipient, always at the address their record designates, and the designation shows on
+an individual's record too. A contact attached to another record is never the controller of a
+notice. The refusal says where to enter the address, and the draft offers a button to the client's
+record. A draft follows the record's designation until it is sent, including when the record
+becomes an organisation or is attached to another one; a sent notice keeps what it carried.
+
 ## Proof
 
 - **Sign and send** freezes the notice: signer, time, the PDF and its **SHA-256
@@ -103,6 +110,10 @@ Installed on demand: `bf_federation_privacy`, so that the notice also lands in t
 of a paired client (`bf_federation`).
 
 ## Changelog
+
+- **18.0.1.2.0**: an individual who is a client in their own name can be the controller of a
+  notice, and the designation of the receiving address is practicable: shown on an individual's
+  record, named in the refusal, followed by drafts. Never guessed.
 
 - **18.0.1.1.0**: English source, French in `i18n/fr_CA.po`. The sealed PDF, the email
   and the acknowledgement page read selection labels translated (stage, nature,

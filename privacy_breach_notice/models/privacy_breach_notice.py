@@ -107,12 +107,16 @@ class PrivacyBreachNotice(models.Model):
     # --- À qui ------------------------------------------------------------------------
     responsible_id = fields.Many2one(
         "res.partner", string="Controller", required=True, tracking=True, ondelete="restrict",
-        domain="[('is_company', '=', True)]",
-        help="The organization whose personal information is affected, "
-             "and for which we act as service provider.")
+        domain="['|', ('is_company', '=', True), ('parent_id', '=', False)]",
+        help="The client whose personal information is affected, and for "
+             "which we act as service provider: an organization, or an "
+             "individual who is a client in their own name. Never a "
+             "contact attached to another record.")
     officer_partner_id = fields.Many2one(
         "res.partner", string="Privacy officer", tracking=True, ondelete="restrict",
-        help="Taken from the designation on the organization's record.")
+        help="Taken from the designation on the client's record. An "
+             "individual who is a client in their own name receives their "
+             "own notices.")
     officer_email = fields.Char(
         string="Designated receiving address", tracking=True,
         help="The address designated on the controller's record, read "
@@ -287,11 +291,51 @@ class PrivacyBreachNotice(models.Model):
         for notice in self:
             notice.is_latest = notice.id not in replaced
 
+    @api.model
+    def _designation_of(self, responsible):
+        """(qui reçoit, à quelle adresse) pour ce responsable, lu sur SA fiche.
+
+        L'ADRESSE n'est jamais que celle que la fiche désigne (`privacy_officer_email`, saisie
+        par un gestionnaire de la vie privée) : ni le courriel général de la fiche, ni celui
+        d'un contact. Vide, elle reste vide et l'avis ne part pas.
+
+        La PERSONNE : celle que la fiche désigne. Un particulier client en son propre nom, qui
+        n'a désigné personne, est son propre destinataire : c'est lui qu'on salue et qu'on
+        nomme à l'avis. Cela ne lui donne aucune adresse.
+        """
+        officer, email = responsible._privacy_officer_address()
+        if (not officer and responsible and not responsible.is_company
+                and responsible.commercial_partner_id == responsible):
+            officer = responsible
+        return officer, email
+
+    @api.model
+    def _refresh_draft_designations(self, partners):
+        """Les brouillons suivent la désignation de la fiche du client.
+
+        L'envoi relit la désignation de toute façon ; ceci garde seulement le brouillon exact
+        entre-temps, pour que la personne qui vient de saisir l'adresse la voie à l'avis.
+        Un avis envoyé garde ce qu'il portait à l'envoi.
+        """
+        drafts = self.sudo().search([("state", "=", "draft"), ("responsible_id", "in", partners.ids)])
+        for notice in drafts:
+            officer, email = self._designation_of(notice.responsible_id)
+            if notice.officer_partner_id != officer or (notice.officer_email or "") != (email or ""):
+                notice.write({"officer_partner_id": officer.id or False, "officer_email": email or False})
+
+    def action_open_responsible_record(self):
+        """La fiche du client, là où l'adresse de réception se désigne."""
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window", "res_model": "res.partner",
+            "res_id": self.responsible_id.id, "view_mode": "form", "target": "current",
+        }
+
     @api.onchange("responsible_id")
     def _onchange_responsible_id(self):
         # L'onchange ne contrôle aucun accès : sans le rôle, on ne montre pas la désignation.
         if self.responsible_id and self.env.user.has_group("privacy_consent.group_privacy_user"):
-            officer, email = self.responsible_id._privacy_officer_address()
+            officer, email = self._designation_of(self.responsible_id)
             self.officer_partner_id = officer
             self.officer_email = email
 
@@ -380,7 +424,7 @@ class PrivacyBreachNotice(models.Model):
                     continue  # `ack_token` hors sudo : régénéré à chaque envoi de toute façon
                 vals[name] = safe.get(name, False)
             if vals.get("responsible_id") and "officer_email" not in vals:
-                officer, email = self.env["res.partner"].browse(vals["responsible_id"])._privacy_officer_address()
+                officer, email = self._designation_of(self.env["res.partner"].browse(vals["responsible_id"]))
                 vals.setdefault("officer_partner_id", officer.id or False)
                 vals["officer_email"] = email or False
         notices = super().create(vals_list)
@@ -391,7 +435,7 @@ class PrivacyBreachNotice(models.Model):
 
     def write(self, vals):
         if vals.get("responsible_id") and "officer_email" not in vals:
-            officer, email = self.env["res.partner"].browse(vals["responsible_id"])._privacy_officer_address()
+            officer, email = self._designation_of(self.env["res.partner"].browse(vals["responsible_id"]))
             vals = dict(vals, officer_partner_id=officer.id or False, officer_email=email or False)
         if self._breach_content_fields().intersection(vals):
             sent = self.filtered(lambda n: n.state != "draft")
@@ -426,7 +470,7 @@ class PrivacyBreachNotice(models.Model):
                                + self._version_scope_domain(), order="version desc", limit=1)
             # La mise à jour part de la DERNIÈRE version, pas de celle sur laquelle on a cliqué,
             # et relit la désignation du responsable, qui a pu changer depuis.
-            officer, email = last.responsible_id._privacy_officer_address()
+            officer, email = self._designation_of(last.responsible_id)
             pending = last.sudo().with_context(clean_context(self.env.context)).copy({
                 "name": last.name, "version": last.version + 1, "stage": "update",
                 "root_id": root.id, "previous_id": last.id,
@@ -444,13 +488,21 @@ class PrivacyBreachNotice(models.Model):
         if self.state != "draft":
             raise UserError(_("Notice %s has already been sent.", self.display_name))
         responsible = self.responsible_id
-        if not responsible.is_company or responsible.commercial_partner_id != responsible:
-            raise UserError(_("The controller of a notice is an "
-                              "organization, and its own parent: %s is "
-                              "not (or no longer). Check its record "
-                              "before sending.", responsible.display_name))
+        # Une organisation ou un particulier, pourvu que la fiche soit sa propre entité : un
+        # contact rattaché sous une autre fiche ferait partir l'avis chez un tiers.
+        # (`_` et non `self.env._` : comme ses voisins, ce refus se lit dans la langue du
+        # compte même sans langue au contexte.)
+        if responsible.commercial_partner_id != responsible:
+            raise UserError(_(
+                "The controller of a notice is the client itself, an "
+                "organization or an individual, never a contact attached to "
+                "another record: %(contact)s is attached to %(parent)s. "
+                "Check its record before sending.",
+                contact=responsible.display_name,
+                parent=responsible.commercial_partner_id.display_name))
         missing = []
-        if not email_normalize(self.officer_email or ""):
+        no_address = not email_normalize(self.officer_email or "")
+        if no_address:
             missing.append(_("the designated receiving address"))
         if self.notice_type == "report":
             if not (self.report_period_from and self.report_period_to):
@@ -469,9 +521,20 @@ class PrivacyBreachNotice(models.Model):
                     missing.append(_("the information involved, or why it "
                                      "cannot be described yet"))
         if missing:
-            raise UserError(_("Before sending %(avis)s, the following is "
-                              "missing: %(liste)s.",
-                              avis=self.display_name, liste=", ".join(missing)))
+            message = _("Before sending %(avis)s, the following is "
+                        "missing: %(liste)s.",
+                        avis=self.display_name, liste=", ".join(missing))
+            if no_address:
+                # Dire OÙ elle se saisit, et qu'elle ne se devine pas.
+                message += "\n\n" + _(
+                    "The receiving address is the one designated on the "
+                    "record of %(client)s, under the \"Privacy (Law 25)\" "
+                    "tab, in \"Designated receiving address\". A Privacy "
+                    "Manager enters it there. It is never taken from the "
+                    "general email of the record: without a designation, "
+                    "the notice is not sent.",
+                    client=responsible.display_name)
+            raise UserError(message)
 
     def action_send(self):
         """Signer, figer le PDF et son empreinte, l'envoyer à l'adresse désignée."""
@@ -485,7 +548,7 @@ class PrivacyBreachNotice(models.Model):
         for notice in self:
             # L'adresse est celle que la fiche du responsable désigne AU MOMENT de l'envoi, pas une
             # adresse retapée dans l'avis : la confirmation dit « adresse de réception désignée ».
-            officer, designated = notice.responsible_id._privacy_officer_address()
+            officer, designated = self._designation_of(notice.responsible_id)
             notice.write({"officer_partner_id": officer.id or False, "officer_email": designated or False})
             notice._check_ready_to_send()
             user = self.env.user
