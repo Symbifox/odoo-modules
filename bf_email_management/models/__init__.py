@@ -24,6 +24,7 @@ from . import bf_email_contact
 from . import bf_email_inbox
 # Mobile API layer — must load after bf_email (it _inherit's it).
 from . import bf_email_mobile_device
+from . import bf_email_mobile_device_dav
 from . import bf_email_mobile_send
 from . import push_transport
 from . import popup_transport

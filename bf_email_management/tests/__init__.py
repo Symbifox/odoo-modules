@@ -103,3 +103,5 @@ from . import test_gardes_xmlrpc
 from . import test_fiche_ruban
 from . import test_registre_miroir
 from . import test_ligne_confiee
+from . import test_extension_dav
+from . import test_envoyes_gmail

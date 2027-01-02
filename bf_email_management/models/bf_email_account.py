@@ -252,14 +252,12 @@ class BfEmailAccount(models.Model):
             # ⚠️ Le dossier des envoyés ne s'appelle pas « Sent » partout :
             # chez Gmail c'est `[Gmail]/Sent Mail`, et le chercher par son nom
             # rendait le côté envoyé muet (défaut fermé depuis). On le
-            # prend par son attribut d'usage spécial.
-            for entree in self._get_imap_folders() or ():
-                special = {s.lower() for s in entree.get("special") or ()}
-                if bf_email_imap.SENT_SPECIAL_USE in special or \
-                        (entree.get("name") or "").lower() == "sent":
-                    self.last_uid_sent = self._filigrane_du_dossier(
-                        conn, entree["name"], depuis)
-                    break
+            # prend par son attribut d'usage spécial, et par la MÊME règle
+            # que la relève : un filigrane semé dans l'espace de UID
+            # d'un autre dossier ferait un trou ou un rejeu.
+            self._get_imap_folders()
+            self.last_uid_sent = self._filigrane_du_dossier(
+                conn, self._sent_folder_live(), depuis) or 0
             return True
         except Exception:
             _logger.info("compte %s : filigrane non semé (lecture)", self.id,
@@ -278,13 +276,22 @@ class BfEmailAccount(models.Model):
         Rend 0 quand le dossier est vide : il n'y a alors rien à sauter. Rend
         le plus grand UID quand le dossier n'a rien reçu dans la fenêtre,
         parce que tout ce qu'il contient est vieux.
+
+        Rend ``None`` quand le serveur refuse une des deux recherches : un refus lu comme « dossier vide » posait le
+        filigrane au plus haut (sept jours d'envois sautés) ou le laissait à
+        0 (toute l'histoire rejouée).
         """
         if not bf_email_imap.select_folder(conn, dossier, readonly=True):
             return 0
-        recents = bf_email_imap.search_uids_in_range(conn, date_from=depuis)
+        recents = bf_email_imap.search_uids_in_range(
+            conn, date_from=depuis, strict=True)
+        if recents is None:
+            return None
         if recents:
             return max(min(recents) - 1, 0)
-        tous = bf_email_imap.search_uids_in_range(conn)
+        tous = bf_email_imap.search_uids_in_range(conn, strict=True)
+        if tous is None:
+            return None
         return max(tous) if tous else 0
 
     def _ouvrir_imap(self, timeout=30):
@@ -716,6 +723,82 @@ class BfEmailAccount(models.Model):
                 noms.add(entree["name"].lower())
         return noms
 
+    def _sent_folder_live(self):
+        """Le dossier des envoyés que la relève vive lit, avec sa casse.
+
+        Celui que le serveur marque ``\\Sent`` (RFC 6154), sinon « Sent ».
+        🔴 Avant 18.0.11.98.0, la relève ne lisait que « Sent », que Gmail n'a
+        pas. Chez un compte Gmail en français le dossier s'appelle
+        ``[Gmail]/Messages envoy&AOk-s`` : le journal disait « folder
+        'Sent' not selectable » à chaque passe, et les envois n'entraient
+        que par la réconciliation, aux six heures. Lu au cache, sans appel
+        au serveur, comme ``_sent_folder_names``.
+        """
+        self.ensure_one()
+        try:
+            entrees = json.loads(self.sudo().folder_cache or "[]") or []
+        except (TypeError, ValueError):
+            entrees = []
+        marques = []
+        for entree in entrees:
+            if not isinstance(entree, dict) or not entree.get("name"):
+                continue
+            special = {s.lower() for s in entree.get("special") or ()}
+            if bf_email_imap.SENT_SPECIAL_USE in special:
+                marques.append(entree["name"])
+        # Plusieurs boîtes peuvent porter \Sent (Dovecot le permet) : « Sent »
+        # l'emporte quand il en est, pour que la relève ne quitte jamais le
+        # dossier qu'elle lisait avant 18.0.11.98.0.
+        for nom in marques:
+            if nom.lower() == bf_email_imap.SENT_FOLDER.lower():
+                return nom
+        return marques[0] if marques else bf_email_imap.SENT_FOLDER
+
+    def _remettre_filigranes_envoyes_jamais_avances(self):
+        """Remet à 0 le filigrane des envoyés qu'aucune relève n'a pu avancer.
+
+        🔴 Avant 18.0.11.98.0, la relève ne
+        lisait que « Sent ». Sur un compte dont le dossier marqué \\Sent porte
+        un autre nom (Gmail), ``last_uid_sent`` n'a donc été écrit qu'une
+        fois, par ``_semer_le_filigrane`` au branchement : il retarde de tous
+        les envois faits depuis. Laissé tel quel, la relève corrigée
+        rejouerait cet historique cent messages entiers par passe, et la
+        garde d'ingestion retiendrait tout ce qui a plus de 30 jours dans un
+        lot « À décider ». À 0, l'amorce de ``_sync_imap_folder`` le repose à
+        sept jours ; la réconciliation couvre le reste, comme avant.
+
+        Rend les comptes remis à 0.
+        """
+        remis = self.browse()
+        for compte in self.with_context(active_test=False).sudo():
+            if not compte.last_uid_sent:
+                continue
+            if compte._sent_folder_live().lower() == \
+                    bf_email_imap.SENT_FOLDER.lower():
+                continue
+            remis |= compte
+        if remis:
+            remis.write({"last_uid_sent": 0})
+        return remis
+
+    def _live_folders(self):
+        """Les dossiers que la relève aux cinq minutes lit : INBOX, puis les envoyés."""
+        self.ensure_one()
+        return ("INBOX", self._sent_folder_live())
+
+    def _is_sent_folder(self, folder):
+        """Vrai quand ``folder`` est le dossier des envoyés de ce compte.
+
+        Par l'attribut ``\\Sent`` ou par le nom « Sent ». Sans compte, le nom
+        seul décide.
+        """
+        nom = (folder or "").strip().lower()
+        if not nom:
+            return False
+        if not self:
+            return nom == bf_email_imap.SENT_FOLDER.lower()
+        return nom in self[:1]._sent_folder_names()
+
     def _store_imap_folders(self, folders):
         """Poser l'arborescence relevée ailleurs (le cron miroir, p. ex.).
 
@@ -845,16 +928,26 @@ class BfEmailAccount(models.Model):
             add(entry.get("name"))
         return out
 
-    def watermark_field(self, folder):
-        """Return the field name storing the UID watermark for a folder."""
+    def _watermark_field(self, folder):
+        """Return the field name storing the UID watermark for a folder.
+
+        🔴 Le dossier des envoyés, quel que soit son nom, tient son
+        filigrane dans ``last_uid_sent``. Tiré du nom, celui de
+        ``[Gmail]/Messages envoy&AOk-s`` donnait un champ qui n'existe pas :
+        lu à 0 à chaque passe, jamais écrit.
+        """
+        if len(self) == 1 and self._is_sent_folder(folder):
+            return "last_uid_sent"
         return f"last_uid_{folder.lower().replace('/', '_')}"
 
-    def get_watermark(self, folder):
+    # Privées. Publiques, `call_kw` les offrait au navigateur de
+    # tout usager interne ; aucun client ne s'en sert.
+    def _get_watermark(self, folder):
         self.ensure_one()
-        return getattr(self, self.watermark_field(folder), 0) or 0
+        return getattr(self, self._watermark_field(folder), 0) or 0
 
-    def set_watermark(self, folder, uid):
+    def _set_watermark(self, folder, uid):
         self.ensure_one()
-        field = self.watermark_field(folder)
+        field = self._watermark_field(folder)
         if hasattr(self, field):
             self.write({field: int(uid)})

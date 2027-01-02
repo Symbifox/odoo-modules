@@ -442,7 +442,7 @@ class TestAssistant(TransactionCase):
                           lambda *a, **kw: FausseSession()), \
              patch.object(bf_email_imap, "select_folder", lambda *a, **kw: True), \
              patch.object(bf_email_imap, "search_uids_in_range",
-                          lambda conn, date_from=None, date_to=None:
+                          lambda conn, date_from=None, date_to=None, strict=False:
                               [900, 901, 902] if date_from else [1, 2, 900, 902]), \
              patch("odoo.addons.bf_email_management.models.bf_email_account."
                    "BfEmailAccount._get_imap_folders", lambda self_, force=False: []):

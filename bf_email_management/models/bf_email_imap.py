@@ -286,10 +286,14 @@ def search_uids_above(conn, last_uid):
     return sorted(uids)
 
 
-def search_uids_in_range(conn, date_from=None, date_to=None):
+def search_uids_in_range(conn, date_from=None, date_to=None, strict=False):
     """Return UIDs filtered by SINCE/BEFORE (used by backfill wizard).
 
     Dates must be ``datetime.date`` instances. Both bounds are optional.
+
+    ``strict`` : rend ``None`` quand le serveur refuse la recherche, au lieu
+    de ``[]``. Une liste vide dit alors « dossier vide », jamais « SEARCH
+    refusé » : l'amorce du filigrane des envoyés en a besoin.
     """
     parts = []
     if date_from:
@@ -299,7 +303,9 @@ def search_uids_in_range(conn, date_from=None, date_to=None):
     if not parts:
         parts = ["ALL"]
     status, data = conn.uid("SEARCH", None, *parts)
-    if status != "OK" or not data or not data[0]:
+    if status != "OK":
+        return None if strict else []
+    if not data or not data[0]:
         return []
     raw = data[0]
     if isinstance(raw, bytes):

@@ -14282,3 +14282,37 @@ msgstr ""
 #: code:addons/bf_email_management/static/src/js/bf_email_form_ribbon.js:0
 msgid "Email replied"
 msgstr ""
+
+#. module: bf_email_management
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_mobile_device__dav_key_id
+msgid "Calendar and contacts key"
+msgstr ""
+
+#. module: bf_email_management
+#: model:ir.model.fields,help:bf_email_management.field_bf_email_mobile_device__dav_key_id
+msgid "The app password (scope « dav ») this device handed to its client. Revoked with the device."
+msgstr ""
+
+#. module: bf_email_management
+#. odoo-python
+#: code:addons/bf_email_management/models/bf_email_mobile_device_dav.py:0
+msgid "Calendar and contacts: %s"
+msgstr ""
+
+#. module: bf_email_management
+#. odoo-python
+#: code:addons/bf_email_management/models/bf_email_mobile_device_dav.py:0
+msgid "device %s"
+msgstr ""
+
+#. module: bf_email_management
+#. odoo-python
+#: code:addons/bf_email_management/models/bf_email_mobile_device_dav.py:0
+msgid "Calendars and contacts are not installed on this instance."
+msgstr ""
+
+#. module: bf_email_management
+#. odoo-python
+#: code:addons/bf_email_management/models/bf_email_mobile_device_dav.py:0
+msgid "Only internal users can sync calendars and contacts."
+msgstr ""

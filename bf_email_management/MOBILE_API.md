@@ -34,7 +34,9 @@ A block the caller may not read is named in `restricted` and left empty: an
 empty list and a forbidden list must not look alike.
 
 `PanelConfig` = `{user_name, snooze_presets, routable_models, spawn_kinds,
-target_search, target_models}`, recomputed on every call. `target_search`
+target_search, target_models, dav}`, recomputed on every call. `dav` (11.97+)
+is true when `bf_dav_server` is installed: the client may then offer calendars
+and contacts through `/extension/dav`. `target_search`
 (11.91+) is true when `bf_chatter_target` is installed: the client then files
 through `/extension/targets` into any chatter model, and `target_models`
 (`[{model, label}]`, the picker's priority models the caller can read) feeds its
@@ -114,6 +116,30 @@ is not an extension page (`moz-extension://` or `chrome-extension://`), an
 expired or already used ticket, a revoked device. A browser where someone else
 is already signed in keeps that session and simply opens `next`; the ticket is
 burnt. The session ends with its device.
+
+### `GET /extension/dav` (auth), 11.97+
+What the device can offer for calendars and contacts, computed as the person
+(never as the token's public user), with the same functions the DAV server uses:
+```json
+{"server": "https://odoo.example.com", "login": "jane@example.com",
+ "caldav": "https://odoo.example.com/dav/calendars/7/",
+ "carddav": "https://odoo.example.com/dav/addressbooks/7/",
+ "calendars": ["Jane Doe"], "addressbooks": ["Contacts"],
+ "key": {"exists": false, "created": false}}
+```
+Never returns the key itself. 404 `{"error":"dav_absent"}` without
+`bf_dav_server`. Like the first PROPFIND, it creates the person's own calendar
+and address book when they do not exist yet.
+
+### `POST /extension/dav/key` (auth), 11.97+ `{"replace": false}`
+Issues this device's API key of scope `dav` and returns it **once**, in clear,
+with the same addresses plus `key` and `name`; the response carries
+`Cache-Control: no-store`. 409 `{"error":"key_exists"}` when the device already
+has one, unless `"replace": true`, which revokes the old key (the Thunderbird
+using it stops syncing, so the extension asks first). 404 `dav_absent` without
+`bf_dav_server`; a portal or inactive user is refused. One key per device at
+most, and it is revoked with the device (sign-out, revocation, expiry,
+deletion, the 90-day idle sweep).
 
 ### `POST /extension/resolve` (auth), 11.74+
 Body: `{"headers": ["<id1@host>", "id2@host", …]}`, up to 200 Message-IDs,

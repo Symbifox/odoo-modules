@@ -1428,6 +1428,38 @@ class BfEmailMobileApi(http.Controller):
         except ValueError as exc:
             return _json({"error": str(exc)}, 400)
 
+    # ── Agendas et contacts de l'instance ───────────────────
+    @http.route(f"{BASE}/extension/dav", type="http", auth="public",
+                methods=["GET"], csrf=False, save_session=False)
+    @_authed
+    def extension_dav(self, device, **kw):
+        """Adresses, agendas et carnets de la personne, et si CE poste a déjà
+        sa clé. 404 ``dav_absent`` sans bf_dav_server. Ne rend jamais la clé."""
+        etat = device._bf_dav_etat()
+        if etat is None:
+            return _json({"error": "dav_absent"}, 404)
+        return _json(etat)
+
+    @http.route(f"{BASE}/extension/dav/key", type="http", auth="public",
+                methods=["POST"], csrf=False, save_session=False)
+    @_authed
+    def extension_dav_key(self, device, **kw):
+        """La clé ``dav`` de ce poste, en clair, une seule fois.
+
+        409 ``key_exists`` quand il en a déjà une, sauf ``replace: true`` : la
+        remplacer coupe le client qui s'en sert, l'extension le fait confirmer.
+        🔴 ``no-store`` : la réponse porte un secret, aucun cache ne la garde.
+        """
+        if not device._bf_dav_disponible(request.env):
+            return _json({"error": "dav_absent"}, 404)
+        data = _body(**kw)
+        rendu = device._bf_dav_emettre(remplacer=data.get("replace") is True)
+        if rendu is None:
+            return _json({"error": "key_exists"}, 409)
+        reponse = _json(rendu)
+        reponse.headers["Cache-Control"] = "no-store"
+        return reponse
+
     # ── Icône de la société, pour la barre de Thunderbird ────
     @http.route(f"{BASE}/extension/icon", type="http", auth="public",
                 methods=["GET"], csrf=False, save_session=False)

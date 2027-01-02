@@ -879,6 +879,15 @@ API as the phone, with the same device pairing and bearer token:
   (`bf_chatter_target`), shortcuts and pasted Odoo URLs included; `/route`
   accepts those models, write access checked. The « Inbox » action carries the
   path `bf-email`, which the extension opens after its web session.
+- `GET extension/dav` and `POST extension/dav/key` (11.97): the calendars and
+  address books of the instance, offered to the paired Thunderbird. The key is
+  an API key of scope `dav`, issued from the pairing (no password typed again),
+  returned once, and revoked with its device. Requires `bf_dav_server`, which
+  this module does not depend on: without it the routes answer 404 and the
+  panel does not offer them. ⚠️ Where the token web session is on, a stolen
+  device token already opened Odoo; where it is off (the default), it also
+  gives read and write access to the person's calendars and address books,
+  shared ones included, until the device is revoked.
 - **Pairing approved from another device (11.92, off by default)**: a new
   Thunderbird or phone shows a short code, typed on a device already paired or
   on `/bf_email_management/pair` in a signed-in browser. Single-use ten-minute
@@ -1019,7 +1028,7 @@ in their original language on purpose.
 
 ### Watermarking
 - **Chatter projection cron** advances a `create_date` watermark on `mail.message` (not the sender's `Date:` header) so back-dated imports — manual scripts, forwarded threads — never fall below the watermark.
-- **IMAP cron** advances a per-folder UID watermark stored on each `bf.email.account` row (`last_uid_inbox`, `last_uid_sent`). IMAP UIDs are monotonic per folder.
+- **IMAP cron** advances a per-folder UID watermark stored on each `bf.email.account` row (`last_uid_inbox`, `last_uid_sent`). IMAP UIDs are monotonic per folder. The sent folder is the one the server flags `\Sent` (RFC 6154), whatever its name, else `Sent` (11.98+); its watermark always lives in `last_uid_sent`, and a watermark at 0 is seeded seven days back rather than replaying the whole folder.
 - **Backfill wizard** does NOT touch the live UID watermarks, so re-running it on an archive folder is safe.
 - **IMAP reconciliation pass (5.7+)** — `_cron_imap_reconcile` runs every 6 h, independent of the watermarks: it re-scans the last `bf_email.reconcile_days` days (default 30) of the live folders (`INBOX` + `Sent`) **read-only (EXAMINE)** and ingests any Message-ID with no `bf.email` row, closing the permanent-gap class left by forward-only watermarks. Idempotent — dedup by `message_id_header` + `user_id`. Call `_cron_imap_reconcile(days=60)` for a deeper one-shot recovery.
 
@@ -1135,7 +1144,7 @@ The fast path now verifies the UID (`UID FETCH … BODY.PEEK[HEADER.FIELDS (MESS
 It used to live in six copies — folder rail, mobile SQL filter, dashboard action, list-view search filter, window action domain, and the systray badge in JavaScript (`bf_email_systray`) — each carrying a comment asking the other five to stay in step. `bf.email._inbox_domain()` is now the source. The Python copies derive from it; the two that cannot are pinned by tests — the mobile SQL is compared to the domain **over the same rows** (not over its text), and the badge's JavaScript is read off disk and checked for every leaf.
 
 ### Messages sent from another mail client (11.54+)
-The copy that lands in the IMAP `Sent` folder (Thunderbird, a phone) enters the inbox under the same rule as a message sent from Odoo: `_inbox_domain` takes lines whose `imap_folder` is `Sent` (`=ilike`, no wildcard), and a copy is born handled when its thread already is. Filing that copy on the server marks it handled: the IMAP mirror runs a third pass over `Sent`, only when there are unhandled copies to follow, and looks a vanished UID up by Message-ID before concluding. **Back to inbox** never copies one of our own messages into the server INBOX, whatever folder it was filed in (11.54.1): outgoing, or filed in the account's sent folder whatever its name. It forgets the stale location instead, so the line comes back through the unknown-location branch; a message you sent to yourself comes back in Odoo's inbox only. Upgrading from a version before 11.54.0 marks the existing Sent copies handled, so the inbox does not fill with months of old messages. ⚠️ Only a folder named exactly `Sent` is followed: the copies captured from a sent folder with another name (`[Gmail]/Sent Mail`, `Sent Items`) are born handled, as before.
+The copy that lands in the IMAP `Sent` folder (Thunderbird, a phone) enters the inbox under the same rule as a message sent from Odoo: `_inbox_domain` takes lines whose `imap_folder` is `Sent` (`=ilike`, no wildcard), and a copy is born handled when its thread already is. Filing that copy on the server marks it handled: the IMAP mirror runs a third pass over `Sent`, only when there are unhandled copies to follow, and looks a vanished UID up by Message-ID before concluding. **Back to inbox** never copies one of our own messages into the server INBOX, whatever folder it was filed in (11.54.1): outgoing, or filed in the account's sent folder whatever its name. It forgets the stale location instead, so the line comes back through the unknown-location branch; a message you sent to yourself comes back in Odoo's inbox only. Upgrading from a version before 11.54.0 marks the existing Sent copies handled, so the inbox does not fill with months of old messages. ⚠️ Only a folder named exactly `Sent` is followed: the copies captured from a sent folder with another name (`[Gmail]/Sent Mail`, `Sent Items`) are born handled, as before. Since 11.98 the five-minute fetch reads that folder too (by its `\Sent` flag), so Gmail sends arrive within minutes instead of at the six-hour reconciliation; they are still born handled.
 
 ### A deactivated account leaves the work lists (11.53.1+)
 Deactivating an IMAP account stops fetching **and** takes its mail out of the inbox, Unread, To reply, Unfiled, Snoozed, Follow-up, the badge, the phone and the dashboard counters (`_inbox_live_account_domain`). Nothing is written: reactivating the account brings the lines back, and Handled, Sent, All and the categories keep the history. Mail born in Odoo has no account and is unaffected. No action opens a connection to a deactivated account any more (`_ouvrir_imap()` refuses it).
@@ -1262,7 +1271,7 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2029-01-01, this version converts automatically to
+- **Change Date**: on 2029-01-02, this version converts automatically to
   **LGPL-3.0-or-later**.
 
 ## Changelog

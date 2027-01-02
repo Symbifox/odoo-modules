@@ -5181,7 +5181,9 @@ class BfEmail(models.Model):
         ).env
         BfEmail = owner_env["bf.email"]
         try:
-            for folder in bf_email_imap.DEFAULT_LIVE_FOLDERS:
+            # Le dossier des envoyés par son attribut \Sent, pas
+            # par le nom « Sent » que Gmail n'a pas.
+            for folder in account._live_folders():
                 BfEmail._sync_imap_folder(conn, folder, account)
             # Ce que la garde a retenu pendant cette passe, annoncé en
             # un seul avis par dossier.
@@ -6042,12 +6044,34 @@ class BfEmail(models.Model):
         ``last_uid_sent``). Runs in the account owner's environment so
         created rows inherit user_id/company_id from env.
         """
-        last_uid = account.get_watermark(folder)
+        last_uid = account._get_watermark(folder)
         batch_size = account.batch_size or 100
 
         if not bf_email_imap.select_folder(conn, folder, readonly=True):
             _logger.info("bf.email IMAP: folder %r not selectable, skipping", folder)
             return
+
+        if not last_uid and account._is_sent_folder(folder):
+            # 🔴 Un filigrane d'envoyés à 0 sur un dossier plein
+            # rejouerait toute l'histoire des envois, du plus vieux au plus
+            # récent. Certains comptes Gmail, branchés avant l'amorce à leur
+            # branchement, n'en ont jamais eu. On le pose à sept jours, comme `_semer_le_filigrane` pour
+            # un compte neuf ; la réconciliation couvre ce qui est plus vieux.
+            depuis = fields.Date.context_today(account) - timedelta(days=7)
+            last_uid = account._filigrane_du_dossier(conn, folder, depuis)
+            if last_uid is None:
+                # Recherche refusée : ni « vide » ni « tout est vieux ». On
+                # saute la passe plutôt que de deviner.
+                _logger.warning(
+                    "bf.email IMAP %s (%s): filigrane des envoyés non posé "
+                    "(recherche refusée), passe sautée",
+                    folder, account.display_name)
+                return
+            if last_uid:
+                account.sudo()._set_watermark(folder, last_uid)
+                _logger.info(
+                    "bf.email IMAP %s (%s): filigrane des envoyés posé à %d",
+                    folder, account.display_name, last_uid)
 
         uids = bf_email_imap.search_uids_above(conn, last_uid)
         if not uids:
@@ -6081,7 +6105,7 @@ class BfEmail(models.Model):
             latest_uid = max(latest_uid, uid)
 
         if latest_uid > (int(last_uid) if last_uid else 0):
-            account.sudo().set_watermark(folder, latest_uid)
+            account.sudo()._set_watermark(folder, latest_uid)
         _logger.info(
             "bf.email IMAP %s (%s): %d created, %d skipped (UIDs %d-%d)",
             folder, account.display_name, created, skipped, uids[0], uids[-1],
@@ -6215,7 +6239,16 @@ class BfEmail(models.Model):
                 # archives : 149 rangées sur 151 sont bien nées « Traité »,
                 # et les 2 qui ont atterri dans la boîte du propriétaire sont
                 # passées par ici — deux avis d'activité de juin.
-                if (folder or "").upper() not in ("INBOX", "SENT"):
+                #
+                # Un envoi fait DEPUIS ODOO par
+                # un compte Gmail sort par smtp.gmail.com, et Gmail en range
+                # une copie dans son dossier d'envois, même Message-ID. La
+                # relève y passe maintenant aux cinq minutes, comme la
+                # projection du chatter : garer la ligne ici ferait dépendre
+                # le sort d'un envoi d'Odoo de l'ordre des deux crons. Elle
+                # suit la règle du chatter, quel que soit le premier arrivé.
+                if ((folder or "").upper() not in ("INBOX", "SENT")
+                        and not account._is_sent_folder(folder)):
                     chatter_vals.update({
                         "is_handled": True,
                         "handled_at": fields.Datetime.now(),
@@ -6271,7 +6304,9 @@ class BfEmail(models.Model):
         in_reply_to, thread_root = bf_email_imap.parse_thread_headers(msg)
 
         # Direction: Sent folder = out; otherwise inbound unless From is us.
-        if folder.lower() == "sent" or bf_email_imap.is_outbound_address(
+        # Le dossier des envoyés par son attribut \Sent (Gmail :
+        # « [Gmail]/Messages envoy&AOk-s »), pas par le seul nom « Sent ».
+        if account._is_sent_folder(folder) or bf_email_imap.is_outbound_address(
             email_from, account.login
         ):
             direction = "out"
@@ -6310,6 +6345,13 @@ class BfEmail(models.Model):
         # listes de suivi comme si la journée venait d'en hériter. INBOX et
         # Sent gardent leur comportement : l'un est du travail, l'autre est
         # traité par les règles comme avant.
+        #
+        # ⚠️ « Sent » est ici le NOM, exprès. Le dossier d'envoyés de Gmail porte un autre nom
+        # (« [Gmail]/Messages envoy&AOk-s ») et n'est pas un rangement : un
+        # envoi y garde son étiquette pour toujours, rien ne l'en sort, et le
+        # miroir ne pourrait jamais le traiter. Ses copies naissent
+        # donc « Traité », comme une archive, et la boîte de réception, le
+        # téléphone et le miroir ne prennent que « Sent » par son nom.
         parked = (folder or "").upper() not in ("INBOX", "SENT")
 
         return {
@@ -6402,7 +6444,9 @@ class BfEmail(models.Model):
             ).strip().lower() in ("1", "true", "yes")
             if not (add_invites or apply_replies):
                 return
-            if (folder or "").strip().lower() == "sent":
+            # Nos propres envois ne sont pas des invitations reçues,
+            # quel que soit le nom du dossier des envoyés.
+            if account._is_sent_folder(folder):
                 return
             owner = account.user_id
             if not owner:

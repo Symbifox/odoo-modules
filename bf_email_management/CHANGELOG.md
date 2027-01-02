@@ -4,6 +4,58 @@ All notable changes to `bf_email_management` are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 This module follows Odoo's `MAJOR.MINOR.PATCH` convention prefixed with the Odoo series (`18.0.X.Y.Z`).
 
+## [18.0.11.98.0] - 2027-01-01
+
+### Fixed
+
+Mail sent from a Gmail account now comes in with the five-minute fetch. The fetch read only
+the folder named "Sent", and Gmail calls its sent folder something else
+(`[Gmail]/Sent Mail`, `[Gmail]/Messages envoyés` in French): those sends only arrived through
+the reconciliation, every six hours, and the log reported "folder 'Sent' not selectable" on
+every pass.
+
+- **Fetch**: reads the folder the server flags as the sent folder (RFC 6154 `\Sent`), whatever
+  its name. A folder named "Sent" is still read as before, and wins when several folders
+  carry the flag.
+- **Watermark**: the sent folder keeps its UID watermark in `last_uid_sent`, whatever its
+  name (the name-derived field did not exist, so it read 0 and was never written). A
+  watermark at 0 is seeded seven days back instead of replaying the whole sending history;
+  a refused `SEARCH` skips the pass rather than guessing.
+- **Migration**: the sent watermark is reset to 0 on accounts whose sent folder is not named
+  "Sent", since no fetch could advance it after the account was connected. The next fetch
+  seeds it seven days back; the reconciliation covers older mail, as before.
+- **Direction and calendar**: a message filed in the sent folder is outgoing, and our own
+  sends are no longer read as received invitations.
+- **Unchanged, on purpose**: a copy from Gmail's sent folder is born "Handled", like an
+  archive. A Gmail send never leaves that folder, so nothing could handle it later. The
+  inbox still takes only the copies of a folder named exactly "Sent".
+- The watermark helpers (`_watermark_field`, `_get_watermark`, `_set_watermark`) are now
+  private: `call_kw` no longer offers them to every internal user's browser.
+
+## [18.0.11.97.0] - 2027-01-01
+
+### Added
+
+The Thunderbird extension offers, for each paired instance, the calendars and address books
+the DAV server (`bf_dav_server`) serves to that person. Thunderbird does not let an extension
+create a remote calendar or address book: the person pastes the address, login and key into
+Thunderbird's own two wizards.
+
+- **One key per device, no password**: `POST extension/dav/key` issues, for the paired device,
+  an API key of scope `dav` (calendars and contacts only, not the API). It is returned once
+  (`Cache-Control: no-store`); a second request returns 409 unless `replace: true`, which
+  revokes the old one. Issuing a key clears the DAV sign-in lockout the old key, still pasted
+  in Thunderbird, may have triggered.
+- **`GET extension/dav`**: addresses, visible calendars and address books, and whether this
+  device already has its key. Never returns the key. 404 without `bf_dav_server`; the panel
+  configuration announces `dav` only when the DAV server is installed.
+- **The key goes with the device**: sign-out, "My devices", the cascade of approved devices,
+  token expiry, deletion, and a sweep at the fetch cron of devices unused for 90 days. Only
+  the same person's `dav` key is ever revoked.
+- Field `dav_key_id` on `bf.email.mobile.device`, protected like the token.
+- Known limit: a revoked key is still accepted for up to 60 s by a worker that has already
+  seen it (`bf_dav_server`'s authentication cache).
+
 ## [18.0.11.96.1] - 2027-01-01
 
 ### Fixed

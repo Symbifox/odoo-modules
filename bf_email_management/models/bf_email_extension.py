@@ -705,6 +705,9 @@ class BfEmail(models.Model):
             # distinguerait pas un vieux serveur d'une panne.
             "target_search": "bf.chatter.target" in self.env,
             "target_models": self._extension_target_models(),
+            # Les agendas et contacts se proposent seulement si le
+            # serveur DAV est là (bf_dav_server, sans dépendance déclarée).
+            "dav": self.env["bf.email.mobile.device"]._bf_dav_disponible(self.env),
         }
 
     # ------------------------------------------------------------------
