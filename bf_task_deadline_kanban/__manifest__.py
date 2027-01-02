@@ -8,7 +8,7 @@ column and keeps its time of day. The next 14 days stay visible as columns
 even when empty, so a task can be dropped on a free day.
 """,
     # 18.0.1.0.0: first release.
-    "version": "18.0.1.0.0",
+    "version": "18.0.1.0.1",
     "category": "Project",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",
