@@ -639,7 +639,7 @@
     #   l'information ; la demande par courriel ne part pas pour une personne
     #   que la page a informée. Dans les deux modes, la route publique
     #   `/appointment/_consent_check` ne rend plus la date du consentement (A12).
-    "version": "18.0.3.5.0",
+    "version": "18.0.3.5.1",
     "category": "Appointments",
     "summary": "Public self-service booking pages extending the Symbifox booking core",
     'author': 'Les services de consultation Blue Fox, Inc.',

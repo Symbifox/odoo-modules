@@ -766,7 +766,7 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2028-12-28, this version converts automatically to
+- **Change Date**: on 2029-01-01, this version converts automatically to
   **LGPL-3.0-or-later**.
 
 ## A guest's calendar file (18.0.3.3.1)
@@ -872,3 +872,9 @@ meetings; it points to the link in the e-mail only when the e-mail carries it. I
 Limits: a booking created without a page (back office, satellite module) stays on the
 consent-request path. After booking, a refusal is recorded by the organiser, with the
 "Record a verbal refusal" button of the meeting (`bf_calendar_privacy`).
+
+## A guest's role in the calendar file (18.0.3.5.1)
+
+When `bf_meeting` gives each guest a role (required, optional, for information), the calendar
+file of a booking carries it as the iCalendar `ROLE`, and a guest invited for information is not
+asked to reply (`RSVP=FALSE`). Without `bf_meeting`, every guest stays required, as before.

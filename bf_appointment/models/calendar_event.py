@@ -3,6 +3,9 @@ from email.utils import parseaddr
 
 from odoo import _, api, fields, models
 
+# ROLE iCal (RFC 5545 §3.2.16) du champ `calendar.attendee.bf_role` de bf_meeting.
+_ICS_ROLES = {"req": "REQ-PARTICIPANT", "opt": "OPT-PARTICIPANT", "info": "NON-PARTICIPANT"}
+
 _logger = logging.getLogger(__name__)
 
 
@@ -306,7 +309,10 @@ class CalendarEvent(models.Model):
                             attendee.partner_id.name.replace('"', "'")
                         ]
                     att.params["CUTYPE"] = ["INDIVIDUAL"]
-                    att.params["ROLE"] = ["REQ-PARTICIPANT"]
+                    # Rôle de l'invité quand bf_meeting le porte (lien mou) :
+                    # obligatoire sinon, comme avant.
+                    role = attendee["bf_role"] if "bf_role" in attendee._fields else "req"
+                    att.params["ROLE"] = [_ICS_ROLES.get(role, "REQ-PARTICIPANT")]
                     state = attendee.state or "needsAction"
                     partstat_map = {
                         "needsAction": "NEEDS-ACTION",
@@ -315,7 +321,8 @@ class CalendarEvent(models.Model):
                         "accepted": "ACCEPTED",
                     }
                     att.params["PARTSTAT"] = [partstat_map.get(state, "NEEDS-ACTION")]
-                    att.params["RSVP"] = ["TRUE"]
+                    # « Pour information » : aucune réponse attendue.
+                    att.params["RSVP"] = ["FALSE" if role == "info" else "TRUE"]
 
                 if event.videocall_location:
                     if hasattr(vevent, "location"):
