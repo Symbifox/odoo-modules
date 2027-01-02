@@ -17,7 +17,7 @@ from odoo.addons.bf_document_nextcloud_sync.models.nextcloud_document_config imp
     _validate_path_under_prefix,
 )
 
-from .export_template import nc_normalize, nc_under
+from .export_template import nc_deposit_overlaps, nc_normalize
 from .nextcloud_config import PreconditionFailed
 
 _logger = logging.getLogger(__name__)
@@ -91,14 +91,15 @@ class _Deposit:
         return remote
 
     def check_sources(self):
-        """Refuse a deposit folder that holds, or sits among, the registry's sources."""
+        """Refuse a deposit folder that is, or holds, one of the registry's sources."""
         if not self.target or self.target == "/":
             raise UserError(self._("Choose a deposit folder: the export never deposits at the root of Nextcloud."))
         for folder in self.template._bf_nc_source_folders():
-            if nc_under(self.target, folder) or nc_under(folder, self.target):
+            if nc_deposit_overlaps(self.target, folder):
                 raise UserError(self._(
                     "The deposit folder %(target)s and the source folder %(folder)s overlap: "
-                    "the published copy must never be written among its sources.",
+                    "the published copy may sit inside a source folder, never be one "
+                    "nor hold one.",
                     target=self.target, folder=folder))
 
     # ------------------------------------------------------------------ webdav

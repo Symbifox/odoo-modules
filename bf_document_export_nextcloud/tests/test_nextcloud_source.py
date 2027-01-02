@@ -154,6 +154,22 @@ class TestNextcloudSource(TransactionCase):
         self.assertTrue(any(w.startswith("POL-951") and "outside" in w for w in manifest["warnings"]),
                         manifest["warnings"])
 
+    def test_a_file_inside_the_deposit_folder_is_never_read(self):
+        """The published copy may sit inside a source folder: it is never read back."""
+        self.template.write({"nc_config_id": self.config.id, "nc_target_path": "/Politiques/Copie publiée",
+                             "user_id": self.env.ref("base.user_admin").id})
+        self.docs[0].nc_file_path = "/Politiques/Copie publiée/Politiques et procédures/POL-951.pdf"
+        self.docs[1].nc_file_path = "/Politiques/Autre/../Copie publiée/POL-952.pdf"
+        self.docs[2].nc_file_path = "/Politiques/Copie publiée 2/POL-953.odt"
+        with patch.object(self.Config, "_get_auth", return_value=("essai", "secret")), \
+                patch.object(self.Config, "_webdav_get", side_effect=lambda path: b"ok") as get:
+            _run, _archive, manifest = self._run()
+        self.assertEqual([c.args[0] for c in get.call_args_list], ["/Politiques/Copie publiée 2/POL-953.odt"])
+        self.assertEqual({d["code"] for d in manifest["documents"]}, {"POL-953"})
+        for code in ("POL-951", "POL-952"):
+            self.assertTrue(any(w.startswith(code) and "deposit folder" in w for w in manifest["warnings"]),
+                            manifest["warnings"])
+
     def test_without_source_folders_nothing_is_read(self):
         self.template.nc_source_folders = False
         with patch.object(self.Config, "_get_auth", return_value=("essai", "secret")), \

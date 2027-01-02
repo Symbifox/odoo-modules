@@ -185,9 +185,9 @@ msgstr ""
 #: model:ir.model.fields,help:bf_document_export_nextcloud.field_bf_document_export_template__nc_target_path
 msgid ""
 "Folder on Nextcloud that receives the published copy, for example « "
-"/Politiques et procédures (copie publiée) ». Keep it apart from the folders "
-"where the source files live: the export refuses to deposit over them. Share "
-"it read-only with the staff."
+"/Politiques et procédures (copie publiée) ». It may sit inside a source "
+"folder, never be one nor hold one: nothing under it is ever read as a "
+"source. Share it read-only with the staff."
 msgstr ""
 
 #. module: bf_document_export_nextcloud
@@ -279,6 +279,14 @@ msgstr ""
 msgid ""
 "Nextcloud path « %s » outside the template's source folders, document left "
 "out"
+msgstr ""
+
+#. module: bf_document_export_nextcloud
+#. odoo-python
+#: code:addons/bf_document_export_nextcloud/models/project_document.py:0
+msgid ""
+"Nextcloud path « %s » inside the deposit folder: the published copy is never"
+" a source, document left out"
 msgstr ""
 
 #. module: bf_document_export_nextcloud
@@ -391,7 +399,7 @@ msgstr ""
 #: code:addons/bf_document_export_nextcloud/models/export_template.py:0
 msgid ""
 "The deposit folder %(target)s and the source folder %(folder)s overlap: the "
-"published copy must never be written among its sources."
+"published copy may sit inside a source folder, never be one nor hold one."
 msgstr ""
 
 #. module: bf_document_export_nextcloud

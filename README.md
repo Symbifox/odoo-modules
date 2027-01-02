@@ -232,7 +232,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_discuss_mobile` | Symbifox — Mobile Discussions | 18.0.1.3.1 | LGPL-3 | Colleague conversations (Discuss) in Symbifox Mobile, with push notifications to the phone |
 | `bf_document_approval` | Documents — Approbation à plusieurs | 18.0.1.3.2 | BUSL-1.1 | A policy is published only once everyone who had to weigh in has done so, and its distribution follows the RACI recorded in the knowledge matrix |
 | `bf_document_export` | Policies & Procedures Export | 18.0.1.1.5 | BUSL-1.1 | Reproduce the policy and procedure registry as a folder tree: ZIP export with best-practice templates, classification plans, master list and manifest |
-| `bf_document_export_nextcloud` | Policies & Procedures Export - Nextcloud | 18.0.1.2.2 | BUSL-1.1 | Deposit the exported registry in a Nextcloud folder (only what changed, never overwriting, never deleting) and read the Nextcloud files behind external documents |
+| `bf_document_export_nextcloud` | Policies & Procedures Export - Nextcloud | 18.0.1.3.0 | BUSL-1.1 | Deposit the exported registry in a Nextcloud folder (only what changed, never overwriting, never deleting) and read the Nextcloud files behind external documents |
 | `bf_document_nextcloud_sync` | Document Nextcloud Sync | 18.0.1.7.1 | LGPL-3 | Document sync between Odoo and Nextcloud via WebDAV |
 | `bf_document_portal` | Documents — Portail d'accusé de réception | 18.0.1.1.0 | LGPL-3 | Portal where the recipient of a distributed policy or procedure reads it and acknowledges receipt, with or without an account. |
 | `bf_document_protection` | BF Document Protection | 18.0.2.3.0 | LGPL-3 | Password, watermark and restrictions on the PDFs of a mandate, by document type |

@@ -95,6 +95,14 @@ class ProjectDocument(models.Model):
                 "Nextcloud path « %s » outside the template's source folders, document left out",
                 self.nc_file_path), False)
             return None
+        deposit = cache.get("nc_deposit_folder")
+        if deposit and nc_under(self.nc_file_path, deposit):
+            # The published copy sits inside a source folder: reading it back
+            # would publish the copy of the copy.
+            cache["reason"] = (self.env._(
+                "Nextcloud path « %s » inside the deposit folder: the published copy is "
+                "never a source, document left out", self.nc_file_path), False)
+            return None
         unusable = cache.setdefault("nc_unusable", {})
         if config.id not in unusable and config.id not in cache.setdefault("nc_checked", set()):
             # One check per configuration: a missing key or password would

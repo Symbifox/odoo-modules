@@ -336,6 +336,41 @@ class TestNextcloudTarget(TransactionCase):
             with self.assertRaises(ValidationError):
                 self.template.nc_source_folders = folders
 
+    def test_deposit_folder_may_sit_inside_a_source_folder(self):
+        """Nested in a source folder, the copy is deposited; being or holding one stays refused."""
+        self.template.write({"nc_source_folders": "/Sources", "nc_target_path": "/Sources/Copie publiée"})
+        nc = FakeNextcloud()
+        nc.dirs.add("/Sources")
+        nc.files["/Sources/POL-001.odt"] = [b"source", nc.tag()]
+        run = self._export(nc)
+        self.assertEqual(run.delivery_state, "done", run.delivery_log)
+        written = [p for p in nc.files if p != "/Sources/POL-001.odt"]
+        self.assertTrue(written)
+        for path in written:
+            self.assertTrue(path.startswith("/Sources/Copie publiée/"), path)
+        self.assertEqual(nc.files["/Sources/POL-001.odt"][0], b"source")
+        for target in ("/Sources", "/Sources/"):
+            with self.assertRaises(ValidationError):
+                self.template.nc_target_path = target
+        with self.assertRaises(ValidationError):
+            self.template.nc_source_folders = "/Sources\n/Sources/Copie publiée/Politiques et procédures"
+
+    def test_the_deposit_checks_its_folder_again(self):
+        """Sources written around the constraint are still refused when the copy is deposited."""
+        run = self.env["bf.document.export.run"].create({"template_id": self.template.id})
+        for folders in ("/Copie publiée/Sources", "/Copie publiée", "/"):
+            self.env.cr.execute(
+                "UPDATE bf_document_export_template SET nc_source_folders = %s WHERE id = %s",
+                (folders, self.template.id))
+            self.template.invalidate_recordset(["nc_source_folders"])
+            with self.assertRaises(UserError, msg=folders):
+                _Deposit(run).check_sources()
+        self.env.cr.execute(
+            "UPDATE bf_document_export_template SET nc_source_folders = %s WHERE id = %s",
+            ("/Copie", self.template.id))
+        self.template.invalidate_recordset(["nc_source_folders"])
+        _Deposit(run).check_sources()  # « /Copie » is not « /Copie publiée »
+
     def test_a_deposit_needs_an_export_as_person(self):
         with self.assertRaises(ValidationError):
             self.template.user_id = False

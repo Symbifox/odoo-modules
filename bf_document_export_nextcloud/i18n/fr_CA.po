@@ -201,14 +201,14 @@ msgstr "Empreinte"
 #: model:ir.model.fields,help:bf_document_export_nextcloud.field_bf_document_export_template__nc_target_path
 msgid ""
 "Folder on Nextcloud that receives the published copy, for example « "
-"/Politiques et procédures (copie publiée) ». Keep it apart from the folders "
-"where the source files live: the export refuses to deposit over them. Share "
-"it read-only with the staff."
+"/Politiques et procédures (copie publiée) ». It may sit inside a source "
+"folder, never be one nor hold one: nothing under it is ever read as a "
+"source. Share it read-only with the staff."
 msgstr ""
 "Dossier Nextcloud qui reçoit la copie publiée, par exemple « /Politiques et "
-"procédures (copie publiée) ». Le garder à part des dossiers où vivent les "
-"fichiers sources : l'export refuse de déposer par-dessus. Le partager en "
-"lecture seule avec le personnel."
+"procédures (copie publiée) ». Il peut vivre dans un dossier source, sans en "
+"être un ni en contenir un : rien de ce qu'il contient n'est jamais relu "
+"comme source. Le partager en lecture seule avec le personnel."
 
 #. module: bf_document_export_nextcloud
 #: model:ir.model.fields,field_description:bf_document_export_nextcloud.field_bf_document_export_nc_file__id
@@ -314,6 +314,16 @@ msgid ""
 msgstr ""
 "chemin Nextcloud « %s » hors des dossiers sources du gabarit : document "
 "laissé de côté"
+
+#. module: bf_document_export_nextcloud
+#. odoo-python
+#: code:addons/bf_document_export_nextcloud/models/project_document.py:0
+msgid ""
+"Nextcloud path « %s » inside the deposit folder: the published copy is never"
+" a source, document left out"
+msgstr ""
+"chemin Nextcloud « %s » dans le dossier de dépôt : la copie publiée n'est "
+"jamais une source, document laissé de côté"
 
 #. module: bf_document_export_nextcloud
 #. odoo-python
@@ -432,10 +442,11 @@ msgstr ""
 #: code:addons/bf_document_export_nextcloud/models/export_template.py:0
 msgid ""
 "The deposit folder %(target)s and the source folder %(folder)s overlap: the "
-"published copy must never be written among its sources."
+"published copy may sit inside a source folder, never be one nor hold one."
 msgstr ""
 "Le dossier de dépôt %(target)s et le dossier source %(folder)s se "
-"chevauchent : la copie publiée ne doit jamais s'écrire parmi ses sources."
+"chevauchent : la copie publiée peut vivre dans un dossier source, sans en "
+"être un ni en contenir un."
 
 #. module: bf_document_export_nextcloud
 #: model:ir.model.fields,help:bf_document_export_nextcloud.field_bf_document_export_nc_file__fingerprint

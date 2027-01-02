@@ -16,6 +16,17 @@ def nc_under(path, folder):
     return folder == "/" or path == folder or path.startswith(folder + "/")
 
 
+def nc_deposit_overlaps(target, folder):
+    """True when the deposit would write over a source folder.
+
+    The deposit folder may sit INSIDE a source folder: whatever lies under it is
+    then never read as a source (``project.document._bf_export_external_file``).
+    It may not be the source folder itself, nor hold one; the root is never a
+    source folder.
+    """
+    return nc_normalize(folder) == "/" or nc_under(folder, target)
+
+
 class BfDocumentExportTemplate(models.Model):
     _inherit = "bf.document.export.template"
 
@@ -28,9 +39,9 @@ class BfDocumentExportTemplate(models.Model):
     nc_target_path = fields.Char(
         string="Deposit folder",
         help="Folder on Nextcloud that receives the published copy, for example "
-             "« /Politiques et procédures (copie publiée) ». Keep it apart from the "
-             "folders where the source files live: the export refuses to deposit "
-             "over them. Share it read-only with the staff.",
+             "« /Politiques et procédures (copie publiée) ». It may sit inside a "
+             "source folder, never be one nor hold one: nothing under it is ever "
+             "read as a source. Share it read-only with the staff.",
     )
     nc_source_config_id = fields.Many2one(
         "nextcloud.document.config",
@@ -63,6 +74,11 @@ class BfDocumentExportTemplate(models.Model):
         cache = super()._bf_export_cache(reader)
         cache["nc_source_config"] = self.nc_source_config_id.sudo()
         cache["nc_source_folders"] = self._bf_nc_source_folders()
+        # The published copy is never read back as a source, even when it sits
+        # inside a source folder.
+        target = (self.nc_target_path or "").strip()
+        cache["nc_deposit_folder"] = (
+            nc_normalize(target) if self.nc_config_id and target.strip("/ ") else False)
         return cache
 
     @api.constrains("nc_config_id", "nc_target_path", "nc_source_folders", "nc_source_config_id", "user_id")
@@ -85,10 +101,11 @@ class BfDocumentExportTemplate(models.Model):
                 _sanitize_nc_path(template.nc_target_path)
                 target = nc_normalize(template.nc_target_path)
                 for folder in template._bf_nc_source_folders():
-                    if nc_under(target, folder) or nc_under(folder, target):
+                    if nc_deposit_overlaps(target, folder):
                         raise ValidationError(self.env._(
                             "The deposit folder %(target)s and the source folder %(folder)s overlap: "
-                            "the published copy must never be written among its sources.",
+                            "the published copy may sit inside a source folder, never be one "
+                            "nor hold one.",
                             target=target, folder=folder))
 
     def action_view_nc_files(self):
