@@ -101,3 +101,14 @@ msgstr ""
 #: code:addons/bf_blog_announce/models/blog_post.py:0
 msgid "Unknown parameter(s): %s"
 msgstr ""
+
+#. module: bf_blog_announce
+#: model:ir.model.fields.selection,name:bf_blog_announce.selection__blog_post__bf_announce_state__stale
+msgid "Too old to be announced when it went live"
+msgstr ""
+
+#. module: bf_blog_announce
+#. odoo-python
+#: code:addons/bf_blog_announce/models/blog_post.py:0
+msgid "The announcement of a blog post cannot be edited."
+msgstr ""
