@@ -11,6 +11,16 @@
                     <field name="bf_meeting_dashboard_lookahead_days"/>
                     <field name="bf_meeting_dashboard_lookback_days"/>
                 </group>
+                <group string="Réponses à mes invitations" name="bf_meeting_rsvp_prefs">
+                    <field name="bf_rsvp_show_calendar"/>
+                    <field name="bf_rsvp_show_dashboard"/>
+                    <field name="bf_rsvp_show_digest"/>
+                    <field name="bf_rsvp_signal_declined"/>
+                    <field name="bf_rsvp_signal_pending"/>
+                    <field name="bf_rsvp_window_days" invisible="not bf_rsvp_signal_pending"/>
+                    <field name="bf_rsvp_signal_tentative"/>
+                    <field name="bf_rsvp_external_only"/>
+                </group>
             </xpath>
         </field>
     </record>
@@ -24,6 +34,16 @@
                 <group string="Tableau de bord des rencontres" name="bf_meeting_dashboard_prefs">
                     <field name="bf_meeting_dashboard_lookahead_days"/>
                     <field name="bf_meeting_dashboard_lookback_days"/>
+                </group>
+                <group string="Réponses à mes invitations" name="bf_meeting_rsvp_prefs">
+                    <field name="bf_rsvp_show_calendar"/>
+                    <field name="bf_rsvp_show_dashboard"/>
+                    <field name="bf_rsvp_show_digest"/>
+                    <field name="bf_rsvp_signal_declined"/>
+                    <field name="bf_rsvp_signal_pending"/>
+                    <field name="bf_rsvp_window_days" invisible="not bf_rsvp_signal_pending"/>
+                    <field name="bf_rsvp_signal_tentative"/>
+                    <field name="bf_rsvp_external_only"/>
                 </group>
             </xpath>
         </field>

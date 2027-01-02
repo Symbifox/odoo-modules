@@ -149,17 +149,20 @@ class TestTraitementEnCours(TransactionCase):
         self.assertTrue(Ligne.search([('record_id', '=', fiche.id)]),
                         "remplie, elle est un compte rendu comme un autre")
 
-    def test_le_taux_sur_30_jours_ne_compte_pas_la_fiche(self):
+    def test_le_delai_median_ne_compte_pas_la_fiche(self):
+        # 18.0.3.83.0 : le taux sur 30 jours cède la place au délai
+        # médian rencontre → CR envoyé ; la garde reste la même.
         Tableau = self.env['meeting.dashboard']
-        total = lambda: Tableau.get_dashboard_data()['kpis']['completion_total_30d']  # noqa: E731
+        total = lambda: Tableau.get_dashboard_data()['kpis']['median_sample_90d']  # noqa: E731
         avant = total()
         fiche = self._ouvrir()
-        # Une fiche qui attend en file depuis deux jours, pour entrer dans la fenêtre.
-        fiche.sudo().write({'date': fields.Datetime.now() - timedelta(days=2)})
+        maintenant = fields.Datetime.now()
+        # Une fiche en file depuis deux jours, marquée envoyée : dans la fenêtre.
+        fiche.sudo().write({'date': maintenant - timedelta(days=2),
+                            'report_state': 'sent', 'report_sent_date': maintenant})
         self.env.flush_all()
-        self.assertEqual(total(), avant, "une fiche en traitement fait baisser le taux d'envoi")
-        fiche.bf_processing_fill(self._contenu(
-            date=fields.Datetime.now() - timedelta(days=2)))
+        self.assertEqual(total(), avant, "une fiche en traitement compte au délai d'envoi")
+        fiche.sudo().write({'processing_state': False})
         self.env.flush_all()
         self.assertEqual(total(), avant + 1)
 

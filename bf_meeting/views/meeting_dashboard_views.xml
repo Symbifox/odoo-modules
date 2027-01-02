@@ -265,6 +265,32 @@
     </record>
 
     <!-- Menus -->
+    <!-- Séries exclues : « Masquer toute la série » d'une carte. -->
+    <record id="meeting_dashboard_excluded_series_list" model="ir.ui.view">
+        <field name="name">calendar.recurrence.list.excluded.dashboard</field>
+        <field name="model">calendar.recurrence</field>
+        <field name="arch" type="xml">
+            <list string="Séries exclues du tableau de bord" editable="bottom" create="false" delete="false">
+                <field name="name" readonly="1"/>
+                <field name="base_event_id" string="Événement de base" readonly="1"/>
+                <field name="bf_skip_dashboard" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="meeting_dashboard_excluded_series_action" model="ir.actions.act_window">
+        <field name="name">Séries exclues</field>
+        <field name="res_model">calendar.recurrence</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="meeting_dashboard_excluded_series_list"/>
+        <field name="domain">[('bf_skip_dashboard', '=', True)]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucune série exclue</p>
+            <p>« Masquer toute la série » sur une carte du tableau de bord l'ajoute ici.
+               Décochez la case pour la faire revenir.</p>
+        </field>
+    </record>
+
     <menuitem id="menu_meeting_dashboard"
               name="Tableau de bord"
               parent="menu_meeting_root"
@@ -300,5 +326,11 @@
               action="meeting_dashboard_excluded_events_action"
               groups="group_meeting_user"
               sequence="30"/>
+    <menuitem id="menu_meeting_dashboard_excl_series"
+              name="Séries exclues"
+              parent="menu_meeting_dashboard_exclusions"
+              action="meeting_dashboard_excluded_series_action"
+              groups="group_meeting_user"
+              sequence="40"/>
 
 </odoo>

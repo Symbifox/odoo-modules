@@ -5,7 +5,7 @@ from markupsafe import Markup, escape
 
 from odoo import _, api, fields, models, tools
 from odoo.tools import SQL
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError
 
 _logger = logging.getLogger(__name__)
 
@@ -42,194 +42,293 @@ class MeetingDashboard(models.AbstractModel):
         if not self.env.su and not self.env.user.has_group('bf_meeting.group_meeting_user'):
             raise AccessError(_("Le tableau de bord des rencontres est réservé aux utilisateurs Rencontres."))
 
+    # ------------------------------------------------------------------
+    # Tableau « à faire »
+    # ------------------------------------------------------------------
+
+    # Colonnes du tableau, par étape courante : 1-3 = préparer l'OdJ,
+    # 5-6 = rédiger ou réviser le CR, 7 = l'envoyer.
+    COLUMNS = ('prepare', 'write', 'send')
+
+    # La prochaine action d'une carte, par étape courante : (clé, libellé).
+    NEXT_ACTIONS = {
+        1: ('create_agenda', "Créer l'OdJ"),
+        2: ('open_agenda', "Réviser l'OdJ"),
+        3: ('open_agenda', "Envoyer l'OdJ"),
+        5: ('create_record', "Créer le CR"),
+        6: ('open_record', "Réviser le CR"),
+        7: ('open_record', "Envoyer le CR"),
+    }
+
+    LINE_FIELDS = [
+        'event_id', 'agenda_id', 'record_id', 'series_id', 'date', 'name',
+        'project_id', 'partner_id', 'is_past', 'is_upcoming',
+        'has_agenda_drafted', 'has_agenda_reviewed', 'has_agenda_sent',
+        'is_waiting_for_meeting', 'has_minutes_drafted',
+        'has_minutes_reviewed', 'has_minutes_sent', 'completion_score',
+        'skipped_steps', 'agenda_resp_id', 'minutes_resp_id',
+    ]
+
     @api.model
     def get_dashboard_data(self, limit=60):
-        """Aggregate KPIs + cards in a single SQL pass on the dashboard view.
+        """Le tableau « à faire » : trois colonnes, une carte par série.
 
-        The expensive part is materializing `meeting_dashboard_line` from
-        calendar.event ; we hit it ONCE and compute KPIs in Python from the
-        fetched rows. The only extra query is the 30-day completion rate,
-        which scans `meeting_record` (fast — small table).
+        Lecture par l'ORM sur ``meeting.dashboard.line`` : les règles de
+        société et de projet (``security/meeting_security.xml``) s'appliquent
+        d'office. Jusqu'à la 18.0.3.82.0, un SQL brut les recopiait à la main,
+        et le taux d'envoi sur 30 jours, lu ailleurs, ne les recopiait pas.
+        Les noms (projet, client, responsables) arrivent aussi
+        dans la langue du lecteur au lieu du JSON brut d'un champ traduisible.
 
-        Per-user horizons (``bf_meeting_dashboard_lookahead_days`` /
-        ``bf_meeting_dashboard_lookback_days`` on ``res.users``) narrow the
-        view's hard limits of +90 days / -180 days.
+        Horizons, préférences de l'usager : à venir
+        ``bf_meeting_dashboard_lookahead_days`` (14 jours par défaut, au plus
+        90), passé ``bf_meeting_dashboard_lookback_days`` (au plus 180). Les
+        rencontres à préparer au-delà de l'horizon ne font qu'un compteur.
 
-        ⚠️ Le SQL brut ci-dessous **ne passe pas par l'ORM**, donc ni les ACL ni
-        les ``ir.rule`` ne s'y appliquent : le scoping doit être écrit à la main.
-        On reproduit ici, en SQL, exactement les deux garde-fous que l'ORM
-        appliquerait — la société active et ``rule_meeting_record_user`` — sinon
-        n'importe quel membre de ``group_meeting_user`` lit toutes les lignes de
-        la base, toutes sociétés confondues (noms de clients et de projets
-        compris). Toute évolution de ``rule_meeting_dashboard_line_user`` dans
-        ``security/meeting_security.xml`` doit être répercutée ici.
+        Une série récurrente (``calendar.recurrence``) ne donne qu'une carte
+        par colonne : sa prochaine occurrence à préparer, ou sa dernière
+        occurrence dont le compte rendu reste à faire, avec les autres
+        repliées dessous.
         """
         self._check_dashboard_access()
         user = self.env.user
-        lookahead = max(1, min(user.bf_meeting_dashboard_lookahead_days or 90, 90))
+        lookahead = max(1, min(user.bf_meeting_dashboard_lookahead_days or 14, 90))
         lookback = max(1, min(user.bf_meeting_dashboard_lookback_days or 180, 180))
-
-        # ---- Scoping (voir docstring) ----
-        # Société : une ligne sans société reste visible (convention Odoo pour
-        # les enregistrements non rattachés).
-        where = [SQL("(dl.company_id IS NULL OR dl.company_id = ANY(%s))",
-                     list(self.env.companies.ids))]
-        # Projet : miroir de `rule_meeting_record_user`. Le gestionnaire voit
-        # tout (miroir de `rule_meeting_record_manager`).
-        if not user.has_group('bf_meeting.group_meeting_manager'):
-            where.append(SQL("""(
-                dl.project_id IS NULL
-                OR EXISTS (
-                    SELECT 1 FROM mail_followers mf
-                    WHERE mf.res_model = 'project.project'
-                      AND mf.res_id = dl.project_id
-                      AND mf.partner_id = %s
-                )
-            )""", user.partner_id.id))
-        scope_sql = SQL(" AND ").join(where)
-        # ---- Single query : view + joins, all the data we need ----
-        self.env.cr.execute(SQL("""
-            SELECT
-                dl.id,
-                dl.event_id,
-                dl.agenda_id,
-                dl.record_id,
-                dl.date,
-                dl.name,
-                p.id AS project_id,
-                p.name AS project_name,
-                rp.id AS partner_id,
-                rp.name AS partner_name,
-                dl.is_past,
-                dl.is_upcoming,
-                dl.has_agenda_drafted,
-                dl.has_agenda_reviewed,
-                dl.has_agenda_sent,
-                dl.is_waiting_for_meeting,
-                dl.has_minutes_drafted,
-                dl.has_minutes_reviewed,
-                dl.has_minutes_sent,
-                dl.completion_score,
-                dl.skipped_steps,
-                dl.agenda_resp_id,
-                dl.minutes_resp_id,
-                up_a.name AS agenda_resp_name,
-                up_m.name AS minutes_resp_name,
-                CASE
-                    WHEN dl.is_past AND NOT dl.has_minutes_drafted THEN 1
-                    WHEN dl.has_minutes_drafted AND NOT dl.has_minutes_sent THEN 2
-                    WHEN dl.is_upcoming AND NOT dl.has_agenda_drafted THEN 3
-                    ELSE 4
-                END AS priority_bucket,
-                (dl.date >= date_trunc('week', NOW() AT TIME ZONE 'UTC')
-                 AND dl.date <  date_trunc('week', NOW() AT TIME ZONE 'UTC') + INTERVAL '7 days') AS in_this_week
-            FROM meeting_dashboard_line dl
-            LEFT JOIN project_project p  ON p.id  = dl.project_id
-            LEFT JOIN res_partner rp     ON rp.id = dl.partner_id
-            LEFT JOIN res_users ua       ON ua.id = dl.agenda_resp_id
-            LEFT JOIN res_partner up_a   ON up_a.id = ua.partner_id
-            LEFT JOIN res_users um       ON um.id = dl.minutes_resp_id
-            LEFT JOIN res_partner up_m   ON up_m.id = um.partner_id
-            WHERE %s
-            ORDER BY priority_bucket, dl.date DESC NULLS LAST
-        """, scope_sql))
-        all_rows = self.env.cr.dictfetchall()
-
-        # ---- Apply per-user horizons (narrow the view's hard window) ----
         now = fields.Datetime.now()
         upper = now + timedelta(days=lookahead)
         lower = now - timedelta(days=lookback)
-        all_rows = [
-            r for r in all_rows
-            if not r['date'] or (lower <= r['date'] <= upper)
-        ]
 
-        # ---- KPIs in Python from the same result set ----
-        kpis = {
-            'upcoming_total':            sum(1 for r in all_rows if r['is_upcoming']),
-            'upcoming_without_agenda':   sum(1 for r in all_rows if r['is_upcoming'] and not r['has_agenda_drafted']),
-            'upcoming_agenda_not_sent':  sum(1 for r in all_rows if r['is_upcoming'] and r['has_agenda_drafted'] and not r['has_agenda_sent']),
-            'past_without_minutes':      sum(1 for r in all_rows if r['is_past'] and not r['has_minutes_drafted']),
-            'minutes_to_review':         sum(1 for r in all_rows if r['has_minutes_drafted'] and not r['has_minutes_reviewed']),
-            'minutes_to_send':           sum(1 for r in all_rows if r['has_minutes_reviewed'] and not r['has_minutes_sent']),
-            'this_week':                 sum(1 for r in all_rows if r['in_this_week']),
-            'total_open':                len(all_rows),
-        }
+        rows = self.env['meeting.dashboard.line'].search_read(
+            ['|', ('date', '=', False), ('date', '>=', lower)],
+            self.LINE_FIELDS,
+            order='date asc, id asc',
+        )
 
-        # ---- 30-day completion rate (small table, fast) ----
-        self.env.cr.execute("""
-            SELECT
-                COUNT(*) AS total,
-                COUNT(*) FILTER (WHERE report_state = 'sent') AS sent
-            FROM meeting_record
-            WHERE active = true
-              AND processing_state IS NULL
-              AND date < NOW() AT TIME ZONE 'UTC'
-              AND date >= (NOW() AT TIME ZONE 'UTC') - INTERVAL '30 days'
-        """)
-        rec = self.env.cr.dictfetchone() or {}
-        rec_total = rec.get('total') or 0
-        rec_sent = rec.get('sent') or 0
-        kpis['completion_pct_30d']   = int(round(100 * rec_sent / rec_total)) if rec_total else 100
-        kpis['completion_total_30d'] = rec_total
-        kpis['completion_sent_30d']  = rec_sent
-
-        # ---- Cards split into two columns ----
-        # LEFT  = upcoming meetings with at least one pending OdJ step (1-3)
-        # RIGHT = past meetings with at least one pending minutes step (5-7)
-        cards_left = []
-        cards_right = []
-        for r in all_rows:
-            steps = self._build_steps(r)
-            # A "current" step exists only if there's something actionable
-            # left after honoring skipped steps.
-            has_current = any(s['status'] == 'current' for s in steps)
-            if not has_current:
-                # Nothing actionable — skip card; meeting effectively done.
+        columns = {key: [] for key in self.COLUMNS}
+        beyond = set()
+        for r in rows:
+            card = self._build_card(r, now)
+            if not card:
                 continue
-            agenda_pending = any(s['status'] == 'current' for s in steps[:3])
-            minutes_pending = any(s['status'] == 'current' for s in steps[4:])
-            card = {
-                'id': r['id'],
-                'event_id': r['event_id'] or False,
-                'agenda_id': r['agenda_id'] or False,
-                'record_id': r['record_id'] or False,
-                'date': fields.Datetime.to_string(r['date']) if r['date'] else False,
-                'name': r['name'] or '(sans nom)',
-                'project_id': r['project_id'] or False,
-                'project_name': r['project_name'] or '(Sans projet)',
-                'partner_id': r['partner_id'] or False,
-                'partner_name': r['partner_name'] or '',
-                'is_past': bool(r['is_past']),
-                'is_upcoming': bool(r['is_upcoming']),
-                'in_this_week': bool(r['in_this_week']),
-                'days_overdue': self._days_overdue(r),
-                'score': r['completion_score'] or 0,
-                'row_state': ['', 'danger', 'warning', 'info', 'ok'][r['priority_bucket']],
-                'steps': steps,
-                'agenda_resp_id':    r['agenda_resp_id']    or False,
-                'agenda_resp_name':  r['agenda_resp_name']  or '',
-                'minutes_resp_id':   r['minutes_resp_id']   or False,
-                'minutes_resp_name': r['minutes_resp_name'] or '',
-            }
-            # Past meeting → minutes side. Upcoming → agenda side.
-            if r['is_past'] and minutes_pending:
-                cards_right.append(card)
-            elif r['is_upcoming'] and agenda_pending:
-                cards_left.append(card)
-            elif r['is_past'] and agenda_pending:
-                # Past but only agenda pending (rare) → put on right anyway
-                cards_right.append(card)
-            elif r['is_upcoming'] and minutes_pending:
-                cards_left.append(card)
+            column = card['column']
+            if column == 'prepare' and r['date'] and r['date'] > upper:
+                # Au-delà de l'horizon : compté, pas affiché. Une série n'y
+                # compte qu'une fois.
+                beyond.add(card['series_id'] and ('s', card['series_id']) or ('e', card['id']))
+                continue
+            columns[column].append(card)
 
-        half = max(limit // 2, 10)
+        for key in self.COLUMNS:
+            columns[key] = self._fold_series(columns[key], newest_first=key != 'prepare')
+        for card in columns['write'] + columns['send']:
+            self._attach_link_choices(card)
+            for item in card['series_items']:
+                self._attach_link_choices(item)
+
+        kpis = {
+            'to_prepare': len(columns['prepare']),
+            'to_write': len(columns['write']),
+            'to_send': len(columns['send']),
+            'beyond_horizon': len(beyond),
+            'total_open': sum(len(columns[k]) for k in self.COLUMNS),
+        }
+        kpis.update(self._kpi_delay_to_sent(now))
+
+        per_column = max(limit // len(self.COLUMNS), 10)
+        # Réponses attendues : les rencontres que l'usager
+        # organise, où un invité obligatoire a refusé ou tarde à répondre.
+        rsvp = []
+        if user._bf_rsvp_prefs()['show_dashboard']:
+            rsvp = [
+                dict(row, date=fields.Datetime.to_string(row['date']))
+                for row in self.env['calendar.event']._bf_rsvp_rows(user, lookahead)
+            ]
         return {
             'kpis': kpis,
-            'cards_left': cards_left[:half],
-            'cards_right': cards_right[:half],
-            'cards_left_total': len(cards_left),
-            'cards_right_total': len(cards_right),
+            'horizon_days': lookahead,
+            'columns': {k: columns[k][:per_column] for k in self.COLUMNS},
+            'column_totals': {k: len(columns[k]) for k in self.COLUMNS},
+            'rsvp': rsvp,
+        }
+
+    @api.model
+    def _build_card(self, r, now):
+        """Une ligne du tableau devenue carte, ou False si rien n'y est à faire."""
+        steps = self._build_steps(r)
+        current = next((s for s in steps if s['status'] == 'current'), None)
+        if not current or current['idx'] not in self.NEXT_ACTIONS:
+            return False
+        idx = current['idx']
+        if idx >= 4 and not r.get('is_past'):
+            # OdJ prêt, rencontre à venir : rien à faire avant qu'elle ait lieu
+            # (elle tombait dans « À rédiger » avec
+            # « Créer le CR » pour une rencontre pas encore tenue).
+            return None
+        column = 'prepare' if idx <= 3 else ('write' if idx <= 6 else 'send')
+        action_key, action_label = self.NEXT_ACTIONS[idx]
+        if action_key == 'create_agenda' and not r['event_id']:
+            action_key = 'open_agenda' if r['agenda_id'] else 'open_record'
+        if action_key == 'create_record' and not r['event_id']:
+            action_key, action_label = 'open_agenda', "Ouvrir l'OdJ"
+
+        def m2o(value):
+            return (value[0], value[1]) if value else (False, '')
+
+        project_id, project_name = m2o(r['project_id'])
+        partner_id, partner_name = m2o(r['partner_id'])
+        agenda_resp_id, agenda_resp_name = m2o(r['agenda_resp_id'])
+        minutes_resp_id, minutes_resp_name = m2o(r['minutes_resp_id'])
+        resp_id, resp_name = ((agenda_resp_id, agenda_resp_name) if column == 'prepare'
+                              else (minutes_resp_id, minutes_resp_name))
+        date = r['date']
+        days_overdue = max((now - date).days, 0) if (r['is_past'] and date) else 0
+        days_until = max((date - now).days, 0) if (r['is_upcoming'] and date) else 0
+        return {
+            'id': r['id'],
+            'event_id': m2o(r['event_id'])[0],
+            'agenda_id': m2o(r['agenda_id'])[0],
+            'record_id': m2o(r['record_id'])[0],
+            'series_id': m2o(r['series_id'])[0],
+            'date': fields.Datetime.to_string(date) if date else False,
+            'name': r['name'] or _("(sans nom)"),
+            'project_id': project_id,
+            'project_name': project_name,
+            'partner_id': partner_id,
+            'partner_name': partner_name,
+            'resp_id': resp_id,
+            'resp_name': resp_name,
+            'is_past': bool(r['is_past']),
+            'is_upcoming': bool(r['is_upcoming']),
+            'days_overdue': days_overdue,
+            'days_until': days_until,
+            'column': column,
+            'steps': steps,
+            'current_step': idx,
+            'next_action': action_key,
+            'next_action_label': action_label,
+            'series_more': 0,
+            'series_items': [],
+        }
+
+    @api.model
+    def _attach_link_choices(self, card):
+        """Les rattachements possibles d'une carte.
+
+        - Rencontre sans compte rendu : les CR sans rencontre qui pourraient
+          être les siens. La prochaine action devient « Rattacher le CR » :
+          créer un CR neuf ferait un doublon de celui du processeur.
+        - Compte rendu sans rencontre : les rencontres qui pourraient être la
+          sienne, proposées sous la carte.
+        """
+        Record = self.env['meeting.record']
+        choices = []
+        if card.get('event_id') and not card.get('record_id'):
+            event = self.env['calendar.event'].browse(card['event_id'])
+            for cand in self._readable_candidates(
+                    Record._bf_record_candidates_for_event(event), 'record')[:5]:
+                rec = cand['record']
+                choices.append({
+                    'kind': 'record', 'id': rec.id, 'name': rec.name or '',
+                    'date': fields.Datetime.to_string(rec.date) if rec.date else False,
+                    'sure': cand['sure'],
+                })
+            if choices and choices[0]['sure']:
+                card['next_action'] = 'link_record'
+                card['next_action_label'] = _("Rattacher le CR")
+                card['link_record_id'] = choices[0]['id']
+        elif card.get('record_id') and not card.get('event_id'):
+            record = Record.browse(card['record_id'])
+            for cand in self._readable_candidates(record._bf_event_candidates(), 'event')[:5]:
+                event = cand['event']
+                choices.append({
+                    'kind': 'event', 'id': event.id, 'name': event.name or '',
+                    'date': fields.Datetime.to_string(event.start),
+                    'sure': cand['sure'],
+                })
+        card['link_choices'] = choices
+        return card
+
+    def _readable_candidates(self, candidates, key):
+        """Les candidats que l'usager peut lire, relus avec SES droits.
+
+        La recherche des candidats se fait en sudo (le processeur ne lit pas
+        tous les agendas). Ce qu'on montre, non : une rencontre privée d'un
+        autre usager garde son titre caché et n'est pas proposée.
+        """
+        out = []
+        for cand in candidates:
+            rec = cand[key].with_env(self.env)
+            try:
+                rec.check_access('read')
+            except AccessError:
+                continue
+            # Le test du cœur : privé, OU sans confidentialité propre chez un
+            # organisateur « privé par défaut ».
+            if key == 'event' and rec._check_private_event_conditions():
+                continue
+            out.append(dict(cand, **{key: rec}))
+        return out
+
+    @staticmethod
+    def _fold_series(cards, newest_first):
+        """Une carte par série : la plus proche, les autres repliées dessous.
+
+        À préparer, c'est la prochaine occurrence (``newest_first`` faux, les
+        cartes arrivent par date croissante) ; côté compte rendu, la plus
+        récente. Les autres occurrences d'une même série restent listées
+        (``series_items``) pour qu'on puisse les ouvrir une à une.
+        """
+        ordered = sorted(
+            cards, key=lambda c: c['date'] or '', reverse=newest_first,
+        )
+        kept, heads = [], {}
+        for card in ordered:
+            sid = card['series_id']
+            head = heads.get(sid) if sid else None
+            if head is None:
+                if sid:
+                    heads[sid] = card
+                kept.append(card)
+                continue
+            head['series_more'] += 1
+            head['series_items'].append({
+                'id': card['id'],
+                'date': card['date'],
+                'event_id': card['event_id'],
+                'agenda_id': card['agenda_id'],
+                'record_id': card['record_id'],
+                'next_action': card['next_action'],
+                'next_action_label': card['next_action_label'],
+                'series_items': [],
+            })
+        return kept
+
+    @api.model
+    def _kpi_delay_to_sent(self, now):
+        """Délai médian entre la rencontre et l'envoi de son CR, sur 90 jours.
+
+        Lu par l'ORM : seuls les comptes rendus que le lecteur peut lire
+        comptent. Un CR marqué envoyé sans date d'envoi (une bonne part des
+        anciens) ne compte pas : on ne sait pas quand il est parti.
+        """
+        records = self.env['meeting.record'].search_read([
+            ('report_state', '=', 'sent'),
+            ('report_sent_date', '!=', False),
+            ('processing_state', '=', False),
+            ('date', '>=', now - timedelta(days=90)),
+            ('date', '<', now),
+        ], ['date', 'report_sent_date'])
+        hours = sorted(
+            max((r['report_sent_date'] - r['date']).total_seconds() / 3600.0, 0.0)
+            for r in records if r['date'] and r['report_sent_date']
+        )
+        if not hours:
+            return {'median_hours_to_sent_90d': False, 'median_sample_90d': 0}
+        mid = len(hours) // 2
+        median = hours[mid] if len(hours) % 2 else (hours[mid - 1] + hours[mid]) / 2
+        return {
+            'median_hours_to_sent_90d': round(median, 1),
+            'median_sample_90d': len(hours),
         }
 
     @staticmethod
@@ -273,10 +372,15 @@ class MeetingDashboard(models.AbstractModel):
             ('CR', 'Envoyer le CR',       'fa-paper-plane'),
         ]
         skipped = cls._parse_skipped(r.get('skipped_steps') or '')
-        # First step that is neither done nor skipped = "current"
+        # Une rencontre passée ne réclame plus son OdJ : une étape d'OdJ non
+        # faite y est « sans objet » (`na`), jamais « courante ». Jusqu'à la
+        # 18.0.3.82.0, presque toutes les rencontres passées du tableau
+        # demandaient encore « Rédiger l'OdJ ».
+        moot = {i for i in range(3) if r.get('is_past') and not flags[i]}
+        # First step that is neither done, skipped nor moot = "current"
         next_idx = None
         for i, f in enumerate(flags):
-            if not f and (i + 1) not in skipped:
+            if not f and (i + 1) not in skipped and i not in moot:
                 next_idx = i
                 break
         steps = []
@@ -285,6 +389,8 @@ class MeetingDashboard(models.AbstractModel):
                 status = 'skipped'
             elif done:
                 status = 'done'
+            elif i in moot:
+                status = 'na'
             elif i == next_idx:
                 status = 'current'
             else:
@@ -337,6 +443,95 @@ class MeetingDashboard(models.AbstractModel):
         return len(events)
 
     @api.model
+    def dismiss_series(self, recurrence_id):
+        """Masquer toute une série récurrente, occurrences futures comprises.
+
+        Le drapeau vit sur `calendar.recurrence`, que la vue lit : une
+        occurrence que la série crée plus tard reste masquée. Il se lève dans
+        Rencontres > Tableau de bord > Exclusions > Séries exclues.
+        """
+        self._check_dashboard_access()
+        if not recurrence_id:
+            return False
+        recurrence = self.env['calendar.recurrence'].browse(int(recurrence_id)).exists()
+        if not recurrence:
+            return False
+        recurrence.bf_skip_dashboard = True
+        return True
+
+    @api.model
+    def run_card_action(self, action_key, event_id=False, agenda_id=False, record_id=False):
+        action = self._run_card_action(action_key, event_id=event_id,
+                                       agenda_id=agenda_id, record_id=record_id)
+        if isinstance(action, dict) and action.get('type') == 'ir.actions.act_window' \
+                and not action.get('views'):
+            # Un bouton de formulaire passe par /web/dataset/call_button, qui
+            # complète `views` ; le tableau appelle la méthode par call_kw, et le
+            # client plantait sur `action.views.map`.
+            modes = (action.get('view_mode') or 'form').split(',')
+            action = dict(action, views=[[False, m.strip()] for m in modes])
+        return action
+
+    def _run_card_action(self, action_key, event_id=False, agenda_id=False, record_id=False):
+        """La prochaine action d'une carte : créer ou ouvrir l'OdJ ou le CR.
+
+        Tout passe par les droits de l'usager : rien n'est lu ni créé en
+        `sudo`. Une clé inconnue est refusée, pas devinée.
+        """
+        self._check_dashboard_access()
+        event = self.env['calendar.event'].browse(event_id).exists() if event_id else False
+        if action_key == 'create_agenda':
+            if event and event.meeting_agenda_id:
+                return self.open_record('meeting.agenda', event.meeting_agenda_id.id)
+            if event:
+                return event.action_create_meeting_agenda()
+            action_key = 'open_agenda'
+        if action_key == 'rsvp_relance':
+            if not event:
+                raise UserError(_("Cette rencontre n'existe plus."))
+            event.action_bf_rsvp_relancer()
+            return False
+        if action_key in ('link_record', 'link_event'):
+            if not (event and record_id):
+                raise UserError(_("Rattacher demande une rencontre et un compte rendu."))
+            record = self.env['meeting.record'].browse(int(record_id)).exists()
+            if not record:
+                raise UserError(_("Ce compte rendu n'existe plus."))
+            # Seulement une paire que le tableau a pu proposer.
+            allowed = self._readable_candidates(record._bf_event_candidates(), 'event')
+            if event not in [c['event'] for c in allowed]:
+                raise UserError(_("Cette rencontre n'est pas l'une de celles proposées "
+                                  "pour ce compte rendu."))
+            record.action_bf_link_event(event.id)
+            return self.open_record('meeting.record', record.id)
+        if action_key in ('create_record', 'create_record_new'):
+            if event and event.meeting_record_id:
+                return self.open_record('meeting.record', event.meeting_record_id.id)
+            if event and action_key == 'create_record' and any(
+                    c['sure'] for c in self.env['meeting.record']._bf_record_candidates_for_event(event)):
+                # Un CR sans rencontre est probablement le sien : le créer
+                # ferait un doublon. « Créer un nouveau CR », au
+                # menu de la carte, passe outre.
+                raise UserError(_(
+                    "Un compte rendu sans rencontre ressemble à celui de cette "
+                    "rencontre : rattachez-le, ou choisissez « Créer un nouveau CR » "
+                    "dans le menu de la carte."))
+            if event:
+                return event.action_create_meeting_record()
+            action_key = 'open_record'
+        if action_key == 'open_agenda':
+            if agenda_id:
+                return self.open_record('meeting.agenda', agenda_id)
+            return self.open_record('calendar.event', event.id) if event else False
+        if action_key == 'open_record':
+            if record_id:
+                return self.open_record('meeting.record', record_id)
+            if agenda_id:
+                return self.open_record('meeting.agenda', agenda_id)
+            return self.open_record('calendar.event', event.id) if event else False
+        raise ValueError(f"Action de carte inconnue : {action_key!r}")
+
+    @api.model
     def toggle_step_skip(self, event_id, step_idx):
         """Toggle whether a given step (1-7) is marked as skipped on this event.
 
@@ -385,7 +580,7 @@ class MeetingDashboard(models.AbstractModel):
 
         self.env.cr.execute("""
             SELECT
-                dl.event_id, dl.agenda_id, dl.record_id, dl.name, dl.date,
+                dl.event_id, dl.agenda_id, dl.record_id, dl.series_id, dl.name, dl.date,
                 dl.has_agenda_drafted, dl.has_agenda_reviewed, dl.has_agenda_sent,
                 dl.is_waiting_for_meeting,
                 dl.has_minutes_drafted, dl.has_minutes_reviewed, dl.has_minutes_sent,
@@ -428,10 +623,52 @@ class MeetingDashboard(models.AbstractModel):
                     if uid and (wanted is None or uid in wanted):
                         per_user.setdefault(uid, {'odj': [], 'cr': []})['cr'].append(r)
 
+        # Réponses attendues, pour ceux qui les veulent dans le résumé.
+        Users = self.env['res.users'].sudo()
+        Event = self.env['calendar.event'].sudo()
+        candidates = Users.browse(sorted(wanted)) if wanted else Users.search([
+            ('share', '=', False), ('bf_rsvp_show_digest', '=', True)])
+        for user in candidates.exists():
+            if not user._bf_rsvp_prefs()['show_digest']:
+                continue
+            rows_rsvp = Event._bf_rsvp_rows(user, 7)
+            if rows_rsvp:
+                per_user.setdefault(user.id, {'odj': [], 'cr': []})['rsvp'] = [
+                    {'event_id': r['event_id'], 'agenda_id': False, 'record_id': False,
+                     'name': r['name'], 'date': r['date'], 'project_name': False,
+                     'partner_name': r['detail']}
+                    for r in rows_rsvp]
+
         for bucket in per_user.values():
+            bucket.setdefault('rsvp', [])
             bucket['odj'].sort(key=lambda r: r['date'] or now)
             bucket['cr'].sort(key=lambda r: r['date'] or now, reverse=True)
+            bucket['odj'] = self._fold_digest_series(bucket['odj'], _("à venir"))
+            bucket['cr'] = self._fold_digest_series(bucket['cr'], _("sans compte rendu"))
         return per_user
+
+    @staticmethod
+    def _fold_digest_series(rows, what):
+        """Une ligne par série dans le résumé du matin.
+
+        Les lignes arrivent triées : la première d'une série reste, les
+        suivantes s'y comptent. Le nombre va dans le nom, que les deux
+        rendus du résumé (celui-ci et « Votre journée ») affichent déjà.
+        """
+        kept, heads = [], {}
+        for r in rows:
+            sid = r.get('series_id')
+            if sid and sid in heads:
+                heads[sid]['_more'] += 1
+                continue
+            r = dict(r, _more=0)
+            if sid:
+                heads[sid] = r
+            kept.append(r)
+        for r in kept:
+            if r['_more']:
+                r['name'] = f"{r['name']} (+{r['_more']} {what})"
+        return kept
 
     @api.model
     def _cron_send_daily_digest(self):
@@ -613,6 +850,7 @@ class MeetingDashboardLine(models.Model):
 
     agenda_resp_id = fields.Many2one('res.users', string="Responsable OdJ", readonly=True)
     minutes_resp_id = fields.Many2one('res.users', string='Responsable CR', readonly=True)
+    series_id = fields.Many2one('calendar.recurrence', string='Série', readonly=True)
 
     def init(self):
         # Ensure the columns this view depends on exist BEFORE creating it.
@@ -628,6 +866,10 @@ class MeetingDashboardLine(models.Model):
         """)
         self.env.cr.execute("""
             ALTER TABLE project_project
+                ADD COLUMN IF NOT EXISTS bf_skip_dashboard BOOLEAN DEFAULT FALSE
+        """)
+        self.env.cr.execute("""
+            ALTER TABLE calendar_recurrence
                 ADD COLUMN IF NOT EXISTS bf_skip_dashboard BOOLEAN DEFAULT FALSE
         """)
         self.env.cr.execute("""
@@ -677,15 +919,9 @@ class MeetingDashboardLine(models.Model):
                       )
                   )
             """, col=SQL.identifier(_fname), ce_col=SQL.identifier("ce", _fname)))
-        # L'horizon « à venir » de la vue passe de +30 à +90 jours. 30 était à la
-        # fois le défaut ET le plafond : personne n'a pu le choisir délibérément,
-        # donc on remonte au nouveau plafond ceux qui y sont encore. Une valeur
-        # autre que 30 est, elle, un vrai choix : on n'y touche pas.
-        self.env.cr.execute("""
-            UPDATE res_users
-            SET bf_meeting_dashboard_lookahead_days = 90
-            WHERE bf_meeting_dashboard_lookahead_days = 30
-        """)
+        # Jusqu'à la 18.0.3.82.0, chaque passage ici remontait à 90 un horizon
+        # de 30 jours : un usager qui choisissait 30 le perdait au `-u` suivant.
+        # Le défaut est 14 jours depuis la 18.0.3.83.0 (migration).
         # Partial index that matches the dashboard's calendar.event filter —
         # turns the previous 17k-row seq scan into a tiny index scan.
         self.env.cr.execute("""
@@ -792,6 +1028,7 @@ class MeetingDashboardLine(models.Model):
                     ce.bf_minutes_responsible_id                AS minutes_resp_id,
                     ce.allday                                   AS allday,
                     ce.active                                   AS active,
+                    ce.recurrence_id                            AS series_id,
                     %s                                          AS event_status,
                     (
                         (SELECT COUNT(*) FROM calendar_event_res_partner_rel cerp
@@ -817,7 +1054,8 @@ class MeetingDashboardLine(models.Model):
                     COALESCE(b.skipped_steps, '')               AS skipped_steps,
                     ma.state                                    AS agenda_state,
                     ma.email_sent_date                          AS agenda_sent_date,
-                    mr.report_state                             AS record_state
+                    mr.report_state                             AS record_state,
+                    b.series_id                                 AS series_id
                 FROM event_anchored b
                 LEFT JOIN meeting_agenda ma ON ma.id = b.agenda_id
                 LEFT JOIN meeting_record mr ON mr.id = b.record_id
@@ -825,6 +1063,12 @@ class MeetingDashboardLine(models.Model):
                   AND b.allday IS NOT TRUE
                   AND b.skip_agenda IS NOT TRUE
                   AND b.skip_dashboard IS NOT TRUE
+                  -- Série masquée en entier : ses occurrences
+                  -- futures aussi, celles que la série créera plus tard.
+                  AND NOT EXISTS (
+                      SELECT 1 FROM calendar_recurrence crec
+                      WHERE crec.id = b.series_id
+                        AND crec.bf_skip_dashboard IS TRUE)
                   AND b.has_partner = true
                   -- Annulée = hors du tableau de bord, sauf si un CR existe :
                   -- une rencontre tenue malgré l'annulation (absence notée,
@@ -859,7 +1103,8 @@ class MeetingDashboardLine(models.Model):
                     ''::varchar                                 AS skipped_steps,
                     ma.state                                    AS agenda_state,
                     ma.email_sent_date                          AS agenda_sent_date,
-                    mr.report_state                             AS record_state
+                    mr.report_state                             AS record_state,
+                    NULL::int                                   AS series_id
                 FROM meeting_agenda ma
                 LEFT JOIN meeting_record mr ON mr.id = ma.meeting_record_id
                 WHERE ma.calendar_event_id IS NULL
@@ -893,7 +1138,8 @@ class MeetingDashboardLine(models.Model):
                     ''::varchar                                 AS skipped_steps,
                     NULL::varchar                               AS agenda_state,
                     NULL::timestamp                             AS agenda_sent_date,
-                    mr.report_state                             AS record_state
+                    mr.report_state                             AS record_state,
+                    NULL::int                                   AS series_id
                 FROM meeting_record mr
                 WHERE mr.calendar_event_id IS NULL
                   AND mr.active = true
@@ -932,7 +1178,8 @@ class MeetingDashboardLine(models.Model):
                 (s.date < NOW() AT TIME ZONE 'UTC')             AS is_past,
                 (s.date >= NOW() AT TIME ZONE 'UTC')            AS is_upcoming,
                 (s.agenda_id IS NOT NULL)                       AS has_agenda_drafted,
-                (s.agenda_state IN ('confirmed', 'done'))       AS has_agenda_reviewed,
+                (s.agenda_state IN ('confirmed', 'done')
+                 OR s.agenda_sent_date IS NOT NULL)            AS has_agenda_reviewed,
                 (s.agenda_sent_date IS NOT NULL)                AS has_agenda_sent,
                 (
                     s.agenda_sent_date IS NOT NULL
@@ -944,12 +1191,16 @@ class MeetingDashboardLine(models.Model):
                 (s.record_state = 'sent')                       AS has_minutes_sent,
                 (
                     CASE WHEN s.agenda_id IS NOT NULL THEN 1 ELSE 0 END +
-                    CASE WHEN s.agenda_state IN ('confirmed', 'done') THEN 1 ELSE 0 END +
+                    CASE WHEN s.agenda_state IN ('confirmed', 'done')
+                              OR s.agenda_sent_date IS NOT NULL THEN 1 ELSE 0 END +
                     CASE WHEN s.agenda_sent_date IS NOT NULL THEN 1 ELSE 0 END +
                     CASE WHEN s.record_id IS NOT NULL THEN 1 ELSE 0 END +
                     CASE WHEN s.record_state IN ('reviewed', 'sent') THEN 1 ELSE 0 END +
                     CASE WHEN s.record_state = 'sent' THEN 1 ELSE 0 END
-                )                                               AS completion_score
+                )                                               AS completion_score,
+                -- En dernier : `CREATE OR REPLACE VIEW` (dans `_register_hook`)
+                -- n'accepte une colonne neuve qu'à la fin.
+                s.series_id                                     AS series_id
             FROM all_sources s
             LEFT JOIN project_project pj ON pj.id = s.project_id
             LEFT JOIN res_partner rp     ON rp.id = s.partner_id

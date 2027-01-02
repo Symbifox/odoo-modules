@@ -34,6 +34,7 @@ WIZARDS = (
     "meeting.agenda.refine.wizard",
     "meeting.exchange.import.wizard",
     "meeting.refine.wizard",
+    "meeting.record.event.wizard",
 )
 
 # Groups of the author AND the colleague: the same rights, so that only the

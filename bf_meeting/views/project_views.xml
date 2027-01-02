@@ -31,6 +31,7 @@
                            widget="many2many_tags"
                            options="{'no_create': True}"/>
                     <field name="meeting_autosend"/>
+                    <field name="meeting_solicit_after"/>
                     <div colspan="2" class="text-muted"
                          invisible="not meeting_autosend">
                         Chaque compte rendu de ce projet part tout seul aux

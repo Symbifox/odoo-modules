@@ -3,7 +3,19 @@
 import { registry } from "@web/core/registry";
 import { Component, useState, onWillStart } from "@odoo/owl";
 import { useService } from "@web/core/utils/hooks";
+import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { user } from "@web/core/user";
+
+// Tableau « à faire » des rencontres : trois colonnes, une carte
+// par série, un bouton par carte pour la prochaine action.
+export const COLUMNS = [
+    { key: "prepare", title: "À préparer", icon: "fa-list-alt",
+      empty: "Aucun ordre du jour à préparer." },
+    { key: "write", title: "À rédiger ou réviser", icon: "fa-file-text-o",
+      empty: "Aucun compte rendu à rédiger." },
+    { key: "send", title: "À envoyer", icon: "fa-paper-plane-o",
+      empty: "Aucun compte rendu à envoyer." },
+];
 
 export class MeetingDashboard extends Component {
     static template = "bf_meeting.Dashboard";
@@ -12,7 +24,9 @@ export class MeetingDashboard extends Component {
     setup() {
         this.orm = useService("orm");
         this.action = useService("action");
+        this.dialog = useService("dialog");
         this.userId = user.userId;
+        this.columns = COLUMNS;
 
         this.state = useState({
             data: null,
@@ -21,6 +35,7 @@ export class MeetingDashboard extends Component {
             selected: {},
             groupByProject: false,
             collapsedProjects: {},
+            expandedSeries: {},
             onlyMine: true,
         });
 
@@ -50,9 +65,11 @@ export class MeetingDashboard extends Component {
 
     formatDate(iso) {
         if (!iso) return "";
-        const dt = new Date(iso);
+        // Les dates arrivent en UTC sans fuseau (« AAAA-MM-JJ HH:MM:SS ») :
+        // les lire comme UTC, puis les rendre au fuseau du navigateur.
+        const dt = new Date(iso.replace(" ", "T") + "Z");
         return dt.toLocaleDateString("fr-CA", {
-            year: "numeric",
+            weekday: "short",
             month: "short",
             day: "2-digit",
             hour: "2-digit",
@@ -60,28 +77,37 @@ export class MeetingDashboard extends Component {
         });
     }
 
-    cardBorderClass(state) {
-        switch (state) {
-            case "danger":  return "border-danger";
-            case "warning": return "border-warning";
-            case "info":    return "border-info";
-            default:        return "";
-        }
+    formatDelay(hours) {
+        if (hours === false || hours === null || hours === undefined) return "—";
+        if (hours < 48) return `${Math.round(hours)} h`;
+        return `${Math.round(hours / 24)} j`;
     }
 
-    stepNodeClass(status) {
+    cardBorderClass(card) {
+        if (card.column === "prepare") return card.days_until <= 2 ? "border-warning" : "";
+        if (card.column === "write") return card.days_overdue > 14 ? "border-danger" : "border-warning";
+        return "border-info";
+    }
+
+    stepClass(status) {
         switch (status) {
-            case "done":    return "bf_stepper_done";
-            case "current": return "bf_stepper_current";
-            case "skipped": return "bf_stepper_skipped";
-            default:        return "bf_stepper_pending";
+            case "done":    return "bf_dot_done";
+            case "current": return "bf_dot_current";
+            case "skipped": return "bf_dot_skipped";
+            case "na":      return "bf_dot_na";
+            default:        return "bf_dot_pending";
         }
     }
 
-    stepBarClass(status) {
-        return (status === "done" || status === "skipped")
-            ? "bf_stepper_bar_done"
-            : "bf_stepper_bar_pending";
+    stepTitle(step) {
+        const suffix = {
+            done: " — fait",
+            current: " — à faire (clic : ignorer)",
+            skipped: " — ignorée (clic : réactiver)",
+            na: " — sans objet, la rencontre a eu lieu",
+            pending: " — à venir (clic : ignorer)",
+        }[step.status] || "";
+        return step.full + suffix;
     }
 
     // ---- Filtering ----
@@ -89,59 +115,38 @@ export class MeetingDashboard extends Component {
     matchesSearch(card) {
         const q = this.state.search.trim().toLowerCase();
         if (!q) return true;
-        return (
-            (card.name || "").toLowerCase().includes(q) ||
-            (card.project_name || "").toLowerCase().includes(q) ||
-            (card.partner_name || "").toLowerCase().includes(q) ||
-            (card.agenda_resp_name || "").toLowerCase().includes(q) ||
-            (card.minutes_resp_name || "").toLowerCase().includes(q)
-        );
+        return [card.name, card.project_name, card.partner_name, card.resp_name]
+            .some((v) => (v || "").toLowerCase().includes(q));
     }
 
-    respLabel(side) {
-        return side === "left" ? "Responsable de l'OdJ" : "Responsable du CR";
-    }
-
-    matchesMine(card, side) {
+    matchesMine(card) {
         if (!this.state.onlyMine) return true;
-        const respId = side === "left" ? card.agenda_resp_id : card.minutes_resp_id;
-        return respId === this.userId;
+        return card.resp_id === this.userId;
     }
 
-    filteredCards(side) {
-        const list = side === "left"
-            ? this.state.data.cards_left
-            : this.state.data.cards_right;
-        return list.filter(c => this.matchesSearch(c) && this.matchesMine(c, side));
+    filteredCards(column) {
+        const list = (this.state.data.columns || {})[column] || [];
+        return list.filter((c) => this.matchesSearch(c) && this.matchesMine(c));
     }
 
-    // KPI tiles recomputed from the same filtered set the cards use,
-    // so search + "Mes responsabilités" apply to widgets too.
+    // Les tuiles suivent la recherche et « Mes responsabilités », comme les cartes.
     displayedKpis() {
-        const left  = this.filteredCards("left");
-        const right = this.filteredCards("right");
-        const all   = [...left, ...right];
-
-        const stepIs = (c, idx, status) => c.steps[idx - 1].status === status;
-
-        return {
-            upcoming_without_agenda:   left.filter(c => stepIs(c, 1, "current")).length,
-            upcoming_agenda_not_sent:  left.filter(c =>
-                c.steps[0].status === "done"
-                && c.steps[2].status !== "done"
-                && c.steps[2].status !== "skipped"
-            ).length,
-            past_without_minutes:      right.filter(c => stepIs(c, 5, "current")).length,
-            minutes_to_review:         all.filter(c => stepIs(c, 6, "current")).length,
-            minutes_to_send:           all.filter(c => stepIs(c, 7, "current")).length,
-            this_week:                 all.filter(c => c.in_this_week).length,
-        };
+        const kpis = { ...this.state.data.kpis };
+        for (const col of COLUMNS) {
+            kpis[col.key] = this.filteredCards(col.key).length;
+        }
+        return kpis;
     }
 
-    groupedCards(side) {
-        const cards = this.filteredCards(side);
+    hiddenCount(column) {
+        const total = (this.state.data.column_totals || {})[column] || 0;
+        const shown = ((this.state.data.columns || {})[column] || []).length;
+        return Math.max(total - shown, 0);
+    }
+
+    groupedCards(column) {
         const groups = {};
-        for (const c of cards) {
+        for (const c of this.filteredCards(column)) {
             const key = c.project_id || 0;
             if (!groups[key]) {
                 groups[key] = {
@@ -164,6 +169,14 @@ export class MeetingDashboard extends Component {
 
     isProjectCollapsed(projectId) {
         return !!this.state.collapsedProjects[projectId || 0];
+    }
+
+    toggleSeries(card) {
+        this.state.expandedSeries[card.id] = !this.state.expandedSeries[card.id];
+    }
+
+    isSeriesExpanded(card) {
+        return !!this.state.expandedSeries[card.id];
     }
 
     // ---- Selection ----
@@ -195,15 +208,36 @@ export class MeetingDashboard extends Component {
         await this.loadData();
     }
 
-    // ---- Click-throughs ----
+    // ---- Actions ----
 
-    async openFiltered(filterKey) {
+    async runAction(item) {
+        const recordId = item.next_action === "link_record"
+            ? item.link_record_id
+            : item.record_id;
+        return this.call(item.next_action, item.event_id, item.agenda_id, recordId);
+    }
+
+    async call(key, eventId, agendaId, recordId) {
         const act = await this.orm.call(
             "meeting.dashboard",
-            "open_filtered_list",
-            [filterKey]
+            "run_card_action",
+            [key, eventId || false, agendaId || false, recordId || false]
         );
-        return this.action.doAction(act);
+        if (act) {
+            await this.action.doAction(act);
+        }
+    }
+
+    // Rattacher le compte rendu `choice` à la rencontre de la carte, ou la
+    // rencontre `choice` au compte rendu de la carte.
+    linkChoice(card, choice) {
+        return choice.kind === "record"
+            ? this.call("link_record", card.event_id, false, choice.id)
+            : this.call("link_event", choice.id, false, card.record_id);
+    }
+
+    createNewRecord(card) {
+        return this.call("create_record_new", card.event_id, false, false);
     }
 
     async openRecord(model, resId) {
@@ -216,26 +250,51 @@ export class MeetingDashboard extends Component {
         return this.action.doAction(act);
     }
 
-    openEvent(row)     { return this.openRecord("calendar.event",  row.event_id);  }
-    openAgenda(row)    { return this.openRecord("meeting.agenda",  row.agenda_id); }
-    openRecordRow(row) { return this.openRecord("meeting.record",  row.record_id); }
+    openEvent(card)  { return this.openRecord("calendar.event", card.event_id); }
+    openAgenda(card) { return this.openRecord("meeting.agenda", card.agenda_id); }
+    openReport(card) { return this.openRecord("meeting.record", card.record_id); }
 
-    openRowBest(row) {
-        if (row.record_id) return this.openRecordRow(row);
-        if (row.agenda_id) return this.openAgenda(row);
-        return this.openEvent(row);
+    rsvpClass(row) {
+        return {
+            declined: "text-bg-danger",
+            pending: "text-bg-warning",
+            tentative: "text-bg-secondary",
+        }[row.signal] || "text-bg-light";
     }
 
-    async dismissEvent(row) {
-        if (!row.event_id) return;
-        await this.orm.call("meeting.dashboard", "dismiss_event", [row.event_id]);
+    rsvpLabel(row) {
+        return { declined: "Refus", pending: "Sans réponse", tentative: "Peut-être" }[row.signal] || "";
+    }
+
+    relancer(row) {
+        this.dialog.add(ConfirmationDialog, {
+            title: "Relancer les invités",
+            body: `Renvoyer l'invitation de « ${row.name} » aux invités obligatoires qui n'ont pas répondu ?`,
+            confirmLabel: "Relancer",
+            confirm: async () => {
+                await this.call("rsvp_relance", row.event_id, false, false);
+                await this.loadData();
+            },
+            cancel: () => {},
+        });
+    }
+
+    async dismissEvent(card) {
+        if (!card.event_id) return;
+        await this.orm.call("meeting.dashboard", "dismiss_event", [card.event_id]);
+        await this.loadData();
+    }
+
+    async dismissSeries(card) {
+        if (!card.series_id) return;
+        await this.orm.call("meeting.dashboard", "dismiss_series", [card.series_id]);
         await this.loadData();
     }
 
     async toggleStepSkip(card, step) {
-        // Only allow toggling on pending or skipped steps — not on done.
-        // Orphan rows (no calendar event) can't store skipped_steps, so disable.
-        if (step.status === "done" || !card.event_id) return;
+        // Une étape faite ou sans objet ne s'ignore pas ; une rencontre sans
+        // événement n'a nulle part où garder ses étapes ignorées.
+        if (step.status === "done" || step.status === "na" || !card.event_id) return;
         await this.orm.call(
             "meeting.dashboard",
             "toggle_step_skip",

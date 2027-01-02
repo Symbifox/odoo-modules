@@ -22,3 +22,26 @@ class MailComposeMessage(models.TransientModel):
         for composer in self:
             if composer.model == 'meeting.record':
                 composer.attachment_ids = [(4, attachment_id)]
+
+    def _action_send_mail(self, auto_commit=False):
+        """Le compte rendu envoyé par l'assistant devient « envoyé ».
+
+        Avant : l'assistant envoyait le courriel sans toucher ni l'état ni la
+        date, et chaque module qui sollicite s'accrochait ici à sa façon. On le
+        reconnaît au modèle et au gabarit du compte rendu ; destinataires =
+        contacts du composeur et abonnés avisés.
+        """
+        res = super()._action_send_mail(auto_commit=auto_commit)
+        gabarit = self.env.ref('bf_meeting.meeting_report_mail_template',
+                               raise_if_not_found=False)
+        if not gabarit:
+            return res
+        for composer in self:
+            if composer.model != 'meeting.record' or composer.template_id != gabarit:
+                continue
+            records = self.env['meeting.record'].browse(
+                composer._evaluate_res_ids()).exists()
+            for record in records:
+                record._bf_report_sent(
+                    'composer', composer.partner_ids | record.message_partner_ids)
+        return res

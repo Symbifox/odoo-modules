@@ -501,6 +501,7 @@ class CalendarEvent(models.Model):
             'name': "Nouvel ordre du jour",
             'res_model': 'meeting.agenda',
             'view_mode': 'form',
+            'views': [[False, 'form']],
             'target': 'current',
             'context': ctx,
         }
@@ -721,6 +722,25 @@ class CalendarEvent(models.Model):
                 vals['bf_skip_dashboard'] = True
             if vals:
                 event.write(vals)
+
+
+class CalendarRecurrence(models.Model):
+    """Une série masquée du tableau de bord des rencontres.
+
+    Posé par « Masquer toute la série » sur une carte : la vue
+    `meeting_dashboard_line` écarte toutes les occurrences de la série, celles
+    qu'elle créera plus tard comprises. Recopié (`copy=True`) quand le
+    calendrier coupe la série en deux (« cette occurrence et les suivantes »).
+    """
+    _inherit = 'calendar.recurrence'
+
+    bf_skip_dashboard = fields.Boolean(
+        string="Exclue du tableau de bord des rencontres",
+        default=False,
+        copy=True,
+        help="Les occurrences de cette série ne paraissent plus au tableau de "
+             "bord des rencontres ni dans le résumé du matin.",
+    )
 
 
 class CalendarAttendee(models.Model):

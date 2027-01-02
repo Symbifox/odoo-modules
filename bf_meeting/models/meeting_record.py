@@ -1337,11 +1337,9 @@ class MeetingRecord(models.Model):
             allowed_company_ids=allowed_ids,
         ).send_mail(self.id, force_send=False, email_values=email_values)
         self.env.ref('mail.ir_cron_mail_scheduler_action')._trigger()
-        self.write({
-            'report_state': 'sent',
-            'report_sent_date': fields.Datetime.now(),
-            'report_sent_manually': False,
-        })
+        self._bf_report_sent(
+            self.env.context.get('bf_report_sent_channel') or 'direct',
+            self.report_recipient_ids)
         return True
 
     def action_send_report_auto(self):
@@ -1378,7 +1376,7 @@ class MeetingRecord(models.Model):
                 "Envoi automatique refusé pour meeting.record #%s : aucun "
                 "destinataire.", self.id)
             return False
-        self.action_send_report_direct()
+        self.with_context(bf_report_sent_channel='auto').action_send_report_direct()
         self.message_post(
             body=Markup(
                 "<p>🤖 Compte rendu <strong>envoyé automatiquement</strong> "
@@ -1406,11 +1404,7 @@ class MeetingRecord(models.Model):
         for rec in self:
             if rec.report_state == 'sent':
                 continue
-            rec.write({
-                'report_state': 'sent',
-                'report_sent_date': rec.report_sent_date or fields.Datetime.now(),
-                'report_sent_manually': True,
-            })
+            rec._bf_report_sent('manual')
             rec.message_post(
                 body=Markup(
                     "<p>✉️ Compte rendu déclaré <strong>envoyé à la main</strong> "

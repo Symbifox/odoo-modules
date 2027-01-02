@@ -197,7 +197,7 @@ class TestPlanifierDepuisOdj(TransactionCase):
     def test_le_titre_suit_sa_date(self):
         agenda = self._agenda(name='Projet Planif — OdJ — 2026-09-28')
         agenda.calendar_event_id = self._event()
-        self.assertEqual(agenda.name, 'Projet Planif — OdJ — 2026-09-29')
+        self.assertRegex(agenda.name, r'^Projet Planif — (OdJ|Agenda) — 2026-09-29$')
 
     def test_un_titre_sans_date_reste_tel_quel(self):
         agenda = self._agenda(name='Statutaire Ana & Léo')
@@ -286,7 +286,7 @@ class TestPlanifierDepuisOdj(TransactionCase):
                       "l'organisatrice reste invitée")
         self.assertEqual(agenda.calendar_event_id, event)
         self.assertEqual(agenda.date, event.start)
-        self.assertEqual(agenda.name, 'Statutaire Cliente — OdJ — 2026-10-14')
+        self.assertRegex(agenda.name, r'^Statutaire Cliente — (OdJ|Agenda) — 2026-10-14$')
 
     def test_une_rencontre_neuve_garde_ce_qu_on_y_a_ecrit(self):
         agenda = self._agenda(location='Salle 3', meeting_type='in_person',

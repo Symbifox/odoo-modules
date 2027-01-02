@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- Rattrapage quotidien des comptes rendus sans rencontre :
+             UN candidat sûr (même jour, mêmes personnes) = rattaché ; sinon rien,
+             le tableau de bord le propose. Aucun courriel, une note interne. -->
+        <record id="cron_meeting_record_link_events" model="ir.cron">
+            <field name="name">Rencontres : rattacher les comptes rendus à leur rencontre</field>
+            <field name="model_id" ref="model_meeting_record"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_bf_link_events()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="active" eval="True"/>
+            <field name="nextcall" eval="(datetime.utcnow().replace(hour=9, minute=15, second=0, microsecond=0) + timedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')"/>
+        </record>
+
+    </data>
+</odoo>

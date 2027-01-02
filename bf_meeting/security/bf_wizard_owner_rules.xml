@@ -53,4 +53,15 @@
         <field name="perm_create" eval="True"/>
         <field name="perm_unlink" eval="True"/>
     </record>
+
+    <!-- Créer la rencontre d'un compte rendu. -->
+    <record id="meeting_record_event_wizard_rule_owner" model="ir.rule">
+        <field name="name">Create a meeting record's event: its author only</field>
+        <field name="model_id" ref="model_meeting_record_event_wizard"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
 </odoo>

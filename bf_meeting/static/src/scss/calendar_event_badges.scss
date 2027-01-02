@@ -71,3 +71,16 @@
         display: none;
     }
 }
+
+// Réponses attendues. Couleur FIXE, contrairement aux deux
+// autres pastilles : le rouge et l'orange disent quelque chose. Un disque blanc
+// derrière les garde lisibles sur n'importe quelle couleur de participant.
+.bf_rsvp_badge {
+    background: #fff;
+    border-radius: 50%;
+    padding: 1px 2px;
+    font-size: 0.85em;
+    &.bf_rsvp_declined { color: #b91c1c; }
+    &.bf_rsvp_pending { color: #b45309; }
+    &.bf_rsvp_tentative { color: #4b5563; }
+}

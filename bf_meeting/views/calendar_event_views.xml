@@ -177,6 +177,9 @@
             <xpath expr="//field[@name='categ_ids']" position="after">
                 <field name="bf_agenda_state" invisible="1"/>
                 <field name="bf_minutes_state" invisible="1"/>
+                <!-- Pastille « réponses attendues ». -->
+                <field name="bf_rsvp_signal" invisible="1"/>
+                <field name="bf_rsvp_detail" invisible="1"/>
                 <!-- Lu par le bouton « Aucune préparation » de la bulle, qui
                      bascule cette case sans passer par le formulaire. -->
                 <field name="bf_skip_agenda" invisible="1"/>
@@ -227,6 +230,32 @@
                         domain="[('bf_agenda_state', 'in', ['none', 'draft', 'reviewed'])]"/>
                 <filter name="filter_minutes_not_sent" string="Compte rendu non envoyé"
                         domain="[('bf_minutes_state', 'in', ['none', 'draft', 'reviewed'])]"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Rôle de chaque invité. L'onglet « Invitations » du
+         cœur n'existe qu'en mode développeur et y est en lecture seule. -->
+    <record id="calendar_event_view_form_bf_roles" model="ir.ui.view">
+        <field name="name">calendar.event.form.bf.roles</field>
+        <field name="model">calendar.event</field>
+        <field name="inherit_id" ref="calendar.view_calendar_event_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page name="bf_attendee_roles" string="Rôles des invités" invisible="not user_can_edit or not attendee_ids">
+                    <div class="text-muted small mb-2">
+                        Seuls les invités obligatoires comptent pour les réponses attendues.
+                        « Pour information » : invité, sans attente de réponse.
+                    </div>
+                    <field name="attendee_ids" nolabel="1">
+                        <list editable="bottom" create="false" delete="false">
+                            <field name="partner_id" readonly="1"/>
+                            <field name="state" readonly="1"/>
+                            <field name="bf_role"/>
+                            <field name="bf_rsvp_relance_date" optional="hide"/>
+                        </list>
+                    </field>
+                </page>
             </xpath>
         </field>
     </record>

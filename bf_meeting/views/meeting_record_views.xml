@@ -52,7 +52,8 @@
         <field name="name">meeting.record.kanban</field>
         <field name="model">meeting.record</field>
         <field name="arch" type="xml">
-            <kanban default_group_by="report_state" class="o_kanban_small_column">
+            <kanban default_group_by="report_state" class="o_kanban_small_column"
+                    records_draggable="0">
                 <field name="name"/>
                 <field name="room_name"/>
                 <field name="date"/>
@@ -169,6 +170,11 @@
                             groups="bf_meeting.group_meeting_manager"
                             invisible="processing_state != 'failed'"
                             confirm="Acquitter cet échec ? La fiche sera archivée. L'enregistrement n'a produit aucun compte rendu : redéposez-le pour le traiter de nouveau."/>
+                    <button name="action_bf_open_create_event" type="object"
+                            string="Créer la rencontre au calendrier"
+                            icon="fa-calendar-plus-o"
+                            groups="bf_meeting.group_meeting_user"
+                            invisible="calendar_event_id or processing_state or not active or exchange_source_ref"/>
                     <field name="report_state" widget="statusbar"
                            statusbar_visible="draft,reviewed,sent"
                            invisible="processing_state"/>
@@ -448,6 +454,23 @@
                               invisible="not exchange_received_html">
                             <field name="exchange_source_ref" readonly="1"/>
                             <field name="exchange_received_html" nolabel="1" readonly="1"/>
+                        </page>
+                        <page string="Après la rencontre" name="solicitations"
+                              invisible="not solicitation_ids">
+                            <field name="solicitation_ids" readonly="1">
+                                <list create="0" delete="0" no_open="1">
+                                    <field name="kind"/>
+                                    <field name="channel"/>
+                                    <field name="due_date"/>
+                                    <field name="state" widget="badge"
+                                           decoration-success="state == 'done'"
+                                           decoration-info="state == 'pending'"
+                                           decoration-muted="state in ('skipped', 'cancelled')"/>
+                                    <field name="solicited_partner_ids" widget="many2many_tags"
+                                           groups="base.group_system"/>
+                                    <field name="reason"/>
+                                </list>
+                            </field>
                         </page>
                         <page string="Technique" name="technical">
                             <group>

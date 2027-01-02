@@ -25,3 +25,10 @@ from . import res_company_exchange
 from . import meeting_exchange
 from . import mail_compose_message
 from . import bf_color
+# Après meeting_record_processing : surcharge bf_processing_fill.
+from . import meeting_record_link
+# Rôle des invités et réponses attendues.
+from . import calendar_rsvp
+# Un seul « envoyé », file des demandes, série qui bouge.
+from . import meeting_solicitation
+from . import calendar_series_follow

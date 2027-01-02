@@ -363,6 +363,67 @@ never stored: it follows the linked meeting and the page's switch.
 - The agenda PDF prints the page's address where it printed the video link.
 - A migration rewrites the stored fr_CA translation of both email templates.
 
+### "To do" dashboard (v18.0.3.83.0)
+
+- The meetings dashboard becomes a to-do board in three columns (**To prepare**, **To write or
+  review**, **To send**), with one button per card for the next action. A recurring series holds
+  on one card, its other occurrences folded beneath it, on the board and in the morning summary;
+  **Hide the whole series** sets `calendar.recurrence.bf_skip_dashboard` (menu Exclusions >
+  Excluded series). A past meeting no longer asks for its agenda: its undone agenda steps are
+  "not applicable".
+- The board reads through the ORM instead of a SQL query that copied the access rules: project
+  and client names arrive as text in the reader's language. The 30-day send rate, which did not
+  follow the rules, gives way to the median delay from meeting to report sent (90 days). The
+  "To prepare" horizon is 14 days by default (a migration moves 90 or empty to 14).
+
+### A report finds its meeting (v18.0.3.83.0)
+
+A report is linked to its calendar meeting automatically when there is **one safe candidate**
+the same day (an external person or organisation in common): the link and the organizer only,
+neither attendance nor project. Otherwise the candidates are offered on the board ("Link the
+report"). Never for a call or a federation mirror. A daily job catches up
+(`cron_meeting_record_link_events`).
+
+### Guest roles and awaited replies (v18.0.3.83.0)
+
+Each guest carries a role (`calendar.attendee.bf_role`: required, optional, for information),
+written as the iCalendar `ROLE` in the invitation file. For the organizer, the meetings where a
+required guest declined or has not answered show a badge in the calendar, a panel on the board
+with **Remind**, and a line in the daily digest; each place can be turned off in the
+preferences. `bf_dav_server` 18.0.1.9.0 and `daily_todo_digest` 18.0.3.1.0 carry the role and
+the line; each installs on its own.
+
+### Agenda titles (v18.0.3.83.1, v18.0.3.83.2)
+
+An agenda sent while still a draft counts as reviewed on the board. **Create the agenda** from
+the board returns an action with its views. The default title reads "OdJ - <meeting> -
+YYYY-MM-DD" in French and "Agenda - …" in other languages, and the prefix follows a change of
+language. The date of the title is read in the company's time zone, not the user's: a user in
+Pacific/Auckland got the next day for a meeting in Montréal.
+
+### Create the meeting of a report (v18.0.3.84.0)
+
+**Create the meeting in the calendar** on any report without a meeting. Start and duration come
+from the report and can be changed; the meeting must already have taken place. An agenda is
+optional (same project, not cancelled, within 7 days) and moves to the real time. The people
+**present** are invited, already "accepted", and **nothing is sent**: no invitation, no email
+(`no_mail_to_attendees`; Nextcloud is written without scheduling). Without recorded attendance,
+nobody is invited. A meeting that may be the right one is pointed out, with a button to link it
+instead. ⚠️ A Google calendar sync still shows the meeting in the guests' calendars (no email).
+
+### One "sent", one follow-up queue (v18.0.3.85.0)
+
+- A report is "sent" in one way only (`_bf_report_sent`): state and date together, through the
+  three paths of the interface, including the email wizard, which now marks the report sent.
+  The kanban no longer lets a report be dragged to "Sent". A raw RPC write changes the state
+  without a date: no portal, no follow-up.
+- Follow-up queue `meeting.solicitation`: a report sent **by Odoo** queues the requests that
+  follow it (client feedback, employee pulse), due 24 hours later, one per person and per
+  meeting. Switch `meeting_solicit_after` per project. Install together with
+  `bf_employee_experience_pulse_meeting` 18.0.1.1.0 and `bf_cx_meeting` 18.0.1.6.0.
+- When a recurring series is modified, its agenda and report follow onto the occurrence that
+  replaces theirs, and keep their "hidden from the board" flag.
+
 ## Installation
 
 ```bash
@@ -404,7 +465,7 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2028-12-21, this version converts automatically to
+- **Change Date**: on 2029-01-01, this version converts automatically to
   **LGPL-3.0-or-later**.
 
 ## Acknowledgements

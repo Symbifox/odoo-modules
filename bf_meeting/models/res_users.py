@@ -6,10 +6,10 @@ class ResUsers(models.Model):
 
     bf_meeting_dashboard_lookahead_days = fields.Integer(
         string="Horizon — OdJ à préparer (jours)",
-        default=90,
-        help="Nombre de jours à venir affichés sur le tableau de bord des "
-             "rencontres pour les colonnes « OdJ à préparer / envoyer ». "
-             "Maximum 90 jours (limite de la vue SQL).",
+        default=14,
+        help="Nombre de jours à venir affichés dans la colonne « À préparer » "
+             "du tableau de bord des rencontres (14 par défaut). Au-delà, les "
+             "rencontres sont seulement comptées. Maximum 90 jours.",
     )
     bf_meeting_dashboard_lookback_days = fields.Integer(
         string="Horizon — CR en retard (jours)",

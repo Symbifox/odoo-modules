@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Créer après coup la rencontre d'un compte rendu. -->
+    <record id="meeting_record_event_wizard_view_form" model="ir.ui.view">
+        <field name="name">meeting.record.event.wizard.form</field>
+        <field name="model">meeting.record.event.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Créer la rencontre au calendrier">
+                <field name="meeting_id" invisible="1"/>
+                <field name="agenda_candidate_ids" invisible="1"/>
+                <field name="existing_candidate_ids" invisible="1"/>
+                <div class="alert alert-info" role="status">
+                    La rencontre est ajoutée au calendrier avec les heures ci-dessous, et le compte rendu
+                    s'y rattache. Les invités y figurent comme ayant accepté :
+                    <strong>aucune invitation ni aucun courriel ne part</strong>.
+                </div>
+                <div class="alert alert-warning" role="alert" invisible="not existing_candidate_ids">
+                    Une rencontre du même jour pourrait être celle de ce compte rendu. Si c'est elle,
+                    rattachez-la plutôt que d'en créer une seconde aux mêmes heures.
+                    <group>
+                        <field name="existing_event_id" options="{'no_create': True, 'no_open': True}"
+                               placeholder="Choisir la rencontre existante"/>
+                    </group>
+                </div>
+                <div class="alert alert-warning" role="alert" invisible="not heure_douteuse">
+                    L'heure de ce compte rendu est une heure de remplissage, pas celle de la rencontre :
+                    vérifiez le début avant de créer.
+                </div>
+                <group>
+                    <group>
+                        <field name="name"/>
+                        <field name="start"/>
+                        <field name="duration_minutes"/>
+                    </group>
+                    <group>
+                        <field name="agenda_id" options="{'no_create': True}"
+                               placeholder="Aucun ordre du jour"/>
+                        <div colspan="2" class="text-muted small" invisible="not agenda_id">
+                            L'ordre du jour prend la date et la durée de la rencontre ; une note à son fil
+                            garde l'ancienne date.
+                        </div>
+                        <div colspan="2" class="text-muted small" invisible="agenda_id or agenda_candidate_ids">
+                            Aucun ordre du jour libre de ce projet à sept jours près.
+                        </div>
+                    </group>
+                </group>
+                <group>
+                    <field name="partner_ids" widget="many2many_tags" readonly="1"
+                           invisible="not partner_ids"/>
+                </group>
+                <div class="alert alert-secondary" role="status" invisible="partner_ids">
+                    Aucune présence n'est notée à ce compte rendu : la rencontre n'aura pas d'invités.
+                    Notez d'abord les présences (onglet « Présences ») pour qu'ils y figurent.
+                </div>
+                <field name="heure_douteuse" invisible="1"/>
+                <footer>
+                    <button name="action_create_event" type="object" class="btn-primary"
+                            string="Créer la rencontre"/>
+                    <button name="action_link_existing" type="object" class="btn-secondary"
+                            string="Rattacher à la rencontre existante"
+                            invisible="not existing_event_id"/>
+                    <button string="Annuler" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>

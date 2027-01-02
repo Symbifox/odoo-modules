@@ -34,6 +34,15 @@
             <field name="domain_force">[(1, '=', 1)] if user.has_group('bf_meeting.group_meeting_manager') else [('processing_state', '=', False)]</field>
         </record>
 
+        <!-- La file des demandes après une rencontre suit le
+             compte rendu : lisible par qui lit le compte rendu. Lecture seule ;
+             seul le geste d'envoi et le cron l'écrivent (sudo). -->
+        <record id="rule_meeting_solicitation_user" model="ir.rule">
+            <field name="name">Demandes après rencontre : comme le compte rendu</field>
+            <field name="model_id" ref="model_meeting_solicitation"/>
+            <field name="domain_force">[(1, '=', 1)] if user.has_group('bf_meeting.group_meeting_manager') else ['|', ('record_id.project_id', '=', False), ('record_id.project_id.message_partner_ids', 'in', [user.partner_id.id])]</field>
+        </record>
+
     </data>
 
     <data noupdate="1">

@@ -77,7 +77,7 @@ class TestMeetingDashboardAccess(TransactionCase):
         data = self._dashboard(self.meeting_user).get_dashboard_data()
         self.assertIn('kpis', data)
         self.assertGreaterEqual(data['kpis']['total_open'], 1)
-        names = [c['name'] for c in data['cards_left'] + data['cards_right']]
+        names = [c['name'] for cards in data['columns'].values() for c in cards]
         self.assertIn(self.event.name, names)
         action = self._dashboard(self.meeting_user).open_filtered_list('upcoming')
         self.assertEqual(action['res_model'], 'meeting.dashboard.line')

@@ -33,6 +33,16 @@ class ProjectProject(models.Model):
              "rendus sont destinés à la même personne — une ligne d'appels "
              "dédiée, par exemple. Laisser décoché partout ailleurs.",
     )
+    # les demandes qui suivent un compte rendu (avis client,
+    # avis des employés) passent par la file de bf_meeting, qui lit ceci.
+    meeting_solicit_after = fields.Boolean(
+        string='Demandes après les rencontres',
+        default=True,
+        help="Après l'envoi d'un compte rendu par Odoo, demander un avis aux "
+             "personnes concernées (24 h plus tard, une seule demande par "
+             "personne et par rencontre). Décocher pour ne solliciter personne "
+             "après les rencontres de ce projet.",
+    )
     meeting_report_recipient_ids = fields.Many2many(
         'res.partner',
         'project_meeting_report_recipient_rel',

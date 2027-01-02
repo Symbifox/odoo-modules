@@ -104,6 +104,14 @@ def _highlight_user_additions(html_str):
     )
 
 
+# Le préfixe d'un titre d'OdJ : en tête (« OdJ - … ») ou au milieu de
+# l'ancienne forme (« Projet — OdJ — date »). Mot entier seulement.
+_NAME_PREFIX_RE = {
+    word: re.compile(r'(^|\s[—–-]\s)' + word + r'(\s[—–-]\s|$)')
+    for word in ('OdJ', 'Agenda')
+}
+
+
 class MeetingAgenda(models.Model):
     """Ordre du jour d'une réunion."""
     _name = 'meeting.agenda'
@@ -681,18 +689,57 @@ class MeetingAgenda(models.Model):
             return [('date', '>=', start), ('date', '<=', end)]
         return ['|', ('date', '<', start), ('date', '>', end)]
 
-    @api.depends('project_id', 'date')
+    @staticmethod
+    def _bf_name_prefix(lang):
+        """« OdJ » en français, « Agenda » dans toute autre langue."""
+        return 'OdJ' if (lang or 'fr').startswith('fr') else 'Agenda'
+
+    def _bf_default_name(self):
+        """« OdJ - <rencontre> - AAAA-MM-JJ », la forme qu'on lui donne à la main.
+
+        Le sujet : le titre de la rencontre du calendrier, sinon le projet. La
+        date est celle du lieu de la rencontre : le fuseau de la société, pas
+        celui de qui crée l'OdJ (`_bf_local_day`).
+        """
+        self.ensure_one()
+        parts = [self._bf_name_prefix(self.lang)]
+        subject = self.calendar_event_id.name or self.project_id.name
+        if subject:
+            parts.append(subject)
+        if self.date:
+            parts.append(self._bf_local_day(self.date))
+        if len(parts) == 1:
+            return 'Nouvel ordre du jour' if parts[0] == 'OdJ' else 'New agenda'
+        return ' - '.join(parts)
+
+    def _bf_local_day(self, stamp):
+        """« AAAA-MM-JJ » de `stamp` (UTC) dans le fuseau de la société.
+
+        Le fuseau de l'usager trompe : pour un usager en Pacific/Auckland, une
+        rencontre de Montréal à 14 h tombait au lendemain dans le titre. À défaut de fuseau de société,
+        celui de l'usager.
+        """
+        tz = ((self.company_id or self.env.company).partner_id.tz
+              or self.env.context.get('tz') or self.env.user.tz or 'UTC')
+        return fields.Datetime.context_timestamp(self.with_context(tz=tz), stamp).strftime('%Y-%m-%d')
+
+    @api.depends('project_id', 'date', 'lang', 'calendar_event_id')
     def _compute_name(self):
         for rec in self:
-            if rec.name:
+            if not rec.name:
+                rec.name = rec._bf_default_name()
                 continue
-            parts = []
-            if rec.project_id:
-                parts.append(rec.project_id.name)
-            parts.append('OdJ')
-            if rec.date:
-                parts.append(rec.date.strftime('%Y-%m-%d'))
-            rec.name = ' — '.join(parts) if parts else 'Nouvel ordre du jour'
+            if rec.email_sent_date:
+                # Envoyé : le titre reste celui que les invités ont reçu.
+                continue
+            # La langue a changé : le préfixe suit, le reste du titre est à
+            # l'usager. « OdJ » ne sort jamais en anglais, ni « Agenda » en
+            # français.
+            prefix = rec._bf_name_prefix(rec.lang)
+            other = 'Agenda' if prefix == 'OdJ' else 'OdJ'
+            renamed = _NAME_PREFIX_RE[other].sub(lambda m: m.group(1) + prefix + m.group(2), rec.name, count=1)
+            if renamed != rec.name:
+                rec.name = renamed
 
     @api.depends('topic_ids')
     def _compute_topic_count(self):
@@ -940,8 +987,9 @@ class MeetingAgenda(models.Model):
         anciennes = {
             self.date.strftime('%Y-%m-%d'),
             fields.Datetime.context_timestamp(self, self.date).strftime('%Y-%m-%d'),
+            self._bf_local_day(self.date),
         }
-        nouvelle = fields.Datetime.context_timestamp(self, new_date).strftime('%Y-%m-%d')
+        nouvelle = self._bf_local_day(new_date)
         name = self.name
         for ancienne in anciennes:
             if ancienne != nouvelle:

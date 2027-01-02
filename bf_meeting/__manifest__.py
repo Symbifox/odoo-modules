@@ -1,6 +1,6 @@
 {
     'name': 'Rencontres',
-    'version': '18.0.3.82.0',
+    'version': '18.0.3.85.0',
     'category': 'Services/Meetings',
     'summary': 'Gestion des rencontres, ordres du jour et comptes rendus',
     'description': """
@@ -76,12 +76,15 @@ compte rendu.
         'data/meeting_agenda_mail_template.xml',
         'data/meeting_agenda_cron.xml',
         'data/meeting_dashboard_cron.xml',
+        'data/meeting_link_cron.xml',
+        'data/meeting_solicitation_cron.xml',
         'data/meeting_activity_data.xml',
         'data/bf_onboarding.xml',
         'views/meeting_decision_views.xml',
         'views/meeting_topic_views.xml',
         'views/meeting_record_views.xml',
         'views/meeting_refine_wizard_views.xml',
+        'views/meeting_record_event_wizard_views.xml',
         'views/meeting_agenda_refine_wizard_views.xml',
         'views/meeting_exchange_views.xml',
         'views/meeting_agenda_views.xml',

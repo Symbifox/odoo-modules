@@ -59,6 +59,11 @@
                   title="Ordre du jour">
                 <i class="fa fa-list-alt"/>
             </span>
+            <span t-if="rawRecord and rawRecord.bf_rsvp_signal"
+                  t-attf-class="bf_meeting_badge bf_rsvp_badge bf_rsvp_{{ rawRecord.bf_rsvp_signal }}"
+                  t-att-title="rawRecord.bf_rsvp_detail or 'Réponses attendues'">
+                <i class="fa fa-user-times"/>
+            </span>
             <span t-if="rawRecord and rawRecord.bf_minutes_state"
                   class="bf_meeting_badge"
                   t-attf-class="bf_meeting_badge_{{ rawRecord.bf_minutes_state }}"

@@ -32,3 +32,9 @@ from . import test_passe_gen_visible
 from . import test_temps_de_parole
 from . import test_temps_de_parole_exact
 from . import test_page_du_rendez_vous
+from . import test_tableau_a_faire
+from . import test_rattachement
+from . import test_reponses_attendues
+from . import test_titres_odj
+from . import test_creer_rencontre
+from . import test_envoye_unique

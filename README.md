@@ -373,7 +373,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_media_player_babillard` | Media Player - Noticeboard | 18.0.1.1.2 | BUSL-1.1 | Share a track on the noticeboard: a Music post with a Listen button, played by each reader under their own rights. |
 | `bf_media_player_jellyfin` | Media Player - Jellyfin Library | 18.0.1.2.0 | LGPL-3 | Let employees browse the organization's Jellyfin music library and listen to it in the background, without ever seeing the API key. |
 | `bf_media_player_nextcloud` | Media Player - Nextcloud Files | 18.0.1.1.0 | LGPL-3 | Listen in the background to audio files from the Nextcloud panel. |
-| `bf_meeting` | Rencontres | 18.0.3.82.0 | BUSL-1.1 | Agendas, meeting records, and discussion items unified around `calendar.event` with automatic reminders |
+| `bf_meeting` | Rencontres | 18.0.3.85.0 | BUSL-1.1 | Agendas, meeting records, and discussion items unified around `calendar.event` with automatic reminders |
 | `bf_meeting_call_archive` | Rencontres ↔ Archive d'appels | 18.0.1.1.0 | BUSL-1.1 | Optional link between a meeting record and an archived call |
 | `bf_meeting_landing` | BF Meetings - Landing page | 18.0.2.6.0 | LGPL-3 | One branded page per meeting: Join, agenda, report (with their PDFs), and for an appointment, Reschedule and Cancel. Invitations and .ics point to it instead of the raw video-call room. |
 | `bf_meeting_portal` | Rencontres - Portail client | 18.0.2.3.0 | BUSL-1.1 | Portal read access to meeting reports that were already emailed to the client |
