@@ -424,3 +424,10 @@ msgid ""
 "⚠️ À l'arrêt par défaut. L'ouvrir ne suffit pas : chaque personne doit avoir"
 " consenti de son côté (art. 1070 al. 1 C.c.Q.)."
 msgstr ""
+
+#. module: bf_property_sms
+#. odoo-python
+#: code:addons/bf_property_sms/models/bf_property_parcel.py:0
+#, python-format
+msgid "Aucun avis par texto : le colis n'est pas en dépôt."
+msgstr ""
