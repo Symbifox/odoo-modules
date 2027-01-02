@@ -121,6 +121,8 @@
                 <filter name="base" string="Basics" domain="[('kind', '=', 'base')]"/>
                 <filter name="module" string="Module videos" domain="[('kind', '=', 'module')]"/>
                 <filter name="chapter" string="Written lessons" domain="[('kind', '=', 'chapter')]"/>
+                <filter name="task" string="Tasks" domain="[('kind', '=', 'task')]"/>
+                <filter name="recap" string="Module recaps" domain="[('kind', '=', 'recap')]"/>
                 <separator/>
                 <filter name="local" string="Written here" domain="[('origin', '=', 'local')]"/>
                 <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>

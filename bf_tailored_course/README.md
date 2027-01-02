@@ -9,7 +9,8 @@ does here.
 - **A lesson bank** (**eLearning › Configuration › Lesson bank**) holds the lessons a course is
   composed from. Each lesson carries its text, its quiz and its certification questions, in
   French and in English. This module ships no lesson: the Symbifox bank (the basics of the
-  interface, one video lesson per Symbifox module, written lessons for the apps without a
+  interface, one video lesson per Symbifox module, one lesson per task of the user guide,
+  a recap of what the learner can now do with each app, written lessons for the apps without a
   video) comes with the instances Symbifox hosts, in a data module of its own. Elsewhere, a
   manager writes the lessons, or a data module loads a bank.
 - **A tailored course** (**eLearning › Courses › Tailored courses**) names its learners and
@@ -17,7 +18,10 @@ does here.
   are installed here.
 - **Pre-ticked from the menus**: a lesson is ticked when at least one learner sees a menu that
   leads to what it teaches. A written lesson steps back when its chapter has a video lesson.
-  The person who builds the course then ticks and unticks freely.
+  A task lesson does not: it teaches one gesture the video only shows in passing. The recap of
+  an app comes with the lessons of that app, never alone, and asks no question. A new course
+  wears the colours of Symbifox instead of the mauve of Odoo. The person who builds the course
+  then ticks and unticks freely.
 - **Or pre-ticked from what the learners do**: an administrator sees every menu, so the menus
   tick nearly every lesson. With **Pre-tick from › What they do here**, a lesson is ticked when
   a learner left a trace, over the last 180 days by default, in the records its menus open: a

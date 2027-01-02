@@ -1100,3 +1100,23 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:bf_tailored_course.view_tailored_course_form
 msgid "e.g. Getting started with Symbifox: Alex Exemple"
 msgstr ""
+
+#. module: bf_tailored_course
+#: model:ir.model.fields.selection,name:bf_tailored_course.selection__bf_tailored_lesson__kind__task
+msgid "Task"
+msgstr ""
+
+#. module: bf_tailored_course
+#: model:ir.model.fields.selection,name:bf_tailored_course.selection__bf_tailored_lesson__kind__recap
+msgid "Module recap"
+msgstr ""
+
+#. module: bf_tailored_course
+#: model_terms:ir.ui.view,arch_db:bf_tailored_course.view_tailored_lesson_search
+msgid "Tasks"
+msgstr ""
+
+#. module: bf_tailored_course
+#: model_terms:ir.ui.view,arch_db:bf_tailored_course.view_tailored_lesson_search
+msgid "Module recaps"
+msgstr ""

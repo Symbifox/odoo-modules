@@ -1,6 +1,6 @@
 {
     "name": "Tailored courses",
-    "version": "18.0.1.2.0",
+    "version": "18.0.1.3.0",
     "category": "Website/eLearning",
     "summary": "One eLearning course per learner, composed from a lesson bank: only the "
                "lessons of the apps installed here, pre-ticked from the menus the learner sees "

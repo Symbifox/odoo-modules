@@ -71,7 +71,10 @@ class TailoredLesson(models.Model):
     family_id = fields.Many2one("bf.tailored.family", string="Family", required=True, ondelete="restrict")
     family_sequence = fields.Integer("Family sequence", related="family_id.sequence", store=True)
     sequence = fields.Integer(default=10)
-    kind = fields.Selection([("base", "Basics"), ("module", "Module video"), ("chapter", "Written lesson")],
+    # task: one task of the user guide, after the video of its module; recap: what the learner can now do
+    # with a module, closing its lessons. Neither steps back behind a video, as a written lesson does.
+    kind = fields.Selection([("base", "Basics"), ("module", "Module video"), ("chapter", "Written lesson"),
+                             ("task", "Task"), ("recap", "Module recap")],
                             required=True, default="module")
     chapter_code = fields.Char(help="Chapter of the user guide the lesson belongs to.")
     chapter_fr = fields.Char("Chapter (French)")

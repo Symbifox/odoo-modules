@@ -1,4 +1,5 @@
 import hashlib
+import json
 from datetime import timedelta
 from itertools import groupby
 
@@ -24,6 +25,11 @@ QUIET = {"mail_create_nosubscribe": True, "mail_auto_subscribe_no_notify": True,
          "tracking_disable": True, "mail_activity_quick_update": True}
 # No karma: a rank reached sends Odoo's own "new rank" email, which the course does not promise.
 NO_KARMA = {"karma_gen_channel_rank": 0, "karma_gen_channel_finish": 0}
+# The cover of a new course in the colours of Symbifox: Odoo would give it its own mauve (#875A7B).
+COVER = json.dumps({"background_color_class": "o_cc3", "background-image": "none", "opacity": "0",
+                    "resize_class": "cover_auto",
+                    "background_color_style": "background-color: #071B4A; "
+                                              "background-image: linear-gradient(120deg, #071B4A 35%, #176CF2);"})
 NO_QUIZ_KARMA = {"quiz_first_attempt_reward": 0, "quiz_second_attempt_reward": 0,
                  "quiz_third_attempt_reward": 0, "quiz_fourth_attempt_reward": 0}
 
@@ -33,17 +39,19 @@ WORDS = {
     "fr": {"title": "Prise en main de Symbifox : %s", "certificate": "Attestation : %s", "captions": "Français",
            "short": "Un cours composé pour vous, d'après les applications que vous utilisez.",
            "long": "%(lessons)s leçons courtes, choisies parmi les applications installées ici et celles que "
-                   "vous voyez dans vos menus. Chaque leçon finit par un court quiz, et une attestation "
-                   "conclut le cours.",
+                   "vous voyez dans vos menus. Les leçons finissent par un court quiz, chaque "
+                   "application par ce que vous savez désormais y faire, et une attestation conclut le cours.",
            "long_usage": "%(lessons)s leçons courtes, choisies parmi les applications installées ici et celles "
-                         "dont vous vous servez. Chaque leçon finit par un court quiz, et une attestation "
-                         "conclut le cours."},
+                         "dont vous vous servez. Les leçons finissent par un court quiz, chaque "
+                         "application par ce que vous savez désormais y faire, et une attestation conclut le cours."},
     "en": {"title": "Getting started with Symbifox: %s", "certificate": "Certificate: %s", "captions": "English",
            "short": "A course composed for you, from the apps you use.",
            "long": "%(lessons)s short lessons, chosen among the apps installed here and the ones you see in "
-                   "your menus. Each lesson ends with a short quiz, and a certificate concludes the course.",
+                   "your menus. Lessons end with a short quiz, each app with what you can now do in it, and a "
+                   "certificate concludes the course.",
            "long_usage": "%(lessons)s short lessons, chosen among the apps installed here and the ones you "
-                         "work with. Each lesson ends with a short quiz, and a certificate concludes the course."},
+                         "work with. Lessons end with a short quiz, each app with what you can now do in it, and a "
+                         "certificate concludes the course."},
 }
 
 
@@ -338,11 +346,16 @@ class TailoredCourse(models.Model):
             lines = course.line_ids
             with_video = {line.lesson_id.chapter_code for line in lines
                           if course._wanted(line) and line.lesson_id.kind == "module" and line.lesson_id.chapter_code}
+            # A recap closes the lessons of its module: it comes with one of them, never alone.
+            taught = {name for line in lines
+                      if course._wanted(line) and line.lesson_id.kind in ("module", "task")
+                      for name in line.lesson_id._module_list()}
             for line in lines:
                 lesson = line.lesson_id
                 # A written lesson stands in for a chapter that has no video here: with one, it steps back.
                 stands_back = lesson.kind == "chapter" and lesson.chapter_code in with_video
-                wanted = bool(course._wanted(line) and not stands_back)
+                alone = lesson.kind == "recap" and not taught.intersection(lesson._module_list())
+                wanted = bool(course._wanted(line) and not stands_back and not alone)
                 if line.selected != wanted:
                     line.selected = wanted
         return True
@@ -445,6 +458,7 @@ class TailoredCourse(models.Model):
     def _channel_settings(self):
         """Set when the course is created, then left to whoever manages it."""
         return {"channel_type": "training", "visibility": "members", "enroll": "invite",
+                "cover_properties": COVER,
                 "allow_comment": False, "publish_template_id": False, "completed_template_id": False,
                 "is_published": False, "bf_tailored_course_id": self.id, **NO_KARMA}
 

@@ -207,6 +207,63 @@ class TestTailoredCourse(TransactionCase):
         admin = self.Course.create({"user_ids": [Command.link(self.env.ref("base.user_admin").id)], "lang": "en"})
         self.assertIn("module.hidden", self.keys(admin.line_ids.filtered("selected")))
 
+    def task_bank(self):
+        """The bank of the test, with a task and a recap after the open app, and a recap of an app taught
+        by nothing the learner sees. Keys of their own: the Symbifox bank holds a recap.base and a recap.web,
+        which setUpClass puts aside by hand, and a lesson put aside by hand never comes back with a bank."""
+        payload = bank(*[dict(item) for item in self.payload["lessons"]],
+                       lesson("test_task.open", "work", 11, kind="task", modules=["base"], chapter_code="alone",
+                              menus=["bf_tailored_course.test_menu_open"]),
+                       lesson("test_task.hidden", "work", 21, kind="task", modules=["base"],
+                              menus=["bf_tailored_course.test_menu_hidden"]),
+                       lesson("test_recap.base", "work", 12, kind="recap", modules=["base"], quiz=[], certification=[],
+                              menus=["bf_tailored_course.test_menu_open"]),
+                       lesson("test_recap.web", "work", 70, kind="recap", modules=["web"], quiz=[], certification=[]),
+                       version="t-tasks")
+        self.Lesson._import_bank(payload)
+
+    def test_a_task_comes_with_its_app_and_a_recap_never_alone(self):
+        self.task_bank()
+        course = self.course()
+        self.assertEqual(self.Lesson.search([("key", "=", "test_recap.base")]).kind, "recap")
+        self.assertEqual(self.keys(course.line_ids.filtered("selected")),
+                         {"base.one", "module.open", "test_task.open", "test_recap.base", "chapter.alone"},
+                         "the task follows the menus of its app; the written lesson of its chapter does not step "
+                         "back behind it; the recap of an app nothing teaches here stays out")
+        # The recap of base comes with the task alone, once the video is left out.
+        self.Lesson.search([("key", "=", "module.open")]).menu_xmlids = "bf_tailored_course.test_menu_hidden"
+        course.action_preselect()
+        self.assertEqual(self.keys(course.line_ids.filtered("selected")),
+                         {"base.one", "test_task.open", "test_recap.base", "chapter.open", "chapter.alone"},
+                         "without its video, the written lesson of the chapter comes back; a task stands in for none")
+        # Without any lesson of its app, the recap leaves too.
+        self.Lesson.search([("key", "=", "test_task.open")]).menu_xmlids = "bf_tailored_course.test_menu_hidden"
+        course.action_preselect()
+        self.assertEqual(self.keys(course.line_ids.filtered("selected")), {"base.one", "chapter.open", "chapter.alone"})
+
+    def test_a_recap_builds_without_questions_and_the_course_is_navy(self):
+        self.task_bank()
+        course = self.course()
+        course.action_build()
+        channel = course.channel_id
+        self.assertIn("#071B4A", channel.cover_properties)
+        self.assertNotIn("#875A7B", channel.cover_properties)
+        slides = self.env["slide.slide"].search([("channel_id", "=", channel.id)], order="sequence")
+        self.assertEqual(slides.mapped("name"), [
+            "Basics", "Lesson base.one", "Work", "Lesson module.open", "Lesson test_task.open", "Lesson test_recap.base",
+            "Lesson chapter.alone", "Certificate: Getting started with Symbifox: Alex Exemple"])
+        recap = slides.filtered(lambda slide: slide.bf_tailored_lesson_id.key == "test_recap.base")
+        self.assertFalse(recap.question_ids, "a recap asks nothing")
+        self.assertEqual(len(slides.filtered(lambda s: s.bf_tailored_lesson_id.key == "test_task.open").question_ids), 1)
+        drawn = course.survey_id.question_ids.filtered(lambda q: not q.is_page).mapped("title")
+        self.assertFalse([title for title in drawn if "test_recap" in title])
+        # Rebuilt later, the cover chosen by whoever manages the course stays.
+        channel.cover_properties = '{"background_color_class": "o_cc1"}'
+        kept = channel.cover_properties
+        course.action_build()
+        self.assertEqual(channel.cover_properties, kept)
+        self.assertNotIn("#071B4A", kept)
+
     def test_refresh_keeps_the_choices(self):
         course = self.course()
         hidden = course.line_ids.filtered(lambda line: line.lesson_id.key == "module.hidden")
