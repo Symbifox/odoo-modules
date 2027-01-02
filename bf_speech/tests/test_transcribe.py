@@ -189,3 +189,31 @@ class TestSpeechTranscriber(TransactionCase):
             with self.assertRaises(UserError) as caught:
                 self.Transcriber.transcribe(b"des octets")
         self.assertNotIn("gpu:9000", str(caught.exception))
+
+
+@tagged("post_install", "-at_install")
+class TestSpeechLanguage(TransactionCase):
+    """La messagerie vocale demande la détection de langue."""
+
+    def setUp(self):
+        super().setUp()
+        transcriber_module._HITS.clear()
+        self.Transcriber = self.env["bf.speech.transcriber"]
+        ICP = self.env["ir.config_parameter"].sudo()
+        ICP.set_param("bf_speech.whisper_url", "http://cpu:9000")
+        ICP.set_param("bf_speech.whisper_fallback_url", "")
+        ICP.set_param("bf_speech.language", "fr")
+
+    def _params(self, **kw):
+        with patch.object(requests, "post", return_value=FakeResponse()) as post:
+            self.Transcriber.transcribe(b"RIFFxxxxWAVE", "m.wav", **kw)
+        return post.call_args.kwargs["params"]
+
+    def test_auto_sends_no_language(self):
+        self.assertNotIn("language", self._params(language="auto"))
+
+    def test_default_keeps_the_configured_language(self):
+        self.assertEqual(self._params()["language"], "fr")
+
+    def test_explicit_language_wins(self):
+        self.assertEqual(self._params(language="en")["language"], "en")

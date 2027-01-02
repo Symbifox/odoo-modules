@@ -47,6 +47,11 @@ _MAX = 60
 _WINDOW = 300.0
 
 
+class SpeechThrottled(UserError):
+    """Trop de dictées d'affilée : ce n'est pas un échec du son. Une tâche
+    planifiée attend et réessaie au lieu de compter un essai."""
+
+
 class SpeechTranscriber(models.AbstractModel):
     _name = "bf.speech.transcriber"
     _description = "Transcription audio (Whisper ASR)"
@@ -111,7 +116,14 @@ class SpeechTranscriber(models.AbstractModel):
 
     @api.model
     def transcribe(self, data, filename="dictee.m4a", language=None):
-        """Octets audio → texte. Lève un UserError lisible par un téléphone."""
+        """Octets audio → texte. Lève un UserError lisible par un téléphone.
+
+        ``language="auto"`` n'envoie aucune langue : Whisper la détecte. ⚠️ Une
+        langue épinglée ne borne pas la transcription, elle TRADUIT un audio
+        tenu dans l'autre langue (faux verbatim plausible). La dictée garde la
+        langue réglée ; un message vocal, qui peut être dans l'une ou l'autre,
+        passe ``"auto"``.
+        """
         settings = self._settings()
         if not settings["urls"]:
             raise UserError("La dictée n'est pas configurée sur cette instance.")
@@ -134,12 +146,14 @@ class SpeechTranscriber(models.AbstractModel):
 
         params = {
             "task": "transcribe",
-            "language": (language or settings["language"]),
             "output": "txt",
             # Coupe les silences : sans ça, Whisper hallucine des phrases dans le
             # vide (générique de fin, remerciements) sur un enregistrement calme.
             "vad_filter": "true",
         }
+        langue = language or settings["language"]
+        if langue != "auto":
+            params["language"] = langue
         if settings["initial_prompt"]:
             params["initial_prompt"] = settings["initial_prompt"]
 
@@ -186,6 +200,6 @@ class SpeechTranscriber(models.AbstractModel):
         now = time.monotonic()
         hits = [t for t in _HITS.get(uid, []) if now - t < _WINDOW]
         if len(hits) >= _MAX:
-            raise UserError("Trop de dictées d'affilée — réessaie dans un moment.")
+            raise SpeechThrottled("Trop de dictées d'affilée — réessaie dans un moment.")
         hits.append(now)
         _HITS[uid] = hits

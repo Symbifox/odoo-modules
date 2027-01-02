@@ -2,7 +2,9 @@
 {
     "name": "Blue Fox — Dictée",
     "summary": "Transcription audio (Whisper ASR) pour les clients mobiles",
-    "version": "18.0.1.1.1",
+    # 18.0.1.2.0 : language="auto" laisse Whisper détecter la
+    #   langue (messagerie vocale bilingue). Épinglée, une langue TRADUIT l'autre.
+    "version": "18.0.1.2.0",
     "category": "Tools",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",

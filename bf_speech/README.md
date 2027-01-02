@@ -51,6 +51,14 @@ text you reread before sending; it is worth nothing as a verbatim record.
 `vad_filter` is on by default: without it, a quiet recording produces invented
 sentences (thanks, closing credits).
 
+## Changelog
+
+- **18.0.1.2.0**: `language="auto"` sends no language, and Whisper detects it (a voicemail may be
+  in either language). ⚠️ A pinned language does not bound the transcription: it **translates**
+  audio spoken in the other language into a plausible false verbatim. Dictation keeps the
+  configured language. Too many dictations in a row raise `SpeechThrottled` (a `UserError`), so a
+  caller such as a scheduled job can wait and retry instead of counting a failed attempt.
+
 ## Requirements
 
 `base`. The device tokens come from `bf_sms_archive` or `bf_email_management`,
