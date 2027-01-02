@@ -11,7 +11,7 @@
     #   société par actions, l'OBNL, la coopérative, le fiscal et la SST.
     # 18.0.2.0.1 : le générateur propose d'abord les obligations de la forme choisie,
     #   et sa liste montre le nom entier de chaque obligation (fenêtre plus large).
-    'version': '18.0.2.0.1',
+    'version': '18.0.2.0.2',
     'category': 'Services/Project',
     'summary': 'Résolutions, registres corporatifs et calendrier de conformité',
     'description': """

@@ -322,6 +322,11 @@ the record rules.
 
 ## Changelog
 
+- **18.0.2.0.2**: six labels translated in `i18n/fr_CA.po` now show in French
+  ("Failed Messages", "Message Content", "Message Search", their help texts and
+  "Next Activity Calendar Event"). Odoo merges each `.po` with the module's `.pot`
+  and drops any entry the template lacks; the template now carries them.
+
 - **18.0.2.0.1**: the generator offers the obligations of the chosen legal form
   first, then those of every form, and its list shows each obligation's full
   name (wider window, technical column hidden).

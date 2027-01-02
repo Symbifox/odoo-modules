@@ -2614,3 +2614,49 @@ msgstr ""
 #, python-format
 msgid "The fiscal year end day must be between 1 and 31 (31: last day of the month)."
 msgstr ""
+
+#. module: bf_corporate_governance
+#: model:ir.model.fields,field_description:bf_corporate_governance.field_corporate_compliance_event__failed_message_ids
+#: model:ir.model.fields,field_description:bf_corporate_governance.field_corporate_director__failed_message_ids
+#: model:ir.model.fields,field_description:bf_corporate_governance.field_corporate_officer__failed_message_ids
+#: model:ir.model.fields,field_description:bf_corporate_governance.field_corporate_resolution__failed_message_ids
+msgid "Failed Messages"
+msgstr ""
+
+#. module: bf_corporate_governance
+#: model:ir.model.fields,field_description:bf_corporate_governance.field_corporate_compliance_event__message_content
+#: model:ir.model.fields,field_description:bf_corporate_governance.field_corporate_director__message_content
+#: model:ir.model.fields,field_description:bf_corporate_governance.field_corporate_officer__message_content
+#: model:ir.model.fields,field_description:bf_corporate_governance.field_corporate_resolution__message_content
+msgid "Message Content"
+msgstr ""
+
+#. module: bf_corporate_governance
+#: model:ir.model.fields,field_description:bf_corporate_governance.field_corporate_compliance_event__message_search
+#: model:ir.model.fields,field_description:bf_corporate_governance.field_corporate_director__message_search
+#: model:ir.model.fields,field_description:bf_corporate_governance.field_corporate_officer__message_search
+#: model:ir.model.fields,field_description:bf_corporate_governance.field_corporate_resolution__message_search
+msgid "Message Search"
+msgstr ""
+
+#. module: bf_corporate_governance
+#: model:ir.model.fields,help:bf_corporate_governance.field_corporate_compliance_event__message_content
+#: model:ir.model.fields,help:bf_corporate_governance.field_corporate_director__message_content
+#: model:ir.model.fields,help:bf_corporate_governance.field_corporate_officer__message_content
+#: model:ir.model.fields,help:bf_corporate_governance.field_corporate_resolution__message_content
+msgid "Message content, to be used only in searches"
+msgstr ""
+
+#. module: bf_corporate_governance
+#: model:ir.model.fields,help:bf_corporate_governance.field_corporate_compliance_event__message_search
+#: model:ir.model.fields,help:bf_corporate_governance.field_corporate_director__message_search
+#: model:ir.model.fields,help:bf_corporate_governance.field_corporate_officer__message_search
+#: model:ir.model.fields,help:bf_corporate_governance.field_corporate_resolution__message_search
+msgid "Message search, to be used only in searches"
+msgstr ""
+
+#. module: bf_corporate_governance
+#: model:ir.model.fields,field_description:bf_corporate_governance.field_corporate_compliance_event__activity_calendar_event_id
+#: model:ir.model.fields,field_description:bf_corporate_governance.field_corporate_resolution__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr ""
