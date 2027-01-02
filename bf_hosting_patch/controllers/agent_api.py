@@ -94,7 +94,9 @@ def _json(data, status=200):
 
 def _body():
     """Lire et décoder le corps, sous plafond. Rend None si illisible."""
-    raw = request.httprequest.get_data(cache=False, as_text=False)
+    # cache=True : Odoo REJOUE la requête après un conflit de concurrence, et
+    # un corps déjà lu sans cache revient vide au rejeu (400, relevé perdu).
+    raw = request.httprequest.get_data(cache=True, as_text=False)
     if not raw or len(raw) > MAX_BODY_BYTES:
         return None
     try:

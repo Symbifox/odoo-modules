@@ -197,3 +197,34 @@ class TestAgentApi(HttpCase):
         )
         self.assertEqual(report.endpoint_id, self.endpoint)
         self.assertEqual(report.system_id, self._system())
+
+
+    # -- rejeu ----------------------------------------------------------
+    def test_un_releve_rejoue_apres_un_conflit_garde_son_corps(self):
+        """Odoo rejoue la requête après un conflit de concurrence : le corps
+        doit être relu au rejeu, pas trouvé vide (400)."""
+        from unittest.mock import patch
+
+        from psycopg2.errors import SerializationFailure
+
+        class Conflit(SerializationFailure):
+            # Une vraie levée de Postgres porte son code ; Odoo le journalise
+            # avant de rejouer.
+            pgcode = "40001"
+
+        token = self._enrol()
+        System = type(self.env["bf.patch.system"])
+        vrai = System._report_too_soon
+        appels = {"n": 0}
+
+        def conflit_au_premier_essai(system):
+            appels["n"] += 1
+            if appels["n"] == 1:
+                raise Conflit("conflit simulé")
+            return vrai(system)
+
+        with patch.object(System, "_report_too_soon", conflit_au_premier_essai):
+            response = self._post("/report", {"pending_count": 3}, token=token)
+        self.assertEqual(appels["n"], 2)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self._reports(), 1)

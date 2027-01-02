@@ -334,6 +334,13 @@ service that is not active.
 
 Labels and messages are written in English in the source; the French ships in `i18n/fr_CA.po`. Before this version they read in French for every user, including users set to English. The notes the module writes with nobody behind them are written for their readers: the enrolment note left by the agent, the note on a system gone silent and the expiry of a job no agent ran use the language of the company (the hosting team), else English; they used to take the language of OdooBot or of the agent's public request. The maintenance activity note is written in the language of the person it is assigned to; its type and frequency come from `hosting_management` and follow that module's own source. A job's stored name carries its scope in the language of whoever creates it. The agent's protocol messages (the JSON errors read by `symbifox-hostd`) are unchanged. On upgrade, the three scheduled actions are renamed unless their names were edited by hand.
 
+## Changelog
+
+- **18.0.4.7.3**: a report sent by an agent survives Odoo's retry. After a concurrency conflict
+  Odoo replays the request, and a body read without cache came back empty on the replay: the
+  agent got a 400 and the reading was lost. The body is now read with cache, and a test replays
+  a report after a simulated serialization failure.
+
 ## Licence
 
 LGPL-3.0-or-later. See `LICENSE`.

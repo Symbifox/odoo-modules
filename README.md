@@ -317,7 +317,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_helpdesk_merge` | Helpdesk — Doublons, fusion et incidents | 18.0.1.3.4 | AGPL-3 | Complete ticket merge (timesheets, attachments, followers, internal notes), duplicate suggestions at creation, parent incidents with a grouped reply |
 | `bf_home` | Accueil Symbifox | 18.0.3.2.2 | BUSL-1.1 | Home screen replacing the app grid, ordered by who is blocked: your day, what waits on others, money, risk — every figure opens its filtered list |
 | `bf_hosting_mobile` | Blue Fox — Hébergement mobile | 18.0.1.4.1 | LGPL-3 | Alertes d'hébergement pour l'app mobile (lecture seule) |
-| `bf_hosting_patch` | Hébergement — Mises à jour du système | 18.0.4.7.2 | LGPL-3 | Fleet update state per installed system — pending packages, kernel, reboots — and applies updates on command via a queue the machines poll |
+| `bf_hosting_patch` | Hébergement — Mises à jour du système | 18.0.4.7.3 | LGPL-3 | Fleet update state per installed system — pending packages, kernel, reboots — and applies updates on command via a queue the machines poll |
 | `bf_hosting_patch_digest` | Hébergement — Mises à jour système : section du digest | 18.0.1.2.0 | LGPL-3 | Fleet update section for the daily digest: silent when all is well, always present when a machine stops reporting |
 | `bf_hosting_status` | Hosting Status Page | 18.0.1.5.0 | BUSL-1.1 | A status page per hosted client, opened by a private link: services, versions, health and recent updates. |
 | `bf_hour_bank` | Banque d'heures | 18.0.1.20.0 | BUSL-1.1 | Automated tracking of client hour banks with threshold-based proactive notifications (unbilled hours, % of allocated budget, balance floor) |
