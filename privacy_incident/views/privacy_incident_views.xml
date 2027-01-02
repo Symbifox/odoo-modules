@@ -5,9 +5,9 @@
         <field name="name">privacy.incident.list</field>
         <field name="model">privacy.incident</field>
         <field name="arch" type="xml">
-            <list string="Confidentiality incidents"
-                  decoration-danger="serious_harm_risk == 'yes' and state != 'closed'"
-                  decoration-muted="state == 'closed'">
+            <list string="Confidentiality incidents" duplicate="0"
+                  decoration-danger="serious_harm_risk == 'yes' and state not in ('closed', 'mistake')"
+                  decoration-muted="state in ('closed', 'mistake')">
                 <field name="name"/>
                 <field name="title"/>
                 <field name="partner_id" optional="show"/>
@@ -32,7 +32,8 @@
         <field name="name">privacy.incident.form</field>
         <field name="model">privacy.incident</field>
         <field name="arch" type="xml">
-            <form string="Confidentiality incident">
+            <!-- duplicate="0" : une entrée du registre ne se duplique pas (voir `copy`). -->
+            <form string="Confidentiality incident" duplicate="0">
                 <header>
                     <button name="action_start_assessment" type="object"
                             string="Move to assessment" class="btn-primary"
@@ -46,6 +47,11 @@
                     <button name="action_reopen" type="object"
                             string="Reopen"
                             invisible="state != 'closed'"/>
+                    <button name="action_unmark_mistake" type="object"
+                            string="Lift the mention recorded by mistake"
+                            groups="privacy_consent.group_privacy_officer"
+                            confirm="The entry becomes an entry of the register like the others again, at the risk assessment step. Continue?"
+                            invisible="state != 'mistake'"/>
                     <field name="state" widget="statusbar"
                            statusbar_visible="draft,assessment,action,closed"/>
                 </header>
@@ -63,15 +69,29 @@
                     <field name="notification_required" invisible="1"/>
 
                     <widget name="web_ribbon" title="Register complete" bg_color="text-bg-success"
-                            invisible="not register_complete"/>
+                            invisible="not register_complete or state == 'mistake'"/>
+                    <widget name="web_ribbon" title="Recorded by mistake" bg_color="text-bg-secondary"
+                            invisible="state != 'mistake'"/>
 
                     <div class="oe_title">
                         <h1><field name="name" readonly="1"/></h1>
                         <h2><field name="title" placeholder="What happened, in one line"/></h2>
                     </div>
 
+                    <!-- Une phrase par bloc, sans balise au milieu : le terme extrait est alors
+                         exactement celui du catalogue. -->
+                    <div class="alert alert-secondary" role="alert" invisible="state != 'mistake'">
+                        <p class="fw-bold mb-1">This entry was recorded by mistake.</p>
+                        <p class="mb-0">It stays in the register and in its copy, with this mention and its reason, until the end of its retention period. It is no longer required to be complete.</p>
+                    </div>
+                    <group string="Recorded by mistake" invisible="state != 'mistake'">
+                        <field name="mistake_reason" readonly="1"/>
+                        <field name="mistake_marked_by_id"/>
+                        <field name="mistake_marked_on"/>
+                    </group>
+
                     <div class="alert alert-warning" role="alert"
-                         invisible="not register_gaps">
+                         invisible="not register_gaps or state == 'mistake'">
                         <strong>Incomplete entry within the meaning of section 7.</strong>
                         Still missing: <field name="register_gaps" readonly="1" nolabel="1"/>
                     </div>
@@ -87,6 +107,7 @@
                     <group>
                         <group string="Case">
                             <field name="partner_id"/>
+                            <field name="organization_neq"/>
                             <field name="incident_type"/>
                             <field name="pi_category"/>
                             <field name="framework_id"/>
@@ -107,6 +128,7 @@
                             </div>
                             <field name="occurrence_is_approximate"/>
                             <field name="register_retention_until" readonly="1"/>
+                            <field name="register_kept_until"/>
                             <field name="declared_by_portal" readonly="1"
                                    invisible="not declared_by_portal"/>
                             <field name="declared_by_partner_id" readonly="1"
@@ -142,6 +164,7 @@
                                 <field name="subject_count"/>
                                 <field name="subject_count_is_estimate"/>
                                 <field name="subject_count_quebec"/>
+                                <field name="subject_count_quebec_confirmed"/>
                             </group>
                         </page>
 
@@ -190,6 +213,9 @@
                                 <group string="Persons concerned">
                                     <field name="subjects_notified"/>
                                     <field name="subjects_notification_date"/>
+                                    <field name="subjects_notification_timeframe"
+                                           invisible="subjects_notification_date"
+                                           placeholder="If not notified yet (s. 3, 9°)"/>
                                     <field name="contact_person_id"/>
                                     <field name="notification_deferred_investigation"/>
                                     <field name="notification_deferral_note"
@@ -197,6 +223,8 @@
                                 </group>
                             </group>
                             <group>
+                                <field name="subjects_notification_measures"
+                                       placeholder="How the persons concerned are, or will be, notified (s. 3, 9°)"/>
                                 <field name="suggested_measures_to_subjects"
                                        placeholder="What you suggest the persons concerned do (s. 5, 5°)"/>
                                 <field name="contact_details"
@@ -267,6 +295,20 @@
                             </group>
                         </page>
 
+                        <page string="Recorded by mistake" name="mistake"
+                              groups="privacy_consent.group_privacy_officer"
+                              invisible="state == 'mistake'">
+                            <p class="text-muted">For an entry created by mistake, a duplicate or a test. The entry is not deleted: it stays in the register and in its copy with this mention, its reason, who set it and when. It leaves the working lists and is no longer required to be complete.</p>
+                            <p class="text-muted">Only the person in charge of the protection of personal information sets this mention, and only that person can lift it.</p>
+                            <group>
+                                <field name="mistake_reason"
+                                       placeholder="Why this entry should not have been recorded"/>
+                            </group>
+                            <button name="action_mark_mistake" type="object"
+                                    string="Mark as recorded by mistake" class="btn-secondary"
+                                    confirm="The entry will stay in the register with the mention recorded by mistake and its reason. Continue?"/>
+                        </page>
+
                         <page string="Internal notes" name="internal">
                             <div class="alert alert-secondary" role="alert">
                                 This content and the discussion thread are never shown
@@ -290,20 +332,29 @@
                 <field name="title"/>
                 <field name="partner_id"/>
                 <field name="circumstances"/>
+                <!-- Même groupe que « En cours » (donc un OU) : coché en plus, un de ces deux
+                     filtres élargit la liste au lieu de la vider. -->
                 <filter name="filter_open" string="In progress"
-                        domain="[('state', '!=', 'closed')]"/>
+                        domain="[('state', 'not in', ('closed', 'mistake'))]"/>
+                <filter name="filter_closed" string="Closed"
+                        domain="[('state', '=', 'closed')]"/>
+                <filter name="filter_mistake" string="Recorded by mistake"
+                        domain="[('state', '=', 'mistake')]"/>
                 <filter name="filter_serious" string="Risk of serious injury"
                         domain="[('serious_harm_risk', '=', 'yes')]"/>
                 <filter name="filter_undetermined" string="Risk to be determined"
                         domain="[('serious_harm_risk', '=', 'undetermined')]"/>
                 <separator/>
                 <filter name="filter_incomplete" string="Incomplete entry"
-                        domain="[('register_complete', '=', False)]"/>
+                        domain="[('register_complete', '=', False), ('state', '!=', 'mistake')]"/>
                 <filter name="filter_no_cai" string="Commission not notified"
-                        domain="[('serious_harm_risk', '=', 'yes'), ('cai_notification_date', '=', False)]"/>
+                        domain="[('serious_harm_risk', '=', 'yes'), ('cai_notification_date', '=', False), ('state', '!=', 'mistake')]"/>
                 <separator/>
                 <filter name="filter_awareness_year" string="Awareness"
                         date="awareness_date"/>
+                <separator/>
+                <filter name="filter_archived" string="Archived"
+                        domain="[('active', '=', False)]"/>
                 <group expand="0" string="Group by">
                     <filter name="group_partner" string="Organization"
                             context="{'group_by': 'partner_id'}"/>
@@ -344,7 +395,9 @@
         <field name="res_model">privacy.incident</field>
         <field name="view_mode">list,form</field>
         <field name="search_view_id" ref="view_privacy_incident_search"/>
-        <field name="context">{'group_by': 'partner_id'}</field>
+        <!-- Le registre sans les entrées inscrites par erreur, par défaut : deux facettes du
+             même groupe, que la personne retire ou complète (« Inscrite par erreur »). -->
+        <field name="context">{'group_by': 'partner_id', 'search_default_filter_open': 1, 'search_default_filter_closed': 1}</field>
     </record>
 
 </odoo>

@@ -285,6 +285,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__circumstances
 #: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_declare
 #: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_detail
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_cai_notice
 msgid "Circumstances"
 msgstr "Circonstances"
 
@@ -295,6 +296,7 @@ msgstr "Clore l'incident"
 
 #. module: privacy_incident
 #: model:ir.model.fields.selection,name:privacy_incident.selection__privacy_incident__state__closed
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_search
 msgid "Closed"
 msgstr "Clos"
 
@@ -352,6 +354,7 @@ msgstr "Incident de confidentialité"
 
 #. module: privacy_incident
 #: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_list
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_register
 msgid "Confidentiality incident register"
 msgstr "Registre des incidents de confidentialité"
 
@@ -782,6 +785,7 @@ msgstr "Est un abonné"
 
 #. module: privacy_incident
 #: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__register_retention_until
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_register
 msgid "Kept in the register until"
 msgstr "Conservation au registre jusqu'au"
 
@@ -841,6 +845,7 @@ msgstr "Catégorie dominante"
 #: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident_measure__name
 #: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_detail
 #: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_measure_form
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_measures_table
 msgid "Measure"
 msgstr "Mesure"
 
@@ -974,6 +979,7 @@ msgstr "Échéance de mon activité"
 #. module: privacy_incident
 #: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident_measure__measure_type
 #: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_detail
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_measures_table
 msgid "Nature"
 msgstr "Nature"
 
@@ -1311,6 +1317,7 @@ msgstr "Motifs"
 
 #. module: privacy_incident
 #: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__risk_rationale
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_cai_notice
 msgid "Reasons for the conclusion"
 msgstr "Motifs de la conclusion"
 
@@ -1485,6 +1492,7 @@ msgstr "Avis du mandataire"
 #: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_detail
 #: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_list
 #: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_search
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_measures_table
 msgid "Status"
 msgstr "État"
 
@@ -1924,6 +1932,7 @@ msgstr "Ce qui a été fait, en une ligne."
 
 #. module: privacy_incident
 #: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_detail
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_subject_notice
 msgid "What we suggest you do"
 msgstr "Ce que nous vous suggérons"
 
@@ -1966,6 +1975,8 @@ msgstr "Notes de travail. Ce champ n'est jamais affiché au portail."
 
 #. module: privacy_incident
 #: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_list
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_cai_notice
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_register
 msgid "Yes"
 msgstr "Oui"
 
@@ -2030,3 +2041,1066 @@ msgstr "à documenter"
 #: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_detail
 msgid "to be specified"
 msgstr "à préciser"
+
+# --- incidents ---
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "%(entry)s cannot be closed: its register entry is incomplete within the meaning of section 7 of the Regulation respecting confidentiality incidents. Still missing: %(missing)s."
+msgstr "L'entrée %(entry)s ne peut pas être close : son inscription au registre est incomplète au sens de l'article 7 du Règlement sur les incidents de confidentialité. Il manque encore : %(missing)s."
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "%(entry)s cannot be created archived: it stays in the register until %(date)s, at least five years after the incident became known (s. 8 of the Regulation respecting confidentiality incidents) and at least five years after the entry was recorded (a rule of this register)."
+msgstr "L'entrée %(entry)s ne peut pas être créée archivée : elle reste au registre jusqu'au %(date)s, soit au moins cinq ans après la prise de connaissance de l'incident (art. 8 du Règlement sur les incidents de confidentialité) et au moins cinq ans après son inscription (règle de ce registre)."
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "%(entry)s cannot be created as recorded by mistake: the mark is put on an entry that exists, by the person in charge of the protection of personal information, with its reason."
+msgstr "L'entrée %(entry)s ne peut pas être créée « inscrite par erreur » : la mention se pose sur une entrée qui existe, par la personne responsable de la protection des renseignements personnels, avec son motif."
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "%(entry)s cannot be marked as recorded by mistake without its reason: say why this entry should not have been recorded."
+msgstr "L'entrée %(entry)s ne peut pas être marquée « inscrite par erreur » sans son motif : dites pourquoi elle n'aurait pas dû être inscrite."
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "%(entry)s does not go back to the \"Reported\" step, except by the person in charge of the protection of personal information."
+msgstr "L'entrée %(entry)s ne revient pas à l'étape « Déclaré », sauf par la personne responsable de la protection des renseignements personnels."
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident_measure.py:0
+msgid "%(entry)s is closed, or marked as recorded by mistake: its measures are no longer changed or deleted, except by the person in charge of the protection of personal information. Reopen the entry to work on it."
+msgstr "L'entrée %(entry)s est close, ou porte la mention « inscrite par erreur » : ses mesures ne se modifient ni ne se suppriment plus, sauf par la personne responsable de la protection des renseignements personnels. Rouvrez l'entrée pour y travailler."
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "%(entry)s is closed: this change would leave its register entry incomplete within the meaning of section 7 of the Regulation respecting confidentiality incidents (%(missing)s). Reopen the entry to work on it."
+msgstr "L'entrée %(entry)s est close : ce changement laisserait son inscription au registre incomplète au sens de l'article 7 du Règlement sur les incidents de confidentialité (%(missing)s). Rouvrez l'entrée pour y travailler."
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "%(entry)s is kept in the register until %(date)s. An entry of the confidentiality incident register is kept for at least five years after the organization became aware of the incident (s. 8 of the Regulation respecting confidentiality incidents). This register also keeps it at least five years after it was recorded, so that correcting a date never releases an entry. It cannot be deleted before then."
+msgstr "L'entrée %(entry)s est conservée au registre jusqu'au %(date)s. Une entrée du registre des incidents de confidentialité se conserve au moins cinq ans après que l'organisation a pris connaissance de l'incident (art. 8 du Règlement sur les incidents de confidentialité). Ce registre la garde aussi au moins cinq ans après son inscription, pour que la correction d'une date ne libère jamais une entrée. Elle ne peut pas être supprimée avant cette date."
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "%(entry)s is kept in the register until %(date)s: at least five years after the incident became known (s. 8 of the Regulation respecting confidentiality incidents), and at least five years after the entry was recorded (a rule of this register). It cannot be archived before then: an archived entry no longer appears in the lists where the register is consulted."
+msgstr "L'entrée %(entry)s est conservée au registre jusqu'au %(date)s : au moins cinq ans après la prise de connaissance de l'incident (art. 8 du Règlement sur les incidents de confidentialité), et au moins cinq ans après son inscription (règle de ce registre). Elle ne peut pas être archivée avant cette date : une entrée archivée ne paraît plus dans les listes où le registre se consulte."
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "%(entry)s is marked as recorded by mistake: it is no longer changed, except by the person in charge of the protection of personal information."
+msgstr "L'entrée %(entry)s porte la mention « inscrite par erreur » : elle ne se modifie plus, sauf par la personne responsable de la protection des renseignements personnels."
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "%(entry)s is past the \"Reported\" step: its company and the organization whose register carries it are changed only by the person in charge of the protection of personal information."
+msgstr "L'entrée %(entry)s a passé l'étape « Déclaré » : sa société et l'organisation dont le registre la porte ne se changent plus que par la personne responsable de la protection des renseignements personnels."
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "%(entry)s: a number of persons cannot be negative."
+msgstr "%(entry)s : un nombre de personnes ne peut pas être négatif."
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "%(entry)s: the number of persons residing in Québec (%(quebec)s) cannot exceed the number of persons concerned (%(count)s). Enter the number of persons concerned first."
+msgstr "%(entry)s : le nombre de personnes résidant au Québec (%(quebec)s) ne peut pas dépasser le nombre de personnes concernées (%(count)s). Saisissez d'abord le nombre de personnes concernées."
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "%(entry)s: this correction would bring forward the date until which the register keeps the entry, from %(before)s to %(after)s. Only the person in charge of the protection of personal information makes it."
+msgstr "%(entry)s : cette correction avancerait la date jusqu'à laquelle le registre retient l'entrée, du %(before)s au %(after)s. Seule la personne responsable de la protection des renseignements personnels la fait."
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "%(start)s to %(end)s"
+msgstr "du %(start)s au %(end)s"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "%s (approximate)"
+msgstr "%s (approximatif)"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "%s (five years after the entry was recorded: a rule of this register, which adds to the five years of s. 8 of the Regulation)"
+msgstr "%s (cinq ans après l'inscription de l'entrée : règle de ce registre, qui s'ajoute aux cinq ans de l'art. 8 du Règlement)"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "%s (five years after the incident became known: s. 8 of the Regulation respecting confidentiality incidents)"
+msgstr "%s (cinq ans après la prise de connaissance de l'incident : art. 8 du Règlement sur les incidents de confidentialité)"
+
+#. module: privacy_incident
+#: model:ir.actions.report,print_report_name:privacy_incident.action_report_incident_cai_notice
+msgid "'CAI-NOTICE-%s' % (object.name or 'incident')"
+msgstr "'AVIS-CAI-%s' % (object.name or 'incident')"
+
+#. module: privacy_incident
+#: model:ir.actions.report,print_report_name:privacy_incident.action_report_incident_register
+msgid "'INCIDENT-REGISTER'"
+msgstr "'REGISTRE-INCIDENTS'"
+
+#. module: privacy_incident
+#: model:ir.actions.report,print_report_name:privacy_incident.action_report_incident_subject_notice
+msgid "'NOTICE-%s' % (object.name or 'incident')"
+msgstr "'AVIS-%s' % (object.name or 'incident')"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_cai_notice
+msgid "1. Organization that was the subject of the incident"
+msgstr "1. Organisation ayant fait l'objet de l'incident"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_cai_notice
+msgid "10. Measures taken or planned following the incident"
+msgstr "10. Mesures prises ou envisagées à la suite de l'incident"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_cai_notice
+msgid "11. Person or body outside Québec notified of the incident"
+msgstr "11. Personne ou organisme situé à l'extérieur du Québec avisé de l'incident"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_register
+msgid "1° Personal information involved, or the reason it cannot be described"
+msgstr "1° Renseignements personnels visés, ou la raison justifiant l'impossibilité de les décrire"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_cai_notice
+msgid "2. Person to contact within the organization regarding the incident"
+msgstr "2. Personne à contacter au sein de l'organisation relativement à l'incident"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_register
+msgid "2° Circumstances of the incident"
+msgstr "2° Circonstances de l'incident"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_cai_notice
+msgid "3. Personal information involved"
+msgstr "3. Renseignements personnels visés par l'incident"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_register
+msgid "3° Date or period of the incident, or an approximation"
+msgstr "3° Date ou période où l'incident a eu lieu, ou une approximation"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_cai_notice
+msgid "4. Circumstances of the incident and cause"
+msgstr "4. Circonstances de l'incident et cause"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_register
+msgid "4° Date or period when the organization became aware of the incident"
+msgstr "4° Date ou période au cours de laquelle l'organisation a pris connaissance de l'incident"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_cai_notice
+msgid "5. Date or period of the incident"
+msgstr "5. Date ou période où l'incident a eu lieu"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_register
+msgid "5° Number of persons concerned, or an approximation"
+msgstr "5° Nombre de personnes concernées, ou une approximation"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_cai_notice
+msgid "6. Date or period when the organization became aware of the incident"
+msgstr "6. Date ou période au cours de laquelle l'organisation a pris connaissance de l'incident"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_register
+msgid "6° Elements leading to that conclusion"
+msgstr "6° Éléments qui amènent à cette conclusion"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_register
+msgid "6° Risk that serious injury will be caused: conclusion"
+msgstr "6° Risque qu'un préjudice sérieux soit causé : conclusion"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_cai_notice
+msgid "7. Persons concerned"
+msgstr "7. Personnes concernées par l'incident"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_register
+msgid "7° Dates of the notices to the Commission and to the persons concerned"
+msgstr "7° Dates de transmission des avis à la Commission et aux personnes concernées"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_register
+msgid "7° Notice sent to the Commission d'accès à l'information on"
+msgstr "7° Avis transmis à la Commission d'accès à l'information le"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_register
+msgid "7° Notice sent to the persons concerned on"
+msgstr "7° Avis transmis aux personnes concernées le"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_register
+msgid "7° Notice to the persons deferred while it would hinder an investigation"
+msgstr "7° Avis aux personnes différé tant qu'il serait susceptible d'entraver une enquête"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_register
+msgid "7° Public notices given by the organization, and why"
+msgstr "7° Avis publics donnés par l'organisation, et leur raison"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_cai_notice
+msgid "8. Elements leading to the conclusion that there is a risk of serious injury"
+msgstr "8. Éléments qui amènent à conclure qu'il existe un risque qu'un préjudice sérieux soit causé"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_register
+msgid "8° Measures taken following the incident to reduce the risk of injury"
+msgstr "8° Mesures prises à la suite de l'incident afin de diminuer les risques qu'un préjudice soit causé"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_cai_notice
+msgid "9. Notice to the persons concerned"
+msgstr "9. Avis aux personnes concernées"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_cai_notice
+msgid "A person or body outside Québec that exercises responsibilities similar to those of the Commission d'accès à l'information with respect to overseeing the protection of personal information has been notified of the incident."
+msgstr "Une personne ou un organisme situé à l'extérieur du Québec et exerçant des responsabilités semblables à celles de la Commission d'accès à l'information à l'égard de la surveillance de la protection des renseignements personnels a été avisé de l'incident."
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident_measure.py:0
+msgid "After:"
+msgstr "Après :"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_register
+msgid "An entry marked as recorded by mistake stays in the register and in this copy, with that mention, its reason, who set it and when."
+msgstr "Une entrée marquée « inscrite par erreur » reste au registre et à cette copie, avec cette mention, son motif, qui l'a posée et quand."
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "An entry of the confidentiality incident register is not duplicated: each incident is recorded once, with its own facts. Record a new incident instead."
+msgstr "Une entrée du registre des incidents de confidentialité ne se duplique pas : chaque incident s'inscrit une fois, avec ses propres faits. Inscrivez plutôt un nouvel incident."
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_cai_notice
+msgid "Anticipated consequences of its use"
+msgstr "Conséquences appréhendées de leur utilisation"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_cai_notice
+msgid "Any information listed in section 3 of the Regulation that the organization becomes aware of after this notice will be sent to the Commission promptly (s. 4 of the Regulation)."
+msgstr "Tout renseignement énoncé à l'article 3 du règlement dont l'organisation prendra connaissance après cet avis sera transmis à la Commission avec diligence (art. 4 du règlement)."
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_search
+msgid "Archived"
+msgstr "Archivé"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident_measure.py:0
+msgid "Before:"
+msgstr "Avant :"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_cai_notice
+msgid "Cause, if known"
+msgstr "Cause, si elle est connue"
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__subject_count_quebec_confirmed
+msgid "Check once the number of persons residing in Québec has been entered, zero included: an empty number and zero look the same. The notice to the Commission is not produced until then (s. 3, 7°)."
+msgstr "À cocher une fois le nombre de personnes résidant au Québec saisi, zéro compris : un nombre vide et zéro se lisent pareil. L'avis à la Commission ne se produit pas avant (art. 3, 7°)."
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_cai_notice
+msgid "Confidentiality incident presenting a risk of serious injury"
+msgstr "Incident de confidentialité présentant un risque qu'un préjudice sérieux soit causé"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_cai_notice
+msgid "Contact details"
+msgstr "Coordonnées"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_subject_notice
+msgid "Contact person:"
+msgstr "Personne à contacter :"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/base_partner_merge.py:0
+msgid "Contact records were merged: the organization concerned by this entry was %(before)s, it is now %(after)s."
+msgstr "Des fiches de contact ont été fusionnées : l'organisation visée par cette entrée était %(before)s, c'est maintenant %(after)s."
+
+#. module: privacy_incident
+#: model:ir.model,name:privacy_incident.model_report_privacy_incident_report_incident_register
+msgid "Copy of the confidentiality incident register (report)"
+msgstr "Copie du registre des incidents de confidentialité (rapport)"
+
+#. module: privacy_incident
+#: model:ir.actions.report,name:privacy_incident.action_report_incident_register
+#: model:ir.actions.server,name:privacy_incident.action_server_incident_register_copy
+#: model:ir.ui.menu,name:privacy_incident.menu_privacy_incident_register_copy
+msgid "Copy of the incident register"
+msgstr "Copie du registre des incidents"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_register
+msgid "Copy of the register"
+msgstr "Copie du registre"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_register
+msgid "Copy produced on"
+msgstr "Copie produite le"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_cai_notice
+msgid "Date of this notice:"
+msgstr "Date de cet avis :"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_cai_notice
+msgid "Date or period"
+msgstr "Date ou période"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_cai_notice
+msgid "Date or period, or an approximation"
+msgstr "Date ou période, ou une approximation"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_cai_notice
+msgid "Date the persons were notified"
+msgstr "Date où les personnes ont été avisées"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__register_kept_until
+msgid "Deletion and archiving refused until"
+msgstr "Suppression et archivage refusés jusqu'au"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_cai_notice
+msgid "Description"
+msgstr "Description"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_cai_notice
+msgid "Description not known: reason justifying the impossibility of providing it"
+msgstr "Description inconnue : raison justifiant l'impossibilité de la fournir"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_register
+msgid "Entries in this copy:"
+msgstr "Entrées dans cette copie :"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "Entry marked as recorded by mistake. It stays in the register and in its copy, with this mention and its reason:"
+msgstr "Entrée marquée « inscrite par erreur ». Elle reste au registre et à sa copie, avec cette mention et son motif :"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_register
+msgid "Entry recorded by mistake: mention set"
+msgstr "Entrée inscrite par erreur : mention posée"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_register
+msgid "Entry recorded by mistake: reason"
+msgstr "Entrée inscrite par erreur : motif"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+msgid "For an entry created by mistake, a duplicate or a test. The entry is not deleted: it stays in the register and in its copy with this mention, its reason, who set it and when. It leaves the working lists and is no longer required to be complete."
+msgstr "Pour une entrée créée par erreur, un doublon ou un essai. L'entrée n'est pas supprimée : elle reste au registre et à sa copie avec cette mention, son motif, qui l'a posée et quand. Elle sort des listes de travail et n'a plus à être complète."
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_register
+msgid "For each entry, the headings are those prescribed by section 7 of the Regulation respecting confidentiality incidents (chapter A-2.1, r. 3.1). A heading that has not been recorded says so. The information is kept for at least five years after the organization became aware of the incident (s. 8 of the Regulation)."
+msgstr "Pour chaque entrée, les rubriques sont celles que prescrit l'article 7 du Règlement sur les incidents de confidentialité (chapitre A-2.1, r. 3.1). Une rubrique qui n'a pas été consignée le dit. Les renseignements sont conservés pendant au moins cinq ans après que l'organisation a pris connaissance de l'incident (art. 8 du règlement)."
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+msgid "How the persons concerned are, or will be, notified (s. 3, 9°)"
+msgstr "Comment les personnes concernées sont, ou seront, avisées (art. 3, 9°)"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+msgid "If not notified yet (s. 3, 9°)"
+msgstr "Si elles ne sont pas encore avisées (art. 3, 9°)"
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__subjects_notification_timeframe
+msgid "If the persons concerned have not been notified yet, the time frame planned to do so. Element of the notice to the Commission (s. 3, 9°)."
+msgstr "Si les personnes concernées n'ont pas encore été avisées, le délai d'exécution envisagé pour le faire. Élément de l'avis à la Commission (art. 3, 9°)."
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+msgid "It stays in the register and in its copy, with this mention and its reason, until the end of its retention period. It is no longer required to be complete."
+msgstr "Elle reste au registre et à sa copie, avec cette mention et son motif, jusqu'à la fin de sa conservation. Elle n'a plus à être complète."
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+msgid "Lift the mention recorded by mistake"
+msgstr "Lever la mention « inscrite par erreur »"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_cai_notice
+msgid "Likelihood that it will be used for injurious purposes"
+msgstr "Probabilité qu'ils soient utilisés à des fins préjudiciables"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+msgid "Mark as recorded by mistake"
+msgstr "Marquer « inscrite par erreur »"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__mistake_marked_by_id
+msgid "Marked as recorded by mistake by"
+msgstr "Mention « inscrite par erreur » posée par"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "Marked as recorded by mistake by %(who)s on %(when)s"
+msgstr "Mention posée par %(who)s le %(when)s"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__mistake_marked_on
+msgid "Marked as recorded by mistake on"
+msgstr "Mention « inscrite par erreur » posée le"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident_measure.py:0
+msgid "Measure added to an entry that is closed or recorded by mistake:"
+msgstr "Mesure ajoutée à une entrée close ou inscrite par erreur :"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident_measure.py:0
+msgid "Measure changed on an entry that is closed or recorded by mistake."
+msgstr "Mesure modifiée sur une entrée close ou inscrite par erreur."
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident_measure.py:0
+msgid "Measure changed."
+msgstr "Mesure modifiée."
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident_measure.py:0
+msgid "Measure deleted from the entry:"
+msgstr "Mesure supprimée de l'entrée :"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_cai_notice
+msgid "Measures taken or planned to notify the persons concerned"
+msgstr "Mesures prises ou envisagées pour aviser les personnes concernées"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__subjects_notification_measures
+msgid "Measures to notify the persons concerned"
+msgstr "Mesures pour aviser les personnes concernées"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_cai_notice
+msgid "Measures to reduce the risk of injury or mitigate it, and to prevent new incidents of the same nature, with the date they were taken or the planned time frame."
+msgstr "Mesures visant à diminuer les risques qu'un préjudice soit causé ou à atténuer un tel préjudice, et mesures visant à éviter que de nouveaux incidents de même nature ne se produisent, avec la date où elles ont été prises ou le délai d'exécution envisagé."
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_subject_notice
+msgid "Measures you can take to reduce the risk that injury is caused to you, or to mitigate it."
+msgstr "Mesures que vous pouvez prendre afin de diminuer le risque qu'un préjudice vous soit causé ou afin d'atténuer un tel préjudice."
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_cai_notice
+msgid "Name"
+msgstr "Nom"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_cai_notice
+msgid "Name of the organization"
+msgstr "Nom de l'organisation"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_register
+msgid "Nature of the incident (s. 3.6 of the Act)"
+msgstr "Nature de l'incident (art. 3.6 de la Loi)"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "No notice is produced from %(entry)s: the entry is marked as recorded by mistake."
+msgstr "Aucun avis ne se produit à partir de l'entrée %(entry)s : elle porte la mention « inscrite par erreur »."
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "No public notice was given."
+msgstr "Aucun avis public n'a été donné."
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "Not applicable: the assessment concludes that there is no risk of serious injury."
+msgstr "Sans objet : l'évaluation conclut à l'absence de risque qu'un préjudice sérieux soit causé."
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_register
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_row
+msgid "Not recorded"
+msgstr "Non consigné"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_cai_notice
+msgid "Notice deferred while it would hinder an investigation (s. 3.5, third paragraph)"
+msgstr "Avis différé tant qu'il serait susceptible d'entraver une enquête (art. 3.5, troisième alinéa)"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_subject_notice
+msgid "Notice of a confidentiality incident"
+msgstr "Avis d'incident de confidentialité"
+
+#. module: privacy_incident
+#: model:ir.actions.report,name:privacy_incident.action_report_incident_cai_notice
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_cai_notice
+msgid "Notice to the Commission d'accès à l'information"
+msgstr "Avis à la Commission d'accès à l'information"
+
+#. module: privacy_incident
+#: model:ir.model,name:privacy_incident.model_report_privacy_incident_report_incident_cai_notice
+msgid "Notice to the Commission d'accès à l'information (report)"
+msgstr "Avis à la Commission d'accès à l'information (rapport)"
+
+#. module: privacy_incident
+#: model:ir.actions.report,name:privacy_incident.action_report_incident_subject_notice
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_subject_notice
+msgid "Notice to the persons concerned"
+msgstr "Avis aux personnes concernées"
+
+#. module: privacy_incident
+#: model:ir.model,name:privacy_incident.model_report_privacy_incident_report_incident_subject_notice
+msgid "Notice to the persons concerned (report)"
+msgstr "Avis aux personnes concernées (rapport)"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_cai_notice
+msgid "Number of persons concerned"
+msgstr "Nombre de personnes concernées"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__subject_count_quebec_confirmed
+msgid "Number residing in Québec confirmed"
+msgstr "Nombre de personnes résidant au Québec confirmé"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_cai_notice
+msgid "Of whom residing in Québec"
+msgstr "Dont personnes qui résident au Québec"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/base_partner_merge.py:0
+msgid "One of these records is the organization concerned by an entry of the confidentiality incident register: only the person in charge of the protection of personal information can merge it."
+msgstr "Une de ces fiches est l'organisation visée par une entrée du registre des incidents de confidentialité : seule la personne responsable de la protection des renseignements personnels peut la fusionner."
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "Only the person in charge of the protection of personal information marks an entry as recorded by mistake, writes its reason, or lifts the mark."
+msgstr "Seule la personne responsable de la protection des renseignements personnels marque une entrée « inscrite par erreur », en écrit le motif ou lève la mention."
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+msgid "Only the person in charge of the protection of personal information sets this mention, and only that person can lift it."
+msgstr "Seule la personne responsable de la protection des renseignements personnels pose cette mention, et elle seule peut la lever."
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_register
+msgid "Organization:"
+msgstr "Organisation :"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_register
+msgid "Partial extract: this document does not reproduce the whole register. Entries in the register of this organization:"
+msgstr "Extrait partiel : ce document ne reproduit pas tout le registre. Entrées au registre de cette organisation :"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_measures_table
+msgid "Planned for"
+msgstr "Prévue pour le"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_cai_notice
+msgid "Planned time frame"
+msgstr "Délai d'exécution envisagé"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__subjects_notification_timeframe
+msgid "Planned time frame to notify the persons"
+msgstr "Délai envisagé pour aviser les personnes"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_cai_notice
+msgid "Possible malicious uses of the information"
+msgstr "Utilisations malveillantes possibles de ces renseignements"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_cai_notice
+msgid "Public notice given on"
+msgstr "Avis public donné le"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "Public notice given on %s"
+msgstr "Avis public donné le %s"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__organization_neq
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_cai_notice
+msgid "Québec enterprise number (NEQ)"
+msgstr "Numéro d'entreprise du Québec (NEQ)"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_cai_notice
+msgid "Reason for the public notice"
+msgstr "Raison de l'avis public"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__mistake_reason
+msgid "Reason it was recorded by mistake"
+msgstr "Motif de l'inscription par erreur"
+
+#. module: privacy_incident
+#: model:ir.model.fields.selection,name:privacy_incident.selection__privacy_incident__state__mistake
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_search
+msgid "Recorded by mistake"
+msgstr "Inscrite par erreur"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_cai_notice
+msgid "Reference:"
+msgstr "Référence :"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_register
+msgid "Register kept under section 3.8 of the Act respecting the protection of personal information in the private sector (chapter P-39.1), a copy of which is sent to the Commission d'accès à l'information at its request."
+msgstr "Registre tenu en application de l'article 3.8 de la Loi sur la protection des renseignements personnels dans le secteur privé (chapitre P-39.1), dont une copie est transmise à la Commission d'accès à l'information à sa demande."
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_cai_notice
+msgid "Sensitivity of the personal information concerned"
+msgstr "Sensibilité des renseignements personnels concernés"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_register
+msgid "Status of the entry"
+msgstr "État de l'entrée"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_measures_table
+msgid "Taken on"
+msgstr "Prise le"
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__organization_neq
+msgid "The Québec enterprise number of the organization, where it has one. Named in the notice to the Commission (s. 3, 1°). Proposed from the registry number on the organization's record: check it."
+msgstr "Le numéro d'entreprise du Québec de l'organisation, si elle en a un. Il figure à l'avis à la Commission (art. 3, 1°). Proposé à partir du numéro de registre de la fiche de l'organisation : à vérifier."
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "The confidentiality incident register of %s has no entry: there is nothing to copy."
+msgstr "Le registre des incidents de confidentialité de %s n'a aucune entrée : il n'y a rien à copier."
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+msgid "The entry becomes an entry of the register like the others again, at the risk assessment step. Continue?"
+msgstr "L'entrée redevient une entrée du registre comme les autres, à l'étape de l'évaluation du risque. Continuer?"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+msgid "The entry will stay in the register with the mention recorded by mistake and its reason. Continue?"
+msgstr "L'entrée restera au registre avec la mention « inscrite par erreur » et son motif. Continuer?"
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__register_kept_until
+msgid "The later of two dates: five years after the incident became known (s. 8 of the Regulation respecting confidentiality incidents), and five years after the entry was recorded (a rule of this register, so that correcting a date never releases an entry)."
+msgstr "La plus tardive de deux dates : cinq ans après la prise de connaissance de l'incident (art. 8 du Règlement sur les incidents de confidentialité), et cinq ans après l'inscription de l'entrée (règle de ce registre, pour que corriger une date ne libère jamais une entrée)."
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__subjects_notification_measures
+msgid "The measures the organization has taken or intends to take to notify the persons whose personal information is concerned by the incident. Element of the notice to the Commission (s. 3, 9°)."
+msgstr "Les mesures que l'organisation a prises ou entend prendre afin d'aviser les personnes dont un renseignement personnel est concerné par l'incident. Élément de l'avis à la Commission (art. 3, 9°)."
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "The mention \"recorded by mistake\" was lifted: the entry is an entry of the register like the others again."
+msgstr "La mention « inscrite par erreur » a été levée : l'entrée redevient une entrée du registre comme les autres."
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "The notice to the Commission d'accès à l'information for %(entry)s cannot be produced: section 3 of the Regulation respecting confidentiality incidents prescribes its content. Still missing: %(missing)s."
+msgstr "L'avis à la Commission d'accès à l'information pour %(entry)s ne peut pas être produit : l'article 3 du Règlement sur les incidents de confidentialité en prescrit le contenu. Il manque encore : %(missing)s."
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "The notice to the persons concerned for %(entry)s cannot be produced: section 5 of the Regulation respecting confidentiality incidents prescribes its content. Still missing: %(missing)s."
+msgstr "L'avis aux personnes concernées pour %(entry)s ne peut pas être produit : l'article 5 du Règlement sur les incidents de confidentialité en prescrit le contenu. Il manque encore : %(missing)s."
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_subject_notice
+msgid "The personal information involved"
+msgstr "Les renseignements personnels visés"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "The reason of %(entry)s, recorded by mistake, cannot be erased: it is what the copy of the register shows for this entry."
+msgstr "Le motif de l'entrée %(entry)s, inscrite par erreur, ne peut pas être effacé : c'est ce que la copie du registre montre pour cette entrée."
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/res_partner.py:0
+msgid "This contact is the organization concerned by at least one entry of the confidentiality incident register. The register is kept for at least five years (s. 8 of the Regulation respecting confidentiality incidents) and must keep naming it: the contact cannot be deleted. Archive it instead."
+msgstr "Cette fiche est l'organisation visée par au moins une entrée du registre des incidents de confidentialité. Le registre se conserve au moins cinq ans (art. 8 du Règlement sur les incidents de confidentialité) et doit continuer de la nommer : la fiche ne peut pas être supprimée. Archivez-la plutôt."
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+msgid "This entry was recorded by mistake."
+msgstr "Cette entrée a été inscrite par erreur."
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_cai_notice
+msgid "This notice is given in writing and contains the information prescribed by section 3 of the Regulation respecting confidentiality incidents (chapter A-2.1, r. 3.1)."
+msgstr "Cet avis est fait par écrit et contient les renseignements prescrits par l'article 3 du Règlement sur les incidents de confidentialité (chapitre A-2.1, r. 3.1)."
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_subject_notice
+msgid "This notice is given to you under the second paragraph of section 3.5 of the Act respecting the protection of personal information in the private sector (chapter P-39.1). It contains the information prescribed by section 5 of the Regulation respecting confidentiality incidents (chapter A-2.1, r. 3.1)."
+msgstr "Cet avis vous est donné en application du deuxième alinéa de l'article 3.5 de la Loi sur la protection des renseignements personnels dans le secteur privé (chapitre P-39.1). Il contient les renseignements prescrits par l'article 5 du Règlement sur les incidents de confidentialité (chapitre A-2.1, r. 3.1)."
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_cai_notice
+msgid "Title"
+msgstr "Fonction"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_subject_notice
+msgid "To find out more"
+msgstr "Pour vous renseigner davantage"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_cai_notice
+msgid "Under the second paragraph of section 3.5 of the Act respecting the protection of personal information in the private sector (chapter P-39.1), the organization named below notifies the Commission d'accès à l'information, promptly, of a confidentiality incident that presents a risk that serious injury will be caused."
+msgstr "En application du deuxième alinéa de l'article 3.5 de la Loi sur la protection des renseignements personnels dans le secteur privé (chapitre P-39.1), l'organisation nommée ci-dessous avise la Commission d'accès à l'information, avec diligence, d'un incident de confidentialité qui présente un risque qu'un préjudice sérieux soit causé."
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_subject_notice
+msgid "We are not yet able to describe the personal information involved, for the following reason:"
+msgstr "Nous ne sommes pas encore en mesure de décrire les renseignements personnels visés, pour la raison suivante :"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_subject_notice
+msgid "We are writing to inform you of a confidentiality incident that involves personal information concerning you and that presents a risk that serious injury will be caused."
+msgstr "Nous vous écrivons pour vous aviser d'un incident de confidentialité qui implique des renseignements personnels vous concernant et qui présente un risque qu'un préjudice sérieux soit causé."
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_subject_notice
+msgid "What happened"
+msgstr "Ce qui s'est passé"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_subject_notice
+msgid "What we have done, or will do, to reduce the risk of injury"
+msgstr "Ce que nous avons fait, ou ferons, pour diminuer les risques qu'un préjudice soit causé"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_subject_notice
+msgid "When the incident occurred"
+msgstr "Quand l'incident a eu lieu"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "Who marked an entry as recorded by mistake, and when, is written by the register, not by hand."
+msgstr "Qui a marqué une entrée « inscrite par erreur », et quand, s'écrit par le registre, pas à la main."
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+msgid "Why this entry should not have been recorded"
+msgstr "Pourquoi cette entrée n'aurait pas dû être inscrite"
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__mistake_reason
+msgid "Why this entry should not have been recorded: created by mistake, duplicate, test. Required to mark the entry, and printed with it in the copy of the register."
+msgstr "Pourquoi cette entrée n'aurait pas dû être inscrite : créée par erreur, doublon, essai. Exigé pour marquer l'entrée, et imprimé avec elle dans la copie du registre."
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "a number of persons residing in Québec that does not exceed the number of persons concerned (7°)"
+msgstr "un nombre de personnes résidant au Québec qui ne dépasse pas le nombre de personnes concernées (7°)"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "awareness (4°)"
+msgstr "prise de connaissance (4°)"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "circumstances (2°)"
+msgstr "circonstances (2°)"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "conclusion on serious injury (6°)"
+msgstr "conclusion sur le préjudice sérieux (6°)"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident_measure.py:0
+msgid "deadline %s"
+msgstr "échéance le %s"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_subject_notice
+msgid "done on"
+msgstr "fait le"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident_measure.py:0
+msgid "done on %s"
+msgstr "faite le %s"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "for each measure, the date it was taken or its planned deadline (10°)"
+msgstr "pour chaque mesure, la date où elle a été prise ou son échéance prévue (10°)"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "information involved (1°)"
+msgstr "renseignements visés (1°)"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "measures taken (8°)"
+msgstr "mesures prises (8°)"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "measures taken (8°): none of the measures recorded is done"
+msgstr "mesures prises (8°) : aucune des mesures consignées n'est faite"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "notice to the Commission (7°)"
+msgstr "avis à la Commission (7°)"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "notice to the persons concerned (7°)"
+msgstr "avis aux personnes concernées (7°)"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "notice to the persons concerned (7°): deferred while it would hinder an investigation, it remains due"
+msgstr "avis aux personnes concernées (7°) : différé tant qu'il serait susceptible d'entraver une enquête, il reste dû"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "notice to the persons concerned (7°): this public notice does not replace it"
+msgstr "avis aux personnes concernées (7°) : cet avis public ne le remplace pas"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "occurrence (3°)"
+msgstr "survenance (3°)"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "persons concerned (5°)"
+msgstr "personnes concernées (5°)"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.report_incident_subject_notice
+msgid "planned for"
+msgstr "prévu pour le"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "reason for the public notice (7°)"
+msgstr "raison de l'avis public (7°)"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "reasons for the conclusion (6°)"
+msgstr "motifs de la conclusion (6°)"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident_measure.py:0
+msgid "responsible: %s"
+msgstr "responsable : %s"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "the circumstances (2°)"
+msgstr "les circonstances (2°)"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "the circumstances (4°)"
+msgstr "les circonstances (4°)"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "the conclusion that there is a risk of serious injury (the notice is given only in that case)"
+msgstr "la conclusion qu'il existe un risque de préjudice sérieux (l'avis ne se donne que dans ce cas)"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "the contact details to find out more (6°)"
+msgstr "les coordonnées pour se renseigner davantage (6°)"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "the contact person and their contact details (2°)"
+msgstr "la personne à contacter et ses coordonnées (2°)"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "the date of awareness (6°)"
+msgstr "la date de la prise de connaissance (6°)"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "the date or period of the incident, or an approximation (3°)"
+msgstr "la date ou la période de l'incident, ou une approximation (3°)"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "the date or period of the incident, or an approximation (5°)"
+msgstr "la date ou la période de l'incident, ou une approximation (5°)"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "the date the persons were notified, or the planned time frame (9°)"
+msgstr "la date où les personnes ont été avisées, ou le délai envisagé (9°)"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "the elements that lead to conclude there is a risk of serious injury (8°)"
+msgstr "les éléments qui amènent à conclure qu'il existe un risque de préjudice sérieux (8°)"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "the measures suggested to the person concerned (5°)"
+msgstr "les mesures suggérées à la personne concernée (5°)"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "the measures taken or planned (10°)"
+msgstr "les mesures prises ou envisagées (10°)"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "the measures taken or planned to notify the persons concerned (9°)"
+msgstr "les mesures prises ou envisagées pour aviser les personnes concernées (9°)"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "the measures taken or planned to reduce the risk of injury (4°)"
+msgstr "les mesures prises ou envisagées pour diminuer les risques de préjudice (4°)"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "the number of persons concerned who reside in Québec, or an approximation (7°): enter it, zero included, and check that it is confirmed"
+msgstr "le nombre de personnes concernées qui résident au Québec, ou une approximation (7°) : saisissez-le, zéro compris, et cochez qu'il est confirmé"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "the number of persons concerned, or an approximation (7°)"
+msgstr "le nombre de personnes concernées, ou une approximation (7°)"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "the personal information involved, or the reason it cannot be described (1°)"
+msgstr "les renseignements personnels visés, ou la raison de l'impossibilité de les décrire (1°)"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "the personal information involved, or the reason it cannot be described (3°)"
+msgstr "les renseignements personnels visés, ou la raison de l'impossibilité de les décrire (3°)"

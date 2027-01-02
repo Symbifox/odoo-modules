@@ -92,7 +92,61 @@ No entry is added to `/my`: opening the portal to clients is the instance's deci
   generated as documents; their fields are there.
 - No register export beyond Odoo's standard export.
 
+## A register that is kept, closed complete and copied (18.0.1.3.0)
+
+**Retention.** An entry is neither deleted nor archived before its term, by anyone, superuser
+included, and no context key opens this guard. The term is the later of two dates: five years
+after the **end** of the period of becoming aware (regulation, s. 8, `register_retention_until`),
+and five years after the entry was **recorded** (a rule of this register, not of the regulation:
+without it, correcting a date would release the entry). The record and the copy of the register
+show the date the guard applies (`register_kept_until`) and which of the two rules wins. The day
+is judged in UTC. An entry is not born archived and cannot be duplicated.
+
+**Closing.** An entry goes to "Closed" only when complete within the meaning of section 7; the
+refusal names what is missing. Blank text is not content, the number of people is greater than
+zero, and at least one measure must be **done** (8°: "measures taken"). If there is a risk of
+serious injury, the notice to the people concerned stays due until it is dated: a public notice
+given in one of the three circumstances of s. 6, para. 2 stands in for it; a public notice given
+"to act quickly" (s. 6, para. 3) does not; deferral during an investigation (Act, s. 3.5, para. 3)
+postpones it, it does not lift it.
+
+**Closed entry.** No write removes an element from a closed entry: reopen it first. Its measures
+are neither rewritten nor deleted, except by the person in charge of the protection of personal
+information, and the entry's thread keeps the former content. Past the "Declared" stage, the
+company and the organisation of an entry change only by that person, who is also the only one who
+can bring an entry back to "Declared" or bring its term forward by correcting a date. The
+organisation of an entry cannot be deleted, and merging contacts is reserved to that person as
+soon as one of the records is the organisation of an entry.
+
+**"Recorded in error".** An entry recorded by mistake (a duplicate, a test) is not deleted. The
+person in charge marks it, with a mandatory reason that the thread keeps with its author and date.
+The entry stays in the register and in its copy **with** the mention, leaves the default lists
+(filter *Recorded in error*), produces no notice and need not be closed.
+
+**Three documents** (Print menu of the record, and *Copy of the register* in the list):
+
+| Document | Content | Refusal |
+|---|---|---|
+| Notice to the Commission d'accès à l'information | Regulation, s. 3 | Not produced without the prescribed content; the refusal names what is missing |
+| Notice to the people concerned | Regulation, s. 5 | Same; its 4° lists the measures that reduce the risk, not those that prevent a recurrence |
+| Copy of the register | Regulation, s. 7; Act, s. 3.8 | Always produced, writes "Not recorded" where an element is missing, and carries archived entries and those recorded in error |
+
+Nothing is sent: the documents are handed over by the organisation's own means. The number of
+people residing in Québec is printed only when **confirmed** (`subject_count_quebec_confirmed`,
+zero included), and never exceeds the number of people concerned. The texts of the refusals and
+documents are proposals, to be validated by the person in charge before a first real use.
+
+**What the module does not do.** It sends nothing. Its guards live in the ORM: a direct SQL write,
+a database restore or uninstalling the module go around them. Reopening a closed entry stays
+allowed to the Privacy role (tracked, not refused). The portal form creates an entry at each
+submission: a duplicate is marked "recorded in error", not deleted. ⚠️ A test entry created in
+production stays five years; marking it "recorded in error" is the only way out.
+
 ## Changelog
+
+- **18.0.1.3.0**: retention guard, complete closing, closed entries that keep their content,
+  "recorded in error", and three printed documents (notice to the Commission, notice to the
+  people concerned, copy of the register). See above.
 
 - **18.0.1.2.0**: English source, French in `i18n/fr_CA.po`. Tracked status changes are
   written in the register's language, whoever makes them. The migration keeps tenant edits.

@@ -1,0 +1,475 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Les trois documents du registre.
+         ⚠️ PROPOSITION : le texte de ces documents est à valider par la personne responsable
+         de la protection des renseignements personnels avant tout usage. Les rubriques suivent
+         le Règlement sur les incidents de confidentialité (chapitre A-2.1, r. 3.1), articles 3,
+         5 et 7, relus dans le texte. Source en anglais, français dans i18n/fr_CA.po.
+         Chaque phrase traduisible tient sur UNE ligne et ne porte aucune balise (un libellé
+         devant une valeur se pose dans un <t>, pas dans un <span>) : le terme extrait est
+         alors exactement celui du catalogue. -->
+
+    <record id="action_report_incident_cai_notice" model="ir.actions.report">
+        <field name="name">Notice to the Commission d'accès à l'information</field>
+        <field name="model">privacy.incident</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">privacy_incident.report_incident_cai_notice</field>
+        <field name="report_file">privacy_incident.report_incident_cai_notice</field>
+        <field name="print_report_name">'CAI-NOTICE-%s' % (object.name or 'incident')</field>
+        <field name="binding_model_id" ref="model_privacy_incident"/>
+        <field name="binding_type">report</field>
+        <field name="groups_id" eval="[(4, ref('privacy_consent.group_privacy_user'))]"/>
+    </record>
+
+    <record id="action_report_incident_subject_notice" model="ir.actions.report">
+        <field name="name">Notice to the persons concerned</field>
+        <field name="model">privacy.incident</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">privacy_incident.report_incident_subject_notice</field>
+        <field name="report_file">privacy_incident.report_incident_subject_notice</field>
+        <field name="print_report_name">'NOTICE-%s' % (object.name or 'incident')</field>
+        <field name="binding_model_id" ref="model_privacy_incident"/>
+        <field name="binding_type">report</field>
+        <field name="groups_id" eval="[(4, ref('privacy_consent.group_privacy_user'))]"/>
+    </record>
+
+    <record id="action_report_incident_register" model="ir.actions.report">
+        <field name="name">Copy of the incident register</field>
+        <field name="model">privacy.incident</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">privacy_incident.report_incident_register</field>
+        <field name="report_file">privacy_incident.report_incident_register</field>
+        <field name="print_report_name">'INCIDENT-REGISTER'</field>
+        <field name="binding_model_id" ref="model_privacy_incident"/>
+        <field name="binding_type">report</field>
+        <field name="groups_id" eval="[(4, ref('privacy_consent.group_privacy_user'))]"/>
+    </record>
+
+    <!-- Une rubrique prescrite s'imprime toujours ; vide, elle le dit. -->
+    <template id="report_incident_row">
+        <tr>
+            <th style="width: 34%; vertical-align: top;" t-out="label"/>
+            <td t-if="value" style="white-space: pre-wrap;" t-out="value"/>
+            <td t-else="" class="text-muted fst-italic">Not recorded</td>
+        </tr>
+    </template>
+
+    <!-- Une rubrique facultative (« le cas échéant », « si elle est connue ») ne s'imprime que remplie. -->
+    <template id="report_incident_row_optional">
+        <tr t-if="value">
+            <th style="width: 34%; vertical-align: top;" t-out="label"/>
+            <td style="white-space: pre-wrap;" t-out="value"/>
+        </tr>
+    </template>
+
+    <template id="report_incident_measures_table">
+        <table class="table table-sm">
+            <thead>
+                <tr>
+                    <th>Measure</th>
+                    <th>Nature</th>
+                    <th>Taken on</th>
+                    <th>Planned for</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr t-foreach="measures" t-as="measure">
+                    <td>
+                        <span t-out="measure.name"/>
+                        <div t-if="with_details and measure.description" class="small" style="white-space: pre-wrap;" t-out="measure.description"/>
+                    </td>
+                    <td t-out="dict(measure._fields['measure_type']._description_selection(measure.env)).get(measure.measure_type)"/>
+                    <td><span t-if="measure.date_done" t-field="measure.date_done"/></td>
+                    <td><span t-if="measure.date_planned" t-field="measure.date_planned"/></td>
+                    <td t-out="dict(measure._fields['state']._description_selection(measure.env)).get(measure.state)"/>
+                </tr>
+            </tbody>
+        </table>
+    </template>
+
+    <!-- ============================================================
+         1. Avis à la Commission d'accès à l'information (règlement, art. 3)
+         ============================================================ -->
+    <template id="report_incident_cai_notice">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <t t-set="organization" t-value="(o.partner_id or o.company_id.partner_id).sudo()"/>
+                    <div class="page">
+                        <p class="text-uppercase text-muted small mb-1">Notice to the Commission d'accès à l'information</p>
+                        <h2 class="mb-1">Confidentiality incident presenting a risk of serious injury</h2>
+                        <p class="mb-3">
+                            <t>Reference:</t> <span t-out="o.name"/> ·
+                            <t>Date of this notice:</t> <span t-out="today" t-options="{'widget': 'date'}"/>
+                        </p>
+                        <p class="small">Under the second paragraph of section 3.5 of the Act respecting the protection of personal information in the private sector (chapter P-39.1), the organization named below notifies the Commission d'accès à l'information, promptly, of a confidentiality incident that presents a risk that serious injury will be caused.</p>
+                        <p class="small">This notice is given in writing and contains the information prescribed by section 3 of the Regulation respecting confidentiality incidents (chapter A-2.1, r. 3.1).</p>
+
+                        <div style="page-break-inside: avoid;">
+                        <h5 class="mt-4">1. Organization that was the subject of the incident</h5>
+                        <table class="table table-sm">
+                            <t t-call="privacy_incident.report_incident_row">
+                                <t t-set="label">Name of the organization</t>
+                                <t t-set="value" t-value="organization.name"/>
+                            </t>
+                            <t t-call="privacy_incident.report_incident_row_optional">
+                                <t t-set="label">Québec enterprise number (NEQ)</t>
+                                <t t-set="value" t-value="o.organization_neq"/>
+                            </t>
+                        </table>
+                        </div>
+
+                        <div style="page-break-inside: avoid;">
+                        <h5 class="mt-4">2. Person to contact within the organization regarding the incident</h5>
+                        <table class="table table-sm">
+                            <t t-call="privacy_incident.report_incident_row">
+                                <t t-set="label">Name</t>
+                                <t t-set="value" t-value="o.contact_person_id.name"/>
+                            </t>
+                            <t t-call="privacy_incident.report_incident_row_optional">
+                                <t t-set="label">Title</t>
+                                <t t-set="value" t-value="o.contact_person_id.sudo().partner_id.function"/>
+                            </t>
+                            <t t-call="privacy_incident.report_incident_row">
+                                <t t-set="label">Contact details</t>
+                                <t t-set="value" t-value="'\n'.join(o._notice_contact_coordinates() + [o.contact_details or '']).strip()"/>
+                            </t>
+                        </table>
+                        </div>
+
+                        <div style="page-break-inside: avoid;">
+                        <h5 class="mt-4">3. Personal information involved</h5>
+                        <table class="table table-sm">
+                            <t t-if="o.pi_description">
+                                <t t-call="privacy_incident.report_incident_row">
+                                    <t t-set="label">Description</t>
+                                    <t t-set="value" t-value="o.pi_description"/>
+                                </t>
+                            </t>
+                            <t t-else="">
+                                <t t-call="privacy_incident.report_incident_row">
+                                    <t t-set="label">Description not known: reason justifying the impossibility of providing it</t>
+                                    <t t-set="value" t-value="o.pi_unknown_reason"/>
+                                </t>
+                            </t>
+                        </table>
+                        </div>
+
+                        <div style="page-break-inside: avoid;">
+                        <h5 class="mt-4">4. Circumstances of the incident and cause</h5>
+                        <table class="table table-sm">
+                            <t t-call="privacy_incident.report_incident_row">
+                                <t t-set="label">Circumstances</t>
+                                <t t-set="value" t-value="o.circumstances"/>
+                            </t>
+                            <t t-call="privacy_incident.report_incident_row_optional">
+                                <t t-set="label">Cause, if known</t>
+                                <t t-set="value" t-value="o.cause"/>
+                            </t>
+                        </table>
+                        </div>
+
+                        <div style="page-break-inside: avoid;">
+                        <h5 class="mt-4">5. Date or period of the incident</h5>
+                        <table class="table table-sm">
+                            <t t-call="privacy_incident.report_incident_row">
+                                <t t-set="label">Date or period, or an approximation</t>
+                                <t t-set="value" t-value="o._report_occurrence_text()"/>
+                            </t>
+                        </table>
+                        </div>
+
+                        <div style="page-break-inside: avoid;">
+                        <h5 class="mt-4">6. Date or period when the organization became aware of the incident</h5>
+                        <table class="table table-sm">
+                            <t t-call="privacy_incident.report_incident_row">
+                                <t t-set="label">Date or period</t>
+                                <t t-set="value" t-value="o._report_awareness_text()"/>
+                            </t>
+                        </table>
+                        </div>
+
+                        <div style="page-break-inside: avoid;">
+                        <h5 class="mt-4">7. Persons concerned</h5>
+                        <table class="table table-sm">
+                            <t t-call="privacy_incident.report_incident_row">
+                                <t t-set="label">Number of persons concerned</t>
+                                <t t-set="value" t-value="o._report_subject_count_text()"/>
+                            </t>
+                            <t t-call="privacy_incident.report_incident_row">
+                                <t t-set="label">Of whom residing in Québec</t>
+                                <t t-set="value" t-value="o._report_subject_count_quebec_text()"/>
+                            </t>
+                        </table>
+                        </div>
+
+                        <div style="page-break-inside: avoid;">
+                        <h5 class="mt-4">8. Elements leading to the conclusion that there is a risk of serious injury</h5>
+                        <table class="table table-sm">
+                            <t t-call="privacy_incident.report_incident_row">
+                                <t t-set="label">Reasons for the conclusion</t>
+                                <t t-set="value" t-value="o.risk_rationale"/>
+                            </t>
+                            <t t-call="privacy_incident.report_incident_row_optional">
+                                <t t-set="label">Sensitivity of the personal information concerned</t>
+                                <t t-set="value" t-value="o.sensitivity_analysis"/>
+                            </t>
+                            <t t-call="privacy_incident.report_incident_row_optional">
+                                <t t-set="label">Possible malicious uses of the information</t>
+                                <t t-set="value" t-value="o.malicious_use_analysis"/>
+                            </t>
+                            <t t-call="privacy_incident.report_incident_row_optional">
+                                <t t-set="label">Anticipated consequences of its use</t>
+                                <t t-set="value" t-value="o.consequences_analysis"/>
+                            </t>
+                            <t t-call="privacy_incident.report_incident_row_optional">
+                                <t t-set="label">Likelihood that it will be used for injurious purposes</t>
+                                <t t-set="value" t-value="o.misuse_analysis"/>
+                            </t>
+                        </table>
+                        </div>
+
+                        <div style="page-break-inside: avoid;">
+                        <h5 class="mt-4">9. Notice to the persons concerned</h5>
+                        <table class="table table-sm">
+                            <t t-call="privacy_incident.report_incident_row">
+                                <t t-set="label">Measures taken or planned to notify the persons concerned</t>
+                                <t t-set="value" t-value="o.subjects_notification_measures"/>
+                            </t>
+                            <t t-call="privacy_incident.report_incident_row_optional">
+                                <t t-set="label">Date the persons were notified</t>
+                                <t t-set="value" t-value="o._report_period_text(o.subjects_notification_date, False)"/>
+                            </t>
+                            <t t-call="privacy_incident.report_incident_row_optional">
+                                <t t-set="label">Planned time frame</t>
+                                <t t-set="value" t-value="not o._subjects_notice_date() and o.subjects_notification_timeframe"/>
+                            </t>
+                            <t t-call="privacy_incident.report_incident_row_optional">
+                                <t t-set="label">Public notice given on</t>
+                                <t t-set="value" t-value="o.public_notice_given and o._report_period_text(o.public_notice_date, False)"/>
+                            </t>
+                            <t t-call="privacy_incident.report_incident_row_optional">
+                                <t t-set="label">Reason for the public notice</t>
+                                <t t-set="value" t-value="o.public_notice_given and '\n'.join(filter(None, [o._report_selection_label('public_notice_ground'), o.public_notice_reason]))"/>
+                            </t>
+                            <t t-if="o.notification_deferred_investigation" t-call="privacy_incident.report_incident_row">
+                                <t t-set="label">Notice deferred while it would hinder an investigation (s. 3.5, third paragraph)</t>
+                                <t t-set="value"><t t-if="(o.notification_deferral_note or '').strip()" t-out="o.notification_deferral_note"/><t t-else="">Yes</t></t>
+                            </t>
+                        </table>
+                        </div>
+
+                        <h5 class="mt-4">10. Measures taken or planned following the incident</h5>
+                        <p class="small">Measures to reduce the risk of injury or mitigate it, and to prevent new incidents of the same nature, with the date they were taken or the planned time frame.</p>
+                        <t t-call="privacy_incident.report_incident_measures_table">
+                            <t t-set="measures" t-value="o.measure_ids"/>
+                            <t t-set="with_details" t-value="True"/>
+                        </t>
+
+                        <t t-if="o.foreign_authority_notified">
+                            <h5 class="mt-4">11. Person or body outside Québec notified of the incident</h5>
+                            <p>A person or body outside Québec that exercises responsibilities similar to those of the Commission d'accès à l'information with respect to overseeing the protection of personal information has been notified of the incident.</p>
+                            <p t-if="o.foreign_authority_note" style="white-space: pre-wrap;" t-out="o.foreign_authority_note"/>
+                        </t>
+
+                        <p class="small mt-4">Any information listed in section 3 of the Regulation that the organization becomes aware of after this notice will be sent to the Commission promptly (s. 4 of the Regulation).</p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- ============================================================
+         2. Avis aux personnes concernées (règlement, art. 5)
+         ============================================================ -->
+    <template id="report_incident_subject_notice">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <t t-set="organization" t-value="(o.partner_id or o.company_id.partner_id).sudo()"/>
+                    <div class="page">
+                        <p class="text-uppercase text-muted small mb-1">Notice to the persons concerned</p>
+                        <h2 class="mb-1">Notice of a confidentiality incident</h2>
+                        <p class="mb-3">
+                            <span t-out="organization.name"/> ·
+                            <span t-out="today" t-options="{'widget': 'date'}"/>
+                        </p>
+                        <p>We are writing to inform you of a confidentiality incident that involves personal information concerning you and that presents a risk that serious injury will be caused.</p>
+                        <p class="small">This notice is given to you under the second paragraph of section 3.5 of the Act respecting the protection of personal information in the private sector (chapter P-39.1). It contains the information prescribed by section 5 of the Regulation respecting confidentiality incidents (chapter A-2.1, r. 3.1).</p>
+
+                        <h5 class="mt-4">The personal information involved</h5>
+                        <p t-if="o.pi_description" style="white-space: pre-wrap;" t-out="o.pi_description"/>
+                        <t t-else="">
+                            <p>We are not yet able to describe the personal information involved, for the following reason:</p>
+                            <p style="white-space: pre-wrap;" t-out="o.pi_unknown_reason"/>
+                        </t>
+
+                        <h5 class="mt-4">What happened</h5>
+                        <p style="white-space: pre-wrap;" t-out="o.circumstances"/>
+
+                        <h5 class="mt-4">When the incident occurred</h5>
+                        <p style="white-space: pre-wrap;" t-out="o._report_occurrence_text()"/>
+
+                        <h5 class="mt-4">What we have done, or will do, to reduce the risk of injury</h5>
+                        <ul>
+                            <li t-foreach="o._notice_harm_reducing_measures()" t-as="measure">
+                                <span t-out="measure.name"/>
+                                <t t-if="measure.date_done"> (<t>done on</t> <span t-field="measure.date_done"/>)</t>
+                                <t t-elif="measure.date_planned"> (<t>planned for</t> <span t-field="measure.date_planned"/>)</t>
+                            </li>
+                        </ul>
+
+                        <h5 class="mt-4">What we suggest you do</h5>
+                        <p class="small">Measures you can take to reduce the risk that injury is caused to you, or to mitigate it.</p>
+                        <p style="white-space: pre-wrap;" t-out="o.suggested_measures_to_subjects"/>
+
+                        <h5 class="mt-4">To find out more</h5>
+                        <p t-if="o.contact_person_id"><t>Contact person:</t> <span t-out="o.contact_person_id.name"/></p>
+                        <p style="white-space: pre-wrap;" t-out="o.contact_details"/>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- ============================================================
+         3. Copie du registre (Loi, art. 3.8, al. 2 ; règlement, art. 7 et 8)
+         ============================================================ -->
+    <template id="report_incident_register">
+        <t t-call="web.html_container">
+            <t t-foreach="sections" t-as="section">
+                <t t-set="company" t-value="section['company']"/>
+                <t t-set="o" t-value="section['entries'][:1]"/>
+                <t t-call="web.external_layout">
+                    <div class="page">
+                    <p class="text-uppercase text-muted small mb-1">Copy of the register</p>
+                    <h2 class="mb-1">Confidentiality incident register</h2>
+                    <p class="mb-1">
+                        <t>Organization:</t> <strong t-out="section['organization'].name"/>
+                    </p>
+                    <p class="mb-3">
+                        <t>Copy produced on</t> <span t-out="today" t-options="{'widget': 'date'}"/> ·
+                        <t>Entries in this copy:</t> <span t-out="len(section['entries'])"/>
+                    </p>
+                    <p t-if="len(section['entries']) &lt; section['total']" class="fw-bold">
+                        <t>Partial extract: this document does not reproduce the whole register. Entries in the register of this organization:</t> <span t-out="section['total']"/>
+                    </p>
+                    <p class="small">Register kept under section 3.8 of the Act respecting the protection of personal information in the private sector (chapter P-39.1), a copy of which is sent to the Commission d'accès à l'information at its request.</p>
+                    <p class="small">For each entry, the headings are those prescribed by section 7 of the Regulation respecting confidentiality incidents (chapter A-2.1, r. 3.1). A heading that has not been recorded says so. The information is kept for at least five years after the organization became aware of the incident (s. 8 of the Regulation).</p>
+                    <p t-if="any(e.state == 'mistake' for e in section['entries'])" class="small">An entry marked as recorded by mistake stays in the register and in this copy, with that mention, its reason, who set it and when.</p>
+
+                    <t t-foreach="section['entries']" t-as="o">
+                        <div style="page-break-inside: avoid;">
+                            <h4 class="mt-4"><span t-out="o.name"/> · <span t-out="o.title"/></h4>
+                            <table class="table table-sm table-borderless mb-1">
+                                <t t-call="privacy_incident.report_incident_row">
+                                    <t t-set="label">Status of the entry</t>
+                                    <t t-set="value" t-value="o._report_selection_label('state')"/>
+                                </t>
+                                <t t-call="privacy_incident.report_incident_row_optional">
+                                    <t t-set="label">Nature of the incident (s. 3.6 of the Act)</t>
+                                    <t t-set="value" t-value="o._report_selection_label('incident_type')"/>
+                                </t>
+                                <t t-if="o.state == 'mistake'">
+                                    <t t-call="privacy_incident.report_incident_row">
+                                        <t t-set="label">Entry recorded by mistake: reason</t>
+                                        <t t-set="value" t-value="o.mistake_reason"/>
+                                    </t>
+                                    <t t-call="privacy_incident.report_incident_row">
+                                        <t t-set="label">Entry recorded by mistake: mention set</t>
+                                        <t t-set="value" t-value="o._report_mistake_text()"/>
+                                    </t>
+                                </t>
+                                <t t-call="privacy_incident.report_incident_row">
+                                    <t t-set="label">Kept in the register until</t>
+                                    <t t-set="value" t-value="o._report_retention_text()"/>
+                                </t>
+                            </table>
+                            <table class="table table-sm">
+                                <t t-call="privacy_incident.report_incident_row">
+                                    <t t-set="label">1° Personal information involved, or the reason it cannot be described</t>
+                                    <t t-set="value" t-value="o.pi_description or (o.pi_description_unknown and o.pi_unknown_reason)"/>
+                                </t>
+                                <t t-call="privacy_incident.report_incident_row">
+                                    <t t-set="label">2° Circumstances of the incident</t>
+                                    <t t-set="value" t-value="o.circumstances"/>
+                                </t>
+                                <t t-call="privacy_incident.report_incident_row">
+                                    <t t-set="label">3° Date or period of the incident, or an approximation</t>
+                                    <t t-set="value" t-value="o._report_occurrence_text()"/>
+                                </t>
+                                <t t-call="privacy_incident.report_incident_row">
+                                    <t t-set="label">4° Date or period when the organization became aware of the incident</t>
+                                    <t t-set="value" t-value="o._report_awareness_text()"/>
+                                </t>
+                                <t t-call="privacy_incident.report_incident_row">
+                                    <t t-set="label">5° Number of persons concerned, or an approximation</t>
+                                    <t t-set="value" t-value="o._report_subject_count_text()"/>
+                                </t>
+                                <t t-call="privacy_incident.report_incident_row">
+                                    <t t-set="label">6° Risk that serious injury will be caused: conclusion</t>
+                                    <t t-set="value" t-value="o._report_selection_label('serious_harm_risk')"/>
+                                </t>
+                                <t t-call="privacy_incident.report_incident_row">
+                                    <t t-set="label">6° Elements leading to that conclusion</t>
+                                    <t t-set="value" t-value="o.risk_rationale"/>
+                                </t>
+                                <t t-if="o.serious_harm_risk == 'yes'">
+                                    <t t-call="privacy_incident.report_incident_row">
+                                        <t t-set="label">7° Notice sent to the Commission d'accès à l'information on</t>
+                                        <t t-set="value" t-value="o._report_period_text(o.cai_notification_date, False)"/>
+                                    </t>
+                                    <t t-call="privacy_incident.report_incident_row">
+                                        <t t-set="label">7° Notice sent to the persons concerned on</t>
+                                        <t t-set="value" t-value="o._report_period_text(o.subjects_notification_date, False)"/>
+                                    </t>
+                                    <t t-if="o.notification_deferred_investigation" t-call="privacy_incident.report_incident_row">
+                                        <t t-set="label">7° Notice to the persons deferred while it would hinder an investigation</t>
+                                        <t t-set="value"><t t-if="(o.notification_deferral_note or '').strip()" t-out="o.notification_deferral_note"/><t t-else="">Yes</t></t>
+                                    </t>
+                                    <t t-call="privacy_incident.report_incident_row">
+                                        <t t-set="label">7° Public notices given by the organization, and why</t>
+                                        <t t-set="value" t-value="o._report_public_notice_text()"/>
+                                    </t>
+                                </t>
+                                <t t-else="">
+                                    <t t-call="privacy_incident.report_incident_row">
+                                        <t t-set="label">7° Dates of the notices to the Commission and to the persons concerned</t>
+                                        <t t-set="value" t-value="o._report_no_notice_text()"/>
+                                    </t>
+                                </t>
+                            </table>
+                            <p class="fw-bold mb-1">8° Measures taken following the incident to reduce the risk of injury</p>
+                            <t t-if="o.measure_ids">
+                                <t t-call="privacy_incident.report_incident_measures_table">
+                                    <t t-set="measures" t-value="o.measure_ids"/>
+                                    <t t-set="with_details" t-value="True"/>
+                                </t>
+                            </t>
+                            <p t-else="" class="text-muted fst-italic">Not recorded</p>
+                        </div>
+                    </t>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- La copie ENTIÈRE du registre de la société courante, entrées archivées comprises :
+         l'entrée du menu, pour ne pas dépendre de ce qui est coché dans une liste filtrée. -->
+    <record id="action_server_incident_register_copy" model="ir.actions.server">
+        <field name="name">Copy of the incident register</field>
+        <field name="model_id" ref="model_privacy_incident"/>
+        <field name="state">code</field>
+        <field name="groups_id" eval="[(4, ref('privacy_consent.group_privacy_user'))]"/>
+        <field name="code">action = model.action_print_register_copy()</field>
+    </record>
+
+    <menuitem id="menu_privacy_incident_register_copy"
+              name="Copy of the incident register"
+              parent="privacy_consent.menu_privacy_operations"
+              action="action_server_incident_register_copy"
+              groups="privacy_consent.group_privacy_user"
+              sequence="27"/>
+</odoo>

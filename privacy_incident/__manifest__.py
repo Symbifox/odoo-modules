@@ -1,7 +1,11 @@
 {
     "name": "Registre des incidents de confidentialité (Loi 25)",
     # 18.0.1.2.0: Source in English; French moved to i18n/fr_CA.po.
-    "version": "18.0.1.2.0",
+    # 18.0.1.3.0: the register is kept (no deletion nor archiving before the
+    # five-year retention ends), an entry closes only when complete (s. 7 of the
+    # regulation), and three documents are produced: notice to the Commission, notice to
+    # the persons concerned, copy of the register.
+    "version": "18.0.1.3.0",
     "category": "Privacy/Compliance",
     "summary": "Déclaration, évaluation et registre des incidents de confidentialité",
     "description": """
@@ -37,6 +41,7 @@ Couvre le cycle complet d'un incident :
         "views/privacy_incident_views.xml",
         "views/privacy_incident_portal_templates.xml",
         "views/privacy_incident_menus.xml",
+        "report/privacy_incident_reports.xml",
     ],
     "installable": True,
     "application": False,
