@@ -299,6 +299,14 @@ request leaves nothing behind (savepoint).
 
 ## Changelog
 
+* **18.0.1.9.0**: a guest's role travels through CalDAV. When `bf_meeting` gives guests a role,
+  the served event carries it as `ROLE` (`REQ-PARTICIPANT`, `OPT-PARTICIPANT`,
+  `NON-PARTICIPANT`, the last without `RSVP`), and a role the organizer's calendar app writes
+  comes back into Odoo. A client that sends no `ROLE` leaves the roles set in Odoo alone. One
+  occurrence of a series whose only change is a guest's role is served on its own, so the
+  organizer's next upload (an acknowledged alarm is enough) no longer writes the series' role
+  back over it. Without `bf_meeting`, nothing changes.
+
 * **18.0.1.8.0**: the calendar of an event is the first line of its form, and
   shows on its popover in the Calendar app. The organizer moves the event to
   another of their calendars from the popover, without opening the form; a
@@ -356,4 +364,4 @@ request leaves nothing behind (savepoint).
 ## Licence
 
 Business Source License 1.1, see `LICENSE`. This version becomes available
-under LGPL-3.0-or-later on the Change Date the `LICENSE` sets (2028-12-25).
+under LGPL-3.0-or-later on the Change Date the `LICENSE` sets (2029-01-01).

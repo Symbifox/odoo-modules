@@ -28,6 +28,11 @@ _logger = logging.getLogger(__name__)
 PARTSTAT_TO_ODOO = {"ACCEPTED": "accepted", "DECLINED": "declined", "TENTATIVE": "tentative",
                     "NEEDS-ACTION": "needsAction"}
 ODOO_TO_PARTSTAT = {v: k for k, v in PARTSTAT_TO_ODOO.items()}
+# Rôle d'un invité (champ `bf_role` de bf_meeting, lien mou : absent, rien ne
+# change).
+ROLE_TO_ICAL = {"req": "REQ-PARTICIPANT", "opt": "OPT-PARTICIPANT", "info": "NON-PARTICIPANT"}
+ICAL_TO_ROLE = {v: k for k, v in ROLE_TO_ICAL.items()}
+ICAL_TO_ROLE["CHAIR"] = "req"
 KLASS_TO_ODOO = {"PUBLIC": "public", "PRIVATE": "private", "CONFIDENTIAL": "confidential"}
 ALLOWED_RRULE_PARTS = {"FREQ", "INTERVAL", "COUNT", "UNTIL", "BYDAY", "BYMONTHDAY", "BYMONTH", "WKST"}
 TIME_KEYS = ("start", "stop", "start_date", "stop_date", "allday")
@@ -266,11 +271,13 @@ class BfDavServiceCaldav(models.AbstractModel):
         elif email_normalize(organizer.email or ""):
             o.organizer = (email_normalize(organizer.email), organizer.name or "")
         if level != "titles":
+            has_role = "bf_role" in self.env["calendar.attendee"]._fields
             for att in ev.attendee_ids:
                 email = email_normalize(att.email or att.partner_id.email or "")
                 if email:
                     o.attendees.append((email, att.partner_id.name or att.common_name or "",
-                                        ODOO_TO_PARTSTAT.get(att.state, "NEEDS-ACTION")))
+                                        ODOO_TO_PARTSTAT.get(att.state, "NEEDS-ACTION"),
+                                        ROLE_TO_ICAL.get(att["bf_role"], "") if has_role else ""))
         o.created = ev.create_date
         o.modified = ev.write_date
         if "bf_is_hold" in ev._fields and ev.bf_is_hold:
@@ -347,11 +354,19 @@ class BfDavServiceCaldav(models.AbstractModel):
             parts[k] = v
         return sorted(parts.items())
 
+    @staticmethod
+    def _att_key(att):
+        """What makes two occurrences' guests the same: who, their answer, and
+        their role when bf_meeting carries one. Without the role, an
+        occurrence whose only change is a guest's role was served with the
+        template's ROLE, and the organizer's next PUT wrote that back over it."""
+        return (att.partner_id.id, att.state, att["bf_role"] if "bf_role" in att._fields else "")
+
     def _shape(self, occ):
         return (occ.name or "", occ.description or "", occ.location or "", occ.privacy or "", occ.show_as or "",
                 bool(occ.allday), occ.videocall_location or "", occ.stop - occ.start,
                 tuple(sorted(occ.categ_ids.ids)), tuple(sorted(occ.alarm_ids.ids)),
-                tuple(sorted((a.partner_id.id, a.state) for a in occ.attendee_ids)))
+                tuple(sorted(self._att_key(a) for a in occ.attendee_ids)))
 
     def _differs(self, occ, template):
         if not occ.follow_recurrence:
@@ -363,7 +378,7 @@ class BfDavServiceCaldav(models.AbstractModel):
             return True
         if set(occ.categ_ids.ids) != set(template.categ_ids.ids) or set(occ.alarm_ids.ids) != set(template.alarm_ids.ids):
             return True
-        if {(a.partner_id.id, a.state) for a in occ.attendee_ids} != {(a.partner_id.id, a.state) for a in template.attendee_ids}:
+        if {self._att_key(a) for a in occ.attendee_ids} != {self._att_key(a) for a in template.attendee_ids}:
             return True
         rid = self._rid_of(occ)
         return _rid_key(rid, occ.allday) != _rid_key(occ.start, occ.allday)
@@ -946,6 +961,7 @@ class BfDavServiceCaldav(models.AbstractModel):
                                 "no invitation was sent. Send it from Odoo if the guests should get one."),
                 subtype_xmlid="mail.mt_note")
         self._apply_partstat(events, rec, obj, ctx)
+        self._apply_roles(events, rec, obj)
         self._apply_alarm_state(key, events, rec, obj, before=None)
         self._store_raw(key, obj, is_org=True)
         self.env["bf.dav.change"]._record([cal._bf_dav_key()], key, node.name)
@@ -984,6 +1000,8 @@ class BfDavServiceCaldav(models.AbstractModel):
             return key
         content_written = self.env.cr.precommit.data.get("bf_dav.content_written")
         self._apply_partstat(events, rec, obj, ctx)
+        if is_org:
+            self._apply_roles(events, rec, obj)
         self._apply_alarm_state(key, events, rec, obj, before)
         self._store_raw(key, obj, is_org=is_org)
         if is_org and content_written and not ctx.get("no_mail_to_attendees") \
@@ -1245,6 +1263,27 @@ class BfDavServiceCaldav(models.AbstractModel):
             if gone:
                 gone.with_context(**ctx).unlink()
                 self._mark_written()
+
+    def _apply_roles(self, events, rec, obj):
+        """The organizer's ROLE for each guest.
+
+        Only a ROLE the client actually wrote changes anything: a client that
+        sends none keeps the roles set in Odoo.
+        """
+        if "bf_role" not in self.env["calendar.attendee"]._fields:
+            return
+        allday = events[:1].allday
+        comp_for = {_rid_key(exc.rid, allday): exc for exc in obj.exceptions}
+        master = obj.master or (obj.events[0] if not rec else None)
+        for ev in events:
+            comp = (comp_for.get(_rid_key(self._rid_of(ev), allday)) if rec else None) or master
+            if comp is None:
+                continue
+            wanted = {a.email: ICAL_TO_ROLE.get(a.role) for a in comp.attendees if a.email}
+            for att in ev.attendee_ids:
+                role = wanted.get(email_normalize(att.email or att.partner_id.email or ""))
+                if role and att.bf_role != role:
+                    att.write({"bf_role": role})
 
     def _apply_partstat(self, events, rec, obj, ctx):
         """The viewer's own answer, for each occurrence it covers."""

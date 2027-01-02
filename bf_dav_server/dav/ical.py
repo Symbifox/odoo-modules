@@ -523,7 +523,7 @@ class OutEvent:
     status: str = ""
     sequence: int = None
     organizer: tuple = None          # (email, cn)
-    attendees: list = field(default_factory=list)   # (email, cn, partstat)
+    attendees: list = field(default_factory=list)   # (email, cn, partstat[, role])
     valarms: list = field(default_factory=list)      # raw VALARM blocks
     moz: dict = field(default_factory=dict)
     extra: list = field(default_factory=list)
@@ -607,12 +607,16 @@ def _event_lines(ev, tzname, stamp):
     if ev.organizer and ev.organizer[0]:
         cn = (ev.organizer[1] or "").replace('"', "'")
         lines.append('ORGANIZER;CN="%s":mailto:%s' % (cn, ev.organizer[0]))
-    for email, cn, partstat in ev.attendees:
+    for att in ev.attendees:
+        email, cn, partstat = att[:3]
+        # Le rôle est facultatif dans le tuple : sans lui, obligatoire, comme
+        # avant.
+        role = (att[3] if len(att) > 3 else "") or "REQ-PARTICIPANT"
         cn = (cn or "").replace('"', "'")
-        rsvp = ";RSVP=TRUE" if partstat == "NEEDS-ACTION" and not (
+        rsvp = ";RSVP=TRUE" if partstat == "NEEDS-ACTION" and role != "NON-PARTICIPANT" and not (
             ev.organizer and email == ev.organizer[0]) else ""
-        lines.append('ATTENDEE;CN="%s";CUTYPE=INDIVIDUAL;ROLE=REQ-PARTICIPANT;PARTSTAT=%s%s:mailto:%s'
-                     % (cn, partstat, rsvp, email))
+        lines.append('ATTENDEE;CN="%s";CUTYPE=INDIVIDUAL;ROLE=%s;PARTSTAT=%s%s:mailto:%s'
+                     % (cn, role, partstat, rsvp, email))
     for name in sorted(ev.moz):
         lines.append("%s:%s" % (name, ev.moz[name]))
     lines += ev.own

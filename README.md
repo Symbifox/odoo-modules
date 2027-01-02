@@ -223,7 +223,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_cx_subscription` | Expérience client : revenu récurrent à risque | 18.0.1.1.1 | BUSL-1.1 | Recurring revenue at risk on the Customer Experience dashboard tile |
 | `bf_cx_website` | Expérience client : témoignages sur le site web | 18.0.1.1.0 | BUSL-1.1 | Public /temoignages page rendered dynamically from published testimonials |
 | `bf_dark_mode` | Symbifox Dark Mode | 18.0.1.6.0 | LGPL-3 | Dark mode for Odoo using the Symbifox palette |
-| `bf_dav_server` | Calendar and contacts sync (CalDAV, CardDAV) | 18.0.1.8.0 | BUSL-1.1 | Thunderbird, Apple Calendar and Contacts, and Android (DAVx5) read and write the Odoo agenda and contacts directly, reminders and their state included |
+| `bf_dav_server` | Calendar and contacts sync (CalDAV, CardDAV) | 18.0.1.9.0 | BUSL-1.1 | Thunderbird, Apple Calendar and Contacts, and Android (DAVx5) read and write the Odoo agenda and contacts directly, reminders and their state included |
 | `bf_dav_server_color` | BF Calendars for apps - Colors | 18.0.1.0.0 | LGPL-3 | One color per calendar: the color of a calendar for apps paints its events in Odoo's calendar, in the Calendars panel and in calendar apps alike. |
 | `bf_dav_server_meeting` | BF Calendars for apps - Meetings | 18.0.1.0.1 | LGPL-3 | Each calendar for apps says whether its events ask for an agenda and minutes. Personal and birthday calendars never do. |
 | `bf_default_all_companies` | BF Default All Companies | 18.0.1.0.0 | LGPL-3 | Pre-selects every allowed company in the multi-company switcher on first login |
