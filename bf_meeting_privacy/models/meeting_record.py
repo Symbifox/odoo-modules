@@ -235,13 +235,14 @@ class MeetingRecord(models.Model):
             else:
                 record.privacy_consent_state = "ok"
 
-    @api.depends("verbatim", "verbatim_html", "source_type")
+    @api.depends("verbatim", "verbatim_html", "speaking_segments_json", "source_type")
     def _compute_privacy_raw_material_purged(self):
         for record in self:
             record.privacy_raw_material_purged = (
                 record.source_type in _RECORDED_SOURCES
                 and not record.verbatim
                 and not record.verbatim_html
+                and not record.speaking_segments_json
             )
 
     # ------------------------------------------------------------------
@@ -312,7 +313,8 @@ class MeetingRecord(models.Model):
             ("date", "<=", fields.Datetime.to_string(cutoff)),
             ("source_type", "in", list(_RECORDED_SOURCES)),
             ("report_state", "=", "sent"),
-            "|", ("verbatim", "!=", False), ("verbatim_html", "!=", False),
+            "|", "|", ("verbatim", "!=", False), ("verbatim_html", "!=", False),
+            ("speaking_segments_json", "!=", False),
         ], limit=limit, order="date asc")
 
         purged = 0
@@ -350,25 +352,33 @@ class MeetingRecord(models.Model):
         self.ensure_one()
         had_verbatim = bool(self.verbatim)
         had_html = bool(self.verbatim_html)
-        if not (had_verbatim or had_html):
+        # Les tours de parole (noms des locuteurs, début et fin de chaque
+        # tour) viennent de l'enregistrement : matière première au même
+        # titre que la transcription. Leur signature et
+        # les statistiques qui en dérivent se vident avec eux.
+        had_turns = bool(self.speaking_segments_json)
+        if not (had_verbatim or had_html or had_turns):
             return False
 
         # On fige des longueurs, pas le contenu : le registre décrit ce qui a
         # disparu sans en garder une copie, ce qui reconstituerait le verbatim
         # dans un modèle qu'on ne peut plus ni modifier ni supprimer.
-        chars = len(self.verbatim or "") or len(self.verbatim_html or "")
+        chars = (len(self.verbatim or "") or len(self.verbatim_html or "")
+                 or len(self.speaking_segments_json or ""))
         subject_count = len(self.attendance_ids.mapped("partner_id")
                             | self.participant_ids)
         nc_path = self.source_nc_path or ""
         source_file = self.source_filename or ""
 
-        self.write({"verbatim": False, "verbatim_html": False})
+        self.write({"verbatim": False, "verbatim_html": False,
+                    "speaking_segments_json": False, "speaking_turns_sig": False})
 
         try:
             self._privacy_register_purge(
                 chars=chars,
                 had_verbatim=had_verbatim,
                 had_html=had_html,
+                had_turns=had_turns,
                 subject_count=subject_count,
                 nc_path=nc_path,
                 source_file=source_file,
@@ -382,7 +392,7 @@ class MeetingRecord(models.Model):
         return True
 
     def _privacy_register_purge(self, chars=0, had_verbatim=False, had_html=False,
-                                subject_count=0, nc_path="", source_file="",
+                                had_turns=False, subject_count=0, nc_path="", source_file="",
                                 reason=None):
         """Écrit au registre immuable ce que la purge vient d'effacer."""
         self.ensure_one()
@@ -394,6 +404,8 @@ class MeetingRecord(models.Model):
             effaced.append(_("transcription brute"))
         if had_html:
             effaced.append(_("transcription mise en forme"))
+        if had_turns:
+            effaced.append(_("tours de parole (locuteurs, début et fin)"))
 
         description = _(
             "Compte rendu « %(meeting)s » (%(date)s) — %(what)s effacée(s) "
@@ -446,7 +458,9 @@ class MeetingRecord(models.Model):
             "destruction_scope": "partial",
             "res_field": ", ".join(
                 f for f in ("verbatim" if had_verbatim else "",
-                            "verbatim_html" if had_html else "") if f
+                            "verbatim_html" if had_html else "",
+                            "speaking_segments_json, speaking_turns_sig, "
+                            "speaking_stats_json" if had_turns else "") if f
             ),
             "legal_basis": _(
                 "Art. 23 LPRPSP : le renseignement personnel est détruit "

@@ -8,7 +8,10 @@
     #   d'aujourd'hui. Un accord échu ou retiré depuis couvre toujours la
     #   rencontre ; un refus en vigueur ce jour-là s'affiche comme un refus
     #   (état « refused », champ `privacy_refused_consent_partner_ids`).
-    "version": "18.0.1.3.0",
+    # 18.0.1.4.0 : la purge RENC-002 efface aussi les tours
+    #   de parole (`speaking_segments_json`, sa signature) ; un compte rendu qui
+    #   n'a plus qu'eux est purgé aussi, et le registre les nomme.
+    "version": "18.0.1.4.0",
     "category": "Services/Privacy",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",

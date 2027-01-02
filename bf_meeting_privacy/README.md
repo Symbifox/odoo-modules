@@ -130,3 +130,9 @@ civil de la société, sinon de la personne qui organise, sinon UTC) :
   `privacy_refused_consent_partner_ids` ;
 - « manquant » sinon. Un accord donné après le jour de la rencontre ne la couvre
   pas.
+
+## Les tours de parole purgés aussi (18.0.1.4.0)
+
+La purge RENC-002 efface aussi les tours de parole d'un compte rendu (`speaking_segments_json`,
+et leur signature), qui portent les noms des personnes comme la transcription. Un compte rendu
+qui n'a plus qu'eux est purgé lui aussi, et le registre de la purge les nomme.
