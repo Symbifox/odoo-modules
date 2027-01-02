@@ -21,7 +21,7 @@ msgid ""
 "<t t-set=\"access_token\" t-value=\"object._rating_get_access_token()\"/>\n"
 "                        <h2 style=\"font-size:22px;font-weight:400;margin:0 0 16px 0;\">Your feedback</h2>\n"
 "                        <p style=\"font-size:15px; margin:0 0 12px 0;\">\n"
-"                            Hello <t t-out=\"object.partner_id.name or ''\"/>,\n"
+"                            Hello <t t-out=\"(object.bf_cx_rating_partner_id or object.partner_id).name or ''\"/>,\n"
 "                        </p>\n"
 "                        <p style=\"font-size:15px; margin:0 0 12px 0;\">\n"
 "                            We have just sent you the report from our meeting. In one click, how would you rate our services so far?\n"
@@ -50,7 +50,7 @@ msgid ""
 "                        </p>\n"
 "                        <p style=\"font-size:12px; color:#6B7280; margin:24px 0 0 0;\">\n"
 "                            Prefer not to receive feedback requests?\n"
-"                            <a t-att-href=\"object.partner_id.bf_cx_unsubscribe_url\" style=\"color:#6B7280;\">Unsubscribe</a>.\n"
+"                            <a t-att-href=\"(object.bf_cx_rating_partner_id or object.partner_id).bf_cx_unsubscribe_url\" style=\"color:#6B7280;\">Unsubscribe</a>.\n"
 "                        </p>\n"
 "            "
 msgstr ""
@@ -118,4 +118,32 @@ msgstr ""
 msgid ""
 "When a meeting report is sent, ask the project's customer for 3-emoji "
 "feedback (over-solicitation guard applied)."
+msgstr ""
+
+#. module: bf_cx_meeting
+#: model:ir.model.fields,field_description:bf_cx_meeting.field_meeting_record__bf_cx_rating_partner_id
+msgid "CX feedback asked of"
+msgstr ""
+
+#. module: bf_cx_meeting
+#: model:ir.model.fields,help:bf_cx_meeting.field_meeting_record__bf_cx_rating_partner_id
+msgid "The last person asked for feedback on this meeting. The rating request is addressed to them, not to the client company of the project."
+msgstr ""
+
+#. module: bf_cx_meeting
+#. odoo-python
+#: code:addons/bf_cx_meeting/models/meeting_record.py:0
+msgid "Client feedback"
+msgstr ""
+
+#. module: bf_cx_meeting
+#. odoo-python
+#: code:addons/bf_cx_meeting/models/meeting_record.py:0
+msgid "Client feedback is turned off."
+msgstr ""
+
+#. module: bf_cx_meeting
+#. odoo-python
+#: code:addons/bf_cx_meeting/models/meeting_record.py:0
+msgid "Feedback was already asked for this meeting."
 msgstr ""

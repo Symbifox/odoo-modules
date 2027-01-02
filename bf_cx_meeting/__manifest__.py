@@ -15,7 +15,13 @@
     #   rendu a atteint le client (un destinataire de la même entité
     #   commerciale). Un compte rendu envoyé à l'équipe seule ne sollicite
     #   plus le client.
-    "version": "18.0.1.5.0",
+    # 18.0.1.6.0 : la demande part de la file commune de bf_meeting
+    #   (18.0.3.85.0), 24 h après un envoi PAR ODOO, à CHAQUE destinataire du
+    #   compte rendu qui appartient au client (une demande par personne,
+    #   `bf_cx_rating_partner_id`), jamais à la société du projet elle-même. Un
+    #   compte rendu déjà avisé ne redemande rien. Le gabarit (noupdate) est
+    #   repris par post-migrate ; le catalogue fr_CA le suit.
+    "version": "18.0.1.6.0",
     "post_init_hook": "post_init_hook",
     "category": "Marketing/Customer Experience",
     "author": "Les services de consultation Blue Fox, Inc.",

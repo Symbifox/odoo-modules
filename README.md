@@ -214,7 +214,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_cx_helpdesk` | Expérience client - pont Helpdesk | 18.0.1.2.0 | AGPL-3 | Helpdesk tickets from complaints and detractor feedback, with a dedicated Complaints team |
 | `bf_cx_hosting` | Expérience client : CSAT post-maintenance | 18.0.1.3.1 | BUSL-1.1 | CSAT request after a completed planned maintenance (opt-in) |
 | `bf_cx_mass_mailing` | Expérience client : exclusion des boucles ouvertes (mailing) | 18.0.1.1.0 | BUSL-1.1 | Option to exclude open-CX-loop contacts from a mass mailing |
-| `bf_cx_meeting` | Expérience client - feedback post-rencontre | 18.0.1.5.0 | BUSL-1.1 | Three-smiley feedback request after a meeting report is sent to the client |
+| `bf_cx_meeting` | Expérience client - feedback post-rencontre | 18.0.1.6.0 | BUSL-1.1 | Three-smiley feedback request after a meeting report is sent to the client |
 | `bf_cx_onboarding` | Expérience client : panneau de mise en route | 18.0.1.1.0 | BUSL-1.1 | Onboarding panel to set up the Customer Experience module |
 | `bf_cx_portal` | Expérience client : feedback au portail | 18.0.1.1.0 | BUSL-1.1 | Clients view their feedback and submit a comment from the portal |
 | `bf_cx_privacy` | Expérience client - pont Vie privée (Loi 25) | 18.0.1.1.1 | BUSL-1.1 | Formal Law 25 consent flow for testimonials through the privacy module |

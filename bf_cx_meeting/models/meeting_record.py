@@ -1,15 +1,15 @@
-"""Post-report feedback request.
+"""Post-report feedback request, through the common queue of bf_meeting.
 
-Hooks both ways of sending the report: action_send_report_direct, and the
-email wizard opened by action_send_report (see mail_compose_message.py),
-which does not go through action_send_report_direct. Opt-in via
-bf_cx.meeting_feedback, the bf_cx anti-oversolicitation cooldown applies
-per contact, and the per-record flag bf_cx_feedback_requested prevents a
-second request when the same report is resent past the cooldown.
+Since bf_meeting 18.0.3.85.0 a report sent BY ODOO (direct
+send, automatic send after the Gen review, email wizard) queues one request
+per kind, due 24 h later; a report declared sent by hand, dragged, or written
+over RPC queues nothing. This module answers the « cx » kind of that queue.
 
-The client is asked only when the report reached them: one of the
-recipients belongs to the client of the project. A report sent to the
-team alone asks nobody.
+Who is asked: each recipient of the report who belongs to the client of the
+project (same commercial entity), has an email, and was not asked anything
+else for this meeting. One rating request per person, in their language. The
+bf_cx anti-oversolicitation guard applies per contact (rating_send_request),
+and `bf_cx.meeting_feedback` stays the global switch.
 """
 import logging
 
@@ -18,6 +18,8 @@ from odoo import _, fields, models
 from odoo.addons.bf_cx.models.bf_cx_feedback import param_is_true
 
 _logger = logging.getLogger(__name__)
+
+KIND = "cx"
 
 
 class MeetingRecord(models.Model):
@@ -31,59 +33,61 @@ class MeetingRecord(models.Model):
             "sending the report again does not trigger another request."
         ),
     )
+    bf_cx_rating_partner_id = fields.Many2one(
+        "res.partner",
+        string="CX feedback asked of",
+        copy=False,
+        readonly=True,
+        help="The last person asked for feedback on this meeting. The "
+             "rating request is addressed to them, not to the client "
+             "company of the project.",
+    )
 
-    def action_send_report_direct(self):
-        res = super().action_send_report_direct()
-        self._bf_cx_request_feedback_safe(self.report_recipient_ids)
-        return res
+    def _bf_solicitation_kinds(self):
+        return super()._bf_solicitation_kinds() + [(KIND, _("Client feedback"))]
 
-    def _bf_cx_request_feedback_safe(self, recipients):
-        """Ask for feedback without ever breaking the report send."""
-        try:
-            with self.env.cr.savepoint():
-                self._bf_cx_maybe_request_feedback(recipients=recipients)
-        except Exception:  # noqa: BLE001 - never break the report send
-            _logger.exception(
-                "bf_cx_meeting: feedback request failed for meeting %s",
-                self.ids,
-            )
+    def _bf_solicitation_send(self, kind, solicitation, already):
+        if kind != KIND:
+            return super()._bf_solicitation_send(kind, solicitation, already)
+        if self.bf_cx_feedback_requested:
+            # Avisé avant la file (avant 18.0.1.6.0), ou par un appel direct :
+            # un renvoi du compte rendu ne redemande rien.
+            return self.env["res.partner"].with_context(
+                bf_solicitation_reason=_("Feedback was already asked for this meeting."))
+        return self._bf_cx_request_feedback(solicitation.recipient_ids, already)
 
-    def _bf_cx_client_among(self, recipients):
-        """True when one of `recipients` belongs to the client of the project.
+    def _rating_get_partner(self):
+        if self.bf_cx_rating_partner_id:
+            return self.bf_cx_rating_partner_id
+        return super()._rating_get_partner()
 
-        The rating request goes to `partner_id`, often the client company,
-        while the report goes to its people: compare commercial entities.
-        """
+    def _bf_cx_client_recipients(self, recipients):
+        """The recipients who belong to the client of the project."""
         self.ensure_one()
         client = self.partner_id.commercial_partner_id
-        return bool(client) and any(
-            p.commercial_partner_id == client for p in recipients)
+        if not client:
+            return self.env["res.partner"]
+        return recipients.filtered(
+            lambda p: p.commercial_partner_id == client and p.email)
 
-    def _bf_cx_maybe_request_feedback(self, recipients=None):
-        """Ask the client of each meeting for feedback, at most once.
-
-        `recipients`: the partners the report was sent to. When given, a
-        meeting whose report did not reach its client asks nothing.
-        """
+    def _bf_cx_request_feedback(self, recipients, already):
+        """Ask each client recipient for feedback; return who was asked."""
+        self.ensure_one()
+        Partner = self.env["res.partner"]
         if not param_is_true(self.env, "bf_cx.meeting_feedback", default=False):
-            return
+            return Partner.with_context(
+                bf_solicitation_reason=_("Client feedback is turned off."))
         template = self.env.ref(
             "bf_cx_meeting.mail_template_meeting_rating",
             raise_if_not_found=False,
         )
         if not template:
-            return
-        for record in self:
-            if record.bf_cx_feedback_requested:
-                continue
-            partner = record.partner_id
-            if not partner or not partner.email:
-                continue
-            if recipients is not None and not record._bf_cx_client_among(recipients):
-                continue
+            return Partner
+        asked = Partner
+        for partner in self._bf_cx_client_recipients(recipients) - already:
             allowed, blocked = partner._bf_cx_split_solicitable()
             if blocked:
-                record.message_post(
+                self.message_post(
                     body=_(
                         "Feedback request not sent: %s was contacted "
                         "recently (over-solicitation guard)."
@@ -91,12 +95,28 @@ class MeetingRecord(models.Model):
                     % partner.display_name
                 )
                 continue
-            lang = record._bf_cx_contact_lang(partner)
-            record.with_context(lang=lang or record.env.lang).rating_send_request(
+            lang = self._bf_cx_contact_lang(partner)
+            self.write({"bf_cx_rating_partner_id": partner.id})
+            self.with_context(lang=lang or self.env.lang).rating_send_request(
                 template, lang=lang, force_send=False
             )
-            partner._bf_cx_mark_solicited()
-            record.write({"bf_cx_feedback_requested": True})
+            asked |= partner
+        if asked:
+            self.write({"bf_cx_feedback_requested": True})
+        return asked
+
+    def _bf_cx_maybe_request_feedback(self, recipients=None):
+        """Ask at once, outside the queue (kept for direct callers).
+
+        `recipients`: the partners the report reached; by default the client
+        of the project. A meeting already asked is not asked again.
+        """
+        for record in self:
+            if record.bf_cx_feedback_requested:
+                continue
+            record._bf_cx_request_feedback(
+                recipients if recipients is not None else record.partner_id,
+                self.env["res.partner"])
 
     def _bf_cx_contact_lang(self, partner):
         """Language of the feedback email: the contact's, else the company's.

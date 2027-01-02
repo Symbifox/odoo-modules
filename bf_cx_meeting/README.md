@@ -8,6 +8,21 @@ guardrails applied: the per-contact anti-oversolicitation cooldown, plus a
 per-meeting flag (`bf_cx_feedback_requested`) so that resending a report
 does not trigger a second request.
 
+## Who is asked, and when (v18.0.1.6.0)
+
+The request no longer leaves at the moment of sending. A report sent **by Odoo** (direct send,
+automatic send after review, email wizard) queues one feedback request in the follow-up queue of
+`bf_meeting` (18.0.3.85.0), due 24 hours later. A report declared sent by hand, dragged to "Sent"
+or written over RPC queues nothing.
+
+When the request comes due, it goes to **each recipient of the report who belongs to the
+project's client** (same commercial entity) and has an email: one rating request per person, in
+their language (`bf_cx_rating_partner_id`), never to the client company itself. A person already
+asked something else about the same meeting is not asked again, and a report already followed
+up asks nothing more. The anti-oversolicitation cooldown of `bf_cx` still applies per contact,
+and `bf_cx.meeting_feedback` stays the global switch. The email template (`noupdate`) now
+addresses the person asked; a migration updates it.
+
 ## Who is asked (v18.0.1.5.0)
 
 Both send paths count: the direct send and the email wizard
