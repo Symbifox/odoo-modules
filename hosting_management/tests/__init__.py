@@ -28,3 +28,5 @@ from . import test_sonde_image_oci
 from . import test_wizard_owner
 from . import test_licence_renouvellement_auto
 from . import test_tableau_cumul
+from . import test_ntfy_sequence
+from . import test_filigranes_sans_signal

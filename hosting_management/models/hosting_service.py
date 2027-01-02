@@ -2,6 +2,7 @@
 
 import ipaddress
 import logging
+import re
 import threading
 import time
 from datetime import timedelta
@@ -66,6 +67,14 @@ SANTE_TENTATIVES = 3
 # niveau qui traverse le mode Ne pas déranger).
 NTFY_PRIORITES = ("min", "low", "default", "high", "urgent")
 NTFY_RANG = {p: i for i, p in enumerate(NTFY_PRIORITES)}
+# L'ALERTE et le RÉTABLI des services portent la même séquence
+# ntfy. Chaque avis remplace le précédent au téléphone (sans quoi chaque paire
+# panne-rétabli restait affichée) ; il dit donc TOUT l'état courant :
+# le lot de l'événement, puis les services encore hors ligne hors du lot.
+# Suffixée du nom de la base : une réplique de test ou une démo qui publierait sur le
+# même sujet ne remplace pas l'avis de la production.
+NTFY_SEQUENCE_SANTE = "hebergement-etat-services"
+NTFY_ENCORE_MAX = 15
 
 try:
     import pytz
@@ -2857,6 +2866,10 @@ class HostingService(models.Model):
                     "threshold_ms": response_time_threshold,
                 })
 
+        self._sante_envoyer_alertes(services_now_down, services_recovered, services_slow)
+
+    def _sante_envoyer_alertes(self, services_now_down, services_recovered, services_slow):
+        """Les alertes d'une passe de santé (sortie du cron pour l'éprouver)."""
         if self._is_in_maintenance_window():
             if services_now_down:
                 _logger.info(
@@ -2874,13 +2887,16 @@ class HostingService(models.Model):
                     len(services_slow),
                 )
         else:
-            if services_now_down:
-                self._send_health_alert_email(services_now_down, alert_type="down")
-                self._send_ntfy_alert(services_now_down, alert_type="down")
-
+            # Le rétabli part AVANT la panne. Les deux avis portent la
+            # même séquence ntfy et le dernier reste seul affiché : c'est la panne,
+            # avec son erreur, qui doit rester.
             if services_recovered:
                 self._send_health_alert_email(services_recovered, alert_type="recovered")
                 self._send_ntfy_alert(services_recovered, alert_type="recovered")
+
+            if services_now_down:
+                self._send_health_alert_email(services_now_down, alert_type="down")
+                self._send_ntfy_alert(services_now_down, alert_type="down")
 
             if services_slow:
                 self._send_health_alert_email(services_slow, alert_type="slow")
@@ -3096,12 +3112,46 @@ class HostingService(models.Model):
         else:
             return
 
+        encore = self._ntfy_encore_hors_ligne(services_list)
+        if encore:
+            lines += self._ntfy_lignes_encore_hors_ligne(encore, ops, sans_client)
+            # L'avis REMPLACE le précédent au téléphone : ni un retour partiel ni
+            # une panne moins grave ne doit faire taire une panne qui dure, ni la
+            # cacher sous son titre.
+            rang_encore = max(NTFY_RANG[s._ntfy_priorite_panne()] for s in encore)
+            priority = NTFY_PRIORITES[max(NTFY_RANG[priority], rang_encore)]
+            title = ops._("%(title)s, %(count)s still offline",
+                          title=title, count=len(encore))
         self.env["hosting.ntfy"].send(
             title=title,
             body="\n".join(lines),
             priority=priority,
             tags=tags,
+            sequence=re.sub(r"[^-_A-Za-z0-9]", "-", "%s-%s" % (
+                NTFY_SEQUENCE_SANTE, self.env.cr.dbname))[:64],
         )
+
+    def _ntfy_encore_hors_ligne(self, services_list):
+        """Les services en alerte, encore sondés, HORS du lot.
+
+        L'avis remplace le précédent au téléphone : sans eux, un rétabli
+        partiel, ou une seconde panne, effacerait une panne qui dure. Un service
+        sorti de la sonde (déconnecté, exempté) garde son drapeau d'alerte, que
+        plus rien ne remet : il n'est pas listé.
+        """
+        lot = [item["service"].id for item in services_list]
+        return self.env["hosting.service"].sudo().search(
+            self._domaine_sonde_active() + [
+                ("health_alert_active", "=", True), ("id", "not in", lot)],
+            order="name").filtered(lambda s: s._ntfy_priorite_panne() != "none")
+
+    def _ntfy_lignes_encore_hors_ligne(self, encore, ops, sans_client):
+        lignes = ["", ops._("Still offline:")]
+        lignes += [f"- {svc.name} ({svc.partner_id.name or sans_client})"
+                   for svc in encore[:NTFY_ENCORE_MAX]]
+        if len(encore) > NTFY_ENCORE_MAX:
+            lignes.append(f"+ {len(encore) - NTFY_ENCORE_MAX}")
+        return lignes
 
     def _send_health_alert_email(self, services_list, alert_type="down"):
         """Envoyer un courriel d'alerte pour les événements de santé.

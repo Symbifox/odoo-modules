@@ -22,7 +22,7 @@ class HostingNtfy(models.AbstractModel):
 
     @api.model
     def send(self, title, body, priority="default", tags=None, click=None,
-             topic=None):
+             topic=None, sequence=None):
         """Publier un message sur un sujet ntfy.
 
         ``topic`` prime sur ``hosting.ntfy_topic``. Sans lui, tout partait sur un
@@ -52,6 +52,10 @@ class HostingNtfy(models.AbstractModel):
             headers["Tags"] = tags if isinstance(tags, str) else ",".join(tags)
         if click:
             headers["Click"] = click
+        # Même séquence = l'avis REMPLACE le précédent au
+        # téléphone au lieu de s'empiler (ntfy, en-tête `X-Sequence-ID`).
+        if sequence:
+            headers["X-Sequence-ID"] = sequence
 
         try:
             rep = requests.post(

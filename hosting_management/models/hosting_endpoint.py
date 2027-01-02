@@ -13,6 +13,7 @@ from markupsafe import Markup, escape as _esc
 from odoo import api, fields, models
 
 from .assignee import assignee_vivant
+from .filigrane import write_watermarks
 from .hosting_lang import reader_lang, user_env
 
 _logger = logging.getLogger(__name__)
@@ -729,9 +730,8 @@ class HostingEndpoint(models.Model):
                 continue
 
         # Mémoriser le timestamp de la dernière sync globale
-        self.env["ir.config_parameter"].sudo().set_param(
-            "hosting.action1_last_sync", fields.Datetime.to_string(now),
-        )
+        write_watermarks(self.env, {
+            "hosting.action1_last_sync": fields.Datetime.to_string(now)})
         _logger.info("Action1 sync terminée : %s", stats)
         return stats
 

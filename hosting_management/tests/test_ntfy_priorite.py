@@ -15,6 +15,10 @@ class TestNtfyPriorite(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        # Un avis ntfy liste aussi les pannes EN COURS ; une réplique
+        # porte les siennes, l'essai part d'aucune.
+        cls.env["hosting.service"].sudo().search(
+            [("health_alert_active", "=", True)]).write({"health_alert_active": False})
         cls.partenaire = cls.env["res.partner"].create({"name": "Client ntfy"})
         cls.logiciel = cls.env["hosting.software"].create({"name": "Logiciel ntfy", "code": "NTFYPRIO"})
 

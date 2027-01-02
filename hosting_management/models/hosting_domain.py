@@ -8,6 +8,7 @@ from markupsafe import Markup
 from odoo import api, fields, models
 
 from .assignee import assignee_vivant
+from .filigrane import write_watermarks
 from .hosting_lang import reader_env, user_env
 
 DMARC_DOH_ENDPOINT = "https://cloudflare-dns.com/dns-query"
@@ -783,10 +784,10 @@ class HostingDomain(models.Model):
                     "Sync Cloudflare : erreur lors du traitement de %s", domain_name
                 )
 
-        ICP.set_param(
-            "hosting.last_cloudflare_sync",
-            fields.Datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-        )
+        write_watermarks(self.env, {
+            "hosting.last_cloudflare_sync":
+                fields.Datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        })
         _logger.info(
             "Sync Cloudflare terminee : %d domaine(s) mis a jour, %d cree(s) sur %d retourne(s).",
             updated,

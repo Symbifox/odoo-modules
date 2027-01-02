@@ -2,6 +2,8 @@
 
 from odoo import api, fields, models, _
 
+from .filigrane import SETTINGS_WATERMARKS, read_watermarks
+
 
 class ResConfigSettings(models.TransientModel):
     _inherit = "res.config.settings"
@@ -76,7 +78,6 @@ class ResConfigSettings(models.TransientModel):
     )
     hosting_last_cloudflare_sync = fields.Datetime(
         string="Last Cloudflare sync",
-        config_parameter="hosting.last_cloudflare_sync",
         readonly=True,
     )
 
@@ -239,6 +240,13 @@ class ResConfigSettings(models.TransientModel):
                 "hosting.maintenance_timezone", "America/Toronto"
             ),
         )
+        # Filigranes des synchros : lus en SQL, jamais par get_param, dont le
+        # cache peut être périmé (voir filigrane.py). Sans
+        # config_parameter, l'enregistrement de la page ne les réécrit pas.
+        values = read_watermarks(self.env, SETTINGS_WATERMARKS.values())
+        res.update({
+            field: values[key] for field, key in SETTINGS_WATERMARKS.items()
+        })
         return res
 
     def action_send_backup_report_test(self):
@@ -348,7 +356,6 @@ class ResConfigSettings(models.TransientModel):
     )
     hosting_action1_last_sync = fields.Datetime(
         string="Last Action1 sync",
-        config_parameter="hosting.action1_last_sync",
         readonly=True,
     )
 
@@ -390,17 +397,14 @@ class ResConfigSettings(models.TransientModel):
     )
     hosting_voipms_last_sync = fields.Datetime(
         string="Last VOIP.ms sync",
-        config_parameter="hosting.voipms_last_sync",
         readonly=True,
     )
     hosting_voipms_last_balance = fields.Char(
         string="Last VOIP.ms balance",
-        config_parameter="hosting.voipms_last_balance",
         readonly=True,
     )
     hosting_voipms_last_balance_date = fields.Datetime(
         string="Last balance date",
-        config_parameter="hosting.voipms_last_balance_date",
         readonly=True,
     )
 

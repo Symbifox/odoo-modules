@@ -14494,3 +14494,15 @@ msgstr "gardés"
 #: model_terms:ir.ui.view,arch_db:hosting_management.res_config_settings_view_form_hosting
 msgid "min"
 msgstr "min"
+
+#. module: hosting_management
+#. odoo-python
+#: code:addons/hosting_management/models/hosting_service.py:0
+msgid "Still offline:"
+msgstr "Toujours hors ligne :"
+
+#. module: hosting_management
+#. odoo-python
+#: code:addons/hosting_management/models/hosting_service.py:0
+msgid "%(title)s, %(count)s still offline"
+msgstr "%(title)s, %(count)s toujours hors ligne"

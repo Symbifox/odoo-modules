@@ -12,6 +12,7 @@ import re
 
 from odoo import _, api, fields, models
 
+from .filigrane import write_watermarks
 from .hosting_lang import reader_env
 
 _logger = logging.getLogger(__name__)
@@ -128,7 +129,6 @@ class HostingVoipDid(models.Model):
             return stats
 
         now = fields.Datetime.now()
-        ICP = self.env["ir.config_parameter"].sudo()
 
         # 1. DIDs
         try:
@@ -141,10 +141,11 @@ class HostingVoipDid(models.Model):
         try:
             bal = self._voipms_fetch_balance()
             if bal is not None:
-                ICP.set_param("hosting.voipms_last_balance", "%.2f" % bal)
-                ICP.set_param(
-                    "hosting.voipms_last_balance_date",
-                    fields.Datetime.to_string(now))
+                write_watermarks(self.env, {
+                    "hosting.voipms_last_balance": "%.2f" % bal,
+                    "hosting.voipms_last_balance_date":
+                        fields.Datetime.to_string(now),
+                })
                 stats["balance"] = bal
         except Exception as e:  # noqa: BLE001
             _logger.warning("VOIP.ms solde : %s", e)
@@ -167,7 +168,8 @@ class HostingVoipDid(models.Model):
             _logger.exception("VOIP.ms sync transactions : %s", e)
             stats["errors"] += 1
 
-        ICP.set_param("hosting.voipms_last_sync", fields.Datetime.to_string(now))
+        write_watermarks(self.env, {
+            "hosting.voipms_last_sync": fields.Datetime.to_string(now)})
         _logger.info("VOIP.ms sync terminée : %s", stats)
         return stats
 
@@ -243,11 +245,11 @@ class HostingVoipDid(models.Model):
             return
         if bal is None:
             return
-        ICP = self.env["ir.config_parameter"].sudo()
-        ICP.set_param("hosting.voipms_last_balance", "%.2f" % bal)
-        ICP.set_param(
-            "hosting.voipms_last_balance_date",
-            fields.Datetime.to_string(fields.Datetime.now()))
+        write_watermarks(self.env, {
+            "hosting.voipms_last_balance": "%.2f" % bal,
+            "hosting.voipms_last_balance_date":
+                fields.Datetime.to_string(fields.Datetime.now()),
+        })
         if threshold and bal < threshold:
             # Lu par l'équipe d'hébergement : langue de la société (travail planifié).
             env = reader_env(self.env)

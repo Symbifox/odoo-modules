@@ -92,7 +92,10 @@
     # 18.0.2.71.9: le tableau de bord additionne un cumul horaire des relevés de
     #   santé au lieu de relire trente jours de brut, et garde votre dernier calcul
     #   quelques minutes (réglage).
-    "version": "18.0.2.71.9",
+    # 18.0.2.73.0: l'alerte et le rétabli ntfy des services partagent une
+    #   séquence (chaque avis remplace le précédent et dit l'état entier) ; les
+    #   filigranes des synchros passent en SQL, hors du cache de get_param.
+    "version": "18.0.2.73.0",
     "category": "Services",
     'website': 'https://symbifox.com',
     "author": "Les services de consultation Blue Fox, Inc.",

@@ -902,6 +902,21 @@ Labels and messages are written in English in the source; the French ships in `i
 
 ## Changelog
 
+### Version 18.0.2.73.0
+- One ntfy thread for service health. The **alert** and the **recovery** of services carry the
+  same sequence (`X-Sequence-ID`, suffixed with the database name, so a test copy publishing on
+  the same topic never replaces production's notice): each notice replaces the previous one on
+  the phone instead of piling up. Each notice therefore states the whole current picture: the
+  services of the event, then those still offline outside it (probed only), so a partial
+  recovery does not hide an outage that lasts. It takes the highest priority of the outages in
+  progress and its title says "N still offline". In one pass, the recovery leaves before the
+  outage.
+- Scheduled syncs (VoIP.ms every 6 hours and its balance alert, Cloudflare, Action1) keep their
+  watermarks **outside** the `get_param` cache: writing them through `set_param` cleared every
+  cache in every worker at each run, and the next page of each worker paid for it. They are read
+  and written in parametrized SQL (`models/filigrane.py`), always through `read_watermarks`.
+- Includes 18.0.2.71.9 below; its migration is the one that runs.
+
 ### Version 18.0.2.71.9
 - The dashboard opens much faster on a large fleet: per-service uptime adds up an **hourly
   roll-up** of the health checks instead of re-reading 30 days of raw checks. The figures do
@@ -1300,7 +1315,7 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2028-12-25, this version converts automatically to
+- **Change Date**: on 2029-01-01, this version converts automatically to
   **LGPL-3.0-or-later**.
 
 ## Support

@@ -42,6 +42,10 @@ class TestLangueA(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        # un avis ntfy liste aussi les pannes EN COURS ; une réplique
+        # porte les siennes, l'essai part d'aucune.
+        cls.env["hosting.service"].sudo().search(
+            [("health_alert_active", "=", True)]).write({"health_alert_active": False})
         for code in ("fr_CA", "en_CA"):
             cls.env["res.lang"]._activate_lang(code)
         cls.env["ir.module.module"]._load_module_terms(
