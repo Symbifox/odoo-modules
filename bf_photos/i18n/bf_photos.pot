@@ -5085,3 +5085,15 @@ msgstr ""
 #: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_contribution__source_kind__raw
 msgid "RAW"
 msgstr ""
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "· newer ones above, as you scroll up"
+msgstr ""
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "Show newer photos"
+msgstr ""

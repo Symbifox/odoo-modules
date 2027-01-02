@@ -88,6 +88,10 @@ several to **Keep** or **Set it aside** at once. Clicking a photo opens a viewer
 with Nextcloud's large preview (photo pages group only; otherwise the
 thumbnail).
 
+A jump far into the past (18.0.17.0.0) opens straight at that day, however many photos come
+before it: the photos after it load as you scroll down, the newer ones as you scroll back up.
+**Select all**, the map and the viewer still reach every photo of the tab.
+
 - **Sort fast.** Keys: **P** keep, **X** set aside, **U** reconsider, **E**
   enhance, **0–5** stars, **6–9** a red, yellow, green or blue label, **B**
   before / after, **R** adjust, **C** compare the 2 to 4 selected photos, arrows
@@ -458,7 +462,7 @@ English, and French (Canada) in `i18n/fr_CA.po`.
 ## Licence
 
 Business Source License 1.1, see `LICENSE`. This version becomes available
-under LGPL-3.0-or-later on the Change Date the `LICENSE` sets (2028-12-25).
+under LGPL-3.0-or-later on the Change Date the `LICENSE` sets (2029-01-01).
 
 ## 18.0.16.0.0: retouched from the RAW when it does better
 

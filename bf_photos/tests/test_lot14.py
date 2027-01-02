@@ -107,7 +107,7 @@ class TestSteps(TransactionCase):
         self.assertTrue(d.date_published)
 
     def test_ready_without_kept_takes_the_original(self):
-        # with the retouch service and Kept in use, Ready needs the retouched file (lot 9);
+        # with the retouch service and Kept in use, Ready needs the retouched file;
         # without Kept, a photo goes there with its original, as without the service
         cand = self._photo()
         with self.assertRaises(UserError):

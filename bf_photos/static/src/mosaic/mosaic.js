@@ -21,6 +21,10 @@
  * scrolls; the date rail is drawn from the counts of every day, loaded or not, and a jump to a
  * day not read yet reads up to it.
  *
+ * 18.0.17.0.0: a jump far from what is read (years back in a large library) no longer reads every page
+ * on the way: the photos read become a window that starts at the day asked, and the newer ones are
+ * read as one scrolls up (Select all, the map and the viewer still reach every photo).
+ *
  * 18.0.14.0.0: the person's steps (Steps…). A step left out has no tab, no place in Move to…,
  * and Keep, Mark as published and Back go past it; while it still holds photos, its tab stays,
  * with a word. */
@@ -68,6 +72,9 @@ const SORT_FIELD = { published: "state", pipeline: "state", rating: "rating", so
 // Photos read at a time; the next page as the end of the scroll comes near.
 const PAGE = 300;
 const LOAD_AHEAD_PX = 1500;
+// 18.0.17.0.0: a day this many photos or fewer past what is read is read up to; farther, the
+// photos read start again at it (a window), and the newer ones come back as one scrolls up.
+const NEAR = 2 * PAGE;
 const SEARCH_DELAY = 350;
 // Photos picked by another screen (params.ids): whatever their state, they stay in view.
 TABS.picked = TABS.all;
@@ -180,6 +187,8 @@ export class PhotoMosaic extends Component {
         this.loadToken = 0;
         this.cursor = { seg: 0, offset: 0 };
         this.cursorShift = 0;
+        this.loadingNewer = null;
+        this.anchor = null;
         this.stateOptions = [];
         this.steps = useState(photoSteps);
         this.scroller = useRef("scroller");
@@ -195,6 +204,7 @@ export class PhotoMosaic extends Component {
             counts: {},
             index: { segments: [], total: 0 },
             more: false,
+            newer: false,
             storages: [],
             extraLabel: this.picked ? _t("The photos you opened") : this.fromStorage ? (params.storage_name || _t("One storage"))
                 : this.extraDomain ? _t("The photos of the previous view") : "",
@@ -269,6 +279,7 @@ export class PhotoMosaic extends Component {
         });
         onPatched(() => {
             this.measure();
+            this.keepAnchor();
             if (this.scroller.el && this.observed !== this.scroller.el) {
                 this.observer.observe(this.scroller.el);
                 this.observed = this.scroller.el;
@@ -386,21 +397,20 @@ export class PhotoMosaic extends Component {
         });
     }
 
-    async fetchPage(size, token) {
-        /* The next `size` photos in display order: segment after segment (an order's groups). */
-        const segments = this.state.index.segments;
+    async readRange(from, size, token, index = this.state.index) {
+        /* `size` photos in display order from `from` ({seg, offset}): segment after segment (an
+        order's groups). {out, cursor}: the photos and where the next ones start; null when a
+        newer load began meanwhile (another tab, another search, a jump). */
+        const segments = index.segments;
         const out = [];
-        // a cursor of its own, given back only by a fetch still current: two fetches never
-        // advance the same one (photos skipped)
-        let cursor = { ...this.cursor };
-        const shift0 = this.cursorShift; // photos that left the segment being read meanwhile (settle)
+        let cursor = { ...from };
         while (out.length < size && cursor.seg < segments.length) {
             const seg = segments[cursor.seg];
             const want = size - out.length;
             const recs = await this.orm.searchRead("bf.photo.contribution", [...this.domain(), ...seg.domain], FIELDS,
-                { order: this.state.index.order, limit: want, offset: cursor.offset });
+                { order: index.order, limit: want, offset: cursor.offset });
             if (token !== this.loadToken) {
-                return null; // a newer load began meanwhile (another tab, another search)
+                return null;
             }
             for (const rec of recs) {
                 rec._seg = seg.key;
@@ -409,6 +419,21 @@ export class PhotoMosaic extends Component {
             cursor = recs.length < want ? { seg: cursor.seg + 1, offset: 0 }
                 : { seg: cursor.seg, offset: cursor.offset + recs.length };
         }
+        return { out, cursor };
+    }
+
+    async fetchPage(size, token) {
+        /* The next `size` photos in display order, after the last one read. */
+        // a cursor of its own, given back only by a fetch still current: two fetches never
+        // advance the same one (photos skipped)
+        const shift0 = this.cursorShift; // photos that left the segment being read meanwhile (settle)
+        const read = await this.readRange(this.cursor, size, token);
+        if (!read) {
+            return null;
+        }
+        const out = read.out;
+        let cursor = read.cursor;
+        const segments = this.state.index.segments;
         const shift = this.cursorShift - shift0;
         if (shift && cursor.seg === this.cursor.seg) {
             cursor = { seg: cursor.seg, offset: Math.max(cursor.offset - shift, 0) };
@@ -478,15 +503,230 @@ export class PhotoMosaic extends Component {
         }
     }
 
-    loadAll() {
+    async loadAll() {
+        /* Every photo of the tab: the newer ones above a window too (Select all, the map). */
+        while (this.state.newer) {
+            if (!(await this.loadNewer())) {
+                break;
+            }
+        }
         return this.readOn(() => false);
+    }
+
+    hasSection(key) {
+        return this.state.records.some((r) => `${r._seg}|${r.taken_on || ""}` === key);
     }
 
     async loadUntil(key) {
         /* Read pages until the section `key` (segment|day) is there. */
-        const has = () => this.state.records.some((r) => `${r._seg}|${r.taken_on || ""}` === key);
+        const has = () => this.hasSection(key);
         await this.readOn(has);
         return has();
+    }
+
+    // --- window (18.0.17.0.0) ----------------------------------------------------
+    // What is read is a run of photos in display order: from the top, or, after a far jump, from
+    // the start of a day (`headKey`). Positions come from the index: the counts of every day.
+
+    startOf(key, index = this.state.index) {
+        /* Where the section `key` (segment|day) starts: {seg, offset, at} (`at` over every
+        segment), or null when the index has no such section. */
+        let at = 0;
+        const segments = index.segments || [];
+        for (let s = 0; s < segments.length; s++) {
+            let offset = 0;
+            for (const [day, count] of segments[s].days) {
+                if (`${segments[s].key}|${day || ""}` === key) {
+                    return { seg: s, offset, at };
+                }
+                offset += count;
+                at += count;
+            }
+        }
+        return null;
+    }
+
+    positionOf(cursor, index = this.state.index) {
+        /* {seg, offset} as a position over every segment. */
+        const segments = index.segments || [];
+        let at = 0;
+        for (let s = 0; s < Math.min(cursor.seg, segments.length); s++) {
+            at += segments[s].count;
+        }
+        return at + (cursor.seg < segments.length ? cursor.offset : 0);
+    }
+
+    sectionsBefore(key, size, index) {
+        /* The section to read from so that about `size` photos come before the section `key`
+        (whole days, never fewer than one): its key, or null when `key` is not in the index. */
+        const keys = [];
+        for (const seg of index.segments || []) {
+            for (const [day, count] of seg.days) {
+                keys.push([`${seg.key}|${day || ""}`, count]);
+            }
+        }
+        const at = keys.findIndex(([k]) => k === key);
+        if (at < 0) {
+            return null;
+        }
+        let i = at;
+        let n = 0;
+        while (i > 0 && (n < size || i === at)) {
+            i -= 1;
+            n += keys[i][1];
+        }
+        return keys[i][0];
+    }
+
+    get headKey() {
+        const first = this.state.records[0];
+        return first ? `${first._seg}|${first.taken_on || ""}` : null;
+    }
+
+    async settled() {
+        /* No load, page or window move under way (they are waited for, one after the other). */
+        while (this.loadPromise || this.loadingMore || this.loadingNewer) {
+            await (this.loadPromise || this.loadingMore || this.loadingNewer);
+        }
+    }
+
+    async openAt(key) {
+        /* The photos read start again at the section `key`: a window from the start of that day.
+        The ones after it come as one scrolls down, the newer ones as one scrolls up. */
+        await this.settled();
+        const pos = this.startOf(key);
+        if (!pos) {
+            return false;
+        }
+        const token = ++this.loadToken;
+        const read = await this.readRange({ seg: pos.seg, offset: pos.offset }, PAGE, token);
+        if (!read || token !== this.loadToken) {
+            return false;
+        }
+        const viewedId = this.viewed?.id;
+        this.cursor = read.cursor;
+        this.state.more = read.cursor.seg < this.state.index.segments.length;
+        this.state.records = read.out;
+        this.state.newer = pos.at > 0 && read.out.length > 0;
+        this.state.viewer = viewedId ? read.out.findIndex((r) => r.id === viewedId) : -1;
+        const there = new Set(read.out.map((r) => r.id));
+        this.state.selected = new Set([...this.state.selected].filter((id) => there.has(id)));
+        this.refreshStats();
+        return true;
+    }
+
+    loadNewer() {
+        /* The photos just above the window (whole days, about a page), put back on top; the
+        scroll stays on what was in view. True when photos came. */
+        if (!this.state.newer || !this.state.records.length) {
+            return Promise.resolve(false);
+        }
+        if (this.loadingNewer) {
+            return this.loadingNewer;
+        }
+        const token = this.loadToken;
+        const mine = (this.loadingNewer = (async () => {
+            if (this.loadPromise) {
+                await this.loadPromise;
+            }
+            if (token !== this.loadToken || !this.state.newer) {
+                return false;
+            }
+            // the index read again: photos may have come or gone above the window since
+            const index = await this.orm.call("bf.photo.contribution", "mosaic_index", [this.domain(), this.effectiveSort]);
+            if (token !== this.loadToken) {
+                return false;
+            }
+            const head = this.headKey;
+            const end = this.startOf(head, index);
+            const fromKey = end && this.sectionsBefore(head, PAGE, index);
+            if (!end || !fromKey) {
+                // the day on top is gone from the tab: read again, once this read is over (a
+                // load waits for it in the map)
+                return "reload";
+            }
+            const from = this.startOf(fromKey, index);
+            // the day on top is read again whole (its photos above the first one shown, if any;
+            // the ones already there are skipped)
+            const headCount = (index.segments[end.seg].days.find(([d]) => `${index.segments[end.seg].key}|${d || ""}` === head) || [0, 0])[1];
+            const read = await this.readRange({ seg: from.seg, offset: from.offset }, end.at - from.at + headCount, token, index);
+            if (!read || token !== this.loadToken) {
+                return false;
+            }
+            const have = new Set(this.state.records.map((r) => r.id));
+            const add = read.out.filter((r) => !have.has(r.id));
+            this.holdAnchor();
+            this.state.records = [...add, ...this.state.records];
+            if (this.state.viewer >= 0) {
+                this.state.viewer += add.length;
+            }
+            this.state.newer = from.at > 0;
+            this.refreshStats();
+            if (this.state.mode === "map") {
+                this.drawMap();
+            }
+            return add.length > 0 || !this.state.newer;
+        })());
+        return mine.finally(() => {
+            if (this.loadingNewer === mine) {
+                this.loadingNewer = null;
+            }
+        }).then((r) => (r === "reload" ? this.load(true).then(() => true) : r));
+    }
+
+    holdAnchor() {
+        /* Before photos are put above: what is at the top of the view, and where. */
+        const box = this.scroller.el;
+        if (!box) {
+            return;
+        }
+        for (const sec of box.querySelectorAll("section[data-key]")) {
+            if (sec.offsetTop + sec.offsetHeight > box.scrollTop) {
+                this.anchor = { key: sec.dataset.key, from: sec.offsetTop + sec.offsetHeight - box.scrollTop, bottom: true };
+                return;
+            }
+        }
+    }
+
+    keepAnchor() {
+        /* After the render: the section that was in view stays where it was on the screen (its
+        bottom edge, which photos put above it in its own day do not move). */
+        const anchor = this.anchor;
+        this.anchor = null;
+        const box = this.scroller.el;
+        if (!anchor || !box) {
+            return;
+        }
+        const sec = box.querySelector(`section[data-key="${CSS.escape(anchor.key)}"]`);
+        if (sec) {
+            box.scrollTop = sec.offsetTop + sec.offsetHeight - anchor.from;
+        }
+    }
+
+    async reach(key) {
+        /* Bring the section `key` among the photos read: read on to it when it is near the end
+        of what is read, back up to it when near the top, else start the window at it. */
+        if (this.hasSection(key)) {
+            return true;
+        }
+        const target = this.startOf(key);
+        if (!target) {
+            return false;
+        }
+        const head = this.state.records.length ? this.startOf(this.headKey) : null;
+        const end = this.positionOf(this.cursor);
+        if (target.at >= end && target.at - end <= NEAR) {
+            return this.loadUntil(key);
+        }
+        if (head && target.at < head.at && head.at - target.at <= NEAR) {
+            while (!this.hasSection(key) && this.state.newer) {
+                if (!(await this.loadNewer())) {
+                    break;
+                }
+            }
+            return this.hasSection(key);
+        }
+        return this.openAt(key);
     }
 
     async load(quiet = false) {
@@ -510,8 +750,10 @@ export class PhotoMosaic extends Component {
     async reload(quiet) {
         this.state.loading = !quiet;
         const token = ++this.loadToken;
-        // a quiet reload (the 🪄 queue, a regrouping) reads back as much as was shown
+        // a quiet reload (the 🪄 queue, a regrouping) reads back as much as was shown, from the
+        // same place: the top, or the day a window starts at (18.0.17.0.0)
         const keep = quiet ? Math.max(this.state.records.length, PAGE) : PAGE;
+        const headKey = quiet && this.state.newer ? this.headKey : null;
         const [index] = await Promise.all([
             this.orm.call("bf.photo.contribution", "mosaic_index", [this.domain(), this.effectiveSort]),
             this.loadCounts(),
@@ -520,11 +762,13 @@ export class PhotoMosaic extends Component {
             return;
         }
         this.state.index = index;
-        this.cursor = { seg: 0, offset: 0 };
+        const start = headKey && this.startOf(headKey);
+        this.cursor = start ? { seg: start.seg, offset: start.offset } : { seg: 0, offset: 0 };
         const records = await this.fetchPage(keep, token);
         if (!records) {
             return;
         }
+        this.state.newer = Boolean(start && start.at > 0 && records.length);
         this.computeTicks();
         const viewedId = this.viewed?.id;
         const before = viewedId ? this.orderWith(viewedId) : [];
@@ -964,7 +1208,8 @@ export class PhotoMosaic extends Component {
     }
 
     get allSelected() {
-        return !this.state.more && this.state.records.length > 0 && this.state.selected.size === this.state.records.length;
+        return !this.state.more && !this.state.newer && this.state.records.length > 0
+            && this.state.selected.size === this.state.records.length;
     }
 
     openForm(rec) {
@@ -1212,6 +1457,12 @@ export class PhotoMosaic extends Component {
             // the last photo read: the next page before going on (not back to the first)
             const id = this.viewed?.id;
             await this.loadMore();
+            order = id ? this.orderWith(id) : this.order();
+        }
+        if (delta < 0 && this.state.newer && order.indexOf(this.viewed?.id) <= 0) {
+            // the first photo of a window: the newer ones before going on (not round to the last)
+            const id = this.viewed?.id;
+            await this.loadNewer();
             order = id ? this.orderWith(id) : this.order();
         }
         const n = order.length;
@@ -1764,6 +2015,9 @@ export class PhotoMosaic extends Component {
         if (this.state.more && box.scrollTop + box.clientHeight > box.scrollHeight - LOAD_AHEAD_PX) {
             this.loadMore();
         }
+        if (this.state.newer && box.scrollTop < LOAD_AHEAD_PX) {
+            this.loadNewer();
+        }
     }
 
     railFraction(ev) {
@@ -1822,12 +2076,18 @@ export class PhotoMosaic extends Component {
             let key = null;
             while (this.jumpTo && this.jumpTo !== key) {
                 key = this.jumpTo;
-                await this.loadUntil(key);
-                await new Promise((resolve) => requestAnimationFrame(resolve));
-                const sec = this.scroller.el?.querySelector(`section[data-key="${CSS.escape(key)}"]`);
+                const there = await this.reach(key);
+                // the section once rendered (a window just opened may take a few frames)
+                let sec = null;
+                for (let i = 0; i < 60 && !sec && there; i++) {
+                    await new Promise((resolve) => requestAnimationFrame(resolve));
+                    sec = this.scroller.el?.querySelector(`section[data-key="${CSS.escape(key)}"]`);
+                }
                 if (sec) {
                     this.scroller.el.scrollTop = sec.offsetTop - 4;
                 }
+                // already at the top of a window, the scroll does not move: the newer ones now
+                this.onScroll();
             }
         } finally {
             this.jumping = false;

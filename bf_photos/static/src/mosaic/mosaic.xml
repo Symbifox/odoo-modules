@@ -92,6 +92,7 @@
                 <span class="text-muted small" t-if="!state.loading">
                     <t t-esc="state.index.total"/> photo(s)
                     <t t-if="state.more"> · <t t-esc="state.records.length"/> shown, the next ones as you scroll</t>
+                    <t t-if="state.newer"> · newer ones above, as you scroll up</t>
                     <t t-if="state.mode === 'map'"> · <t t-esc="state.records.length - located.length"/> without a position</t>
                 </span>
                 <button t-if="state.records.length and !allSelected" type="button" class="btn btn-sm btn-link"
@@ -154,6 +155,9 @@
                             <p class="o_view_nocontent_smiling_face">Nothing here</p>
                             <p t-esc="emptyHelp"/>
                         </div>
+                    </div>
+                    <div t-if="state.newer" class="text-center text-muted small pt-3">
+                        <button type="button" class="btn btn-sm btn-link" t-on-click="() => this.loadNewer()">Show newer photos</button>
                     </div>
                     <section t-foreach="sections" t-as="sec" t-key="sec.key" class="pt-3"
                              t-att-data-key="sec.key" t-att-data-day="sec.day" t-att-data-month="sec.month" t-att-data-dom="sec.dayOfMonth"
