@@ -230,6 +230,24 @@ class SurveyQuestion(models.Model):
             for column in self.suggested_answer_ids
         )
 
+    def _get_stats_data(self, user_input_lines):
+        # A matrix answer can outlive its row or column: once a row is taken off
+        # the question, the answers that ticked it stay. Odoo counts them into a
+        # table built from the current rows and columns only, and the whole
+        # results page then fails with a KeyError. Leave them out of that table
+        # only, as the trend does: the respondent still counts as having answered
+        # the question.
+        if self.question_type == "matrix":
+            rows, columns = self.matrix_row_ids, self.suggested_answer_ids
+            user_input_lines = user_input_lines.filtered(
+                lambda line: (not line.matrix_row_id or line.matrix_row_id in rows)
+                and (
+                    not line.suggested_answer_id
+                    or line.suggested_answer_id in columns
+                )
+            )
+        return super()._get_stats_data(user_input_lines)
+
     def _prepare_statistics(self, user_input_lines):
         all_data = super()._prepare_statistics(user_input_lines)
         for data in all_data:

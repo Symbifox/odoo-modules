@@ -67,7 +67,10 @@ columns; for a ranking, use one answer per row.
   respondent never sees points, and the survey's own scoring is not touched.
 - Test entries are never counted.
 - A row or a column deleted after responses came in drops those ticks, and the
-  points of that column are shared again between the rows that remain.
+  points of that column are shared again between the rows that remain. The same
+  goes for a row or a column taken off its question while answers still point
+  to it: the results page leaves those ticks out of the matrix and stays up, and
+  the respondent still counts as having answered the question.
 - Everything is read as the person who looks at it: someone who cannot open the
   survey cannot export its trend (the route answers 404, as for a survey that
   does not exist), and the record rules on responses apply.
@@ -79,6 +82,9 @@ columns; for a ranking, use one answer per row.
   `survey.survey.bf_rank_has_weighted` are computed, not stored.
 - `survey.question._bf_rank_trend(lines)` does the reading; the results page
   calls it from `_prepare_statistics`, with the lines Odoo already filtered.
+- `survey.question._get_stats_data` leaves out, for a matrix only, the answer
+  lines whose row or column is no longer on the question (Odoo would count them
+  into a table keyed by the current rows and columns, and fail).
 - `survey.question._validate_matrix` adds the column rule after the native
   checks. The browser check lives in `survey.survey_assets`.
 - Route: `/bf_survey_priorities/trend/<survey_id>` (`auth="user"`, never sudo).

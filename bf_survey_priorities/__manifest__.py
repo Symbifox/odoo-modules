@@ -2,7 +2,9 @@
     "name": "BF Survey Priorities",
     # 18.0.1.0.0: a "priority 1, 2, 3" matrix read as a weighted trend of all
     #   the respondents, and "one row per column" held at entry.
-    "version": "18.0.1.0.0",
+    # 18.0.1.0.1: a matrix answer whose row or column was taken off
+    #   the question no longer brings the results page down.
+    "version": "18.0.1.0.1",
     "category": "Marketing/Surveys",
     "summary": "Weight the columns of a matrix (priority 1, 2, 3) and read the "
     "weighted trend of all respondents, on the results page, in Excel and PDF",

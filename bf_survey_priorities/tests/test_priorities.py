@@ -251,6 +251,65 @@ class TestTrend(PrioritiesCase):
             by_question[self.question]["bf_rank"]["rows"][0]["label"], "Funding"
         )
 
+    def _detach(self, answer, column):
+        # The state found on a live database: the label detached from its question, its
+        # answers kept. The ORM refuses a label on no question: set it in the table.
+        self.env.cr.execute(
+            "UPDATE survey_question_answer SET %s = NULL WHERE id = %%s" % column,
+            [answer.id],
+        )
+        self.env.invalidate_all()
+
+    def _matrix_stats(self):
+        lines = self.survey.user_input_ids.user_input_line_ids
+        data = self.survey.question_and_page_ids._prepare_statistics(lines)
+        return next(d for d in data if d["question"] == self.question)
+
+    @staticmethod
+    def _counts(stats):
+        return {
+            (r["row"].value, c["suggested_answer"].value): c["count"]
+            for r in stats["table_data"]
+            for c in r["columns"]
+        }
+
+    def test_a_row_taken_off_keeps_the_results_page_up(self):
+        """A row removed after answers came in used to break the results page."""
+        self._respond({self.funding: [self.p1], self.hiring: [self.p2]})
+        self._respond({self.hiring: [self.p1]})
+        before = self._matrix_stats()
+        self._detach(self.hiring, "matrix_question_id")
+        self.assertIn(self.hiring, self.survey.user_input_ids.user_input_line_ids.matrix_row_id)
+        stats = self._matrix_stats()
+        counts = self._counts(stats)
+        self.assertEqual(counts[("Funding", "Priority 1")], 1)
+        self.assertNotIn("Hiring", {row for row, _col in counts})
+        # Both respondents still count as having answered the question.
+        self.assertEqual(len(stats["answer_input_ids"]), len(before["answer_input_ids"]))
+        self.assertEqual(len(stats["answer_input_ids"]), 2)
+        points = self._points(stats["bf_rank"])
+        self.assertEqual(points["Funding"], 10.0)
+        self.assertNotIn("Hiring", points)
+
+    def test_a_column_taken_off_keeps_the_results_page_up(self):
+        self._respond({self.funding: [self.p1], self.hiring: [self.p2]})
+        self._detach(self.p2, "question_id")
+        counts = self._counts(self._matrix_stats())
+        self.assertEqual(counts[("Funding", "Priority 1")], 1)
+        self.assertNotIn("Priority 2", {col for _row, col in counts})
+
+    def test_sound_answers_are_counted_as_before(self):
+        self._respond({self.funding: [self.p1], self.hiring: [self.p2]})
+        self._respond({self.marketing: [self.p1], self.funding: [self.p3]})
+        stats = self._matrix_stats()
+        counts = self._counts(stats)
+        self.assertEqual(counts[("Funding", "Priority 1")], 1)
+        self.assertEqual(counts[("Funding", "Priority 3")], 1)
+        self.assertEqual(counts[("Marketing", "Priority 1")], 1)
+        self.assertEqual(counts[("Hiring", "Priority 2")], 1)
+        self.assertEqual(sum(counts.values()), 4)
+        self.assertEqual(len(stats["answer_input_ids"]), 2)
+
 
 @tagged("post_install", "-at_install")
 class TestOnePerColumn(PrioritiesCase):

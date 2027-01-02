@@ -566,7 +566,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_survey_live` | Séance en direct : la trame et les écrans | 18.0.1.5.0 | BUSL-1.1 | A presentation deck between the questions, word cloud, teams, podium and the join code on every screen, for a live survey session |
 | `bf_survey_numbering` | BF Survey Numbering | 18.0.1.1.0 | LGPL-3 | Number a survey's sections and questions by themselves (2, 2.1, 2.1.1), and move questions from one section to another |
 | `bf_survey_print` | BF Survey Print | 18.0.1.0.0 | LGPL-3 | Printing a survey breaks at the right places: a section starts a new sheet and a question is kept in one piece |
-| `bf_survey_priorities` | BF Survey Priorities | 18.0.1.0.0 | LGPL-3 | Weight the columns of a matrix (priority 1, 2, 3) and read the weighted trend of all respondents, on the results page, in Excel and PDF |
+| `bf_survey_priorities` | BF Survey Priorities | 18.0.1.0.1 | LGPL-3 | Weight the columns of a matrix (priority 1, 2, 3) and read the weighted trend of all respondents, on the results page, in Excel and PDF |
 | `bf_survey_sign` | BF Survey Sign | 18.0.1.2.0 | BUSL-1.1 | Signature question for surveys, signed in the form with the bf_sign pad |
 | `bf_survey_upload` | BF Survey Upload | 18.0.1.5.0 | LGPL-3 | File-upload question type for Odoo surveys |
 | `bf_systray_prefs` | Symbifox — Préférences de la barre système | 18.0.1.2.0 | LGPL-3 | Per-user order, More band and show/hide of systray icons, and Close all for notifications |
