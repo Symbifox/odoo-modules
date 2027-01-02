@@ -186,6 +186,10 @@ mobile number.
 
 ## Changelog
 
+- **18.0.2.7.1** — The module summary now shows in French: `i18n/fr_CA.po`
+  translated it, but the `.pot` template lacked the entry, and Odoo drops any
+  `.po` entry its template does not carry.
+
 - **18.0.2.7.0** — « Create / enrich the contact » leaves the Odoo header of
   the email form, which `bf_email_management` 18.0.11.95.1 no longer renders,
   for the anchor under the shared action ribbon (`bf_email_ribbon_extra`).

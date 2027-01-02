@@ -1521,3 +1521,11 @@ msgstr ""
 #: code:addons/bf_contact_enrichment/wizard/bf_contact_vcard_wizard.py:0
 msgid "vCard import finished"
 msgstr ""
+
+#. module: bf_contact_enrichment
+#: model:ir.module.module,summary:base.module_bf_contact_enrichment
+msgid ""
+"Business cards (OCR, with an installable mobile page), email signatures, "
+"LinkedIn profiles, companies completed by an online search, vCard import, "
+"duplicate detection and completeness score, through Claude"
+msgstr ""

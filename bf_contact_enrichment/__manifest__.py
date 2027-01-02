@@ -44,7 +44,7 @@
     #   fiche d'un courriel, qui n'est plus rendu, pour l'ancre sous le ruban
     #   (`bf_email_ribbon_extra`) ; caché sur le courriel d'autrui. Exige
     #   bf_email_management 18.0.11.95.1.
-    "version": "18.0.2.7.0",
+    "version": "18.0.2.7.1",
     "category": "Contacts",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",
