@@ -7,7 +7,7 @@
     #   fr_CA.po porte le français. Odoo ne traduit jamais vers en_US,
     #   la langue source : un usager réglé en anglais lisait le module
     #   en français.
-    "version": "18.0.2.2.1",
+    "version": "18.0.2.3.0",
     "category": "Human Resources",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",
@@ -109,6 +109,24 @@ la personne qui organise reçoit un message avec un bouton qui crée le tableau
 et rend le lien. Deux jours avant la livraison, un tableau trop mince déclenche
 une relance : trois signatures valent mieux qu'une carte livrée vide.
 
+Les gestes : « est-ce que je lui ai déjà souhaité ? »
+----------------------------------------------------
+
+Chaque janvier revient la même question. Un **geste**, c'est moi envers une
+personne, une fois : bonne année, joyeux anniversaire, félicitations.
+
+* **Vœux à faire** : par occasion en cours, les gens à qui j'ai écrit moins ceux
+  déjà souhaités, et ceux qui m'ont souhaité sans réponse de ma part.
+* **Sur la fiche contact** : « Nouvel An 2027 — souhaité le 1er janvier », ou
+  « pas encore souhaité ».
+* **Détection** dans les courriels envoyés et reçus, qui ne lit que ce que
+  l'auteur a écrit (ni citation, ni réponse automatique, ni note interne).
+* **Un geste appartient à qui le fait** : personne d'autre ne le lit, pas même
+  un administrateur. Aucune date de naissance n'est gardée pour un contact, ni
+  pour un collègue qui n'y a pas consenti.
+* **Occasions configurables** : période, formules à reconnaître, formules qui
+  ne comptent pas.
+
 Ce qu'il ne fait pas
 --------------------
 
@@ -129,11 +147,13 @@ Ce qu'il ne fait pas
         "security/ir.model.access.csv",
         "data/celebration_cron.xml",
         "data/celebration_mail_templates.xml",
+        "data/gesture_data.xml",
         "views/celebration_profile_views.xml",
         "views/celebration_occasion_views.xml",
         "views/celebration_board_views.xml",
         "views/celebration_signer_group_views.xml",
         "views/res_config_settings_views.xml",
+        "views/celebration_gesture_views.xml",
         "views/celebration_menus.xml",
         "templates/board_public.xml",
         "report/board_report.xml",

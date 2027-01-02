@@ -80,3 +80,16 @@ class TestDeuxLangues(TransactionCase):
                          "Celebrations: deliver the boards that are due")
         self.assertEqual(porteur.with_context(lang="fr_CA").name,
                          "Célébrations : livrer les tableaux dus")
+
+    def test_les_gestes_se_lisent_dans_les_deux_langues(self):
+        """Les gestes : l'occasion livrée, le menu et le bandeau de la fiche."""
+        nouvel_an = self.env.ref("bf_celebrations.gesture_occasion_new_year")
+        self.assertEqual(nouvel_an.with_context(lang="en_US").name, "New Year")
+        self.assertEqual(nouvel_an.with_context(lang="fr_CA").name, "Nouvel An")
+        menu = self.env.ref("bf_celebrations.menu_celebrations_voeux")
+        self.assertEqual(menu.with_context(lang="fr_CA").name, "Vœux à faire")
+        contact = self.env["res.partner"].create({"name": "Léa Fortin"})
+        for langue, attendu in (("en_US", "not greeted yet"),
+                                ("fr_CA", "pas encore souhaité")):
+            vue = contact.with_context(lang=langue, bf_gesture_today="2027-01-02")
+            self.assertIn(attendu, vue.bf_gesture_banner)

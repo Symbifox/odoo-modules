@@ -2,10 +2,10 @@
 # The module's source strings are written in English.
 msgid ""
 msgstr ""
-"Project-Id-Version: bf_celebrations 18.0.2.2.1\n"
+"Project-Id-Version: bf_celebrations 18.0.2.3.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-19 06:26+0000\n"
-"PO-Revision-Date: 2026-11-19 06:26+0000\n"
+"POT-Creation-Date: 2027-01-02 01:45+0000\n"
+"PO-Revision-Date: 2027-01-02 01:45+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -41,6 +41,18 @@ msgstr ""
 #. odoo-python
 #: code:addons/bf_celebrations/models/celebration_board.py:0
 msgid "%(nom)s has received their card and thanks you:"
+msgstr ""
+
+#. module: bf_celebrations
+#. odoo-python
+#: code:addons/bf_celebrations/models/celebration_gesture.py:0
+msgid "%(occ)s: they wished me, not answered yet"
+msgstr ""
+
+#. module: bf_celebrations
+#. odoo-python
+#: code:addons/bf_celebrations/models/celebration_gesture.py:0
+msgid "%(occ)s: to greet"
 msgstr ""
 
 #. module: bf_celebrations
@@ -219,6 +231,19 @@ msgid "<span class=\"cel-enveloppe-pour\">For</span>"
 msgstr ""
 
 #. module: bf_celebrations
+#: model_terms:ir.ui.view,arch_db:bf_celebrations.view_celebration_gesture_form
+msgid "<span class=\"o_stat_text\">Email</span>"
+msgstr ""
+
+#. module: bf_celebrations
+#: model_terms:ir.ui.view,arch_db:bf_celebrations.view_gesture_occasion_kanban
+msgid ""
+"<span invisible=\"not in_period\">In period</span>\n"
+"                            <span invisible=\"in_period or not start_month\">Outside its period</span>\n"
+"                            <span invisible=\"start_month\">All year</span>"
+msgstr ""
+
+#. module: bf_celebrations
 #: model_terms:ir.ui.view,arch_db:bf_celebrations.view_celebration_board_form
 msgid ""
 "<strong>Thank-you from the person celebrated</strong>,\n"
@@ -250,6 +275,18 @@ msgstr ""
 #. module: bf_celebrations
 #: model:mail.template,subject:bf_celebrations.mail_template_invitation_signataire
 msgid "A card to sign for {{ object.recipient_name }}"
+msgstr ""
+
+#. module: bf_celebrations
+#. odoo-python
+#: code:addons/bf_celebrations/models/celebration_gesture.py:0
+msgid "A day of the month goes from 1 to 31."
+msgstr ""
+
+#. module: bf_celebrations
+#. odoo-python
+#: code:addons/bf_celebrations/models/celebration_gesture.py:0
+msgid "A gesture belongs to whoever made it."
 msgstr ""
 
 #. module: bf_celebrations
@@ -287,6 +324,12 @@ msgid ""
 msgstr ""
 
 #. module: bf_celebrations
+#. odoo-python
+#: code:addons/bf_celebrations/models/celebration_gesture.py:0
+msgid "A period needs both a start and an end month, or neither (all year)."
+msgstr ""
+
+#. module: bf_celebrations
 #: model:ir.model.constraint,message:bf_celebrations.constraint_bf_celebration_profile_employee_uniq
 msgid "A person has one celebration profile only."
 msgstr ""
@@ -301,6 +344,11 @@ msgstr ""
 #. module: bf_celebrations
 #: model:ir.model.constraint,message:bf_celebrations.constraint_bf_celebration_signer_group_name_company_uniq
 msgid "A signatory group already has that name."
+msgstr ""
+
+#. module: bf_celebrations
+#: model_terms:ir.ui.view,arch_db:bf_celebrations.view_celebration_gesture_form
+msgid "A word to remember (optional)"
 msgstr ""
 
 #. module: bf_celebrations
@@ -321,6 +369,7 @@ msgid "Action Needed"
 msgstr ""
 
 #. module: bf_celebrations
+#: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_gesture_occasion__active
 #: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_signer_group__active
 msgid "Active"
 msgstr ""
@@ -411,6 +460,7 @@ msgstr ""
 
 #. module: bf_celebrations
 #: model_terms:ir.ui.view,arch_db:bf_celebrations.view_celebration_signer_group_form
+#: model_terms:ir.ui.view,arch_db:bf_celebrations.view_gesture_occasion_form
 msgid "Archived"
 msgstr ""
 
@@ -454,6 +504,7 @@ msgid "Background image"
 msgstr ""
 
 #. module: bf_celebrations
+#: model:bf.celebration.gesture.occasion,name:bf_celebrations.gesture_occasion_birthday
 #: model:ir.model.fields.selection,name:bf_celebrations.selection__bf_celebration_occasion__occasion_type__birthday
 msgid "Birthday"
 msgstr ""
@@ -476,6 +527,11 @@ msgstr ""
 #. module: bf_celebrations
 #: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_board__board_url
 msgid "Board link"
+msgstr ""
+
+#. module: bf_celebrations
+#: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_gesture__user_id
+msgid "By"
 msgstr ""
 
 #. module: bf_celebrations
@@ -523,6 +579,11 @@ msgstr ""
 #. module: bf_celebrations
 #: model_terms:ir.ui.view,arch_db:bf_celebrations.page_souvenir
 msgid "Card kept since"
+msgstr ""
+
+#. module: bf_celebrations
+#: model:ir.model.fields.selection,name:bf_celebrations.selection__bf_celebration_gesture__channel__card
+msgid "Card or gift"
 msgstr ""
 
 #. module: bf_celebrations
@@ -625,6 +686,12 @@ msgid "Celebrations: the thank-you from the person celebrated"
 msgstr ""
 
 #. module: bf_celebrations
+#: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_gesture__channel
+#: model_terms:ir.ui.view,arch_db:bf_celebrations.view_celebration_gesture_search
+msgid "Channel"
+msgstr ""
+
+#. module: bf_celebrations
 #: model:ir.model.fields,field_description:bf_celebrations.field_res_config_settings__celebration_discuss_channel_id
 #: model_terms:ir.ui.view,arch_db:bf_celebrations.res_config_settings_view_form
 msgid "Channel to announce the cards in"
@@ -642,6 +709,8 @@ msgstr ""
 
 #. module: bf_celebrations
 #: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_board__company_id
+#: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_gesture__company_id
+#: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_gesture_occasion__company_id
 #: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_occasion__company_id
 #: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_profile__company_id
 #: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_signer_group__company_id
@@ -649,6 +718,7 @@ msgid "Company"
 msgstr ""
 
 #. module: bf_celebrations
+#: model:bf.celebration.gesture.occasion,name:bf_celebrations.gesture_occasion_condolences
 #: model:ir.model.fields.selection,name:bf_celebrations.selection__bf_celebration_occasion__occasion_type__condolence
 msgid "Condolences"
 msgstr ""
@@ -656,6 +726,11 @@ msgstr ""
 #. module: bf_celebrations
 #: model:ir.model.fields.selection,name:bf_celebrations.selection__bf_celebration_board__theme__confetti
 msgid "Confetti"
+msgstr ""
+
+#. module: bf_celebrations
+#: model:ir.model,name:bf_celebrations.model_res_config_settings
+msgid "Config Settings"
 msgstr ""
 
 #. module: bf_celebrations
@@ -669,11 +744,14 @@ msgid "Configure the celebrations"
 msgstr ""
 
 #. module: bf_celebrations
+#: model:bf.celebration.gesture.occasion,name:bf_celebrations.gesture_occasion_congratulations
 #: model:ir.model.fields.selection,name:bf_celebrations.selection__bf_celebration_occasion__occasion_type__congratulations
 msgid "Congratulations"
 msgstr ""
 
 #. module: bf_celebrations
+#: model:ir.model,name:bf_celebrations.model_res_partner
+#: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_gesture__partner_id
 #: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_post__author_partner_id
 msgid "Contact"
 msgstr ""
@@ -690,6 +768,7 @@ msgstr ""
 
 #. module: bf_celebrations
 #: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_signer_group__partner_ids
+#: model_terms:ir.ui.view,arch_db:bf_celebrations.view_partner_list_bf_gesture
 msgid "Contacts"
 msgstr ""
 
@@ -700,6 +779,8 @@ msgstr ""
 
 #. module: bf_celebrations
 #: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_board__create_uid
+#: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_gesture__create_uid
+#: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_gesture_occasion__create_uid
 #: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_occasion__create_uid
 #: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_post__create_uid
 #: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_profile__create_uid
@@ -709,6 +790,8 @@ msgstr ""
 
 #. module: bf_celebrations
 #: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_board__create_date
+#: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_gesture__create_date
+#: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_gesture_occasion__create_date
 #: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_occasion__create_date
 #: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_post__create_date
 #: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_profile__create_date
@@ -730,6 +813,7 @@ msgid "Cut the link"
 msgstr ""
 
 #. module: bf_celebrations
+#: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_gesture__date
 #: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_occasion__date
 msgid "Date"
 msgstr ""
@@ -786,7 +870,30 @@ msgid "Departments"
 msgstr ""
 
 #. module: bf_celebrations
+#: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_gesture_occasion__auto_detect
+msgid "Detect in emails"
+msgstr ""
+
+#. module: bf_celebrations
+#: model:ir.model.fields.selection,name:bf_celebrations.selection__bf_celebration_gesture__origin__auto
+#: model_terms:ir.ui.view,arch_db:bf_celebrations.view_celebration_gesture_search
+msgid "Detected in an email"
+msgstr ""
+
+#. module: bf_celebrations
+#: model_terms:ir.ui.view,arch_db:bf_celebrations.view_gesture_occasion_form
+msgid "Detection"
+msgstr ""
+
+#. module: bf_celebrations
+#: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_gesture__direction
+msgid "Direction"
+msgstr ""
+
+#. module: bf_celebrations
 #: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_board__display_name
+#: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_gesture__display_name
+#: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_gesture_occasion__display_name
 #: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_occasion__display_name
 #: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_post__display_name
 #: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_profile__display_name
@@ -832,9 +939,29 @@ msgid "Drawn by hand"
 msgstr ""
 
 #. module: bf_celebrations
+#: model:ir.model.fields.selection,name:bf_celebrations.selection__bf_celebration_gesture__channel__email
+msgid "Email"
+msgstr ""
+
+#. module: bf_celebrations
+#: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_gesture_occasion__emoji
+msgid "Emoji"
+msgstr ""
+
+#. module: bf_celebrations
+#: model:ir.model,name:bf_celebrations.model_hr_employee
+msgid "Employee"
+msgstr ""
+
+#. module: bf_celebrations
 #. odoo-python
 #: code:addons/bf_celebrations/models/celebration_board.py:0
 msgid "Empty board, delivery held"
+msgstr ""
+
+#. module: bf_celebrations
+#: model:ir.model.fields,help:bf_celebrations.field_bf_celebration_gesture_occasion__company_id
+msgid "Empty: the occasion is offered in every company."
 msgstr ""
 
 #. module: bf_celebrations
@@ -915,6 +1042,54 @@ msgid "Forest"
 msgstr ""
 
 #. module: bf_celebrations
+#: model_terms:ir.ui.view,arch_db:bf_celebrations.view_gesture_occasion_form
+msgid "From"
+msgstr ""
+
+#. module: bf_celebrations
+#: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_gesture_occasion__start_day
+msgid "From day"
+msgstr ""
+
+#. module: bf_celebrations
+#: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_gesture_occasion__start_month
+msgid "From month"
+msgstr ""
+
+#. module: bf_celebrations
+#: model_terms:ir.ui.view,arch_db:bf_celebrations.view_celebration_gesture_form
+msgid "Gesture"
+msgstr ""
+
+#. module: bf_celebrations
+#: model:ir.actions.act_window,name:bf_celebrations.action_gesture_occasion_config
+#: model:ir.ui.menu,name:bf_celebrations.menu_celebrations_occasions_gestes
+msgid "Gesture occasions"
+msgstr ""
+
+#. module: bf_celebrations
+#: model:ir.model.fields,field_description:bf_celebrations.field_res_partner__bf_gesture_count
+#: model:ir.model.fields,field_description:bf_celebrations.field_res_users__bf_gesture_count
+#: model_terms:ir.ui.view,arch_db:bf_celebrations.view_celebration_gesture_list
+#: model_terms:ir.ui.view,arch_db:bf_celebrations.view_celebration_gesture_search
+#: model_terms:ir.ui.view,arch_db:bf_celebrations.view_partner_form_bf_gesture
+msgid "Gestures"
+msgstr ""
+
+#. module: bf_celebrations
+#. odoo-python
+#: code:addons/bf_celebrations/models/res_partner.py:0
+msgid "Gestures: %(nom)s"
+msgstr ""
+
+#. module: bf_celebrations
+#: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_gesture_occasion__given_count
+#: model_terms:ir.ui.view,arch_db:bf_celebrations.view_partner_list_bf_gesture
+msgid "Greeted"
+msgstr ""
+
+#. module: bf_celebrations
+#: model_terms:ir.ui.view,arch_db:bf_celebrations.view_celebration_gesture_search
 #: model_terms:ir.ui.view,arch_db:bf_celebrations.view_celebration_occasion_search
 msgid "Group by"
 msgstr ""
@@ -958,6 +1133,11 @@ msgid "Hold reported"
 msgstr ""
 
 #. module: bf_celebrations
+#: model:bf.celebration.gesture.occasion,name:bf_celebrations.gesture_occasion_holidays
+msgid "Holidays"
+msgstr ""
+
+#. module: bf_celebrations
 #: model_terms:ir.ui.view,arch_db:bf_celebrations.res_config_settings_view_form
 msgid "How far ahead occasions are laid down."
 msgstr ""
@@ -973,7 +1153,18 @@ msgid "How you sign"
 msgstr ""
 
 #. module: bf_celebrations
+#. odoo-python
+#: code:addons/bf_celebrations/models/res_partner.py:0
+#: model:ir.model.fields.selection,name:bf_celebrations.selection__bf_celebration_gesture__direction__given
+#: model_terms:ir.ui.view,arch_db:bf_celebrations.view_celebration_gesture_search
+#: model_terms:ir.ui.view,arch_db:bf_celebrations.view_partner_form_bf_gesture
+msgid "I wished them"
+msgstr ""
+
+#. module: bf_celebrations
 #: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_board__id
+#: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_gesture__id
+#: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_gesture_occasion__id
 #: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_occasion__id
 #: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_post__id
 #: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_profile__id
@@ -1019,6 +1210,16 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:bf_celebrations.page_souvenir
 #: model_terms:ir.ui.view,arch_db:bf_celebrations.page_tableau
 msgid "Image from #{mot.author_name}"
+msgstr ""
+
+#. module: bf_celebrations
+#: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_gesture_occasion__in_period
+msgid "In period"
+msgstr ""
+
+#. module: bf_celebrations
+#: model:ir.model.fields.selection,name:bf_celebrations.selection__bf_celebration_gesture__channel__in_person
+msgid "In person"
 msgstr ""
 
 #. module: bf_celebrations
@@ -1093,6 +1294,8 @@ msgstr ""
 
 #. module: bf_celebrations
 #: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_board__write_uid
+#: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_gesture__write_uid
+#: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_gesture_occasion__write_uid
 #: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_occasion__write_uid
 #: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_post__write_uid
 #: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_profile__write_uid
@@ -1102,11 +1305,19 @@ msgstr ""
 
 #. module: bf_celebrations
 #: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_board__write_date
+#: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_gesture__write_date
+#: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_gesture_occasion__write_date
 #: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_occasion__write_date
 #: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_post__write_date
 #: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_profile__write_date
 #: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_signer_group__write_date
 msgid "Last Updated on"
+msgstr ""
+
+#. module: bf_celebrations
+#: model:ir.model.fields,field_description:bf_celebrations.field_res_partner__bf_gesture_last_written
+#: model:ir.model.fields,field_description:bf_celebrations.field_res_users__bf_gesture_last_written
+msgid "Last written to"
 msgstr ""
 
 #. module: bf_celebrations
@@ -1167,6 +1378,7 @@ msgid "May"
 msgstr ""
 
 #. module: bf_celebrations
+#: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_gesture__message_id
 #: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_post__body
 msgid "Message"
 msgstr ""
@@ -1259,9 +1471,22 @@ msgid "My celebrations"
 msgstr ""
 
 #. module: bf_celebrations
+#: model:ir.actions.act_window,name:bf_celebrations.action_celebration_gesture
+#: model:ir.ui.menu,name:bf_celebrations.menu_celebrations_gestes
+msgid "My gestures"
+msgstr ""
+
+#. module: bf_celebrations
 #: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_occasion__person_name
 #: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_signer_group__name
+#: model_terms:ir.ui.view,arch_db:bf_celebrations.view_partner_list_bf_gesture
 msgid "Name"
+msgstr ""
+
+#. module: bf_celebrations
+#: model:bf.celebration.gesture.occasion,name:bf_celebrations.gesture_occasion_new_year
+#: model_terms:ir.ui.view,arch_db:bf_celebrations.view_gesture_occasion_form
+msgid "New Year"
 msgstr ""
 
 #. module: bf_celebrations
@@ -1328,6 +1553,11 @@ msgid "No follow-up"
 msgstr ""
 
 #. module: bf_celebrations
+#: model_terms:ir.actions.act_window,help:bf_celebrations.action_celebration_gesture
+msgid "No gesture yet"
+msgstr ""
+
+#. module: bf_celebrations
 #: model_terms:ir.actions.act_window,help:bf_celebrations.action_celebration_signer_group
 msgid "No group yet"
 msgstr ""
@@ -1370,6 +1600,18 @@ msgid ""
 msgstr ""
 
 #. module: bf_celebrations
+#: model_terms:ir.ui.view,arch_db:bf_celebrations.view_partner_list_bf_gesture
+msgid "Not for them"
+msgstr ""
+
+#. module: bf_celebrations
+#: model:ir.model.fields.selection,name:bf_celebrations.selection__bf_celebration_gesture__direction__skipped
+#: model_terms:ir.ui.view,arch_db:bf_celebrations.view_celebration_gesture_search
+msgid "Not for this person"
+msgstr ""
+
+#. module: bf_celebrations
+#: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_gesture__note
 #: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_signer_group__note
 msgid "Note"
 msgstr ""
@@ -1429,13 +1671,27 @@ msgstr ""
 
 #. module: bf_celebrations
 #: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_board__occasion_id
+#: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_gesture__occasion_id
+#: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_gesture_occasion__name
+#: model_terms:ir.ui.view,arch_db:bf_celebrations.view_celebration_gesture_search
 #: model_terms:ir.ui.view,arch_db:bf_celebrations.view_celebration_occasion_form
+#: model_terms:ir.ui.view,arch_db:bf_celebrations.view_gesture_occasion_form
 msgid "Occasion"
+msgstr ""
+
+#. module: bf_celebrations
+#: model:ir.model,name:bf_celebrations.model_bf_celebration_gesture_occasion
+msgid "Occasion for a personal gesture"
 msgstr ""
 
 #. module: bf_celebrations
 #: model:ir.model,name:bf_celebrations.model_bf_celebration_occasion
 msgid "Occasion to mark"
+msgstr ""
+
+#. module: bf_celebrations
+#: model_terms:ir.ui.view,arch_db:bf_celebrations.view_gesture_occasion_list
+msgid "Occasions"
 msgstr ""
 
 #. module: bf_celebrations
@@ -1461,6 +1717,32 @@ msgid ""
 msgstr ""
 
 #. module: bf_celebrations
+#: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_gesture_occasion__yearly
+msgid "Once a year"
+msgstr ""
+
+#. module: bf_celebrations
+#: model:ir.model.fields,help:bf_celebrations.field_bf_celebration_gesture_occasion__yearly
+msgid ""
+"Once a year per person: a second wish in the same season is not recorded "
+"twice. Off for the moments of life (congratulations, condolences), which can"
+" come back any time."
+msgstr ""
+
+#. module: bf_celebrations
+#: model:ir.model.fields,help:bf_celebrations.field_bf_celebration_gesture_occasion__keywords
+msgid "One per line. Case, accents and ligatures do not matter."
+msgstr ""
+
+#. module: bf_celebrations
+#: model:ir.model.fields,help:bf_celebrations.field_bf_celebration_gesture_occasion__exclusions
+msgid ""
+"One per line. Removed from the text before the phrases above are looked for:"
+" \"fête nationale\" keeps \"Bonne fête nationale!\" from counting as a "
+"birthday."
+msgstr ""
+
+#. module: bf_celebrations
 #: model:ir.model.fields.selection,name:bf_celebrations.selection__bf_celebration_board__state__open
 msgid "Open for signatures"
 msgstr ""
@@ -1479,6 +1761,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/bf_celebrations/models/celebration_board.py:0
 msgid "Open the card for signatures first."
+msgstr ""
+
+#. module: bf_celebrations
+#: model_terms:ir.ui.view,arch_db:bf_celebrations.view_celebration_gesture_list
+msgid "Open the email"
 msgstr ""
 
 #. module: bf_celebrations
@@ -1517,11 +1804,17 @@ msgid "Organiser"
 msgstr ""
 
 #. module: bf_celebrations
+#: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_gesture__origin
+msgid "Origin"
+msgstr ""
+
+#. module: bf_celebrations
 #: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_post__create_ip
 msgid "Originating address"
 msgstr ""
 
 #. module: bf_celebrations
+#: model:ir.model.fields.selection,name:bf_celebrations.selection__bf_celebration_gesture__channel__other
 #: model:ir.model.fields.selection,name:bf_celebrations.selection__bf_celebration_occasion__occasion_type__other
 msgid "Other"
 msgstr ""
@@ -1551,6 +1844,12 @@ msgid ""
 msgstr ""
 
 #. module: bf_celebrations
+#: model:ir.model.fields,field_description:bf_celebrations.field_res_partner__bf_gesture_pending
+#: model:ir.model.fields,field_description:bf_celebrations.field_res_users__bf_gesture_pending
+msgid "Pending gesture"
+msgstr ""
+
+#. module: bf_celebrations
 #: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_signer_group__employee_ids
 msgid "People"
 msgstr ""
@@ -1571,6 +1870,16 @@ msgid "People outside the company: a client, a partner."
 msgstr ""
 
 #. module: bf_celebrations
+#: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_gesture_occasion__audience_days
+msgid "People written to in the last (days)"
+msgstr ""
+
+#. module: bf_celebrations
+#: model_terms:ir.ui.view,arch_db:bf_celebrations.view_gesture_occasion_form
+msgid "Period"
+msgstr ""
+
+#. module: bf_celebrations
 #: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_profile__employee_id
 msgid "Person"
 msgstr ""
@@ -1588,6 +1897,26 @@ msgstr ""
 #. module: bf_celebrations
 #: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_profile__keepsake_email
 msgid "Personal address to keep my cards at"
+msgstr ""
+
+#. module: bf_celebrations
+#: model:ir.model,name:bf_celebrations.model_bf_celebration_gesture
+msgid "Personal gesture"
+msgstr ""
+
+#. module: bf_celebrations
+#: model:ir.model.fields.selection,name:bf_celebrations.selection__bf_celebration_gesture__channel__phone
+msgid "Phone call"
+msgstr ""
+
+#. module: bf_celebrations
+#: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_gesture_occasion__exclusions
+msgid "Phrases that do not count"
+msgstr ""
+
+#. module: bf_celebrations
+#: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_gesture_occasion__keywords
+msgid "Phrases to recognise"
 msgstr ""
 
 #. module: bf_celebrations
@@ -1620,6 +1949,20 @@ msgstr ""
 #: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_occasion__rating_ids
 #: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_profile__rating_ids
 msgid "Ratings"
+msgstr ""
+
+#. module: bf_celebrations
+#: model:ir.model.fields,help:bf_celebrations.field_bf_celebration_gesture_occasion__auto_detect
+msgid ""
+"Reads the emails sent and received during the period and records the "
+"gesture when one of the phrases below is in what the author wrote (quoted "
+"text is ignored)."
+msgstr ""
+
+#. module: bf_celebrations
+#: model:ir.model.fields.selection,name:bf_celebrations.selection__bf_celebration_gesture__origin__manual
+#: model_terms:ir.ui.view,arch_db:bf_celebrations.view_celebration_gesture_search
+msgid "Recorded by hand"
 msgstr ""
 
 #. module: bf_celebrations
@@ -1682,6 +2025,18 @@ msgid "Say thank you"
 msgstr ""
 
 #. module: bf_celebrations
+#: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_gesture__season
+#: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_gesture_occasion__season
+#: model_terms:ir.ui.view,arch_db:bf_celebrations.view_celebration_gesture_search
+msgid "Season"
+msgstr ""
+
+#. module: bf_celebrations
+#: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_gesture_occasion__season_label
+msgid "Season label"
+msgstr ""
+
+#. module: bf_celebrations
 #: model_terms:ir.ui.view,arch_db:bf_celebrations.page_tableau
 msgid "Send the thank-you"
 msgstr ""
@@ -1699,6 +2054,7 @@ msgid "September"
 msgstr ""
 
 #. module: bf_celebrations
+#: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_gesture_occasion__sequence
 #: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_post__sequence
 msgid "Sequence"
 msgstr ""
@@ -1822,6 +2178,11 @@ msgid "Tell the organiser (days before)"
 msgstr ""
 
 #. module: bf_celebrations
+#: model:ir.model.fields.selection,name:bf_celebrations.selection__bf_celebration_gesture__channel__sms
+msgid "Text message"
+msgstr ""
+
+#. module: bf_celebrations
 #: model_terms:ir.ui.view,arch_db:bf_celebrations.page_tableau
 msgid "Thank you all…"
 msgstr ""
@@ -1862,6 +2223,13 @@ msgstr ""
 #. module: bf_celebrations
 #: model_terms:ir.ui.view,arch_db:bf_celebrations.view_celebration_occasion_search
 msgid "That I organise"
+msgstr ""
+
+#. module: bf_celebrations
+#: model:ir.model.fields,help:bf_celebrations.field_bf_celebration_gesture_occasion__audience_days
+msgid ""
+"The \"to greet\" list: the people you wrote to in this many days, minus "
+"those already greeted this season."
 msgstr ""
 
 #. module: bf_celebrations
@@ -1978,10 +2346,22 @@ msgid "Theme"
 msgstr ""
 
 #. module: bf_celebrations
+#: model:ir.model.fields.selection,name:bf_celebrations.selection__bf_celebration_gesture__direction__received
+#: model_terms:ir.ui.view,arch_db:bf_celebrations.view_celebration_gesture_search
+msgid "They wished me"
+msgstr ""
+
+#. module: bf_celebrations
 #: model_terms:ir.ui.view,arch_db:bf_celebrations.page_signature
 msgid ""
 "This card is delivered. It can still be read, but\n"
 "                            it can no longer be signed."
+msgstr ""
+
+#. module: bf_celebrations
+#. odoo-python
+#: code:addons/bf_celebrations/models/celebration_gesture.py:0
+msgid "This gesture is already recorded for this person and this season."
 msgstr ""
 
 #. module: bf_celebrations
@@ -2048,8 +2428,33 @@ msgid "Title"
 msgstr ""
 
 #. module: bf_celebrations
+#: model_terms:ir.ui.view,arch_db:bf_celebrations.view_gesture_occasion_form
+msgid "To"
+msgstr ""
+
+#. module: bf_celebrations
+#: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_gesture_occasion__end_day
+msgid "To day"
+msgstr ""
+
+#. module: bf_celebrations
+#: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_gesture_occasion__to_greet_count
+msgid "To greet"
+msgstr ""
+
+#. module: bf_celebrations
 #: model:ir.model.fields,help:bf_celebrations.field_bf_celebration_occasion__partner_id
 msgid "To mark a milestone at a client rather than a colleague's."
+msgstr ""
+
+#. module: bf_celebrations
+#: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_gesture_occasion__end_month
+msgid "To month"
+msgstr ""
+
+#. module: bf_celebrations
+#: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_gesture_occasion__to_return_count
+msgid "To return"
 msgstr ""
 
 #. module: bf_celebrations
@@ -2093,6 +2498,12 @@ msgid "Undo the last stroke"
 msgstr ""
 
 #. module: bf_celebrations
+#. odoo-python
+#: code:addons/bf_celebrations/models/res_partner.py:0
+msgid "Unsupported search on pending gestures."
+msgstr ""
+
+#. module: bf_celebrations
 #: model:ir.model.fields.selection,name:bf_celebrations.selection__bf_celebration_occasion__state__upcoming
 #: model_terms:ir.ui.view,arch_db:bf_celebrations.view_celebration_occasion_search
 msgid "Upcoming"
@@ -2125,6 +2536,11 @@ msgstr ""
 #. module: bf_celebrations
 #: model:ir.model.fields,field_description:bf_celebrations.field_bf_celebration_profile__user_id
 msgid "User account"
+msgstr ""
+
+#. module: bf_celebrations
+#: model:ir.model.fields.selection,name:bf_celebrations.selection__bf_celebration_gesture__channel__video
+msgid "Video call"
 msgstr ""
 
 #. module: bf_celebrations
@@ -2230,6 +2646,26 @@ msgid "Wishes boards"
 msgstr ""
 
 #. module: bf_celebrations
+#: model:ir.model.fields,field_description:bf_celebrations.field_res_partner__bf_gesture_banner
+#: model:ir.model.fields,field_description:bf_celebrations.field_res_users__bf_gesture_banner
+msgid "Wishes this season"
+msgstr ""
+
+#. module: bf_celebrations
+#: model:ir.actions.act_window,name:bf_celebrations.action_gesture_dashboard
+#: model:ir.ui.menu,name:bf_celebrations.menu_celebrations_voeux
+msgid "Wishes to make"
+msgstr ""
+
+#. module: bf_celebrations
+#: model_terms:ir.actions.act_window,help:bf_celebrations.action_celebration_gesture
+msgid ""
+"Wishes you write by email are recorded here on their own, during\n"
+"               the period of each occasion. Record the others (in person, by\n"
+"               phone, a card) from a contact's form."
+msgstr ""
+
+#. module: bf_celebrations
 #: model_terms:ir.ui.view,arch_db:bf_celebrations.page_signature
 msgid ""
 "With a finger, a stylus or a mouse.\n"
@@ -2239,6 +2675,14 @@ msgstr ""
 #. module: bf_celebrations
 #: model_terms:ir.ui.view,arch_db:bf_celebrations.view_celebration_occasion_search
 msgid "Without a card yet"
+msgstr ""
+
+#. module: bf_celebrations
+#: model_terms:ir.ui.view,arch_db:bf_celebrations.view_gesture_occasion_form
+msgid ""
+"Without a period, the occasion is read all year (birthdays,\n"
+"                        congratulations). A period that goes past December 31 counts\n"
+"                        for the year it ends in."
 msgstr ""
 
 #. module: bf_celebrations
@@ -2318,6 +2762,29 @@ msgid "Your thank-you has gone to those who signed."
 msgstr ""
 
 #. module: bf_celebrations
+#: model_terms:ir.ui.view,arch_db:bf_celebrations.view_gesture_occasion_form
+msgid ""
+"bonne année\n"
+"happy new year"
+msgstr ""
+
+#. module: bf_celebrations
+#: model_terms:ir.ui.view,arch_db:bf_celebrations.view_gesture_occasion_form
+msgid "fête nationale"
+msgstr ""
+
+#. module: bf_celebrations
+#: model_terms:ir.ui.view,arch_db:bf_celebrations.view_gesture_occasion_kanban
+msgid "greeted"
+msgstr ""
+
+#. module: bf_celebrations
+#. odoo-python
+#: code:addons/bf_celebrations/models/res_partner.py:0
+msgid "greeted on %(date)s (%(canal)s)"
+msgstr ""
+
+#. module: bf_celebrations
 #: model_terms:ir.ui.view,arch_db:bf_celebrations.report_board
 msgid "message(s)"
 msgstr ""
@@ -2333,6 +2800,18 @@ msgid "message(s) from your colleagues."
 msgstr ""
 
 #. module: bf_celebrations
+#. odoo-python
+#: code:addons/bf_celebrations/models/res_partner.py:0
+msgid "not for this person"
+msgstr ""
+
+#. module: bf_celebrations
+#. odoo-python
+#: code:addons/bf_celebrations/models/res_partner.py:0
+msgid "not greeted yet"
+msgstr ""
+
+#. module: bf_celebrations
 #: model_terms:ir.ui.view,arch_db:bf_celebrations.view_celebration_board_kanban
 msgid "signature(s)"
 msgstr ""
@@ -2340,6 +2819,22 @@ msgstr ""
 #. module: bf_celebrations
 #: model_terms:ir.ui.view,arch_db:bf_celebrations.bloc_merci
 msgid "thanks you"
+msgstr ""
+
+#. module: bf_celebrations
+#. odoo-python
+#: code:addons/bf_celebrations/models/res_partner.py:0
+msgid "they wished you on %(date)s"
+msgstr ""
+
+#. module: bf_celebrations
+#: model_terms:ir.ui.view,arch_db:bf_celebrations.view_gesture_occasion_kanban
+msgid "to greet"
+msgstr ""
+
+#. module: bf_celebrations
+#: model_terms:ir.ui.view,arch_db:bf_celebrations.view_gesture_occasion_kanban
+msgid "to return"
 msgstr ""
 
 #. module: bf_celebrations
@@ -2377,4 +2872,15 @@ msgstr ""
 #. module: bf_celebrations
 #: model_terms:ir.ui.view,arch_db:bf_celebrations.report_board
 msgid "— delivered on"
+msgstr ""
+
+#. module: bf_celebrations
+#: model:ir.actions.server,name:bf_celebrations.cron_gestes_detecter_ir_actions_server
+msgid "Celebrations: recognise the wishes in emails"
+msgstr ""
+
+#. module: bf_celebrations
+#. odoo-python
+#: code:addons/bf_celebrations/models/celebration_gesture.py:0
+msgid "Only the detection links a gesture to an email."
 msgstr ""

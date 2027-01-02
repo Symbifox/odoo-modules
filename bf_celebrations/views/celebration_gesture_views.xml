@@ -1,0 +1,281 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ==============================================================
+         Les gestes : moi, envers une personne, une fois.
+         ============================================================== -->
+
+    <record id="view_celebration_gesture_list" model="ir.ui.view">
+        <field name="name">bf.celebration.gesture.list</field>
+        <field name="model">bf.celebration.gesture</field>
+        <field name="arch" type="xml">
+            <list string="Gestures">
+                <field name="date"/>
+                <field name="partner_id"/>
+                <field name="occasion_id"/>
+                <field name="season" optional="show" options="{'format': false}"/>
+                <field name="direction" widget="badge"
+                       decoration-success="direction == 'given'"
+                       decoration-info="direction == 'received'"
+                       decoration-muted="direction == 'skipped'"/>
+                <field name="channel" optional="show"/>
+                <field name="origin" optional="show"/>
+                <field name="message_id" column_invisible="True"/>
+                <button name="action_open_message" type="object" icon="fa-envelope-o"
+                        title="Open the email" invisible="not message_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_celebration_gesture_form" model="ir.ui.view">
+        <field name="name">bf.celebration.gesture.form</field>
+        <field name="model">bf.celebration.gesture</field>
+        <field name="arch" type="xml">
+            <form string="Gesture">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_message" type="object"
+                                class="oe_stat_button" icon="fa-envelope-o"
+                                invisible="not message_id">
+                            <span class="o_stat_text">Email</span>
+                        </button>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="partner_id"/>
+                            <field name="occasion_id" options="{'no_create': True}"/>
+                            <field name="direction" widget="radio"/>
+                        </group>
+                        <group>
+                            <field name="date"/>
+                            <field name="season" invisible="not season" options="{'format': false}"/>
+                            <field name="channel" invisible="direction == 'skipped'"/>
+                            <field name="origin" invisible="origin == 'manual'"/>
+                            <field name="message_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <field name="note" placeholder="A word to remember (optional)"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_celebration_gesture_search" model="ir.ui.view">
+        <field name="name">bf.celebration.gesture.search</field>
+        <field name="model">bf.celebration.gesture</field>
+        <field name="arch" type="xml">
+            <search string="Gestures">
+                <field name="partner_id"/>
+                <field name="occasion_id"/>
+                <filter name="given" string="I wished them"
+                        domain="[('direction', '=', 'given')]"/>
+                <filter name="received" string="They wished me"
+                        domain="[('direction', '=', 'received')]"/>
+                <filter name="skipped" string="Not for this person"
+                        domain="[('direction', '=', 'skipped')]"/>
+                <separator/>
+                <filter name="auto" string="Detected in an email"
+                        domain="[('origin', '=', 'auto')]"/>
+                <filter name="manual" string="Recorded by hand"
+                        domain="[('origin', '=', 'manual')]"/>
+                <group expand="0" string="Group by">
+                    <filter name="by_occasion" string="Occasion"
+                            context="{'group_by': 'occasion_id'}"/>
+                    <filter name="by_season" string="Season"
+                            context="{'group_by': 'season'}"/>
+                    <filter name="by_channel" string="Channel"
+                            context="{'group_by': 'channel'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_celebration_gesture" model="ir.actions.act_window">
+        <field name="name">My gestures</field>
+        <field name="res_model">bf.celebration.gesture</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No gesture yet</p>
+            <p>Wishes you write by email are recorded here on their own, during
+               the period of each occasion. Record the others (in person, by
+               phone, a card) from a contact's form.</p>
+        </field>
+    </record>
+
+    <!-- ==============================================================
+         Les occasions : le tableau « Vœux à faire » et la configuration.
+         ============================================================== -->
+
+    <record id="view_gesture_occasion_kanban" model="ir.ui.view">
+        <field name="name">bf.celebration.gesture.occasion.kanban</field>
+        <field name="model">bf.celebration.gesture.occasion</field>
+        <field name="arch" type="xml">
+            <kanban create="0" class="o_kanban_dashboard">
+                <field name="in_period"/>
+                <field name="yearly"/>
+                <field name="start_month"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex align-items-baseline gap-2">
+                            <field name="emoji" class="fs-3"/>
+                            <field name="name" class="fw-bold fs-4"/>
+                            <field name="season_label" invisible="not yearly"/>
+                        </div>
+                        <div class="text-muted small mb-2">
+                            <span invisible="not in_period">In period</span>
+                            <span invisible="in_period or not start_month">Outside its period</span>
+                            <span invisible="start_month">All year</span>
+                        </div>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <button name="action_to_greet" type="object"
+                                    class="btn btn-primary btn-sm" invisible="not in_period">
+                                <field name="to_greet_count"/> to greet
+                            </button>
+                            <button name="action_to_return" type="object"
+                                    class="btn btn-secondary btn-sm" invisible="not in_period">
+                                <field name="to_return_count"/> to return
+                            </button>
+                            <button name="action_gestures" type="object"
+                                    class="btn btn-link btn-sm">
+                                <field name="given_count"/> greeted
+                            </button>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_gesture_occasion_list" model="ir.ui.view">
+        <field name="name">bf.celebration.gesture.occasion.list</field>
+        <field name="model">bf.celebration.gesture.occasion</field>
+        <field name="arch" type="xml">
+            <list string="Occasions">
+                <field name="sequence" widget="handle"/>
+                <field name="emoji"/>
+                <field name="name"/>
+                <field name="start_month"/>
+                <field name="start_day"/>
+                <field name="end_month"/>
+                <field name="end_day"/>
+                <field name="yearly"/>
+                <field name="auto_detect"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_gesture_occasion_form" model="ir.ui.view">
+        <field name="name">bf.celebration.gesture.occasion.form</field>
+        <field name="model">bf.celebration.gesture.occasion</field>
+        <field name="arch" type="xml">
+            <form string="Occasion">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger"
+                            invisible="active"/>
+                    <div class="oe_title">
+                        <h1 class="d-flex gap-2">
+                            <field name="emoji" class="oe_inline" style="max-width: 3em"/>
+                            <field name="name" placeholder="New Year"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Period">
+                            <label for="start_month" string="From"/>
+                            <div class="d-flex gap-2">
+                                <field name="start_day" invisible="not start_month"
+                                       class="oe_inline"/>
+                                <field name="start_month" class="oe_inline"/>
+                            </div>
+                            <label for="end_month" string="To"/>
+                            <div class="d-flex gap-2">
+                                <field name="end_day" invisible="not end_month"
+                                       class="oe_inline"/>
+                                <field name="end_month" class="oe_inline"/>
+                            </div>
+                            <field name="yearly"/>
+                        </group>
+                        <group string="Detection">
+                            <field name="auto_detect"/>
+                            <field name="audience_days"/>
+                            <field name="active" invisible="1"/>
+                            <field name="sequence" invisible="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <label for="keywords"/>
+                    <field name="keywords" placeholder="bonne année&#10;happy new year"/>
+                    <label for="exclusions"/>
+                    <field name="exclusions" placeholder="fête nationale"/>
+                    <p class="text-muted small">
+                        Without a period, the occasion is read all year (birthdays,
+                        congratulations). A period that goes past December 31 counts
+                        for the year it ends in.
+                    </p>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_gesture_dashboard" model="ir.actions.act_window">
+        <field name="name">Wishes to make</field>
+        <field name="res_model">bf.celebration.gesture.occasion</field>
+        <field name="view_mode">kanban</field>
+        <field name="view_id" ref="view_gesture_occasion_kanban"/>
+    </record>
+
+    <record id="action_gesture_occasion_config" model="ir.actions.act_window">
+        <field name="name">Gesture occasions</field>
+        <field name="res_model">bf.celebration.gesture.occasion</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_gesture_occasion_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_gesture_occasion_form')})]"/>
+        <field name="context">{'active_test': False}</field>
+    </record>
+
+    <!-- ==============================================================
+         Les contacts : la liste « à souhaiter » et la fiche.
+         ============================================================== -->
+
+    <record id="view_partner_list_bf_gesture" model="ir.ui.view">
+        <field name="name">res.partner.list.bf.gesture</field>
+        <field name="model">res.partner</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list string="Contacts" create="0" delete="0">
+                <field name="display_name" string="Name"/>
+                <field name="email" optional="show"/>
+                <field name="phone" optional="hide"/>
+                <field name="bf_gesture_last_written" optional="show"/>
+                <button name="action_bf_gesture_greeted" type="object"
+                        string="Greeted" icon="fa-check" class="btn-link"/>
+                <button name="action_bf_gesture_skip" type="object"
+                        string="Not for them" icon="fa-times" class="btn-link"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_partner_form_bf_gesture" model="ir.ui.view">
+        <field name="name">res.partner.form.bf.gesture</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_bf_gestures" type="object"
+                        class="oe_stat_button" icon="fa-gift" groups="base.group_user">
+                    <field name="bf_gesture_count" widget="statinfo" string="Gestures"/>
+                </button>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="after">
+                <div class="alert alert-light border d-flex justify-content-between align-items-center mb-2 py-2"
+                     role="status" invisible="not bf_gesture_banner" groups="base.group_user">
+                    <field name="bf_gesture_banner" nolabel="1" readonly="1"/>
+                    <button name="action_bf_gesture_greeted" type="object"
+                            string="I wished them" class="btn btn-sm btn-secondary"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

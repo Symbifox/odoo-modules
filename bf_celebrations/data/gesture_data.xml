@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ==============================================================
+         Les occasions livrées. noupdate : une fois installées,
+         elles appartiennent à la base, qui peut en changer les formules
+         et la période sans qu'une montée les remette.
+
+         Les formules sont lues pliées (minuscules, sans accents, « œ »
+         = « oe ») et à frontière de mot : « bonne fête » (l'anniversaire,
+         au Québec) ne se confond pas avec « bonnes fêtes ».
+         ============================================================== -->
+    <data noupdate="1">
+
+        <record id="gesture_occasion_new_year" model="bf.celebration.gesture.occasion">
+            <field name="name">New Year</field>
+            <field name="emoji">🎆</field>
+            <field name="sequence">10</field>
+            <!-- Du 15 décembre au 31 janvier : les vœux partent avant le
+                 premier de l'an autant qu'après. La saison est l'année de
+                 la fin de la période. -->
+            <field name="start_month">12</field>
+            <field name="start_day">15</field>
+            <field name="end_month">1</field>
+            <field name="end_day">31</field>
+            <field name="yearly" eval="True"/>
+            <field name="auto_detect" eval="True"/>
+            <!-- Pas « nouvelle année » ni « for the new year » seuls : « nos
+                 tarifs pour la nouvelle année » cochait la cliente comme
+                 souhaitée. -->
+            <field name="keywords">bonne année
+bonne et heureuse
+meilleurs vœux
+bonne nouvelle année
+belle nouvelle année
+heureuse nouvelle année
+happy new year
+wishes for the new year
+best for the new year</field>
+            <!-- Les bilans de janvier et les vœux d'autre chose. -->
+            <field name="exclusions">été une bonne année
+fut une bonne année
+était une bonne année
+bonne année fiscale
+bonne année scolaire
+meilleurs vœux de succès
+meilleurs vœux de réussite
+meilleurs vœux de prompt rétablissement
+meilleurs vœux dans</field>
+        </record>
+
+        <record id="gesture_occasion_holidays" model="bf.celebration.gesture.occasion">
+            <field name="name">Holidays</field>
+            <field name="emoji">🎄</field>
+            <field name="sequence">20</field>
+            <field name="start_month">12</field>
+            <field name="start_day">1</field>
+            <field name="end_month">12</field>
+            <field name="end_day">31</field>
+            <field name="yearly" eval="True"/>
+            <field name="auto_detect" eval="True"/>
+            <field name="keywords">joyeuses fêtes
+bonnes fêtes
+joyeux noël
+bon temps des fêtes
+bonnes célébrations
+belles célébrations
+joyeuses célébrations
+merry christmas
+happy holidays
+season's greetings</field>
+        </record>
+
+        <record id="gesture_occasion_birthday" model="bf.celebration.gesture.occasion">
+            <field name="name">Birthday</field>
+            <field name="emoji">🎂</field>
+            <field name="sequence">30</field>
+            <field name="yearly" eval="True"/>
+            <field name="auto_detect" eval="True"/>
+            <field name="keywords">joyeux anniversaire
+bonne fête
+happy birthday</field>
+            <!-- « Bonne fête nationale ! » à tous les clients le 24 juin n'est
+                 l'anniversaire de personne. -->
+            <field name="exclusions">fête nationale
+fête des mères
+fête des pères
+fête du canada
+fête du travail
+fête de la saint-jean
+fête des patriotes
+fête de l'action de grâce
+fête de noël
+fête des rois
+fête de pâques</field>
+        </record>
+
+        <!-- Les moments de vie : pas d'année, et pas de détection par
+             défaut. « Félicitations » se lit dans trop de courriels
+             d'affaires pour qu'on en fasse un geste sans qu'on le veuille. -->
+        <record id="gesture_occasion_congratulations" model="bf.celebration.gesture.occasion">
+            <field name="name">Congratulations</field>
+            <field name="emoji">🎊</field>
+            <field name="sequence">40</field>
+            <field name="yearly" eval="False"/>
+            <field name="auto_detect" eval="False"/>
+            <field name="keywords">félicitations
+congratulations</field>
+        </record>
+
+        <record id="gesture_occasion_condolences" model="bf.celebration.gesture.occasion">
+            <field name="name">Condolences</field>
+            <field name="emoji">🕊️</field>
+            <field name="sequence">50</field>
+            <field name="yearly" eval="False"/>
+            <field name="auto_detect" eval="False"/>
+            <field name="keywords">condoléances
+sympathies
+condolences</field>
+        </record>
+
+    </data>
+
+    <data noupdate="1">
+        <!-- Il n'écrit à personne : il lit ce que l'usager a déjà écrit et
+             n'en garde qu'un geste que lui seul voit. Actif d'office. -->
+        <record id="cron_gestes_detecter" model="ir.cron">
+            <field name="name">Celebrations: recognise the wishes in emails</field>
+            <field name="model_id" ref="model_bf_celebration_gesture_occasion"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_detecter()</field>
+            <field name="interval_number">30</field>
+            <field name="interval_type">minutes</field>
+            <field name="active" eval="True"/>
+        </record>
+    </data>
+
+</odoo>

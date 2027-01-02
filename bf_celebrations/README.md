@@ -183,6 +183,146 @@ brings it back).
 fallback is Odoo's own: `_get_new_hire_field` on `hr.employee.base` returns
 `create_date` in Community without contracts.
 
+## Gestures: "have I already wished them?" (2.3)
+
+Every January brings the same question: have I already wished this person a
+happy new year? A collective card does not answer it, since someone organises
+it for someone else. A **gesture** is me, towards one person, once.
+
+* **Celebrations ▸ Wishes to make**: one card per occasion in progress, with
+  three counts. "To greet" is the people I wrote to in the last 120 days, minus
+  those already wished this season. "To return" is the people who wished me and
+  have not heard back. "Greeted" is what is done. From the list, **Greeted**
+  records a gesture made outside email (in person, on the phone, a card), and
+  **Not for them** takes them off the list for the season.
+* **On the contact form**, during an occasion's period: a banner ("New Year 2027
+  — greeted on 2027-01-01 (Email)", or "not greeted yet"), an "I wished them"
+  button, and a "Gestures" button for the history.
+* **Celebrations ▸ My gestures**: everything I gave and received.
+
+### A gesture belongs to whoever made it
+
+`rule_gesture_self` is a **global** rule with no group, like
+`rule_profile_self`: no colleague, organiser or administrator reads someone
+else's wishes. The banner, the counts and the list are computed for the user
+looking at them (`depends_context("uid")`); nothing is stored on the contact.
+Outside sudo, `create` sets `user_id` to the current user and `write` refuses to
+change it. `create` also drops `message_id` and sets `origin = manual`, and
+`write` refuses both: only the detection links a gesture to an email. A forged
+`message_id` would otherwise be read back in sudo (`web_read` computes a
+many2one's `display_name` that way) and hand out the name of any message's
+document.
+
+### No birthdate asked for or kept for a contact
+
+The module keeps an employee's date only with their consent. Keeping a client's
+because we happen to know it would break that rule, and Québec's Law 25 with
+it. The "Birthday" occasion therefore has no period and no date field: the
+gesture is noted when it happens, and nothing brings it back the next year.
+
+What a gesture does keep, said plainly: a detected birthday wish carries the
+**date of the email**, in practice the birthday. Only the person who wrote or
+received that email can read it (the rule is global), and they already have it
+in their mailbox. Between colleagues nothing is kept (see below). Anyone who
+does not want this unticks "Detect in emails" on the occasion.
+
+### Occasions are configurable
+
+`bf.celebration.gesture.occasion` (**Configuration ▸ Gesture occasions**): a
+name, an optional period, "once a year" or not, the phrases to recognise and
+the phrases that do not count. The fixed list of card types (`TYPES`) is
+untouched: no migration. Five occasions ship (`noupdate`):
+
+| Occasion | Period | Season | Detection |
+|---|---|---|---|
+| New Year | 15 December to 31 January | the year it ends | yes |
+| Year-end holidays | December | the year | yes |
+| Birthday | all year | the year | yes |
+| Congratulations | all year | none | no |
+| Condolences | all year | none | no |
+
+A period that spans 31 December carries the year of its **end**: a "bonne
+année" sent on 28 December 2026 counts for New Year 2027. "Congratulations"
+shows up in too many business emails to be detected unasked, so detection is
+off by default for life events.
+
+### Detection reads what the user WROTE, and nothing else
+
+The `cron_gestes_detecter` job (every 30 minutes, active by default) reads the
+`mail.message` records that arrived since its last pass. `mail` is already a
+dependency: every email sent, or archived by `bf_email_management`, has its
+message and recipients there. No new dependency.
+
+* **Given**: an email or public message written by an internal user during the
+  period that contains a phrase. One gesture per recipient.
+* **Received**: an incoming email that contains a phrase, attached to the
+  recipient users or the thread's followers.
+* **Quoted text is removed first**: the nodes Odoo marks `data-o-mail-quote`,
+  `blockquote`, then everything after "Le … a écrit :" or "On … wrote:".
+  Outlook quotes by *following* a marker (`appendonsend`, `divRplyFwdMsg`):
+  everything after the marker is removed. Without this, a follow-up quoting an
+  earlier email, or a "Bonne année !" received and quoted in a reply, would
+  count as a wish given.
+* The subject of a reply ("Re:", "TR:") is the other person's: it is not read.
+  Internal notes, OdooBot messages, automatic addresses (`no-reply`,
+  `notifications`…) and auto-replies make no gesture.
+* Phrases are matched **folded** (lower case, no accents, "œ" = "oe") and on
+  **word boundaries**: "bonne fête" (a birthday, in Québec) is not read inside
+  "bonnes fêtes".
+* **What exists wins**: a gesture noted by hand is neither doubled nor replaced.
+  The partial unique index `bf_celebration_gesture_saison_uniq` refuses a
+  second gesture in the same season. It is **partial** (`WHERE season <> 0`)
+  rather than an `_sql_constraints`: an empty `Integer` is stored as 0, and a
+  full constraint would refuse a second condolence gesture to the same contact
+  for life. Occasions without a year deduplicate by day.
+* **Ticking "Once a year" or moving a period MERGES** the gestures that then fall
+  in the same season, for every user: the oldest stays and receives the others'
+  notes. Without it, the index would refuse to save the occasion, and the person
+  configuring it cannot see the others' gestures to repair them.
+* **Phrases that do not count** (`exclusions`) are removed before the search.
+  "Bonne fête nationale !" sent to every client on 24 June is nobody's birthday.
+  "Nouvelle année" alone is not shipped: "nos tarifs pour la nouvelle année"
+  would mark the client as wished. Nor is "célébrations de fin d'année" ("during
+  the year-end celebrations our offices are closed"): "bonnes / belles /
+  joyeuses célébrations" replace it. Shipped as exclusions: year reviews ("2026
+  a été une bonne année"), wishes for something else ("meilleurs vœux de
+  succès"), "bonne fête de Noël".
+* **The day is read in the author's time zone**: a "Joyeuses fêtes" sent on
+  31 December at 7:30 p.m. in Montréal belongs to the 31st, not to 1 January UTC.
+* **Without a period (birthdays), no gesture between colleagues**: a dated
+  gesture IS a birthdate, which the module keeps only with the person's
+  consent. A birthday wish received goes only to its direct recipient (or to
+  the record's responsible user, if they can read the record), never to the
+  thread's followers.
+
+**The first pass reads back 45 days** (`bf_celebrations.gesture_scan_since_days`),
+in batches of 2,000 messages, ten batches per pass at most. The cursor
+(`bf_celebrations.gesture_last_message_id`) is **committed** with each batch: a
+pass that gets killed (time limit, memory) keeps what it did, and Odoo does not
+switch the job off after five failures. Each message is read in its own
+savepoint: an unreadable message is logged and skipped. The cursor is read and
+written in SQL rather than through `set_param`, which clears the registry
+caches of every process on each call. Installed in January, the wishes sent
+since mid-December therefore show as done on day one.
+
+**Each pass also rereads the last two hours**: the `id` sequence is not
+transactional, and a mass mailing committed after a more recent email carries
+`id`s below the cursor. Creation is idempotent.
+
+What detection counts as a wish, by choice: a mass mailing signed by a user
+("Bonne année" to 200 contacts from the composer) makes one gesture given per
+recipient, and it is one. An automatic template with a seasonal footer
+("Joyeuses fêtes" under an invoice) does too: remove the footer, or add its
+phrase to the exclusions.
+
+**Merging contacts**: Odoo's merge wizard deletes the source contact's gestures
+that would conflict with the target's, for every user. The history of that
+season is lost; the list stays right.
+
+What detection does not see: text messages, calls and meetings. Note them by
+hand for now; bridge modules will add them, so this module stays installable
+on its own.
+
 ## Configuration
 
 **Settings ▸ Celebrations.**
@@ -223,6 +363,7 @@ after its release — see `LICENSE` for the exact parameters.
 
 | Version | Notes |
 |---|---|
+| 18.0.2.3.0 | Gestures: "have I already wished them?". Occasions with a period and phrases to recognise or ignore, detection in sent and received emails that reads only what the author wrote (quotes, Outlook replies and auto-replies left out), Wishes to make, a banner on the contact form, gestures private to whoever made them. See Gestures. |
 | 18.0.2.2.1 | Labels written in English in the source, French in `i18n/fr_CA.po`. Emails, the delivered card and the occasion's stored name follow the recipient's or the company's language; scheduled jobs write in the company's language. Older shipped wordings of the six emails are recognised, so they switch to English on upgrade. See Languages. |
 | 18.0.2.2.0 | The module's six emails (delivery, signer invitations, thank-you, thin-board nudge, consent invitation, occasion reminder to the organiser) use the shared mail layout of `bf_onboarding_base` (replaced by `bluefox_branding`'s when installed) instead of Odoo's light layout, which stays the fallback; no new dependency. A test rejects any `email_layout_xmlid=` that bypasses `_mise_en_page()` |
 | 18.0.2.1.6 | A signature posted from another site (its `Origin` or `Referer` is missing or names another site) is still accepted but no longer attached to the signed-in account; the public rate limiter no longer empties itself past its size cap: expired keys go first, then the lightest |

@@ -8,3 +8,6 @@ access_board_organizer,Tableaux (organisation),model_bf_celebration_board,bf_cel
 access_post_user,Messages (lecture),model_bf_celebration_post,base.group_user,1,0,1,0
 access_post_organizer,Messages (modération),model_bf_celebration_post,bf_celebrations.group_organizer,1,1,1,1
 access_signer_group_organizer,Groupes de signataires (organisation),model_bf_celebration_signer_group,bf_celebrations.group_organizer,1,1,1,1
+access_gesture_user,Gestes (les siens),model_bf_celebration_gesture,base.group_user,1,1,1,1
+access_gesture_occasion_user,Occasions de geste (lecture),model_bf_celebration_gesture_occasion,base.group_user,1,0,0,0
+access_gesture_occasion_manager,Occasions de geste (configuration),model_bf_celebration_gesture_occasion,bf_celebrations.group_manager,1,1,1,1

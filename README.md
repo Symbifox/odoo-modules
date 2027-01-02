@@ -42,16 +42,11 @@ We license individually and we are not difficult about it.
 
 ### Bundled typefaces
 
-Seven modules self-host fonts rather than calling a font CDN, so no visitor IP ever reaches a third party. All are under the SIL Open Font License 1.1, which is **not** the licence covering the module around them — each carries a `THIRD-PARTY.md` and the full licence text beside the files:
+Eight modules self-host fonts rather than calling a font CDN, so no visitor IP ever reaches a third party. All are under the SIL Open Font License 1.1, which is **not** the licence covering the module around them — each carries a `THIRD-PARTY.md` and the full licence text beside the files:
 
 | Module | Typefaces |
 |---|---|
-| `bf_document_protection_document_portal` | BF Document Protection - Distributed documents portal | 18.0.1.0.1 | LGPL-3 | Distributed documents of a protected mandate leave the portal locked with its password |
-| `bf_document_protection_process_portal` | BF Document Protection - Process map portal | 18.0.1.0.0 | LGPL-3 | Step files of a protected mandate's process map leave the client portal locked |
-| `bf_echeancier_hosting` | Échéancier : porte Hébergement | 18.0.1.0.1 | BUSL-1.1 | The schedule ahead under Hosting > Maintenance. |
-| `bf_media_player_babillard` | Media Player - Noticeboard | 18.0.1.1.2 | BUSL-1.1 | Share a track on the noticeboard: a Music post with a Listen button, played by each reader under their own rights. |
-| `bf_media_player_jellyfin` | Media Player - Jellyfin Library | 18.0.1.2.0 | LGPL-3 | Let employees browse the organization's Jellyfin music library and listen to it in the background, without ever seeing the API key. |
-| `bf_media_player_nextcloud` | Media Player - Nextcloud Files | 18.0.1.1.0 | LGPL-3 | Listen in the background to audio files from the Nextcloud panel. |
+| `bf_celebrations` | Caveat |
 | `bf_sign` | Caveat, Dancing Script, Great Vibes |
 | `bf_lexend` | Lexend |
 | `bf_process` | Lexend |
@@ -173,7 +168,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_calendar_subscribe_absence` | BF Calendar Subscriptions - Out of office | 18.0.1.0.0 | LGPL-3 | Repeated events of a subscribed calendar (public holidays) do not turn on the out-of-office replies. |
 | `bf_calendar_trash` | BF Calendar — trash | 18.0.1.0.2 | LGPL-3 | Deleted and archived meetings go to a trash, where they can be restored or deleted for good. A meeting moved to the trash leaves Nextcloud with it, and comes back there when restored. |
 | `bf_capture` | Captation audio | 18.0.1.4.3 | BUSL-1.1 | Record a meeting or a memo from a phone; the server names the file and drops it where the rest is already automatic |
-| `bf_celebrations` | Célébrations | 18.0.2.2.1 | BUSL-1.1 | Tableaux de vœux collectifs, calendrier des occasions, et le consentement de la personne qu'on souligne |
+| `bf_celebrations` | Célébrations | 18.0.2.3.0 | BUSL-1.1 | Collective greeting cards, an occasions calendar with the consent of the person being celebrated, and a private record of the wishes each user has sent and received |
 | `bf_celebrations_email` | Célébrations : groupes de destinataires | 18.0.1.0.0 | LGPL-3 | Tend une carte de fête aux groupes de destinataires du composeur de courriels |
 | `bf_charge` | Plan de charge | 18.0.1.3.0 | BUSL-1.1 | What is actually left to do, placed on weeks, against a declared capacity rather than a guessed one |
 | `bf_chatter_chronological` | BF Chatter Chronological View | 18.0.4.2.0 | LGPL-3 | Sort the chatter feed by the email's original Date header instead of insertion id (Python `_order` + `_message_fetch` + JS `Thread.fetch*` patch); cogwheel action to re-parse lost Date headers from quoted body content |

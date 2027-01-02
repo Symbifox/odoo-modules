@@ -18,6 +18,14 @@
               action="action_celebration_signer_group" sequence="25"
               groups="bf_celebrations.group_organizer"/>
 
+    <menuitem id="menu_celebrations_voeux" name="Wishes to make"
+              parent="menu_celebrations_root"
+              action="action_gesture_dashboard" sequence="15"/>
+
+    <menuitem id="menu_celebrations_gestes" name="My gestures"
+              parent="menu_celebrations_root"
+              action="action_celebration_gesture" sequence="28"/>
+
     <menuitem id="menu_celebrations_moi" name="My celebrations"
               parent="menu_celebrations_root"
               action="action_mon_profil" sequence="30"/>
@@ -25,6 +33,10 @@
     <menuitem id="menu_celebrations_config" name="Configuration"
               parent="menu_celebrations_root" sequence="90"
               groups="bf_celebrations.group_manager"/>
+
+    <menuitem id="menu_celebrations_occasions_gestes" name="Gesture occasions"
+              parent="menu_celebrations_config" sequence="5"
+              action="action_gesture_occasion_config"/>
 
     <menuitem id="menu_celebrations_profils" name="Profiles (troubleshooting)"
               parent="menu_celebrations_config" sequence="10"
