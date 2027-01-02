@@ -4,3 +4,9 @@ from . import test_wake_webpush
 from . import test_gardes_rpc
 from . import test_langue
 from . import test_fin_appel
+from . import test_voicemail
+from . import test_colleagues
+from . import test_page
+from . import test_dnd
+from . import test_recents
+from . import test_line

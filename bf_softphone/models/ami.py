@@ -26,6 +26,7 @@ pas concernés : ``api.private`` ne ferme que la porte RPC.
 """
 
 import logging
+import re
 import socket
 import uuid
 
@@ -42,6 +43,36 @@ _READ_TIMEOUT = 8.0
 # mais on ne boucle jamais indéfiniment sur un flux inattendu.
 _MAX_BLOCKS = 10
 
+
+
+# Postes seulement (chiffres) : l'AOR du tronc (p. ex. ``trunk_aor``) n'est pas un collègue.
+_CONTACT_RE = re.compile(r"^\s*Contact:\s+([0-9]{2,8})/\S+\s+\S+\s+(\w+)")
+_CANAL_RE = re.compile(r"^PJSIP/([0-9]{2,8})-")
+
+
+def parse_presence(contacts_txt, channels_txt):
+    """Analyse pure, éprouvée sur des sorties relevées (voir presence_snapshot)."""
+    out = {}
+    for ligne in (contacts_txt or "").splitlines():
+        m = _CONTACT_RE.match(ligne)
+        if not m:
+            continue
+        poste, statut = m.groups()
+        entree = out.setdefault(poste, {"contacts": 0, "state": None})
+        if statut != "Unavail":
+            entree["contacts"] += 1
+    for ligne in (channels_txt or "").splitlines():
+        champs = ligne.split("!")
+        m = _CANAL_RE.match(champs[0]) if champs else None
+        if not m or len(champs) < 5:
+            continue
+        entree = out.setdefault(m.group(1), {"contacts": 0, "state": None})
+        if champs[4] in ("Ringing", "Ring") and entree["state"] != "busy":
+            # « Ring » = le poste compose ; on ne le dit pas « libre » pour autant.
+            entree["state"] = "ringing" if champs[4] == "Ringing" else "busy"
+        elif champs[4] not in ("Ringing", "Ring", "Down"):
+            entree["state"] = "busy"
+    return out
 
 class SoftphoneAmi(models.AbstractModel):
     _name = "bf.softphone.ami"
@@ -244,6 +275,36 @@ class SoftphoneAmi(models.AbstractModel):
 
     @api.private
     @api.model
+    def presence_snapshot(self):
+        """État des postes en UNE session AMI.
+
+        Rend ``{poste: {"contacts": n, "state": "busy" | "ringing" | None}}``.
+        Deux commandes CLI, lues telles quelles :
+
+        * ``pjsip show contacts`` — un contact par navigateur ou app inscrit.
+          Format d'Asterisk 20 :
+          ``Contact:  1001/sip:…;transport=WS 142f40490c Avail  227.344``.
+          ``Unavail`` ne compte pas : le contact n'a pas répondu au qualify.
+        * ``core show channels concise`` — un canal ``PJSIP/<poste>-…`` dit que
+          le poste est en ligne (``Up``) ou qu'on le fait sonner (``Ringing``).
+          Les jambes ``Local/…@wake-sip`` ne comptent pas : c'est le réveil,
+          pas le poste.
+        """
+        sock, buffer = self._connect_and_login()
+        sorties = []
+        try:
+            for cli in ("pjsip show contacts", "core show channels concise"):
+                sock.sendall(self._frame("Command", [
+                    ("ActionID", "bfsp-%s" % uuid.uuid4().hex[:12]), ("Command", cli)]))
+                raw, buffer = self._read_raw(sock, buffer)
+                sorties.append("\n".join(
+                    ligne[8:] for ligne in raw.split("\r\n") if ligne.startswith("Output: ")))
+        finally:
+            self._logoff(sock)
+        return parse_presence(*sorties)
+
+    @api.private
+    @api.model
     def play_dtmf(self, channel, digit):
         """Envoie une touche vers le correspondant du canal donné."""
         sock, buffer = self._connect_and_login()
@@ -275,6 +336,53 @@ class SoftphoneAmi(models.AbstractModel):
             return False
         finally:
             self._logoff(sock)
+
+    # ------------------------------------------------------------------
+    # Messagerie vocale : déplacer, retirer
+    # ------------------------------------------------------------------
+    # ⚠️ Ces deux actions exigent la classe « user » en ÉCRITURE dans
+    # manager.conf (compte clicktocall) : sans elle, Asterisk répond
+    # « Permission denied » et le message reste où il est. Le refus est
+    # rendu à l'appelant, qui le garde sur la fiche du message
+    # (pbx_sync_error) au lieu de le perdre.
+    @api.private
+    @api.model
+    def _simple_action(self, action, fields_):
+        """Envoie une action et rend ``(accepté, message du PBX)``. Ne lève pas :
+        un PBX injoignable ne doit pas empêcher d'écouter un message dans Odoo."""
+        action_id = "bfsp-%s" % uuid.uuid4().hex[:12]
+        try:
+            frame = self._frame(action, [("ActionID", action_id)] + list(fields_))
+            sock, buffer = self._connect_and_login()
+        except UserError as exc:
+            return False, str(exc)
+        try:
+            sock.sendall(frame)
+            for _ in range(_MAX_BLOCKS):
+                block, buffer = self._read_block(sock, buffer)
+                if block.get("actionid") == action_id:
+                    ok = block.get("response", "").lower() == "success"
+                    return ok, block.get("message", "")
+            return False, "no answer"
+        except (OSError, UserError) as exc:
+            _logger.warning("bf_softphone: action AMI %s en échec : %s", action, exc)
+            return False, str(exc)
+        finally:
+            self._logoff(sock)
+
+    @api.private
+    @api.model
+    def voicemail_move(self, *, context, mailbox, folder, msg_id, to_folder):
+        return self._simple_action("VoicemailMove", [
+            ("Context", context), ("Mailbox", mailbox), ("Folder", folder),
+            ("ID", msg_id), ("ToFolder", to_folder)])
+
+    @api.private
+    @api.model
+    def voicemail_remove(self, *, context, mailbox, folder, msg_id):
+        return self._simple_action("VoicemailRemove", [
+            ("Context", context), ("Mailbox", mailbox), ("Folder", folder),
+            ("ID", msg_id)])
 
     # ------------------------------------------------------------------
     # Originate

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: bf_softphone 18.0.2.11.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-19 12:13+0000\n"
+"POT-Creation-Date: 2026-12-30 04:42+0000\n"
 "PO-Revision-Date: 2026-10-19 12:13+0000\n"
 "Last-Translator: \n"
 "Language-Team: French (Canada)\n"
@@ -14,6 +14,39 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/js/softphone_service.js:0
+msgid "%(name)s did not answer (%(cause)s): back to the caller."
+msgstr "%(name)s n'a pas répondu (%(cause)s) : retour à l'appelant."
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/js/softphone_panel.js:0
+msgid "%s is blocked."
+msgstr "%s est bloqué."
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/js/softphone_panel.js:0
+msgid "%s is no longer blocked."
+msgstr "%s n'est plus bloqué."
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "(ringing…)"
+msgstr "(ça sonne…)"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/js/softphone_page.js:0
+msgid ""
+"A call is in progress in another tab: this page takes over when it ends."
+msgstr ""
+"Un appel est en cours dans un autre onglet : cette page prendra la main à la"
+" fin de l'appel."
 
 #. module: bf_softphone
 #: model:ir.model,name:bf_softphone.model_bf_softphone_ami
@@ -46,6 +79,12 @@ msgid "AMI user"
 msgstr "Utilisateur AMI"
 
 #. module: bf_softphone
+#: model:ir.model.fields,field_description:bf_softphone.field_bf_softphone_blocked__active
+#: model:ir.model.fields,field_description:bf_softphone.field_bf_softphone_voicemail__active
+msgid "Active"
+msgstr "Actif"
+
+#. module: bf_softphone
 #: model:ir.model.fields,help:bf_softphone.field_res_config_settings__bf_softphone_ami_host
 msgid ""
 "Address Odoo uses to reach the Asterisk Manager Interface. The port has no "
@@ -57,13 +96,192 @@ msgstr ""
 #. module: bf_softphone
 #. odoo-javascript
 #: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "All messages"
+msgstr "Tous les messages"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "Allow the microphone"
+msgstr "Autoriser le micro"
+
+#. module: bf_softphone
+#: model:ir.model.fields.selection,name:bf_softphone.selection__res_company__softphone_hours_mode__open
+msgid "Always open"
+msgstr "Toujours ouverte"
+
+#. module: bf_softphone
+#: model:ir.model.fields,help:bf_softphone.field_res_company__softphone_hours_mode
+#: model:ir.model.fields,help:bf_softphone.field_res_config_settings__bf_softphone_hours_mode
+msgid ""
+"Always open: calls ring as usual. Follow the business hours: outside them "
+"(and on public holidays of the calendar), outside calls hear the closed "
+"greeting, then go to voicemail. Closed: always so."
+msgstr ""
+"Toujours ouverte : les appels sonnent comme d'habitude. Selon les heures "
+"d'ouverture : en dehors (et les jours fériés du calendrier), les appels "
+"externes entendent l'annonce de fermeture, puis passent à la messagerie. "
+"Fermée : toujours ainsi."
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "Announce first"
+msgstr "Annoncer d'abord"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "Announcing to"
+msgstr "Annonce à"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
 msgid "Answer"
 msgstr "Répondre"
 
 #. module: bf_softphone
-#. modules: bf_outreach, bf_sms_archive, bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/js/softphone_panel.js:0
+msgid "Answer this call from here"
+msgstr "Répondre à cet appel d'ici"
+
+#. module: bf_softphone
+#: model:ir.model,name:bf_softphone.model_call_archive_call
+msgid "Archived call"
+msgstr ""
+
+#. module: bf_softphone
+#: model_terms:ir.ui.view,arch_db:bf_softphone.res_config_settings_view_form_softphone
+msgid ""
+"Asked by the PBX on every outside call to the business line, before it "
+"rings."
+msgstr ""
+"Le PBX pose la question à chaque appel externe sur la ligne d'affaires, "
+"avant de faire sonner."
+
+#. module: bf_softphone
+#: model:ir.model.fields,field_description:bf_softphone.field_bf_softphone_voicemail__audio
+#: model_terms:ir.ui.view,arch_db:bf_softphone.voicemail_view_form
+msgid "Audio"
+msgstr "Audio"
+
+#. module: bf_softphone
+#: model:ir.model.fields,field_description:bf_softphone.field_bf_softphone_voicemail__audio_filename
+msgid "Audio Filename"
+msgstr "Nom du fichier audio"
+
+#. module: bf_softphone
 #. odoo-javascript
 #: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "Back to the caller"
+msgstr "Revenir à l'appelant"
+
+#. module: bf_softphone
+#: model:ir.model.fields.selection,name:bf_softphone.selection__res_company__softphone_anonymous_action__block
+msgid "Block"
+msgstr "Bloquer"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/js/softphone_panel.js:0
+msgid ""
+"Block %s? Their calls to the business line will no longer ring: they will "
+"hear a not-in-service tone."
+msgstr ""
+"Bloquer %s? Ses appels à la ligne d'affaires ne sonneront plus : il entendra"
+" une tonalité de numéro hors service."
+
+#. module: bf_softphone
+#: model_terms:ir.actions.act_window,help:bf_softphone.blocked_action
+msgid ""
+"Block a caller from the Recents tab of the phone, or add a number here. "
+"Blocked callers never ring: they hear a not-in-service tone."
+msgstr ""
+"Bloquez un appelant depuis l'onglet Récents du téléphone, ou ajoutez un "
+"numéro ici. Un appelant bloqué ne fait jamais sonner : il entend une "
+"tonalité de numéro hors service."
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/js/softphone_panel.js:0
+msgid "Block this number"
+msgstr "Bloquer ce numéro"
+
+#. module: bf_softphone
+#: model_terms:ir.ui.view,arch_db:bf_softphone.blocked_view_list
+msgid "Blocked by"
+msgstr "Bloqué par"
+
+#. module: bf_softphone
+#: model:ir.model,name:bf_softphone.model_bf_softphone_blocked
+msgid "Blocked caller"
+msgstr "Appelant bloqué"
+
+#. module: bf_softphone
+#: model_terms:ir.ui.view,arch_db:bf_softphone.res_config_settings_view_form_softphone
+msgid "Blocked callers"
+msgstr "Appelants bloqués"
+
+#. module: bf_softphone
+#: model:ir.model.fields,field_description:bf_softphone.field_bf_softphone_blocked__hit_count
+msgid "Blocked calls"
+msgstr "Appels bloqués"
+
+#. module: bf_softphone
+#. odoo-python
+#: code:addons/bf_softphone/models/phone_line.py:0
+msgid "Blocked from the phone by %s"
+msgstr "Bloqué depuis le téléphone par %s"
+
+#. module: bf_softphone
+#: model:ir.actions.act_window,name:bf_softphone.blocked_action
+#: model:ir.ui.menu,name:bf_softphone.blocked_menu
+#: model_terms:ir.ui.view,arch_db:bf_softphone.res_config_settings_view_form_softphone
+msgid "Blocked numbers"
+msgstr "Numéros bloqués"
+
+#. module: bf_softphone
+#: model_terms:ir.ui.view,arch_db:bf_softphone.res_config_settings_view_form_softphone
+msgid ""
+"Blocked numbers hear a not-in-service tone and the call ends; the phone "
+"never rings."
+msgstr ""
+"Un numéro bloqué entend une tonalité de numéro hors service et l'appel se "
+"termine; le téléphone ne sonne jamais."
+
+#. module: bf_softphone
+#: model_terms:ir.ui.view,arch_db:bf_softphone.blocked_view_list
+msgid "Blocked on"
+msgstr "Bloqué le"
+
+#. module: bf_softphone
+#: model_terms:ir.ui.view,arch_db:bf_softphone.res_config_settings_view_form_softphone
+msgid "Business line"
+msgstr "Ligne d'affaires"
+
+#. module: bf_softphone
+#: model:ir.model.fields,field_description:bf_softphone.field_res_company__softphone_hours_calendar_id
+#: model:ir.model.fields,field_description:bf_softphone.field_res_config_settings__bf_softphone_hours_calendar_id
+msgid "Business line calendar"
+msgstr "Calendrier de la ligne d'affaires"
+
+#. module: bf_softphone
+#: model:ir.model.fields,field_description:bf_softphone.field_res_company__softphone_hours_mode
+#: model:ir.model.fields,field_description:bf_softphone.field_res_config_settings__bf_softphone_hours_mode
+msgid "Business line hours"
+msgstr "Heures de la ligne d'affaires"
+
+#. module: bf_softphone
+#: model_terms:ir.ui.view,arch_db:bf_softphone.res_config_settings_view_form_softphone
+msgid "Calendar"
+msgstr "Calendrier"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+#: model:ir.model.fields,field_description:bf_softphone.field_bf_softphone_voicemail__call_id
 msgid "Call"
 msgstr "Appeler"
 
@@ -74,10 +292,22 @@ msgid "Call %s"
 msgstr "Appel %s"
 
 #. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "Call back"
+msgstr "Rappeler"
+
+#. module: bf_softphone
 #. odoo-python
 #: code:addons/bf_softphone/models/res_users.py:0
 msgid "Call back %s"
 msgstr "Rappeler %s"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "Call output"
+msgstr "Sortie de la conversation"
 
 #. module: bf_softphone
 #. odoo-javascript
@@ -92,9 +322,80 @@ msgid "Call to %s failed."
 msgstr "Appel vers %s non abouti."
 
 #. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/js/softphone_service.js:0
+msgid "Call transferred to %s."
+msgstr "Appel transféré à %s."
+
+#. module: bf_softphone
 #: model:ir.model.fields,field_description:bf_softphone.field_res_users__sip_callback_number
 msgid "Callback number"
 msgstr "Numéro de rappel"
+
+#. module: bf_softphone
+#: model_terms:ir.ui.view,arch_db:bf_softphone.voicemail_view_list
+msgid "Caller"
+msgstr "Appelant"
+
+#. module: bf_softphone
+#: model:ir.model.fields,field_description:bf_softphone.field_bf_softphone_voicemail__caller_name
+msgid "Caller name"
+msgstr "Nom de l'appelant"
+
+#. module: bf_softphone
+#: model:ir.model.fields,field_description:bf_softphone.field_bf_softphone_voicemail__caller_number
+msgid "Caller number"
+msgstr "Numéro de l'appelant"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "Caller on hold"
+msgstr "L'appelant est en attente"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/js/softphone_panel.js:0
+msgid "Calling…"
+msgstr "Ça sonne…"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "Calls follow your do-not-disturb settings (Phone settings tab)."
+msgstr ""
+"Les appels suivent vos réglages « ne pas déranger » (onglet Réglages du "
+"téléphone)."
+
+#. module: bf_softphone
+#: model:ir.model.fields,field_description:bf_softphone.field_res_company__softphone_anonymous_action
+#: model:ir.model.fields,field_description:bf_softphone.field_res_config_settings__bf_softphone_anonymous_action
+msgid "Calls without a number"
+msgstr "Appels sans numéro"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "Cancel"
+msgstr "Annuler"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "Close"
+msgstr "Fermer"
+
+#. module: bf_softphone
+#: model:ir.model.fields.selection,name:bf_softphone.selection__res_company__softphone_hours_mode__closed
+msgid "Closed"
+msgstr "Fermée"
+
+#. module: bf_softphone
+#: model:ir.model.fields,field_description:bf_softphone.field_res_company__softphone_closed_greeting
+#: model:ir.model.fields,field_description:bf_softphone.field_res_config_settings__bf_softphone_closed_greeting
+#: model_terms:ir.ui.view,arch_db:bf_softphone.res_config_settings_view_form_softphone
+msgid "Closed greeting"
+msgstr "Annonce de fermeture"
 
 #. module: bf_softphone
 #: model:ir.model.fields,field_description:bf_softphone.field_res_config_settings__bf_softphone_turn_key_id
@@ -118,13 +419,76 @@ msgstr ""
 #. module: bf_softphone
 #. odoo-javascript
 #: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "Colleague calls"
+msgstr "Appels des collègues"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "Colleagues"
+msgstr "Collègues"
+
+#. module: bf_softphone
+#: model:ir.model,name:bf_softphone.model_res_company
+msgid "Companies"
+msgstr "Sociétés"
+
+#. module: bf_softphone
+#: model:ir.model.fields,field_description:bf_softphone.field_bf_softphone_blocked__company_id
+msgid "Company"
+msgstr "Société"
+
+#. module: bf_softphone
+#: model_terms:ir.ui.view,arch_db:bf_softphone.res_config_settings_view_form_softphone
+msgid "Company working hours"
+msgstr "Heures de travail de la société"
+
+#. module: bf_softphone
+#: model:ir.model,name:bf_softphone.model_res_config_settings
+msgid "Config Settings"
+msgstr ""
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "Connect them"
+msgstr "Les relier"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
 msgid "Connecting…"
 msgstr "Connexion…"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "Connection failed"
+msgstr "Échec de connexion"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+#: model:ir.model.fields,field_description:bf_softphone.field_bf_softphone_voicemail__partner_id
+msgid "Contact"
+msgstr "Contact"
 
 #. module: bf_softphone
 #: model:ir.model.fields,field_description:bf_softphone.field_res_users__sip_missed_call_activity
 msgid "Create an activity on missed calls"
 msgstr "Créer une activité sur appel manqué"
+
+#. module: bf_softphone
+#: model:ir.model.fields,field_description:bf_softphone.field_bf_softphone_blocked__create_uid
+#: model:ir.model.fields,field_description:bf_softphone.field_bf_softphone_voicemail__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: bf_softphone
+#: model:ir.model.fields,field_description:bf_softphone.field_bf_softphone_blocked__create_date
+#: model:ir.model.fields,field_description:bf_softphone.field_bf_softphone_voicemail__create_date
+msgid "Created on"
+msgstr "Créé le"
 
 #. module: bf_softphone
 #: model:ir.model.fields,help:bf_softphone.field_res_config_settings__bf_softphone_outbound_cid
@@ -142,6 +506,44 @@ msgstr ""
 #: code:addons/bf_softphone/static/src/xml/softphone.xml:0
 msgid "Decline"
 msgstr "Refuser"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+#: model_terms:ir.ui.view,arch_db:bf_softphone.voicemail_view_form
+msgid "Delete"
+msgstr "Supprimer"
+
+#. module: bf_softphone
+#: model_terms:ir.ui.view,arch_db:bf_softphone.voicemail_view_form
+msgid "Delete this message? It is removed from the PBX and archived here."
+msgstr "Supprimer ce message? Il est effacé du central et archivé ici."
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/js/softphone_panel.js:0
+msgid "Delete this message? It is removed from the PBX and archived in Odoo."
+msgstr "Supprimer ce message? Il est effacé du central et archivé dans Odoo."
+
+#. module: bf_softphone
+#: model_terms:ir.ui.view,arch_db:bf_softphone.voicemail_view_form
+#: model_terms:ir.ui.view,arch_db:bf_softphone.voicemail_view_search
+msgid "Deleted"
+msgstr "Supprimé"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/js/softphone_panel.js:0
+msgid "Device %s"
+msgstr "Périphérique %s"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "Device names stay hidden until the microphone is allowed."
+msgstr ""
+"Les noms des périphériques restent cachés tant que le micro n'est pas "
+"autorisé."
 
 #. module: bf_softphone
 #: model_terms:ir.ui.view,arch_db:bf_softphone.res_config_settings_view_form_softphone
@@ -170,6 +572,33 @@ msgid "Dialing through the PBX"
 msgstr "Composition par le PBX"
 
 #. module: bf_softphone
+#: model:ir.model.fields,field_description:bf_softphone.field_bf_softphone_blocked__display_name
+#: model:ir.model.fields,field_description:bf_softphone.field_bf_softphone_voicemail__display_name
+msgid "Display Name"
+msgstr "Nom affiché"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "Do not disturb is on"
+msgstr "Ne pas déranger actif"
+
+#. module: bf_softphone
+#: model:ir.model.fields,field_description:bf_softphone.field_res_users__softphone_dnd_internal
+msgid "Do not disturb: colleague calls"
+msgstr "Ne pas déranger : appels des collègues"
+
+#. module: bf_softphone
+#: model:ir.model.fields,field_description:bf_softphone.field_res_users__softphone_dnd_external
+msgid "Do not disturb: outside calls"
+msgstr "Ne pas déranger : appels externes"
+
+#. module: bf_softphone
+#: model:ir.model.fields,field_description:bf_softphone.field_bf_softphone_voicemail__duration
+msgid "Duration (s)"
+msgstr "Durée (s)"
+
+#. module: bf_softphone
 #: model_terms:ir.ui.view,arch_db:bf_softphone.res_config_settings_view_form_softphone
 msgid "Enable wake-up"
 msgstr "Activer le réveil"
@@ -185,6 +614,33 @@ msgid "Encrypted at rest. Leave the mask to keep the secret unchanged."
 msgstr "Chiffré au repos. Laisser le masque pour ne pas changer le secret."
 
 #. module: bf_softphone
+#: model:ir.model.fields,field_description:bf_softphone.field_call_archive_call__softphone_end_cause
+msgid "End cause"
+msgstr "Cause de fin"
+
+#. module: bf_softphone
+#: model_terms:ir.ui.view,arch_db:bf_softphone.call_archive_view_form_softphone
+msgid "End of call"
+msgstr "Fin de l'appel"
+
+#. module: bf_softphone
+#: model:ir.model.fields,field_description:bf_softphone.field_call_archive_call__softphone_end_originator
+msgid "Ended by"
+msgstr "Raccroché par"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "Erase"
+msgstr "Effacer"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "Erase (Escape clears)"
+msgstr "Effacer (Échap vide tout)"
+
+#. module: bf_softphone
 #: model:ir.model.fields,help:bf_softphone.field_res_users__sip_extension
 msgid ""
 "Extension number registered on the PBX (e.g. 1001). Also sets the caller ID "
@@ -194,17 +650,80 @@ msgstr ""
 "l'afficheur des appels sortants."
 
 #. module: bf_softphone
-#. modules: bf_sms_archive, bf_softphone
+#: model:ir.model.fields,help:bf_softphone.field_bf_softphone_voicemail__pbx_folder
+msgid ""
+"Folder of the PBX copy: INBOX (new), Old (heard), or empty once removed from"
+" the PBX."
+msgstr ""
+"Dossier de la copie du central : INBOX (nouveau), Old (écouté), ou vide une "
+"fois effacée du central."
+
+#. module: bf_softphone
+#: model:ir.model.fields.selection,name:bf_softphone.selection__res_company__softphone_hours_mode__auto
+msgid "Follow the business hours"
+msgstr "Selon les heures d'ouverture"
+
+#. module: bf_softphone
 #. odoo-javascript
 #: code:addons/bf_softphone/static/src/xml/softphone.xml:0
-msgid "Failed"
-msgstr "Échec"
+msgid "From a file"
+msgstr "Depuis un fichier"
+
+#. module: bf_softphone
+#: model:ir.model.fields,help:bf_softphone.field_res_users__softphone_greeting
+msgid ""
+"Greeting played to callers who reach the voicemail of this extension. Mono "
+"WAV at 8 kHz, 16 bits; the phone panel records or converts it in this "
+"format."
+msgstr ""
+"Annonce jouée aux appelants qui tombent sur la boîte vocale de ce poste. WAV"
+" mono à 8 kHz, 16 bits; le panneau du téléphone l'enregistre ou la convertit"
+" dans ce format."
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/js/softphone_panel.js:0
+msgid "Greeting saved."
+msgstr "Annonce enregistrée."
 
 #. module: bf_softphone
 #. odoo-javascript
 #: code:addons/bf_softphone/static/src/xml/softphone.xml:0
 msgid "Hang up"
 msgstr "Raccrocher"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/js/softphone_service.js:0
+msgid "Hang up the current call before dialing another number."
+msgstr "Raccrochez l'appel en cours avant de composer un autre numéro."
+
+#. module: bf_softphone
+#: model:ir.model.fields,field_description:bf_softphone.field_bf_softphone_voicemail__heard
+msgid "Heard"
+msgstr "Écouté"
+
+#. module: bf_softphone
+#: model:ir.model.fields,field_description:bf_softphone.field_bf_softphone_voicemail__heard_date
+msgid "Heard on"
+msgstr "Écouté le"
+
+#. module: bf_softphone
+#: model_terms:ir.ui.view,arch_db:bf_softphone.res_config_settings_view_form_softphone
+msgid "Hidden numbers"
+msgstr "Numéros masqués"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "Hide keypad"
+msgstr "Masquer le clavier"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/js/softphone_panel.js:0
+msgid "Hold"
+msgstr "Attente"
 
 #. module: bf_softphone
 #: model:ir.model.fields,help:bf_softphone.field_res_config_settings__bf_softphone_pbx_host
@@ -222,6 +741,21 @@ msgid "ICE server provider (Cloudflare TURN) for the softphone"
 msgstr "Fournisseur de serveurs ICE (TURN Cloudflare) pour le softphone"
 
 #. module: bf_softphone
+#: model:ir.model.fields,field_description:bf_softphone.field_bf_softphone_blocked__id
+#: model:ir.model.fields,field_description:bf_softphone.field_bf_softphone_voicemail__id
+msgid "ID"
+msgstr "ID"
+
+#. module: bf_softphone
+#: model:ir.model.fields,help:bf_softphone.field_bf_softphone_voicemail__msg_id
+msgid ""
+"Identifier given by Asterisk (msg_id). It survives the moves between "
+"folders, unlike the file number."
+msgstr ""
+"Identifiant donné par Asterisk (msg_id). Il survit aux déplacements entre "
+"dossiers, contrairement au numéro de fichier."
+
+#. module: bf_softphone
 #. odoo-javascript
 #: code:addons/bf_softphone/static/src/js/softphone_launcher.js:0
 #: code:addons/bf_softphone/static/src/js/softphone_service.js:0
@@ -233,6 +767,19 @@ msgstr "Appel entrant"
 #: code:addons/bf_softphone/static/src/xml/softphone.xml:0
 msgid "Incoming call…"
 msgstr "Appel entrant…"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "Install as an app"
+msgstr "Installer comme appli"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "Install this page as an app on this computer or phone"
+msgstr ""
+"Installer cette page comme application sur cet ordinateur ou ce téléphone"
 
 #. module: bf_softphone
 #. odoo-python
@@ -247,10 +794,83 @@ msgid "Invalid call value (line break)."
 msgstr "Valeur d'appel invalide (retour de ligne)."
 
 #. module: bf_softphone
+#. odoo-python
+#: code:addons/bf_softphone/models/voicemail.py:0
+msgid "Invalid voicemail identifier."
+msgstr "Identifiant de message vocal invalide."
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid ""
+"It is off right now. Turn it on from your user menu; meetings and quiet "
+"hours can turn it on too."
+msgstr ""
+"Il est inactif en ce moment. Activez-le depuis votre menu d'usager ; les "
+"rencontres et les heures calmes peuvent aussi l'activer."
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "It is on right now."
+msgstr "Il est actif en ce moment."
+
+#. module: bf_softphone
+#: model:ir.model.fields,help:bf_softphone.field_call_archive_call__softphone_diagnostic
+msgid ""
+"JSON report sent by the browser at the end of the call: ICE states, packets "
+"received and sent every 2 seconds, tab and network events."
+msgstr ""
+"Rapport JSON envoyé par le navigateur à la fin de l'appel : états ICE, "
+"paquets reçus et envoyés toutes les 2 secondes, événements de l'onglet et du"
+" réseau."
+
+#. module: bf_softphone
+#: model:ir.model.fields,help:bf_softphone.field_call_archive_call__softphone_end_cause
+msgid ""
+"JsSIP's end cause, in English: Terminated (normal hang-up), RTP Timeout "
+"(audio connection lost), Connection Error, and so on."
+msgstr ""
+"La cause de fin donnée par JsSIP, en anglais : Terminated (raccroché "
+"normal), RTP Timeout (connexion audio perdue), Connection Error, etc."
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "Keypad"
+msgstr "Clavier"
+
+#. module: bf_softphone
 #. odoo-javascript
 #: code:addons/bf_softphone/static/src/xml/softphone.xml:0
 msgid "Keypad (phone menus)"
 msgstr "Clavier (menus téléphoniques)"
+
+#. module: bf_softphone
+#: model:ir.model.fields,field_description:bf_softphone.field_bf_softphone_blocked__write_uid
+#: model:ir.model.fields,field_description:bf_softphone.field_bf_softphone_voicemail__write_uid
+msgid "Last Updated by"
+msgstr "Dernière modification par"
+
+#. module: bf_softphone
+#: model:ir.model.fields,field_description:bf_softphone.field_bf_softphone_blocked__write_date
+#: model:ir.model.fields,field_description:bf_softphone.field_bf_softphone_voicemail__write_date
+msgid "Last Updated on"
+msgstr "Dernière modification le"
+
+#. module: bf_softphone
+#: model:ir.model.fields,field_description:bf_softphone.field_bf_softphone_blocked__last_hit
+msgid "Last blocked call"
+msgstr "Dernier appel bloqué"
+
+#. module: bf_softphone
+#: model:ir.model.fields,help:bf_softphone.field_bf_softphone_voicemail__pbx_sync_error
+msgid ""
+"Last refusal of the PBX when Odoo asked it to move or remove its copy. Empty"
+" when everything is in step."
+msgstr ""
+"Dernier refus du central quand Odoo lui a demandé de déplacer ou d'effacer "
+"sa copie. Vide quand tout concorde."
 
 #. module: bf_softphone
 #: model_terms:ir.ui.view,arch_db:bf_softphone.res_config_settings_view_form_softphone
@@ -265,9 +885,84 @@ msgstr ""
 
 #. module: bf_softphone
 #. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "Loading colleagues…"
+msgstr "Chargement des collègues…"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "Loading devices…"
+msgstr "Chargement des périphériques…"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "Loading the phone…"
+msgstr "Chargement du téléphone…"
+
+#. module: bf_softphone
+#: model:ir.model.fields,field_description:bf_softphone.field_bf_softphone_voicemail__mailbox
+msgid "Mailbox"
+msgstr "Boîte vocale"
+
+#. module: bf_softphone
+#: model_terms:ir.ui.view,arch_db:bf_softphone.voicemail_view_form
+msgid "Mark as heard"
+msgstr "Marquer comme écouté"
+
+#. module: bf_softphone
+#: model_terms:ir.ui.view,arch_db:bf_softphone.voicemail_view_form
+msgid "Mark as new"
+msgstr "Marquer comme nouveau"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "Messages"
+msgstr "Messages"
+
+#. module: bf_softphone
+#: model_terms:ir.actions.act_window,help:bf_softphone.voicemail_action
+msgid "Messages left on your extension appear here and in the phone panel."
+msgstr ""
+"Les messages laissés sur votre poste s'affichent ici et dans le panneau du "
+"téléphone."
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "Microphone used"
+msgstr "Micro utilisé"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/js/softphone_panel.js:0
+msgid "Missed"
+msgstr "Manqué"
+
+#. module: bf_softphone
+#: model_terms:ir.ui.view,arch_db:bf_softphone.res_config_settings_view_form_softphone
+msgid "Mode"
+msgstr "Mode"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/js/softphone_panel.js:0
+msgid "Mute"
+msgstr "Couper le son"
+
+#. module: bf_softphone
+#. odoo-javascript
 #: code:addons/bf_softphone/static/src/js/softphone_panel.js:0
 msgid "Mute microphone"
 msgstr "Couper le micro"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "My greeting"
+msgstr "Mon annonce"
 
 #. module: bf_softphone
 #: model:ir.model.fields,help:bf_softphone.field_res_config_settings__bf_softphone_trunk
@@ -279,10 +974,26 @@ msgstr ""
 "numérotation (Dial(PJSIP/${EXTEN}@<trunk>))."
 
 #. module: bf_softphone
+#: model_terms:ir.ui.view,arch_db:bf_softphone.voicemail_view_search
+msgid "New"
+msgstr "Nouveaux"
+
+#. module: bf_softphone
 #. odoo-python
 #: code:addons/bf_softphone/models/res_users.py:0
 msgid "No SIP extension is configured on your account."
 msgstr "Aucun poste SIP n'est configuré sur votre compte."
+
+#. module: bf_softphone
+#. odoo-python
+#: code:addons/bf_softphone/models/voicemail.py:0
+msgid "No active user carries this extension."
+msgstr "Aucun usager actif ne porte ce poste."
+
+#. module: bf_softphone
+#: model_terms:ir.actions.act_window,help:bf_softphone.blocked_action
+msgid "No blocked number"
+msgstr "Aucun numéro bloqué"
 
 #. module: bf_softphone
 #. odoo-python
@@ -297,10 +1008,55 @@ msgid "No callback number is configured on your account."
 msgstr "Aucun numéro de rappel n'est configuré sur votre compte."
 
 #. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "No colleague has a phone extension."
+msgstr "Aucun collègue n'a de poste téléphonique."
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "No greeting: callers hear the default one."
+msgstr "Aucune annonce : les appelants entendent celle par défaut."
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "No messages."
+msgstr "Aucun message."
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "No recent calls."
+msgstr "Aucun appel récent."
+
+#. module: bf_softphone
 #. odoo-python
 #: code:addons/bf_softphone/models/res_users.py:0
 msgid "No valid key."
 msgstr "Aucune touche valide."
+
+#. module: bf_softphone
+#: model_terms:ir.actions.act_window,help:bf_softphone.voicemail_action
+msgid "No voicemail yet"
+msgstr "Aucun message vocal pour l'instant"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "Not listened to"
+msgstr "Pas encore écouté"
+
+#. module: bf_softphone
+#: model:ir.model.fields,field_description:bf_softphone.field_bf_softphone_blocked__note
+msgid "Note"
+msgstr "Note"
+
+#. module: bf_softphone
+#: model:ir.model.fields,field_description:bf_softphone.field_bf_softphone_blocked__number
+msgid "Number"
+msgstr "Numéro"
 
 #. module: bf_softphone
 #. odoo-javascript
@@ -327,6 +1083,12 @@ msgid "Number or name…"
 msgstr "Numéro ou nom…"
 
 #. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "Number or name"
+msgstr "Numéro ou nom"
+
+#. module: bf_softphone
 #: model:ir.model.fields,help:bf_softphone.field_res_users__sip_callback_number
 msgid ""
 "Number the PBX rings before dialing, for a call requested from the mobile "
@@ -344,9 +1106,48 @@ msgstr "Hors ligne"
 
 #. module: bf_softphone
 #. odoo-javascript
+#: code:addons/bf_softphone/static/src/js/softphone_panel.js:0
+msgid "On a call"
+msgstr "En communication"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "On hold"
+msgstr "En attente"
+
+#. module: bf_softphone
+#. odoo-javascript
 #: code:addons/bf_softphone/static/src/xml/softphone.xml:0
 msgid "Online"
 msgstr "En ligne"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/js/softphone_panel.js:0
+msgid "Open the contact"
+msgstr "Ouvrir la fiche du contact"
+
+#. module: bf_softphone
+#: model_terms:ir.ui.view,arch_db:bf_softphone.res_config_settings_view_form_softphone
+msgid "Opening hours"
+msgstr "Heures d'ouverture"
+
+#. module: bf_softphone
+#: model:ir.model.fields,help:bf_softphone.field_res_company__softphone_hours_calendar_id
+#: model:ir.model.fields,help:bf_softphone.field_res_config_settings__bf_softphone_hours_calendar_id
+msgid ""
+"Opening hours and public holidays of the business line. Empty: the company's"
+" working hours."
+msgstr ""
+"Heures d'ouverture et jours fériés de la ligne d'affaires. Vide : les heures"
+" de travail de la société."
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "Other tab"
+msgstr "Autre onglet"
 
 #. module: bf_softphone
 #: model:ir.model.fields,field_description:bf_softphone.field_res_config_settings__bf_softphone_outbound_cid
@@ -365,9 +1166,42 @@ msgid "Outgoing call"
 msgstr "Appel"
 
 #. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "Outside calls"
+msgstr "Appels externes"
+
+#. module: bf_softphone
+#: model:ir.model.fields,help:bf_softphone.field_res_company__softphone_anonymous_action
+#: model:ir.model.fields,help:bf_softphone.field_res_config_settings__bf_softphone_anonymous_action
+msgid "Outside calls whose number is hidden."
+msgstr "Appels externes dont le numéro est masqué."
+
+#. module: bf_softphone
 #: model_terms:ir.ui.view,arch_db:bf_softphone.res_config_settings_view_form_softphone
+msgid ""
+"Outside the hours and on the calendar's public holidays, outside calls hear "
+"the closed greeting, then go to voicemail. Colleague calls always ring."
+msgstr ""
+"En dehors des heures et les jours fériés du calendrier, les appels externes "
+"entendent l'annonce de fermeture, puis passent à la messagerie. Les appels "
+"des collègues sonnent toujours."
+
+#. module: bf_softphone
+#: model:ir.model.fields,help:bf_softphone.field_bf_softphone_voicemail__user_id
+msgid "Owner of the extension whose mailbox received the message."
+msgstr "Titulaire du poste dont la boîte a reçu le message."
+
+#. module: bf_softphone
+#: model_terms:ir.ui.view,arch_db:bf_softphone.res_config_settings_view_form_softphone
+#: model_terms:ir.ui.view,arch_db:bf_softphone.voicemail_view_form
 msgid "PBX"
 msgstr "PBX"
+
+#. module: bf_softphone
+#: model:ir.model.fields,field_description:bf_softphone.field_bf_softphone_voicemail__pbx_folder
+msgid "PBX folder"
+msgstr "Dossier du central"
 
 #. module: bf_softphone
 #: model:ir.model.fields,field_description:bf_softphone.field_res_config_settings__bf_softphone_pbx_host
@@ -376,15 +1210,28 @@ msgid "PBX host"
 msgstr "Hôte du PBX"
 
 #. module: bf_softphone
+#: model:ir.model.fields,field_description:bf_softphone.field_bf_softphone_voicemail__msg_id
+msgid "PBX message ID"
+msgstr "Identifiant du message au central"
+
+#. module: bf_softphone
+#: model:ir.model.fields,field_description:bf_softphone.field_bf_softphone_voicemail__pbx_sync_error
+msgid "PBX sync error"
+msgstr "Erreur de synchronisation avec le central"
+
+#. module: bf_softphone
 #: model:ir.model.fields,field_description:bf_softphone.field_res_config_settings__bf_softphone_pbx_wake_token
 msgid "PBX wake-up token"
 msgstr "Jeton de réveil du PBX"
 
 #. module: bf_softphone
-#. modules: bf_outreach, bf_sms_archive, bf_softphone
 #. odoo-javascript
 #: code:addons/bf_softphone/static/src/js/softphone_launcher.js:0
+#: code:addons/bf_softphone/static/src/js/softphone_page.js:0
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+#: model:ir.actions.client,name:bf_softphone.phone_page_action
 #: model:ir.module.category,name:bf_softphone.module_category_softphone
+#: model:ir.ui.menu,name:bf_softphone.phone_page_menu
 #: model_terms:ir.ui.view,arch_db:bf_softphone.res_config_settings_view_form_softphone
 #: model_terms:ir.ui.view,arch_db:bf_softphone.view_users_form_softphone
 msgid "Phone"
@@ -392,7 +1239,10 @@ msgstr "Téléphone"
 
 #. module: bf_softphone
 #. odoo-python
+#: code:addons/bf_softphone/models/phone_line.py:0
 #: code:addons/bf_softphone/models/res_users.py:0
+#: code:addons/bf_softphone/models/res_users_colleagues.py:0
+#: code:addons/bf_softphone/models/res_users_voicemail.py:0
 #: code:addons/bf_softphone/models/softphone_ice.py:0
 msgid "Phone access not allowed."
 msgstr "Accès au téléphone non autorisé."
@@ -414,9 +1264,45 @@ msgid "Phone manager"
 msgstr "Gestionnaire du téléphone"
 
 #. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/js/softphone_panel.js:0
+msgid "Phone offline"
+msgstr "Téléphone hors ligne"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/js/softphone_panel.js:0
+msgid "Phone ready"
+msgstr "Téléphone prêt"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/js/softphone_panel.js:0
+msgid "Phone ringing"
+msgstr "Son téléphone sonne"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "Phone settings"
+msgstr "Réglages du téléphone"
+
+#. module: bf_softphone
 #: model:res.groups,name:bf_softphone.group_softphone_user
 msgid "Phone user"
 msgstr "Utilisateur du téléphone"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "Pick up"
+msgstr "Intercepter"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/js/softphone_panel.js:0
+msgid "Presence unknown"
+msgstr "Présence inconnue"
 
 #. module: bf_softphone
 #: model:ir.model.fields,field_description:bf_softphone.field_res_config_settings__bf_softphone_wake_enabled
@@ -426,9 +1312,89 @@ msgstr "Réveil par push"
 
 #. module: bf_softphone
 #. odoo-javascript
+#: code:addons/bf_softphone/static/src/js/softphone_panel.js:0
+msgid "Put the call on hold"
+msgstr "Mettre l'appel en attente"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/js/softphone_panel.js:0
+msgid "Reachable on mobile"
+msgstr "Joignable sur le mobile"
+
+#. module: bf_softphone
+#: model:ir.model.fields,field_description:bf_softphone.field_bf_softphone_voicemail__date
+msgid "Received on"
+msgstr "Reçu le"
+
+#. module: bf_softphone
+#. odoo-javascript
 #: code:addons/bf_softphone/static/src/xml/softphone.xml:0
-msgid "Recent calls"
+msgid "Recents"
 msgstr "Récents"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "Record greeting"
+msgstr "Enregistrer l'annonce"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "Recording… one minute at most."
+msgstr "Enregistrement en cours… une minute au plus."
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "Remove the greeting"
+msgstr "Retirer l'annonce"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/js/softphone_panel.js:0
+msgid "Remove your greeting? Callers will hear the default one."
+msgstr "Retirer votre annonce? Les appelants entendront celle par défaut."
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/js/softphone_panel.js:0
+msgid "Resume"
+msgstr "Reprendre"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/js/softphone_panel.js:0
+msgid "Resume the call"
+msgstr "Reprendre l'appel"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "Right away"
+msgstr "Tout de suite"
+
+#. module: bf_softphone
+#: model:ir.model.fields.selection,name:bf_softphone.selection__res_company__softphone_anonymous_action__ring
+msgid "Ring as usual"
+msgstr "Sonner comme d'habitude"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+#: model:ir.model.fields.selection,name:bf_softphone.selection__res_users__softphone_dnd_external__ring
+#: model:ir.model.fields.selection,name:bf_softphone.selection__res_users__softphone_dnd_internal__ring
+msgid "Ring normally"
+msgstr "Sonner normalement"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+#: model:ir.model.fields.selection,name:bf_softphone.selection__res_users__softphone_dnd_external__silent
+#: model:ir.model.fields.selection,name:bf_softphone.selection__res_users__softphone_dnd_internal__silent
+msgid "Ring silently"
+msgstr "Sonner sans bruit"
 
 #. module: bf_softphone
 #: model:ir.model.fields,help:bf_softphone.field_res_config_settings__bf_softphone_wake_enabled
@@ -450,6 +1416,12 @@ msgstr ""
 "Fait sonner l'application mobile même fermée : le PBX prévient Odoo avant de"
 " composer, Odoo pousse une notification, l'app se réenregistre et le plan de"
 " numérotation compose le contact qui vient d'apparaître."
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "Ringtone output"
+msgstr "Sortie de la sonnerie"
 
 #. module: bf_softphone
 #: model:ir.model.fields,field_description:bf_softphone.field_res_users__sip_extension
@@ -486,6 +1458,12 @@ msgstr ""
 "bf_softphone_fernet_key n'est pas configurée dans odoo.conf."
 
 #. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "Saving…"
+msgstr "Enregistrement…"
+
+#. module: bf_softphone
 #: model:ir.model.fields,help:bf_softphone.field_res_config_settings__bf_softphone_pbx_wake_token
 msgid ""
 "Secret shared with the dial plan (context [wake-sip]). The PBX presents it "
@@ -498,9 +1476,71 @@ msgstr ""
 
 #. module: bf_softphone
 #. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+#: model:ir.model.fields.selection,name:bf_softphone.selection__res_company__softphone_anonymous_action__voicemail
+#: model:ir.model.fields.selection,name:bf_softphone.selection__res_users__softphone_dnd_external__voicemail
+#: model:ir.model.fields.selection,name:bf_softphone.selection__res_users__softphone_dnd_internal__voicemail
+msgid "Send to voicemail"
+msgstr "Envoyer à la messagerie"
+
+#. module: bf_softphone
+#. odoo-javascript
 #: code:addons/bf_softphone/static/src/js/softphone_panel.js:0
 msgid "Sent: %s"
 msgstr "Envoyé : %s"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "Settings"
+msgstr "Paramètres"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "Silent ring: do not disturb is on."
+msgstr "Sonnerie muette : ne pas déranger est actif."
+
+#. module: bf_softphone
+#: model:ir.model.fields,field_description:bf_softphone.field_res_company__softphone_closed_greeting_sha
+msgid "Softphone Closed Greeting Sha"
+msgstr "Empreinte de l'annonce de fermeture"
+
+#. module: bf_softphone
+#: model:ir.model.fields,field_description:bf_softphone.field_res_users__softphone_greeting_sha
+msgid "Softphone Greeting Sha"
+msgstr "Empreinte de l'annonce"
+
+#. module: bf_softphone
+#: model:ir.model.fields,field_description:bf_softphone.field_call_archive_call__softphone_diagnostic
+#: model_terms:ir.ui.view,arch_db:bf_softphone.call_archive_view_form_softphone
+msgid "Softphone diagnostic"
+msgstr "Diagnostic du softphone"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "Sound devices on this browser"
+msgstr "Périphériques audio de ce navigateur"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "Stop and save"
+msgstr "Arrêter et enregistrer"
+
+#. module: bf_softphone
+#: model:ir.model.fields,help:bf_softphone.field_bf_softphone_blocked__number
+msgid "Stored normalized (+15145550142): any way of writing it matches."
+msgstr ""
+"Gardé sous forme normalisée (+15145550142) : toute écriture du numéro "
+"correspond."
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "System default device"
+msgstr "Périphérique par défaut du système"
 
 #. module: bf_softphone
 #: model_terms:ir.ui.view,arch_db:bf_softphone.res_config_settings_view_form_softphone
@@ -536,6 +1576,12 @@ msgid "The PBX did not answer the call request."
 msgstr "Le PBX n'a pas répondu à la demande d'appel."
 
 #. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "The PBX does not answer: presence unknown."
+msgstr "Le PBX ne répond pas : présence inconnue."
+
+#. module: bf_softphone
 #. odoo-python
 #: code:addons/bf_softphone/models/ami.py:0
 msgid "The PBX link is not configured."
@@ -569,6 +1615,21 @@ msgstr ""
 " Le mot de passe n'est visible que par un gestionnaire du téléphone."
 
 #. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "The call goes straight to the colleague."
+msgstr "L'appel part directement au collègue."
+
+#. module: bf_softphone
+#: model:ir.model.fields,help:bf_softphone.field_bf_softphone_voicemail__call_id
+msgid ""
+"The call of the call log that ended in this voicemail, when the softphone "
+"logged it."
+msgstr ""
+"L'appel du journal qui a abouti à ce message, quand le téléphone l'a "
+"journalisé."
+
+#. module: bf_softphone
 #: model_terms:ir.ui.view,arch_db:bf_softphone.view_users_form_softphone
 msgid ""
 "The callback number is used for calls requested from the mobile app: the PBX"
@@ -579,6 +1640,122 @@ msgstr ""
 "                        l'application mobile : le PBX le fait sonner, puis compose le\n"
 "                        correspondant avec l'afficheur de la ligne d'affaires. Vide,\n"
 "                        c'est le mobile de la fiche contact qui est utilisé."
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/js/softphone_service.js:0
+msgid "The caller could not be put on hold: try again in a moment."
+msgstr ""
+"L'appelant n'a pas pu être mis en attente : réessayez dans un instant."
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid ""
+"The caller waits while you talk to the colleague, then you connect them."
+msgstr ""
+"L'appelant attend pendant que vous parlez au collègue, puis vous les reliez."
+
+#. module: bf_softphone
+#. odoo-python
+#: code:addons/bf_softphone/models/phone_line.py:0
+msgid "The closed greeting lasts %d seconds: 90 at most."
+msgstr "L'annonce de fermeture dure %d secondes : 90 au plus."
+
+#. module: bf_softphone
+#. odoo-python
+#: code:addons/bf_softphone/models/phone_line.py:0
+msgid ""
+"The closed greeting must be WAV 8 kHz, mono, 16 bits (this one: %(ch)s "
+"channel(s), %(bits)s bits, %(hz)s Hz)."
+msgstr ""
+"L'annonce de fermeture doit être un WAV 8 kHz, mono, 16 bits (celle-ci : "
+"%(ch)s canal(aux), %(bits)s bits, %(hz)s Hz)."
+
+#. module: bf_softphone
+#. odoo-python
+#: code:addons/bf_softphone/models/phone_line.py:0
+msgid "The closed greeting must be a WAV file (%s)."
+msgstr "L'annonce de fermeture doit être un fichier WAV (%s)."
+
+#. module: bf_softphone
+#: model:ir.model.fields.selection,name:bf_softphone.selection__call_archive_call__softphone_end_originator__system
+msgid "The connection"
+msgstr "La connexion"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/js/softphone_panel.js:0
+msgid "The greeting could not be saved. %s"
+msgstr "L'annonce n'a pas pu être enregistrée. %s"
+
+#. module: bf_softphone
+#. odoo-python
+#: code:addons/bf_softphone/models/voicemail.py:0
+msgid "The greeting is too long (%(max)s seconds at most)."
+msgstr "L'annonce est trop longue (%(max)s secondes au plus)."
+
+#. module: bf_softphone
+#. odoo-python
+#: code:addons/bf_softphone/models/voicemail.py:0
+msgid "The greeting is too short."
+msgstr "L'annonce est trop courte."
+
+#. module: bf_softphone
+#. odoo-python
+#: code:addons/bf_softphone/models/res_users_voicemail.py:0
+#: code:addons/bf_softphone/models/voicemail.py:0
+msgid "The greeting must be a WAV file."
+msgstr "L'annonce doit être un fichier WAV."
+
+#. module: bf_softphone
+#. odoo-python
+#: code:addons/bf_softphone/models/voicemail.py:0
+msgid ""
+"The greeting must be a mono WAV at 8 kHz, 16 bits (got %(channels)s "
+"channel(s), %(bits)s bits, %(rate)s Hz)."
+msgstr ""
+"L'annonce doit être un WAV mono à 8 kHz, 16 bits (reçu : %(channels)s "
+"canal(aux), %(bits)s bits, %(rate)s Hz)."
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/js/softphone_panel.js:0
+msgid "The microphone is not available."
+msgstr "Le micro n'est pas disponible."
+
+#. module: bf_softphone
+#: model:ir.model.fields.selection,name:bf_softphone.selection__call_archive_call__softphone_end_originator__remote
+msgid "The other party"
+msgstr "L'autre partie"
+
+#. module: bf_softphone
+#. odoo-python
+#: code:addons/bf_softphone/models/res_users_dnd.py:0
+msgid "The phone is not enabled for your account."
+msgstr "Le téléphone n'est pas activé pour votre compte."
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid ""
+"The phone is not set up for your account. Ask an administrator for a phone "
+"extension."
+msgstr ""
+"Le téléphone n'est pas configuré pour votre compte. Demandez un poste à un "
+"administrateur."
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/js/softphone_page.js:0
+msgid "The phone rings in another tab."
+msgstr "Le téléphone sonne dans un autre onglet."
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/js/softphone_page.js:0
+msgid "The phone rings on this page."
+msgstr "Le téléphone sonne sur cette page."
 
 #. module: bf_softphone
 #: model_terms:ir.ui.view,arch_db:bf_softphone.res_config_settings_view_form_softphone
@@ -592,10 +1769,77 @@ msgstr ""
 "réveil est refusé."
 
 #. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/js/softphone_panel.js:0
+msgid "The setting was not saved."
+msgstr "Le réglage n'a pas été enregistré."
+
+#. module: bf_softphone
+#. odoo-python
+#: code:addons/bf_softphone/models/voicemail.py:0
+msgid "The voicemail audio is missing."
+msgstr "L'audio du message vocal est absent."
+
+#. module: bf_softphone
+#. odoo-python
+#: code:addons/bf_softphone/models/voicemail.py:0
+msgid "The voicemail audio is too large."
+msgstr "L'audio du message vocal est trop volumineux."
+
+#. module: bf_softphone
+#. odoo-python
+#: code:addons/bf_softphone/models/voicemail.py:0
+msgid "The voicemail audio must be a WAV file."
+msgstr "L'audio du message vocal doit être un fichier WAV."
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "This browser rings on its default output only."
+msgstr "Ce navigateur ne sonne que sur sa sortie par défaut."
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid ""
+"This browser's phone lives in another Odoo tab: it rings there, and this "
+"panel drives it."
+msgstr ""
+"Le téléphone de ce navigateur vit dans un autre onglet d'Odoo : il sonne là-"
+"bas, et ce panneau le pilote."
+
+#. module: bf_softphone
 #. odoo-python
 #: code:addons/bf_softphone/models/res_users.py:0
 msgid "This call is not yours."
 msgstr "Cet appel n'est pas le vôtre."
+
+#. module: bf_softphone
+#. odoo-python
+#: code:addons/bf_softphone/models/phone_line.py:0
+msgid "This is not a phone number: %s"
+msgstr "Ce n'est pas un numéro de téléphone : %s"
+
+#. module: bf_softphone
+#: model:ir.model.constraint,message:bf_softphone.constraint_bf_softphone_blocked_number_company_uniq
+msgid "This number is already blocked."
+msgstr "Ce numéro est déjà bloqué."
+
+#. module: bf_softphone
+#: model:ir.model.fields.selection,name:bf_softphone.selection__call_archive_call__softphone_end_originator__local
+msgid "This phone"
+msgstr "Ce téléphone"
+
+#. module: bf_softphone
+#. odoo-python
+#: code:addons/bf_softphone/models/voicemail.py:0
+msgid "This voicemail is not yours."
+msgstr "Ce message vocal n'est pas le vôtre."
+
+#. module: bf_softphone
+#: model:ir.model.constraint,message:bf_softphone.constraint_bf_softphone_voicemail_mailbox_msg_uniq
+msgid "This voicemail message is already in Odoo."
+msgstr "Ce message vocal est déjà dans Odoo."
 
 #. module: bf_softphone
 #: model_terms:ir.ui.view,arch_db:bf_softphone.res_config_settings_view_form_softphone
@@ -615,6 +1859,42 @@ msgid "Too many searches, try again in a moment."
 msgstr "Trop de recherches — réessaie dans un instant."
 
 #. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "Transfer"
+msgstr "Transférer"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "Transfer the call to a colleague"
+msgstr "Transférer l'appel à un collègue"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/js/softphone_service.js:0
+msgid "Transfer to %(name)s failed (%(cause)s)."
+msgstr "Le transfert à %(name)s a échoué (%(cause)s)."
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/js/softphone_service.js:0
+msgid "Transfer to %s failed."
+msgstr "Le transfert à %s a échoué."
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "Transfer to…"
+msgstr "Transférer à…"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "Transferring…"
+msgstr "Transfert en cours…"
+
+#. module: bf_softphone
 #: model_terms:ir.ui.view,arch_db:bf_softphone.res_config_settings_view_form_softphone
 msgid ""
 "Turning off text message notifications does not turn off ringing: they are "
@@ -624,11 +1904,40 @@ msgstr ""
 "interrupteurs."
 
 #. module: bf_softphone
-#. modules: bf_sms_archive, bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/js/softphone_panel.js:0
+msgid "Unblock this number"
+msgstr "Débloquer ce numéro"
+
+#. module: bf_softphone
+#: model_terms:ir.ui.view,arch_db:bf_softphone.blocked_view_search
+msgid "Unblocked"
+msgstr "Débloqués"
+
+#. module: bf_softphone
+#: model:ir.model,name:bf_softphone.model_sms_archive_unifiedpush
+msgid "UnifiedPush/ntfy push sending (native app, without Google)"
+msgstr ""
+
+#. module: bf_softphone
 #. odoo-javascript
 #: code:addons/bf_softphone/static/src/js/softphone_panel.js:0
 msgid "Unknown"
 msgstr "Inconnu"
+
+#. module: bf_softphone
+#. odoo-javascript
+#. odoo-python
+#: code:addons/bf_softphone/models/voicemail.py:0
+#: code:addons/bf_softphone/static/src/js/softphone_panel.js:0
+msgid "Unknown caller"
+msgstr "Appelant inconnu"
+
+#. module: bf_softphone
+#. odoo-python
+#: code:addons/bf_softphone/models/res_users_dnd.py:0
+msgid "Unknown do-not-disturb setting."
+msgstr "Réglage « ne pas déranger » inconnu."
 
 #. module: bf_softphone
 #. odoo-python
@@ -637,10 +1946,116 @@ msgid "Unknown ring mode."
 msgstr "Mode de sonnerie inconnu."
 
 #. module: bf_softphone
+#. odoo-python
+#: code:addons/bf_softphone/models/res_users_voicemail.py:0
+msgid "Unknown voicemail."
+msgstr "Message vocal inconnu."
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/js/softphone_panel.js:0
+msgid "Unmute"
+msgstr "Réactiver le son"
+
+#. module: bf_softphone
 #. odoo-javascript
 #: code:addons/bf_softphone/static/src/js/softphone_panel.js:0
 msgid "Unmute microphone"
 msgstr "Réactiver le micro"
+
+#. module: bf_softphone
+#: model:ir.model,name:bf_softphone.model_res_users
+#: model:ir.model.fields,field_description:bf_softphone.field_bf_softphone_voicemail__user_id
+msgid "User"
+msgstr "Utilisateur"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/js/softphone_panel.js:0
+#: model:ir.actions.act_window,name:bf_softphone.voicemail_action
+#: model:ir.ui.menu,name:bf_softphone.voicemail_menu
+msgid "Voicemail"
+msgstr "Messagerie vocale"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/js/softphone_panel.js:0
+msgid "Voicemail (%s)"
+msgstr "Messagerie (%s)"
+
+#. module: bf_softphone
+#: model:ir.model.fields,field_description:bf_softphone.field_res_users__softphone_greeting
+msgid "Voicemail greeting"
+msgstr "Annonce de la messagerie"
+
+#. module: bf_softphone
+#: model:ir.model,name:bf_softphone.model_bf_softphone_voicemail
+msgid "Voicemail message"
+msgstr "Message vocal"
+
+#. module: bf_softphone
+#: model_terms:ir.ui.view,arch_db:bf_softphone.res_config_settings_view_form_softphone
+msgid ""
+"WAV, 8 kHz, mono, 16 bits. Without it, callers hear the extension's usual "
+"greeting."
+msgstr ""
+"WAV, 8 kHz, mono, 16 bits. Sans elle, les appelants entendent l'annonce "
+"habituelle du poste."
+
+#. module: bf_softphone
+#: model:ir.model.fields,help:bf_softphone.field_res_company__softphone_closed_greeting
+#: model:ir.model.fields,help:bf_softphone.field_res_config_settings__bf_softphone_closed_greeting
+msgid "WAV, 8 kHz, mono, 16 bits: what the PBX plays outside business hours."
+msgstr ""
+"WAV, 8 kHz, mono, 16 bits : ce que le PBX fait jouer en dehors des heures "
+"d'ouverture."
+
+#. module: bf_softphone
+#: model:ir.model.fields,help:bf_softphone.field_res_users__softphone_dnd_internal
+msgid ""
+"What a call from a colleague does while your do-not-disturb mode is on."
+msgstr ""
+"Ce que fait l'appel d'un collègue quand votre mode « ne pas déranger » est "
+"actif."
+
+#. module: bf_softphone
+#: model:ir.model.fields,help:bf_softphone.field_res_users__softphone_dnd_external
+msgid "What an outside call does while your do-not-disturb mode is on."
+msgstr ""
+"Ce que fait un appel externe quand votre mode « ne pas déranger » est actif."
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "When do not disturb is on"
+msgstr "Quand « ne pas déranger » est actif"
+
+#. module: bf_softphone
+#: model:ir.model.fields,help:bf_softphone.field_call_archive_call__softphone_end_originator
+msgid ""
+"Which side ended the call, as reported by the softphone (JsSIP). « This "
+"phone » also covers an automatic hang-up when the audio connection failed: "
+"read the end cause."
+msgstr ""
+"Le côté qui a mis fin à l'appel, selon le softphone (JsSIP). « Ce téléphone "
+"» couvre aussi le raccroché automatique quand la connexion audio a échoué : "
+"lire la cause de fin."
+
+#. module: bf_softphone
+#: model:ir.model.fields,help:bf_softphone.field_bf_softphone_blocked__note
+msgid "Why this number is blocked."
+msgstr "Pourquoi ce numéro est bloqué."
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/js/softphone_panel.js:0
+msgid "Yesterday"
+msgstr "Hier"
+
+#. module: bf_softphone
+#: model_terms:ir.ui.view,arch_db:bf_softphone.res_config_settings_view_form_softphone
+msgid "ami.example.internal"
+msgstr "ami.example.internal"
 
 #. module: bf_softphone
 #. odoo-javascript
@@ -672,8 +2087,8 @@ msgstr "from-clicktocall"
 
 #. module: bf_softphone
 #: model_terms:ir.ui.view,arch_db:bf_softphone.res_config_settings_view_form_softphone
-msgid "ami.example.internal"
-msgstr "ami.example.internal"
+msgid "my-trunk"
+msgstr "mon-trunk"
 
 #. module: bf_softphone
 #: model_terms:ir.ui.view,arch_db:bf_softphone.res_config_settings_view_form_softphone
@@ -681,72 +2096,196 @@ msgid "pbx.example.com"
 msgstr "pbx.example.com"
 
 #. module: bf_softphone
+#: model:ir.model.fields,field_description:bf_softphone.field_bf_softphone_voicemail__transcript
+#: model_terms:ir.ui.view,arch_db:bf_softphone.voicemail_view_form
+msgid "Transcript"
+msgstr "Transcription"
+
+#. module: bf_softphone
+#: model:ir.model.fields,field_description:bf_softphone.field_bf_softphone_voicemail__transcript_state
+msgid "Transcription"
+msgstr "Transcription"
+
+#. module: bf_softphone
+#: model:ir.model.fields.selection,name:bf_softphone.selection__bf_softphone_voicemail__transcript_state__none
+msgid "Not transcribed"
+msgstr "Non transcrit"
+
+#. module: bf_softphone
+#: model:ir.model.fields.selection,name:bf_softphone.selection__bf_softphone_voicemail__transcript_state__pending
+msgid "Transcribing"
+msgstr "Transcription en cours"
+
+#. module: bf_softphone
+#: model:ir.model.fields.selection,name:bf_softphone.selection__bf_softphone_voicemail__transcript_state__done
+msgid "Transcribed"
+msgstr "Transcrit"
+
+#. module: bf_softphone
+#: model:ir.model.fields.selection,name:bf_softphone.selection__bf_softphone_voicemail__transcript_state__failed
+msgid "Transcription failed"
+msgstr "Échec de la transcription"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "Transcribing…"
+msgstr "Transcription en cours…"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "No words detected."
+msgstr "Aucune parole détectée."
+
+#. module: bf_softphone
+#: model:ir.model.fields,field_description:bf_softphone.field_res_company__softphone_hold_music
+#: model:ir.model.fields,field_description:bf_softphone.field_res_config_settings__bf_softphone_hold_music
 #: model_terms:ir.ui.view,arch_db:bf_softphone.res_config_settings_view_form_softphone
-msgid "my-trunk"
-msgstr "mon-trunk"
+msgid "Hold music"
+msgstr "Musique d'attente"
 
 #. module: bf_softphone
-#: model:ir.model.fields,field_description:bf_softphone.field_call_archive_call__softphone_end_originator
-msgid "Ended by"
-msgstr "Raccroché par"
+#: model:ir.model.fields,help:bf_softphone.field_res_company__softphone_hold_music
+#: model:ir.model.fields,help:bf_softphone.field_res_config_settings__bf_softphone_hold_music
+msgid "What a caller hears while on hold or during a transfer. Any audio file is converted to WAV 8 kHz in the browser; 5 minutes at most, played in a loop. Empty: the PBX's default music."
+msgstr "Ce qu'entend l'appelant en attente ou pendant un transfert. Tout fichier audio est converti en WAV 8 kHz dans le navigateur ; 5 minutes au plus, jouée en boucle. Vide : la musique par défaut du PBX."
 
 #. module: bf_softphone
-#: model:ir.model.fields.selection,name:bf_softphone.selection__call_archive_call__softphone_end_originator__local
-msgid "This phone"
-msgstr "Ce téléphone"
+#: model:ir.model.fields,field_description:bf_softphone.field_res_company__softphone_hold_music_sha
+msgid "Softphone Hold Music Sha"
+msgstr "Empreinte de la musique d'attente"
 
 #. module: bf_softphone
-#: model:ir.model.fields.selection,name:bf_softphone.selection__call_archive_call__softphone_end_originator__remote
-msgid "The other party"
-msgstr "L'autre partie"
+#: model_terms:ir.ui.view,arch_db:bf_softphone.res_config_settings_view_form_softphone
+msgid "What callers hear while on hold or during a transfer. Played in a loop; empty: the PBX's default music."
+msgstr "Ce qu'entendent les appelants en attente ou pendant un transfert. Jouée en boucle ; vide : la musique par défaut du PBX."
 
 #. module: bf_softphone
-#: model:ir.model.fields.selection,name:bf_softphone.selection__call_archive_call__softphone_end_originator__system
-msgid "The connection"
-msgstr "La connexion"
+#: model_terms:ir.ui.view,arch_db:bf_softphone.res_config_settings_view_form_softphone
+msgid "Music"
+msgstr "Musique"
 
 #. module: bf_softphone
-#: model:ir.model.fields,help:bf_softphone.field_call_archive_call__softphone_end_originator
-msgid ""
-"Which side ended the call, as reported by the softphone (JsSIP). « This "
-"phone » also covers an automatic hang-up when the audio connection failed: "
-"read the end cause."
-msgstr ""
-"Le côté qui a mis fin à l'appel, selon le softphone (JsSIP). « Ce "
-"téléphone » couvre aussi le raccroché automatique quand la connexion audio "
-"a échoué : lire la cause de fin."
+#: model_terms:ir.ui.view,arch_db:bf_softphone.res_config_settings_view_form_softphone
+msgid "Any audio file, 5 minutes at most. The PBX picks up a new music within 5 minutes."
+msgstr "Tout fichier audio, 5 minutes au plus. Le PBX prend une nouvelle musique en moins de 5 minutes."
 
 #. module: bf_softphone
-#: model:ir.model.fields,field_description:bf_softphone.field_call_archive_call__softphone_end_cause
-msgid "End cause"
-msgstr "Cause de fin"
+#: model_terms:ir.ui.view,arch_db:bf_softphone.res_config_settings_view_form_softphone
+msgid "Any audio file, 90 seconds at most. Without it, callers hear the extension's usual greeting."
+msgstr "Tout fichier audio, 90 secondes au plus. Sans elle, les appelants entendent l'annonce habituelle du poste."
 
 #. module: bf_softphone
-#: model:ir.model.fields,help:bf_softphone.field_call_archive_call__softphone_end_cause
-msgid ""
-"JsSIP's end cause, in English: Terminated (normal hang-up), RTP Timeout "
-"(audio connection lost), Connection Error, and so on."
-msgstr ""
-"La cause de fin donnée par JsSIP, en anglais : Terminated (raccroché "
-"normal), RTP Timeout (connexion audio perdue), Connection Error, etc."
+#. odoo-python
+#: code:addons/bf_softphone/models/phone_line.py:0
+msgid "The hold music must be a WAV file (%s)."
+msgstr "La musique d'attente doit être un fichier WAV (%s)."
 
 #. module: bf_softphone
-#: model:ir.model.fields,field_description:bf_softphone.field_call_archive_call__softphone_diagnostic
-#: model_terms:ir.ui.view,arch_db:bf_softphone.call_archive_view_form_softphone
-msgid "Softphone diagnostic"
-msgstr "Diagnostic du softphone"
+#. odoo-python
+#: code:addons/bf_softphone/models/phone_line.py:0
+msgid "The hold music must be WAV 8 kHz, mono, 16 bits (this one: %(ch)s channel(s), %(bits)s bits, %(hz)s Hz)."
+msgstr "La musique d'attente doit être en WAV 8 kHz, mono, 16 bits (celle-ci : %(ch)s canal(aux), %(bits)s bits, %(hz)s Hz)."
 
 #. module: bf_softphone
-#: model:ir.model.fields,help:bf_softphone.field_call_archive_call__softphone_diagnostic
-msgid ""
-"JSON report sent by the browser at the end of the call: ICE states, packets "
-"received and sent every 2 seconds, tab and network events."
-msgstr ""
-"Rapport JSON envoyé par le navigateur à la fin de l'appel : états ICE, "
-"paquets reçus et envoyés toutes les 2 secondes, événements de l'onglet et du "
-"réseau."
+#. odoo-python
+#: code:addons/bf_softphone/models/phone_line.py:0
+msgid "The hold music lasts %d seconds: between 5 seconds and 5 minutes."
+msgstr "La musique d'attente dure %d secondes : entre 5 secondes et 5 minutes."
 
 #. module: bf_softphone
-#: model_terms:ir.ui.view,arch_db:bf_softphone.call_archive_view_form_softphone
-msgid "End of call"
-msgstr "Fin de l'appel"
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/js/softphone_audio_field.js:0
+msgid "This file could not be read as audio."
+msgstr "Ce fichier n'a pas pu être lu comme un son."
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "Conference ·"
+msgstr "Conférence ·"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "With"
+msgstr "Avec"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "and"
+msgstr "et"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "Drop from call"
+msgstr "Retirer"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "Leave them"
+msgstr "Les laisser"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "Hang up yourself and leave the other two talking"
+msgstr "Raccrocher et laisser les deux autres se parler"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "Merge"
+msgstr "Fusionner"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/xml/softphone.xml:0
+msgid "All three of you on the line"
+msgstr "Tous les trois en ligne"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/js/softphone_service.js:0
+msgid "%s left the conference."
+msgstr "%s a quitté la conférence."
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/js/softphone_service.js:0
+msgid "This browser cannot hold a conference: connect them instead."
+msgstr "Ce navigateur ne peut pas tenir de conférence : reliez-les plutôt."
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/js/softphone_service.js:0
+msgid "The caller could not be taken off hold: try again in a moment."
+msgstr "L'appelant n'a pas pu sortir de l'attente : réessayez dans un instant."
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/js/softphone_service.js:0
+msgid "The conference could not start: %s"
+msgstr "La conférence n'a pas pu commencer : %s"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/js/softphone_panel.js:0
+msgid "Hang up on %s; you stay with the caller"
+msgstr "Raccrocher avec %s ; vous restez avec l'appelant"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/js/softphone_panel.js:0
+msgid "Hang up for everyone"
+msgstr "Raccrocher pour tout le monde"
+
+#. module: bf_softphone
+#. odoo-javascript
+#: code:addons/bf_softphone/static/src/js/softphone_service.js:0
+msgid "The browser blocked the sound of this tab: click anywhere in the tab that holds the phone, then merge again."
+msgstr "Le navigateur a bloqué le son de cet onglet : cliquez n'importe où dans l'onglet qui tient le téléphone, puis fusionnez de nouveau."

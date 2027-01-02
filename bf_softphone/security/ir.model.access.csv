@@ -1,1 +1,4 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_bf_softphone_voicemail_user,bf.softphone.voicemail user,model_bf_softphone_voicemail,group_softphone_user,1,0,0,0
+access_bf_softphone_voicemail_manager,bf.softphone.voicemail manager,model_bf_softphone_voicemail,group_softphone_manager,1,1,0,1
+access_bf_softphone_blocked_user,bf.softphone.blocked user,model_bf_softphone_blocked,group_softphone_user,1,1,1,1

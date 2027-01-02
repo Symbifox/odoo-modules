@@ -7,6 +7,7 @@ import { ConnectionLostError } from "@web/core/network/rpc";
 import { session as sessionOdoo } from "@web/session";
 import { reactive } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
+import { formatNumber } from "./softphone_format";
 
 // Service porteur de l'UA JsSIP. Il DOIT être un service (pas un composant) :
 // l'enregistrement SIP doit survivre à la fermeture du panneau, sinon on cesse
@@ -41,8 +42,8 @@ export function appelPrisAilleurs(message) {
 }
 
 export const softphoneService = {
-    dependencies: ["orm", "notification"],
-    start(env, { orm, notification }) {
+    dependencies: ["orm", "notification", "bus_service"],
+    start(env, { orm, notification, bus_service }) {
         // État réactif partagé avec la barre système et le panneau.
         const state = reactive({
             available: false,   // membre du groupe + poste configuré
@@ -53,8 +54,28 @@ export const softphoneService = {
             peerNumber: "",
             partnerId: false,
             muted: false,
-            voicemail: 0,       // messages en attente (MWI)
+            transferring: false, // REFER envoyé, en attente du PBX
+            voicemail: 0,       // messages non écoutés (servi par Odoo)
+            vmTick: 0,          // change à chaque avis du bus : le panneau relit sa liste
+            hasGreeting: false,
+            greetingVersion: "",
             ringing: false,     // appel entrant non décroché
+            occupied: false,    // une session SIP vit (même un sortant qui sonne encore)
+            // Attente, transfert annoncé, sorties audio
+            ringSilent: false,  // entrant marqué « sans bruit » par le PBX (ne pas déranger)
+            onHold: false,      // l'appel est en attente de notre côté
+            consulting: false,  // consultation en cours avant un transfert accompagné
+            consultNumber: "",
+            consultName: "",
+            consultTalking: false,
+            conference: false,  // appelant et personne consultée réunis
+            talkingSince: 0,    // début de la conversation (ms), pour l'horloge du panneau
+            dnd: { available: false, active: false, external: "voicemail", internal: "silent" },
+            // Meneur entre onglets : « leader » tient le poste
+            // SIP de ce navigateur, « follower » reflète son état et lui passe
+            // ses gestes, « solo » = navigateur sans Web Locks (comme avant).
+            role: "solo",
+            pageOpen: false,    // la page Téléphone est ouverte dans CET onglet
         });
 
         let JsSIP = null;
@@ -74,13 +95,14 @@ export const softphoneService = {
         let titleTimer = null;
         let originalTitle = null;
 
-        function notifyIncoming(from) {
+        function notifyIncoming(from, muet) {
             try {
                 if (window.Notification && Notification.permission === "granted") {
                     liveNotification = new Notification(_t("Incoming call"), {
                         body: from ? _t("from %s", from) : "",
                         tag: "bf-softphone-incoming",
                         requireInteraction: true,
+                        silent: !!muet,
                     });
                     liveNotification.onclick = () => {
                         window.focus();
@@ -117,6 +139,8 @@ export const softphoneService = {
             try {
                 if (!ringCtx) {
                     ringCtx = new (window.AudioContext || window.webkitAudioContext)();
+                    // `ringOk` dépend de cet état : le dire aux suiveurs tout de suite.
+                    ringCtx.onstatechange = () => planifierPublication();
                 }
                 if (ringCtx.state === "suspended") {
                     ringCtx.resume().catch(() => { /* repli visuel */ });
@@ -126,14 +150,86 @@ export const softphoneService = {
         ["pointerdown", "keydown"].forEach((evt) =>
             document.addEventListener(evt, unlockAudio, { once: true, capture: true }));
 
+        // ---------- sorties audio ----------
+        // Propres au NAVIGATEUR : les identifiants de périphériques changent
+        // d'un poste à l'autre et d'un profil à l'autre. Le localStorage est
+        // partagé par les onglets : le meneur lit le choix fait dans un suiveur.
+        const CLE_AUDIO = "bf_softphone:audio";
+        function audioPrefs() {
+            try {
+                const p = JSON.parse(window.localStorage.getItem(CLE_AUDIO) || "{}");
+                return { ring: p.ring || "", call: p.call || "", mic: p.mic || "" };
+            } catch (e) {
+                return { ring: "", call: "", mic: "" };
+            }
+        }
+        function setAudioPref(kind, id) {
+            if (!["ring", "call", "mic"].includes(kind)) return;
+            const p = audioPrefs();
+            p[kind] = String(id || "");
+            try { window.localStorage.setItem(CLE_AUDIO, JSON.stringify(p)); } catch (e) { /* */ }
+            if (kind === "call") {
+                // Le son de l'appel joue chez le meneur : c'est lui qui doit changer de sortie.
+                if (state.role === "follower") poster({ t: "cmd", cmd: "applyAudio", args: [] });
+                else appliquerSortieAppel();
+            }
+        }
+        const SORTIE_SONNERIE = !!(window.AudioContext && AudioContext.prototype.setSinkId);
+        const SORTIE_APPEL = !!(window.HTMLMediaElement && HTMLMediaElement.prototype.setSinkId);
+        async function listAudioDevices() {
+            let devices = [];
+            try { devices = await navigator.mediaDevices.enumerateDevices(); } catch (e) { /* */ }
+            const vers = (d) => ({ id: d.deviceId, label: d.label || "" });
+            // « default » et « communications » (Windows) sont des alias ; un
+            // identifiant vide, c'est le micro pas encore autorisé.
+            const vrai = (d) => d.deviceId && !["default", "communications"].includes(d.deviceId);
+            const outputs = devices.filter((d) => d.kind === "audiooutput" && vrai(d)).map(vers);
+            const inputs = devices.filter((d) => d.kind === "audioinput" && vrai(d)).map(vers);
+            return {
+                outputs, inputs,
+                // Sans le micro accordé, le navigateur cache les noms.
+                named: devices.some((d) => d.label),
+                canRing: SORTIE_SONNERIE, canCall: SORTIE_APPEL,
+                prefs: audioPrefs(),
+            };
+        }
+        async function allowDeviceNames() {
+            await autoriserMicroIci();
+            return listAudioDevices();
+        }
+        function appliquerSortieSonnerie() {
+            const id = audioPrefs().ring;
+            if (!SORTIE_SONNERIE || !ringCtx) return;
+            // Périphérique débranché : setSinkId lève, la sonnerie reste sur la sortie par défaut.
+            try { ringCtx.setSinkId(id || "").catch(() => {}); } catch (e) { /* */ }
+        }
+        function appliquerSortieAppel() {
+            if (!SORTIE_APPEL || !remoteAudio) return;
+            try { remoteAudio.setSinkId(audioPrefs().call || "").catch(() => {}); } catch (e) { /* */ }
+        }
+        function mediaOpts() {
+            const mic = audioPrefs().mic;
+            // `ideal` et non `exact` : un micro débranché retombe sur celui par
+            // défaut au lieu de faire échouer l'appel.
+            return { mediaConstraints: { audio: mic ? { deviceId: { ideal: mic } } : true, video: false } };
+        }
+
         function ring(on) {
             try {
                 if (on) {
                     if (ringTimer) return;
                     unlockAudio();
                     if (!ringCtx) return;
+                    appliquerSortieSonnerie();
                     const beat = () => {
-                        if (!ringCtx || ringCtx.state !== "running") return;
+                        // Contexte encore suspendu : on repasse plus tard au lieu
+                        // de s'arrêter, sinon un clic pendant la sonnerie (qui
+                        // le débloque et fait taire le suiveur relais) laissait
+                        // le silence jusqu'à la fin de l'appel.
+                        if (!ringCtx || ringCtx.state !== "running") {
+                            ringTimer = setTimeout(beat, 400);
+                            return;
+                        }
                         [0, 0.4].forEach((off) => {
                             const o = ringCtx.createOscillator();
                             const g = ringCtx.createGain();
@@ -174,7 +270,6 @@ export const softphoneService = {
             bundlePolicy: "max-bundle",
             rtcpMuxPolicy: "require",
         });
-        const media = { mediaConstraints: { audio: true, video: false } };
 
         // fastOffer : envoyer l'INVITE dès le 1er candidat relais, sinon JsSIP
         // attend la fin complète du rassemblement ICE (~20 s en relay-only).
@@ -194,8 +289,20 @@ export const softphoneService = {
         function bindRemote() {
             if (session && session.connection) {
                 session.connection.ontrack = (e) => {
-                    remoteAudio.srcObject = e.streams[0];
+                    // En consultation, l'oreille est à la personne consultée.
+                    if (!consult) remoteAudio.srcObject = e.streams[0];
+                    appliquerSortieAppel();
                 };
+            }
+        }
+
+        /** Le son reçu d'une session, reconstruit depuis ses récepteurs. */
+        function fluxDe(s) {
+            try {
+                const pistes = s.connection.getReceivers().map((r) => r.track).filter(Boolean);
+                return pistes.length ? new MediaStream(pistes) : null;
+            } catch (e) {
+                return null;
             }
         }
 
@@ -470,6 +577,7 @@ export const softphoneService = {
 
         function wire(s, dir) {
             session = s;
+            state.occupied = true;
             diagNouveau(dir);
             bindRemote();
             diagBrancher(s.connection);
@@ -482,14 +590,18 @@ export const softphoneService = {
             s.on("confirmed", () => { bindRemote(); onEstablished(dir); });
             s.on("ended", (e) => onEnded(dir, false, e));
             s.on("failed", (e) => onEnded(dir, true, e));
+            s.on("hold", () => { if (s === session) state.onHold = s.isOnHold().local; });
+            s.on("unhold", () => { if (s === session) state.onHold = s.isOnHold().local; });
         }
 
         function onEstablished(dir) {
             ring(false);
             state.ringing = false;
+            state.ringSilent = false;
             state.inCall = true;
             state.callDir = dir;
             if (!callStartMs) callStartMs = Date.now();
+            state.talkingSince = callStartMs;
             if (diag && !diag.etabli) { diag.etabli = true; diagEvenement("sip", "established"); }
         }
 
@@ -512,14 +624,37 @@ export const softphoneService = {
             const cause = (ev && ev.cause) || "";
             if (failed && dir === "outgoing" && cause !== "Canceled") {
                 // `cause` vient de JsSIP (anglais technique) : laissé tel quel.
-                notification.add(
+                avis(
                     cause
                         ? _t("Call to %(number)s failed (%(cause)s).", { number, cause })
                         : _t("Call to %s failed.", number),
                     { type: "warning" });
             }
             callStartMs = 0;
+            state.talkingSince = 0;
             session = null;
+            const etaitConf = !!conf;
+            const muet = state.muted;
+            const parti = state.peerName || formatNumber(number);
+            const fin = defaireConference(muet);
+            if (consult && !consultTransfere && !finConference) {
+                // L'appelant mis en attente a raccroché pendant la consultation :
+                // la conversation avec la personne consultée devient l'appel.
+                promouvoirConsult();
+                if (etaitConf) {
+                    const promu = session;
+                    state.muted = muet;
+                    fin.then(() => garderSourdine(promu, muet));
+                    if (ev && ev.originator === "remote") {
+                        avis(_t("%s left the conference.", parti), { type: "info" });
+                    }
+                }
+                return;
+            }
+            finConference = false;
+            state.occupied = false;
+            state.onHold = false;
+            state.ringSilent = false;
             state.inCall = false;
             state.ringing = false;
             state.callDir = null;
@@ -527,6 +662,7 @@ export const softphoneService = {
             state.peerNumber = "";
             state.partnerId = false;
             state.muted = false;
+            state.transferring = false;
         }
 
         // ---------- UA ----------
@@ -542,32 +678,47 @@ export const softphoneService = {
                 connection_recovery_min_interval: 2,
                 connection_recovery_max_interval: 15,
             });
-            ua.on("connecting", () => { state.status = "connecting"; });
-            ua.on("connected", () => { state.status = "connecting"; diagEvenement("ws", "connected"); });
-            ua.on("disconnected", () => { state.status = "connecting"; diagEvenement("ws", "disconnected"); });
-            ua.on("registered", () => { state.status = "registered"; });
-            ua.on("unregistered", () => { state.status = "connecting"; });
+            // Un UA arrêté (onglet devenu suiveur) envoie encore ses derniers
+            // événements : ils ne doivent plus écrire l'état partagé.
+            const moi = ua;
+            ua.on("connecting", () => { if (ua !== moi) return; state.status = "connecting"; });
+            ua.on("connected", () => { if (ua !== moi) return; state.status = "connecting"; diagEvenement("ws", "connected"); });
+            ua.on("disconnected", () => { if (ua !== moi) return; state.status = "connecting"; diagEvenement("ws", "disconnected"); });
+            ua.on("registered", () => { if (ua !== moi) return; state.status = "registered"; });
+            ua.on("unregistered", () => { if (ua !== moi) return; state.status = "connecting"; });
             ua.on("registrationFailed", (e) => {
+                if (ua !== moi) return;
                 state.status = "failed";
                 // Le repli se traduit à part : un `_t` passé en argument n'est pas extrait.
                 const repli = _t("authentication");
                 notification.add(_t("Phone connection failed: %s",
                     (e && e.cause) || repli), { type: "danger" });
             });
-            // MWI (badge messagerie vocale) — NON câblé en v1 : JsSIP 3.11.1 n'implémente
-            // pas message-summary et répond 481 aux NOTIFY non sollicités. Un vrai badge
-            // exigerait un abonnement SUBSCRIBE/NOTIFY (absent de JsSIP) ou un compteur
-            // servi par Odoo. Reporté. state.voicemail reste 0 → le badge ne s'affiche pas.
+            // MWI : JsSIP 3.11.1 n'implémente pas message-summary. Le compteur de la
+            // messagerie vient donc d'Odoo (voir startVoicemail plus bas).
             ua.on("newRTCSession", (e) => {
+                if (ua !== moi) return;
+                if (e.originator === "local" && consultEnAttente) {
+                    consultEnAttente = false;
+                    brancherConsult(e.session);
+                    return;
+                }
                 if (session) { try { e.session.terminate(); } catch (x) { /* */ } return; }
                 if (e.originator === "remote") {
                     const from = (e.request.from.uri && e.request.from.uri.user) ||
                         e.request.from.display_name || "";
+                    // Ne pas déranger : le PBX marque l'appel
+                    // « silent » quand le réglage de la personne le veut. On le
+                    // montre, sans un son.
+                    let muet = false;
+                    try { muet = String(e.request.getHeader("X-BF-Ring") || "").toLowerCase() === "silent"; }
+                    catch (x) { /* en-tête absent */ }
                     state.peerNumber = from;
                     state.callDir = "incoming";
+                    state.ringSilent = muet;
                     state.ringing = true;
-                    ring(true);
-                    notifyIncoming(from);
+                    if (!muet) ring(true);
+                    notifyIncoming(from, muet);
                     resolveCaller(from).then((r) => {
                         state.peerName = r.name || "";
                         state.partnerId = r.partner_id || false;
@@ -580,11 +731,46 @@ export const softphoneService = {
             ua.start();
         }
 
+        // ---------- messagerie vocale ----------
+        // Le compteur vient d'Odoo, pas du PBX : JsSIP 3.11.1 ne sait pas lire
+        // le MWI. Une lecture au démarrage, puis le bus à chaque arrivée,
+        // écoute ou retrait (canal « bf_softphone/voicemail »).
+        let vmStarted = false;
+        async function refreshVoicemail() {
+            try {
+                const r = await orm.call("res.users", "softphone_voicemail_state", []);
+                state.voicemail = r.unheard || 0;
+                state.hasGreeting = !!r.has_greeting;
+                state.greetingVersion = r.greeting_version || "";
+            } catch (e) { /* pas de compteur : la bulle reste sans badge */ }
+        }
+        function startVoicemail() {
+            if (vmStarted) return;
+            vmStarted = true;
+            bus_service.subscribe("bf_softphone/voicemail", (payload) => {
+                state.voicemail = (payload && payload.unheard) || 0;
+                state.vmTick++;
+            });
+            bus_service.start();
+            refreshVoicemail();
+        }
+
         // ---------- API publique du service ----------
-        async function init() {
-            if (ua) return true;
+        let initPromise = null;
+        function init() {
+            // Mémorisé : la bulle et la page Téléphone l'appellent toutes deux.
+            // Un échec (config absente, réseau) se retente au prochain appel.
+            if (!initPromise) {
+                initPromise = initUneFois().then((r) => { if (!r) initPromise = null; return r; },
+                    (e) => { initPromise = null; throw e; });
+            }
+            return initPromise;
+        }
+
+        async function initUneFois() {
             state.available = await user.hasGroup("bf_softphone.group_softphone_user");
             if (!state.available) return false;
+            startVoicemail();
             let cfg;
             try {
                 cfg = await orm.call("res.users", "get_softphone_config", []);
@@ -593,17 +779,296 @@ export const softphoneService = {
                 return false;
             }
             if (!cfg || !cfg.ws_uri) { state.available = false; return false; }
+            cfgSIP = cfg;
             iceServers = cfg.ice_servers || [];
-            // chargement paresseux de JsSIP — première fois seulement
-            if (!JsSIP) {
-                await loadJS("/bf_softphone/static/src/lib/jssip.min.js");
-                JsSIP = window.JsSIP;
+            refreshDnd();
+            if (MENEUR_POSSIBLE) {
+                // Suiveur jusqu'à preuve du contraire : un seul onglet par
+                // navigateur s'inscrit au PBX, les autres le reflètent.
+                state.role = "follower";
+                state.status = "connecting";
+                ouvrirCanal();
+                demanderVerrou(false);
+                poster({ t: "hello" });
+            } else {
+                await devenirMeneur();
             }
-            state.status = "connecting";
-            buildUA(cfg);
-            reprendreAttente();
             return true;
         }
+
+        // ---------- meneur entre onglets ----------
+        // Avant : chaque onglet ouvert s'inscrivait au PBX (un contact
+        // par onglet pour le même poste), et un appel faisait
+        // sonner chaque onglet. Maintenant un verrou Web Locks désigne UN
+        // onglet par navigateur, le meneur : lui seul tient l'agent SIP, sonne,
+        // porte l'audio et journalise. Les autres onglets suivent son état par
+        // BroadcastChannel et lui envoient leurs gestes (répondre, composer,
+        // raccrocher, transférer). L'onglet meneur fermé, le verrou passe au
+        // suivant de la file, qui s'inscrit à son tour.
+        // ⚠️ Un AUTRE navigateur (ou l'app) reste un autre poste : le verrou ne
+        // traverse pas les profils, et c'est voulu.
+        const MENEUR_POSSIBLE = !!(navigator.locks && window.BroadcastChannel);
+        const CLE_MENEUR = `bf_softphone:${sessionOdoo.db || ""}:${user.userId || 0}`;
+        const RELAIS = ["status", "inCall", "callDir", "peerName", "peerNumber",
+            "partnerId", "muted", "transferring", "ringing", "occupied",
+            "ringSilent", "onHold", "consulting", "consultNumber", "consultName", "consultTalking",
+            "conference", "talkingSince"];
+        // L'état d'un onglet qui prend la main : celui d'un poste au repos.
+        const REPOS = { status: "connecting", inCall: false, callDir: null, peerName: "",
+            peerNumber: "", partnerId: false, muted: false, transferring: false,
+            ringing: false, occupied: false, ringSilent: false, onHold: false,
+            consulting: false, consultNumber: "", consultName: "", consultTalking: false,
+            conference: false, talkingSince: 0 };
+        let cfgSIP = null;
+        let canal = null;
+        let compteurDemandes = 0;
+        let detenteur = 0;          // n° de la demande qui tient le verrou (0 : aucune)
+        let essaisJsSIP = 0;
+        let fileAbort = null;       // demande en file, annulable
+        let publieTimer = null;
+        let dernierPublie = "";
+        let reponseCession = null;  // attente d'un « je cède » du meneur
+        let sonneIci = false;       // un suiveur qui sonne à la place du meneur
+        let finSonnerie = null;
+
+        /** Avis d'un appel : affiché ici et dans les onglets suiveurs. */
+        function avis(message, options) {
+            notification.add(message, options);
+            if (state.role === "leader") poster({ t: "notif", message: String(message), options });
+        }
+
+        function poster(msg) {
+            try { if (canal) canal.postMessage(msg); } catch (e) { /* canal fermé */ }
+        }
+
+        function instantane() {
+            const s = {};
+            RELAIS.forEach((k) => { s[k] = state[k]; });
+            // Le meneur sans geste de l'usager ne peut pas jouer de son :
+            // un suiveur qui en a un sonnera à sa place.
+            s.ringOk = !!(ringCtx && ringCtx.state === "running");
+            return s;
+        }
+
+        // Publier à CHAQUE changement, pas seulement au tic : un onglet caché
+        // depuis 5 min n'a plus qu'un tic par minute (throttling intensif de
+        // Chrome), et l'appel entrant arrivait aux suiveurs jusqu'à 60 s plus
+        // tard. Les messages de la WebSocket, eux, ne sont
+        // pas bridés : la microtâche part dans la foulée de l'INVITE.
+        let publicationPrevue = false;
+        const observateur = reactive(state, () => planifierPublication());
+        function abonner() { RELAIS.forEach((k) => observateur[k]); }
+        abonner();   // sans une première lecture, l'observateur n'entend rien
+        function planifierPublication() {
+            abonner();
+            if (publicationPrevue) return;
+            publicationPrevue = true;
+            queueMicrotask(() => { publicationPrevue = false; publier(false); });
+        }
+
+        function publier(force) {
+            if (state.role !== "leader") return;
+            const s = instantane();
+            const j = JSON.stringify(s);
+            if (!force && j === dernierPublie) return;
+            dernierPublie = j;
+            poster({ t: "state", s });
+        }
+
+        function ouvrirCanal() {
+            canal = new BroadcastChannel(CLE_MENEUR);
+            canal.onmessage = (ev) => {
+                const m = ev.data || {};
+                if (m.t === "hello") {
+                    publier(true);
+                } else if (m.t === "state" && state.role === "follower") {
+                    const s = m.s || {};
+                    RELAIS.forEach((k) => { if (k in s) state[k] = s[k]; });
+                    sonnerieSuiveur(s);
+                } else if (m.t === "cmd" && state.role !== "follower") {
+                    executer(m.cmd, m.args || []);
+                } else if (m.t === "yield?" && state.role === "leader") {
+                    // On ne cède JAMAIS pendant un appel ou une sonnerie :
+                    // voler le verrou couperait l'appel.
+                    poster({ t: "yield", ok: !session && !state.ringing && !state.occupied });
+                } else if (m.t === "notif" && state.role === "follower") {
+                    notification.add(m.message, m.options || {});
+                } else if (m.t === "yield" && reponseCession) {
+                    reponseCession(!!m.ok);
+                }
+            };
+        }
+
+        function demanderVerrou(voler) {
+            if (!MENEUR_POSSIBLE) return;
+            if (fileAbort) { fileAbort.abort(); fileAbort = null; }
+            const ctrl = voler ? null : new AbortController();
+            if (ctrl) fileAbort = ctrl;
+            const jeton = ++compteurDemandes;
+            const opts = voler ? { steal: true } : { signal: ctrl.signal };
+            navigator.locks.request(CLE_MENEUR, opts, () => {
+                if (ctrl && fileAbort === ctrl) fileAbort = null;
+                detenteur = jeton;
+                devenirMeneur();
+                // Tenu jusqu'à la fermeture de l'onglet, ou jusqu'au vol par
+                // la page Téléphone.
+                return new Promise(() => {});
+            }).catch(() => {
+                if (ctrl && ctrl.signal.aborted) return;   // demande annulée par nous
+                if (detenteur === jeton) {
+                    // Verrou volé par un autre onglet : rendre la main.
+                    detenteur = 0;
+                    cederLaMain();
+                } else if (detenteur) {
+                    // Une autre demande de CET onglet tient le verrou (vol par
+                    // nous-mêmes) : rien à rendre, rien à redemander.
+                    return;
+                }
+                // Repli : se remettre en file, sans boucler sur une erreur.
+                setTimeout(() => { if (!detenteur && !fileAbort) demanderVerrou(false); }, 1000);
+            });
+        }
+
+        async function devenirMeneur() {
+            const premiere = state.role !== "leader" && state.role !== "solo";
+            state.role = MENEUR_POSSIBLE ? "leader" : "solo";
+            if (sonneIci) arreterSonnerieSuiveur();
+            if (premiere && !ua) {
+                // Un suiveur promu garde sinon l'appel copié du meneur parti
+                // (fermé pendant une sonnerie) : panneau figé sur « Appel
+                // entrant », numéroteur bloqué, page Téléphone en attente sans
+                // fin.
+                Object.assign(state, REPOS);
+            }
+            if (!JsSIP) {
+                // chargement paresseux de JsSIP — le meneur seulement
+                try {
+                    await loadJS("/bf_softphone/static/src/lib/jssip.min.js");
+                    JsSIP = window.JsSIP;
+                    essaisJsSIP = 0;
+                } catch (e) {
+                    // Réseau coupé ou 503 d'une mise à jour du serveur au moment de la relève : on
+                    // garde le verrou et on retente, sinon plus aucun onglet ne
+                    // s'inscrirait.
+                    essaisJsSIP += 1;
+                    const delai = Math.min(30000, 2000 * essaisJsSIP);
+                    setTimeout(() => { if (state.role !== "follower" && !JsSIP) devenirMeneur(); }, delai);
+                    return;
+                }
+            }
+            if (state.role === "follower") return;   // volé pendant le chargement
+            if (!ua) {
+                state.status = "connecting";
+                buildUA(cfgSIP);
+            }
+            reprendreAttente();
+            // Filet seulement : la publication part à chaque changement.
+            if (MENEUR_POSSIBLE && !publieTimer) publieTimer = setInterval(() => publier(false), 1000);
+            publier(true);
+        }
+
+        function cederLaMain() {
+            state.role = "follower";
+            if (publieTimer) { clearInterval(publieTimer); publieTimer = null; }
+            ring(false);
+            if (ua) {
+                // stop() désinscrit le contact : le PBX ne le compose plus.
+                try { ua.stop(); } catch (e) { /* */ }
+                ua = null;
+            }
+            session = null;
+            consult = null;
+            consultEnAttente = false;
+            state.occupied = false;
+            poster({ t: "hello" });
+        }
+
+        /** La page Téléphone prend la main, sauf pendant un appel ailleurs. */
+        async function prendreLaMain() {
+            if (!MENEUR_POSSIBLE || state.role === "leader") return true;
+            await init();
+            if (state.role === "leader") return true;
+            const ok = await new Promise((resolve) => {
+                // Personne ne répond : pas de meneur vivant, le vol ne coupe
+                // rien... sauf si l'état reflété dit un appel : un meneur occupé
+                // à rendre ne répond pas toujours à temps.
+                const t = setTimeout(() => resolve(!state.inCall && !state.ringing && !state.occupied), 1500);
+                reponseCession = (v) => { clearTimeout(t); resolve(v); };
+                poster({ t: "yield?" });
+            });
+            reponseCession = null;
+            // Le verrou a pu nous revenir pendant l'attente (aucun autre onglet) :
+            // le voler à nous-mêmes couperait l'inscription pour rien.
+            if (state.role === "leader") return true;
+            if (!ok) return false;
+            demanderVerrou(true);
+            return true;
+        }
+
+        // Le meneur sans son (aucun geste de l'usager dans son onglet) : UN
+        // suiveur qui en a un sonne à sa place. Le verrou « :sonnerie » garde
+        // la règle d'une seule sonnerie par navigateur.
+        function sonnerieSuiveur(s) {
+            const doit = !!(s.ringing && !s.ringOk && !s.ringSilent);
+            if (doit && !sonneIci && ringCtx && ringCtx.state === "running") {
+                navigator.locks.request(CLE_MENEUR + ":sonnerie", { ifAvailable: true }, (lock) => {
+                    if (!lock || !state.ringing) return;
+                    sonneIci = true;
+                    ring(true);
+                    return new Promise((r) => { finSonnerie = r; });
+                });
+            } else if (!doit && sonneIci) {
+                arreterSonnerieSuiveur();
+            }
+        }
+
+        function arreterSonnerieSuiveur() {
+            sonneIci = false;
+            ring(false);
+            if (finSonnerie) { finSonnerie(); finSonnerie = null; }
+        }
+
+        function executer(cmd, args) {
+            const f = { callNumber, answer, hangup, toggleMute, sendDTMF, transfer,
+                toggleHold, startConsult, completeTransfer, cancelConsult, mergeConsult,
+                applyAudio: appliquerSortieAppel }[cmd];
+            if (f) f(...args);
+        }
+
+        async function autoriserMicroIci() {
+            try {
+                const p = navigator.permissions && await navigator.permissions.query({ name: "microphone" });
+                if (p && p.state === "granted") return;
+            } catch (e) { /* requête non prise en charge : on demande */ }
+            try {
+                const flux = await navigator.mediaDevices.getUserMedia({ audio: true });
+                flux.getTracks().forEach((t) => t.stop());
+            } catch (e) { /* refusé : le meneur le dira en échouant */ }
+        }
+
+        /** Un geste d'un suiveur part au meneur ; ailleurs il s'exécute ici. */
+        function viaMeneur(cmd, f) {
+            return (...args) => {
+                if (state.role === "follower") {
+                    poster({ t: "cmd", cmd, args });
+                    return true;
+                }
+                return f(...args);
+            };
+        }
+
+        // Le meneur qui s'en va se désinscrit tout de suite : sans cela le PBX
+        // garde son contact jusqu'à l'échéance (120 s) et le compose en vain.
+        window.addEventListener("pagehide", () => {
+            if (ua) { try { ua.stop(); } catch (e) { /* */ } ua = null; }
+        });
+        // Page rendue par le cache avant/arrière : le meneur se réinscrit.
+        window.addEventListener("pageshow", (ev) => {
+            if (ev.persisted && state.role !== "follower" && !ua && cfgSIP && JsSIP) {
+                state.status = "connecting";
+                buildUA(cfgSIP);
+            }
+        });
 
         // ⚠️ Le plan de numérotation du PBX ne connaît PAS le « + » : ses motifs
         // sont _1NXXNXXXXXX et _NXXNXXXXXX. Or les fiches contact, le journal
@@ -631,13 +1096,20 @@ export const softphoneService = {
         }
 
         function callNumber(raw) {
-            if (!ua) return;
             const n = dialTarget(raw);
             if (!n) {
+                // Ici et pas par avis() : seul l'onglet où l'on a composé le dit.
                 notification.add(
                     _t("Number cannot be dialed: only North American numbers are supported (\"%s\").",
                         String(raw || "").trim()),
                     { type: "warning" });
+                return;
+            }
+            if (!ua) return;
+            if (session) {
+                // Un lien tel: relayé pendant un appel écrasait le numéro de
+                // l'appel en cours, et le journal notait le mauvais.
+                avis(_t("Hang up the current call before dialing another number."), { type: "warning" });
                 return;
             }
             state.peerNumber = n;
@@ -647,30 +1119,529 @@ export const softphoneService = {
                 state.partnerId = r.partner_id || false;
             });
             const domain = ua.configuration.uri.host;
-            ua.call("sip:" + n + "@" + domain, Object.assign({ pcConfig: pcConfig() }, media));
+            ua.call("sip:" + n + "@" + domain, Object.assign({ pcConfig: pcConfig() }, mediaOpts()));
         }
 
         function answer() {
-            if (session) session.answer(Object.assign({ pcConfig: pcConfig() }, media));
+            if (session) session.answer(Object.assign({ pcConfig: pcConfig() }, mediaOpts()));
         }
-        function hangup() { if (session) session.terminate(); }
+        function hangup() {
+            // En consultation, « Raccrocher » quitte la personne consultée et
+            // ramène l'appelant mis en attente, comme sur un poste de bureau.
+            // En conférence, il raccroche pour tout le monde.
+            if (consult && conf) {
+                finConference = true;
+                [consult, session].forEach((x) => { try { if (x && !x.isEnded()) x.terminate(); } catch (e) { /* */ } });
+                return;
+            }
+            if (consult) { try { consult.terminate(); } catch (e) { /* */ } return; }
+            if (session) session.terminate();
+        }
         function toggleMute() {
-            if (!session) return;
+            // Pendant une consultation, couper le micro visait l'appelant en
+            // attente, pas le collègue : le bouton est grisé et
+            // le geste relayé ne fait rien.
+            // En conférence, le micro passe par le mélangeur : on coupe son gain.
+            if (conf) {
+                state.muted = !state.muted;
+                conf.gain.gain.value = state.muted ? 0 : 1;
+                return;
+            }
+            if (!session || consult) return;
             if (session.isMuted().audio) { session.unmute({ audio: true }); state.muted = false; }
             else { session.mute({ audio: true }); state.muted = true; }
         }
-        function sendDTMF(k) { if (session) { try { session.sendDTMF(k); } catch (e) { /* */ } } }
+        function sendDTMF(k) {
+            // En consultation, les touches vont à la personne consultée.
+            const cible = consult || session;
+            if (cible) { try { cible.sendDTMF(k); } catch (e) { /* */ } }
+        }
+
+        // ---------- transfert direct vers un collègue ----------
+        // REFER au PBX : Asterisk compose le poste cible dans le contexte de
+        // NOTRE poste (from-internal), relie le correspondant, puis raccroche
+        // notre jambe. Postes seulement : transférer vers un numéro externe ferait
+        // sortir le correspondant par le tronc avec son propre afficheur, que
+        // VoIP.ms refuse (cf. [from-clicktocall]).
+        // ---------- attente et transfert accompagné ----------
+        let consult = null;            // session de consultation (JsSIP)
+        let consultEnAttente = false;  // ua.call lancé, newRTCSession pas encore reçu
+        let consultDebutMs = 0;
+        let consultTransfere = false;
+
+        function toggleHold() {
+            if (!session || !state.inCall || consult) return false;
+            try {
+                if (session.isOnHold().local) session.unhold();
+                else session.hold();
+            } catch (e) {
+                return false;
+            }
+            return true;
+        }
+
+        function cibleConsult(raw) {
+            const court = String(raw || "").replace(/\D/g, "");
+            if (/^\d{3,6}$/.test(court)) return court;
+            return dialTarget(raw);
+        }
+
+        /** Mettre l'appel en attente et appeler quelqu'un pour l'annoncer. */
+        function startConsult(raw, label) {
+            const n = cibleConsult(raw);
+            if (!ua || !session || !state.inCall || consult || consultEnAttente || !n) return false;
+            // JsSIP refuse (false) une mise en attente pendant une renégociation :
+            // sans attente, l'appelant entendrait l'annonce.
+            try {
+                if (!session.isOnHold().local && !session.hold()) {
+                    avis(_t("The caller could not be put on hold: try again in a moment."), { type: "warning" });
+                    return false;
+                }
+            } catch (e) { return false; }
+            state.consultNumber = n;
+            state.consultName = label || "";
+            state.consultTalking = false;
+            state.consulting = true;
+            consultTransfere = false;
+            finConference = false;
+            consultEnAttente = true;
+            const domain = ua.configuration.uri.host;
+            try {
+                ua.call("sip:" + n + "@" + domain, Object.assign({ pcConfig: pcConfig() }, mediaOpts()));
+            } catch (e) {
+                consultEnAttente = false;
+                finConsult(null);
+                return false;
+            }
+            return true;
+        }
+
+        function brancherConsult(s) {
+            consult = s;
+            consultDebutMs = 0;
+            fastOffer(s);
+            const ecouter = () => {
+                if (conf) return;   // en conférence, l'oreille est au mélangeur
+                const flux = fluxDe(s);
+                if (flux) remoteAudio.srcObject = flux;
+                appliquerSortieAppel();
+            };
+            const brancherPc = (pc) => {
+                if (pc) pc.ontrack = () => { if (s === consult || s === session) ecouter(); };
+            };
+            brancherPc(s.connection);
+            s.on("peerconnection", (e) => brancherPc(e && e.peerconnection));
+            // Promue en appel principal (l'appelant a raccroché), elle peut à son
+            // tour être mise en attente.
+            s.on("hold", () => { if (s === session) state.onHold = s.isOnHold().local; });
+            s.on("unhold", () => { if (s === session) state.onHold = s.isOnHold().local; });
+            const monte = () => {
+                if (s === consult) {
+                    state.consultTalking = true;
+                    if (!consultDebutMs) consultDebutMs = Date.now();
+                    ecouter();
+                } else if (s === session) {
+                    onEstablished("outgoing");
+                }
+            };
+            s.on("accepted", monte);
+            s.on("confirmed", monte);
+            const fin = (failed, ev) => {
+                if (s === consult) finConsult(ev, failed);
+                else if (s === session) onEnded("outgoing", failed, ev);
+            };
+            s.on("ended", (ev) => fin(false, ev));
+            s.on("failed", (ev) => fin(true, ev));
+        }
+
+        function finConsult(ev, failed) {
+            const etaitConf = !!conf;
+            const muet = state.muted;
+            const fin = defaireConference(muet);
+            const numero = state.consultNumber;
+            const nom = state.consultName || formatNumber(numero);
+            const dur = consultDebutMs ? Math.round((Date.now() - consultDebutMs) / 1000) : 0;
+            const transfere = consultTransfere;
+            consult = null;
+            consultEnAttente = false;
+            consultDebutMs = 0;
+            state.consulting = false;
+            state.consultTalking = false;
+            state.consultNumber = "";
+            state.consultName = "";
+            if (numero && ev) logCall(numero, "outgoing", dur, null);
+            // Sortie de conférence : le micro de l'appel reprend l'état affiché,
+            // une fois sa propre piste REMISE (replaceTrack est asynchrone :
+            // couper avant, c'était couper la piste du mélangeur qu'on jette).
+            // Vaut aussi quand un transfert en conférence échoue.
+            if (etaitConf) {
+                const reste = session;
+                fin.then(() => garderSourdine(reste, muet));
+            }
+            if (transfere || finConference) { finConference = false; return; }
+            if (etaitConf && ev && ev.originator === "remote") {
+                avis(_t("%s left the conference.", nom), { type: "info" });
+            }
+            const cause = (ev && ev.cause) || "";
+            if (failed && cause && cause !== "Canceled") {
+                avis(_t("%(name)s did not answer (%(cause)s): back to the caller.",
+                    { name: numero, cause }), { type: "warning" });
+            }
+            // Retour à l'appelant : son et attente levée.
+            if (session) {
+                const flux = fluxDe(session);
+                if (flux) remoteAudio.srcObject = flux;
+                try { if (session.isOnHold().local) session.unhold(); } catch (e) { /* */ }
+            }
+        }
+
+        function promouvoirConsult() {
+            const s = consult;
+            consult = null;
+            session = s;
+            callStartMs = consultDebutMs;
+            state.talkingSince = consultDebutMs || Date.now();
+            consultDebutMs = 0;
+            state.peerNumber = state.consultNumber;
+            state.peerName = state.consultName;
+            state.partnerId = false;
+            state.callDir = "outgoing";
+            state.inCall = state.consultTalking;
+            state.onHold = false;
+            state.muted = false;
+            state.transferring = false;
+            state.consulting = false;
+            state.consultTalking = false;
+            state.consultNumber = "";
+            state.consultName = "";
+            state.occupied = true;
+            const flux = fluxDe(s);
+            if (flux) remoteAudio.srcObject = flux;
+        }
+
+        /** Relier l'appelant en attente à la personne consultée. */
+        function completeTransfer() {
+            if (!session || !consult || !state.consultTalking) return false;
+            if (consultTransfere || state.transferring) return false;   // double clic, ordre relayé deux fois
+            if (conf && !state.conference) return false;                 // fusion en cours
+            const enCours = session;
+            const autre = consult;
+            const nom = state.consultName || state.consultNumber;
+            state.transferring = true;
+            diagEvenement("transfer", "attended");
+            const rate = (cause) => {
+                state.transferring = false;
+                consultTransfere = false;
+                // La consultation a fini pendant le transfert (le collègue a
+                // raccroché) : finConsult n'a rien repris, on le fait ici, sinon
+                // l'appelant restait en musique d'attente.
+                if (!consult && session === enCours) {
+                    const flux = fluxDe(enCours);
+                    if (flux) remoteAudio.srcObject = flux;
+                    try { if (enCours.isOnHold().local) enCours.unhold(); } catch (e) { /* */ }
+                }
+                avis(
+                    cause
+                        ? _t("Transfer to %(name)s failed (%(cause)s).", { name: nom, cause })
+                        : _t("Transfer to %s failed.", nom),
+                    { type: "warning" });
+            };
+            consultTransfere = true;
+            try {
+                // REFER avec Replaces : le PBX relie les deux autres et raccroche
+                // nos deux jambes ; sinon on le fait après l'accord.
+                enCours.refer(autre.remote_identity.uri, {
+                    replaces: autre,
+                    eventHandlers: {
+                        requestFailed: (e) => rate((e && e.cause) || ""),
+                        accepted: () => {
+                            avis(_t("Call transferred to %s.", nom), { type: "success" });
+                            setTimeout(() => {
+                                [autre, enCours].forEach((x) => {
+                                    try { if (!x.isEnded()) x.terminate(); } catch (e) { /* */ }
+                                });
+                            }, 1500);
+                        },
+                        failed: (e) => rate((e && e.cause) || ""),
+                    },
+                });
+            } catch (e) {
+                rate(String((e && e.message) || ""));
+                return false;
+            }
+            return true;
+        }
+
+        // ---------- conférence à trois ----------
+        // Le PBX ne réunit rien : deux appels SIP distincts vivent dans l'onglet
+        // et c'est lui qui mélange. L'appelant reçoit notre micro et la voix de
+        // la personne consultée, celle-ci reçoit notre micro et la voix de
+        // l'appelant. Nous les entendons par deux éléments audio ordinaires (et
+        // non par le mélangeur) : l'annulation d'écho de Chrome garde ainsi sa
+        // référence, sinon chacun s'entendrait en écho sur haut-parleurs.
+        //
+        // ⚠️ Deux pièges du vrai navigateur, que la doublure des essais
+        // imite :
+        // - `sender.replaceTrack(t)` ne change `sender.track` qu'à la promesse ;
+        // - JsSIP (hold, unhold, mute) agit par `track.enabled` sur la piste
+        //   ENVOYÉE du moment, selon son drapeau `_audioMuted`.
+        let conf = null;            // { ctx, gain, originaux, oreille }
+        let finConference = false;  // « Raccrocher » en conférence : personne n'est promu
+        const ATTENTE_AUDIO_MS = 1500;
+
+        function senderAudio(s) {
+            try {
+                return s.connection.getSenders().find((x) => x.track && x.track.kind === "audio") || null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        /** Micro coupé ou non, sur la piste que l'appel envoie VRAIMENT. */
+        function garderSourdine(s, muet) {
+            if (!s || s !== session) return;
+            try {
+                if (s.isEnded()) return;
+                const coupe = s.isMuted().audio;
+                if (muet && !coupe) s.mute({ audio: true });
+                else if (!muet && coupe) s.unmute({ audio: true });
+            } catch (e) { /* */ }
+            state.muted = !!muet;
+        }
+
+        /** Un contexte audio qui tourne, ou null : jamais d'attente sans fin. */
+        async function contexteAudio(Ctx) {
+            const ctx = new Ctx();
+            if (ctx.state !== "running") {
+                // Onglet meneur jamais cliqué (fusion commandée d'un suiveur) :
+                // resume() reste en attente pour toujours.
+                await Promise.race([ctx.resume().catch(() => {}),
+                    new Promise((ok) => setTimeout(ok, ATTENTE_AUDIO_MS))]);
+            }
+            if (ctx.state === "running") return ctx;
+            try { ctx.close().catch(() => {}); } catch (e) { /* */ }
+            return null;
+        }
+
+        /** Réunir l'appelant en attente et la personne consultée. */
+        async function mergeConsult() {
+            if (!session || !consult || !state.consultTalking || state.transferring || conf) return false;
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            const sA = senderAudio(session);
+            const sB = senderAudio(consult);
+            const fA = fluxDe(session);
+            const fB = fluxDe(consult);
+            if (!Ctx || !sA || !sB || !fA || !fB) {
+                avis(_t("This browser cannot hold a conference: connect them instead."), { type: "warning" });
+                return false;
+            }
+            const enCours = session;
+            const autre = consult;
+            const muet = state.muted;
+            // Garde posée AVANT tout await : un double clic ou un ordre relayé
+            // deux fois s'arrête ici.
+            const c = { ctx: null, gain: null, originaux: [[sA, sA.track, enCours], [sB, sB.track, autre]], oreille: null };
+            conf = c;
+            finConference = false;
+            const vivant = () => conf === c && session === enCours && consult === autre;
+            const abandon = (msg) => {
+                if (conf === c) defaireConference(muet);
+                if (msg) avis(msg, { type: "warning" });
+                return false;
+            };
+            try {
+                const ctx = await contexteAudio(Ctx);
+                if (!ctx) {
+                    return abandon(_t("The browser blocked the sound of this tab: click anywhere in the tab that holds the phone, then merge again."));
+                }
+                c.ctx = ctx;
+                if (!vivant()) return abandon();
+                c.gain = ctx.createGain();
+                c.gain.gain.value = muet ? 0 : 1;
+                ctx.createMediaStreamSource(new MediaStream([sB.track])).connect(c.gain);
+                const deA = ctx.createMediaStreamSource(fA);
+                const deB = ctx.createMediaStreamSource(fB);
+                const versA = ctx.createMediaStreamDestination();
+                const versB = ctx.createMediaStreamDestination();
+                c.gain.connect(versA);
+                deB.connect(versA);
+                c.gain.connect(versB);
+                deA.connect(versB);
+                // Notre oreille : l'appelant dans l'élément du panneau, la personne
+                // consultée dans un second, sur la même sortie. Un flux distant
+                // branché à un élément qui joue sert aussi WebAudio dans Chrome.
+                const oreille = new Audio();
+                oreille.autoplay = true;
+                oreille.srcObject = fB;
+                c.oreille = oreille;
+                if (SORTIE_APPEL) { try { oreille.setSinkId(audioPrefs().call || "").catch(() => {}); } catch (e) { /* */ } }
+                oreille.play().catch(() => {});
+                remoteAudio.srcObject = fA;
+                appliquerSortieAppel();
+                // Les pistes du mélangeur partent AVANT que l'appelant sorte de
+                // l'attente : un mélange qui cale ne lui fait jamais entendre la
+                // conversation avec le collègue.
+                await sA.replaceTrack(versA.stream.getAudioTracks()[0]);
+                if (!vivant()) return abandon();
+                await sB.replaceTrack(versB.stream.getAudioTracks()[0]);
+                if (!vivant()) return abandon();
+                // La sourdine vit dans le gain : le drapeau de JsSIP de l'appel doit
+                // dire « actif », sinon une attente posée ou levée par l'autre bout
+                // couperait la piste du mélange. L'appelant est
+                // encore en attente : unmute ne touche aucune piste.
+                try { if (enCours.isMuted().audio) enCours.unmute({ audio: true }); } catch (e) { /* */ }
+                if (enCours.isOnHold().local && !enCours.unhold()) {
+                    return abandon(_t("The caller could not be taken off hold: try again in a moment."));
+                }
+                state.conference = true;
+                state.onHold = false;
+                state.muted = muet;
+                diagEvenement("conference", "merged");
+                return true;
+            } catch (e) {
+                return abandon(_t("The conference could not start: %s", String((e && e.message) || e)));
+            }
+        }
+
+        /** Rendre à chaque appel son propre micro et fermer le mélangeur.
+         *  Rend une promesse : la sourdine s'applique APRÈS les replaceTrack. */
+        function defaireConference(muet = state.muted) {
+            if (!conf) return Promise.resolve();
+            const c = conf;
+            conf = null;
+            state.conference = false;
+            // Toujours remettre, sans regarder sender.track : un replaceTrack du
+            // mélange encore en vol aboutirait après nous. Les
+            // remplacements d'un même émetteur passent dans l'ordre.
+            const remises = c.originaux.map(([snd, piste, s]) => {
+                if (!piste || piste.readyState === "ended") return Promise.resolve();
+                // Un appel encore en attente (fusion abandonnée) garde son micro
+                // coupé, comme JsSIP l'avait laissé.
+                let attente = false;
+                try { attente = s.isOnHold().local; } catch (e) { /* */ }
+                piste.enabled = !muet && !attente;
+                try { return snd.replaceTrack(piste).catch(() => {}); } catch (e) { return Promise.resolve(); }
+            });
+            if (c.oreille) { try { c.oreille.pause(); c.oreille.srcObject = null; } catch (e) { /* */ } }
+            if (c.ctx) { try { c.ctx.close().catch(() => {}); } catch (e) { /* */ } }
+            return Promise.all(remises);
+        }
+
+        function cancelConsult() {
+            if (!consult) return false;
+            try { consult.terminate(); } catch (e) { finConsult(null); }
+            return true;
+        }
+
+        // ---------- ne pas déranger ----------
+        async function refreshDnd() {
+            try { state.dnd = await orm.call("res.users", "softphone_dnd_state", []); }
+            catch (e) { /* serveur plus ancien : réglages cachés */ }
+        }
+        async function setDnd(origin, action) {
+            state.dnd = await orm.call("res.users", "softphone_dnd_set", [origin, action]);
+        }
+        // Le mode s'arme ailleurs (menu de l'usager, rencontre, heures calmes) :
+        // bf_email_management pousse ce canal à chaque bascule.
+        bus_service.subscribe("bf_dnd/state", () => { if (state.available) refreshDnd(); });
+
+        function transfer(ext, label) {
+            const cible = String(ext || "").replace(/\D/g, "");
+            if (!session || !state.inCall || consult || !/^\d{3,6}$/.test(cible)) return false;
+            const domain = ua.configuration.uri.host;
+            const nom = label || cible;
+            const enCours = session;
+            state.transferring = true;
+            diagEvenement("transfer", cible);
+            const rate = (cause) => {
+                state.transferring = false;
+                avis(
+                    cause
+                        ? _t("Transfer to %(name)s failed (%(cause)s).", { name: nom, cause })
+                        : _t("Transfer to %s failed.", nom),
+                    { type: "warning" });
+            };
+            try {
+                enCours.refer("sip:" + cible + "@" + domain, {
+                    eventHandlers: {
+                        requestFailed: (e) => rate((e && e.cause) || ""),
+                        // NOTIFY 2xx : le collègue est relié. Asterisk raccroche
+                        // d'habitude notre jambe tout seul ; sinon on le fait.
+                        accepted: () => {
+                            avis(_t("Call transferred to %s.", nom), { type: "success" });
+                            setTimeout(() => {
+                                if (session === enCours) { try { enCours.terminate(); } catch (e) { /* */ } }
+                            }, 1500);
+                        },
+                        failed: (e) => rate((e && e.cause) || ""),
+                    },
+                });
+            } catch (e) {
+                rate(String((e && e.message) || ""));
+                return false;
+            }
+            return true;
+        }
 
         return {
             state,
             init,
-            callNumber,
-            answer,
-            hangup,
-            toggleMute,
-            sendDTMF,
+            claimLeadership: prendreLaMain,
+            // Le numéro se vérifie dans l'onglet où on le compose : l'avertissement
+            // doit s'y afficher, pas chez le meneur.
+            callNumber: (raw) => {
+                if (state.role === "follower" && dialTarget(raw)) {
+                    poster({ t: "cmd", cmd: "callNumber", args: [raw] });
+                    return true;
+                }
+                return callNumber(raw);
+            },
+            answer: async (...args) => {
+                if (state.role === "follower") {
+                    // Le micro se demande dans l'onglet où l'on clique : chez un
+                    // meneur caché, la demande restait invisible et l'appel ne
+                    // décrochait pas. Accordé ici, il l'est
+                    // pour le site, donc pour le meneur.
+                    await autoriserMicroIci();
+                    poster({ t: "cmd", cmd: "answer", args });
+                    return true;
+                }
+                return answer(...args);
+            },
+            hangup: viaMeneur("hangup", hangup),
+            toggleMute: viaMeneur("toggleMute", toggleMute),
+            sendDTMF: viaMeneur("sendDTMF", sendDTMF),
+            transfer: viaMeneur("transfer", transfer),
+            toggleHold: viaMeneur("toggleHold", toggleHold),
+            startConsult: viaMeneur("startConsult", startConsult),
+            completeTransfer: viaMeneur("completeTransfer", completeTransfer),
+            cancelConsult: viaMeneur("cancelConsult", cancelConsult),
+            mergeConsult: viaMeneur("mergeConsult", mergeConsult),
+            listAudioDevices,
+            allowDeviceNames,
+            setAudioPref,
+            refreshDnd,
+            setDnd,
+            colleagues: () => orm.call("res.users", "softphone_colleagues", []),
             searchContacts: (term) =>
                 orm.call("res.users", "softphone_search_contacts", [term]),
+            refreshVoicemail,
+            voicemailList: () => orm.call("res.users", "softphone_voicemail_list", []),
+            voicemailMarkHeard: (id) =>
+                orm.call("res.users", "softphone_voicemail_mark_heard", [id]),
+            voicemailDiscard: (id) =>
+                orm.call("res.users", "softphone_voicemail_discard", [id]),
+            async setGreeting(base64) {
+                const r = await orm.call("res.users", "softphone_set_greeting", [base64]);
+                state.hasGreeting = true;
+                state.greetingVersion = r.greeting_version || "";
+                return r;
+            },
+            async clearGreeting() {
+                await orm.call("res.users", "softphone_clear_greeting", []);
+                state.hasGreeting = false;
+                state.greetingVersion = "";
+            },
         };
     },
 };

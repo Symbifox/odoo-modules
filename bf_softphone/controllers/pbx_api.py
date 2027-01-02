@@ -20,7 +20,10 @@ courts) et rien n'y lève : une panne de push doit coûter une sonnerie manquée
 jamais un appel qui n'aboutit pas.
 """
 
+import base64
+import hashlib
 import hmac
+import re
 import logging
 import time
 from collections import namedtuple
@@ -29,9 +32,11 @@ from concurrent.futures import ThreadPoolExecutor
 import requests
 
 from odoo import fields, http
+from odoo.exceptions import UserError
 from odoo.http import request
 
 from odoo.addons.bf_sms_archive.controllers.mobile_api import _json
+from ..models.voicemail import VOICEMAIL_MAX_BYTES
 from odoo.addons.bf_sms_archive.models.push_transport import (
     NTFY_BASE_PARAM, NTFY_TOKEN_PARAM, TTL_APPEL, ntfy_auth_allowed,
     push_request, safe_push_endpoint,
@@ -120,7 +125,8 @@ def _authorised(token):
     if not expected:
         _logger.warning("Réveil push : %s n'est pas configuré, appel refusé.", TOKEN_PARAM)
         return False
-    return hmac.compare_digest(str(token or ""), str(expected))
+    # En octets : ``compare_digest`` lève TypeError sur des str non ASCII (500).
+    return hmac.compare_digest(str(token or "").encode(), str(expected).encode())
 
 
 # Ce qu'il faut pour pousser à un appareil, lu d'avance : les fils d'envoi n'ont
@@ -289,3 +295,269 @@ class BfSoftphonePbxApi(http.Controller):
 
         with ThreadPoolExecutor(max_workers=len(destinations)) as pool:
             return sum(1 for ok in pool.map(_post, destinations) if ok)
+
+
+# ── Messagerie vocale ─────────────────────────────────────────
+#
+# Trois routes, toutes derrière le même jeton que le réveil :
+#
+# * POST greeting : le plan de numérotation demande, juste avant la boîte,
+#   l'adresse de l'annonce du poste. Réponse en texte brut (ce que CURL()
+#   d'Asterisk rend tel quel) : l'adresse, ou rien s'il n'y a pas d'annonce.
+#   « Rien » fait jouer l'annonce par défaut d'Asterisk : une panne d'Odoo
+#   coûte l'annonce personnelle, jamais le message.
+# * GET greeting/<poste>/<signature>.wav : le fichier lui-même, que
+#   Playback() télécharge et garde en cache. La signature (HMAC du jeton sur
+#   le poste et l'empreinte du contenu) remplace le jeton dans l'adresse :
+#   elle ne vaut que pour CETTE annonce, et une nouvelle annonce change
+#   d'adresse, donc le cache du PBX n'a jamais rien à purger.
+# * POST voicemail : le script de l'hôte du PBX pousse un message.
+
+GREETING_CACHE_S = 30 * 24 * 3600
+
+
+def _plain(body, status=200):
+    return request.make_response(
+        body, headers=[("Content-Type", "text/plain; charset=utf-8"),
+                       ("Cache-Control", "no-store")], status=status)
+
+
+def greeting_signature(token, ext, sha):
+    return hmac.new(str(token).encode(), ("%s:%s" % (ext, sha)).encode(),
+                    hashlib.sha256).hexdigest()[:32]
+
+
+def _greeting_user(ext):
+    return request.env["res.users"].sudo().search(
+        [("sip_extension", "=", ext), ("active", "=", True),
+         ("softphone_greeting_sha", "!=", False)], limit=1)
+
+
+class BfSoftphoneVoicemailApi(http.Controller):
+
+    @http.route(f"{BASE}/greeting", type="http", auth="public", methods=["POST"],
+                csrf=False, save_session=False)
+    def greeting_lookup(self, **kw):
+        """Adresse de l'annonce du poste ``ext``, ou une réponse vide."""
+        if not _authorised(kw.get("token")):
+            return _plain("", 403)
+        ext = (kw.get("ext") or "").strip()
+        if not re.fullmatch(r"[A-Za-z0-9]{1,16}", ext):
+            return _plain("", 400)
+        user = _greeting_user(ext)
+        if not user:
+            return _plain("")
+        ICP = request.env["ir.config_parameter"].sudo()
+        base = (ICP.get_param("bf_softphone.greeting_base_url")
+                or ICP.get_param("web.base.url") or "").rstrip("/")
+        sig = greeting_signature(ICP.get_param(TOKEN_PARAM), ext,
+                                 user.softphone_greeting_sha)
+        return _plain("%s%s/greeting/%s/%s.wav" % (base, BASE, ext, sig))
+
+    @http.route(f"{BASE}/greeting/<string:ext>/<string:sig>.wav", type="http",
+                auth="public", methods=["GET"], csrf=False, save_session=False)
+    def greeting_file(self, ext, sig, **kw):
+        token = request.env["ir.config_parameter"].sudo().get_param(TOKEN_PARAM) or ""
+        # Forme vérifiée AVANT toute comparaison : une signature non ASCII
+        # levait un 500 là où les autres rendaient 404 (oracle des postes).
+        user = (_greeting_user(ext) if token and re.fullmatch(r"[A-Za-z0-9]{1,16}", ext)
+                and re.fullmatch(r"[0-9a-f]{32}", sig) else None)
+        if not user or not hmac.compare_digest(
+                str(sig), greeting_signature(token, ext, user.softphone_greeting_sha)):
+            return request.not_found()
+        data = base64.b64decode(user.softphone_greeting or b"")
+        return request.make_response(data, headers=[
+            ("Content-Type", "audio/wav"),
+            ("Content-Length", str(len(data))),
+            ("Cache-Control", "public, max-age=%d, immutable" % GREETING_CACHE_S),
+            ("ETag", '"%s"' % user.softphone_greeting_sha[:32]),
+        ])
+
+    @http.route(f"{BASE}/voicemail", type="http", auth="public", methods=["POST"],
+                csrf=False, save_session=False)
+    def voicemail(self, **kw):
+        """Reçoit un message de la boîte du PBX (multipart : champs + ``audio``)."""
+        if not _authorised(kw.get("token")):
+            return _json({"error": "forbidden"}, 403)
+        fichier = kw.get("audio")
+        audio = None
+        if fichier is not None and hasattr(fichier, "read"):
+            audio = fichier.read(VOICEMAIL_MAX_BYTES + 1)
+        try:
+            record, created = request.env["bf.softphone.voicemail"].sudo()._pbx_ingest(
+                mailbox=kw.get("mailbox"), msg_id=kw.get("msg_id"),
+                origtime=kw.get("origtime"), callerid=kw.get("callerid") or "",
+                duration=kw.get("duration") or 0, folder=kw.get("folder") or "INBOX",
+                audio=base64.b64encode(audio) if audio else None)
+        except UserError as exc:
+            return _json({"error": str(exc)}, 400)
+        return _json({"ok": True, "id": record.id, "created": created})
+
+
+class BfSoftphoneGreetingMe(http.Controller):
+
+    @http.route("/bf_softphone/greeting/me", type="http", auth="user",
+                methods=["GET"], save_session=False)
+    def greeting_me(self, **kw):
+        """L'annonce de l'usager connecté, pour la réécouter dans le panneau."""
+        me = request.env.user
+        if not me.has_group("bf_softphone.group_softphone_user"):
+            return request.not_found()
+        data = base64.b64decode(me.sudo().softphone_greeting or b"")
+        if not data:
+            return request.not_found()
+        return request.make_response(data, headers=[
+            ("Content-Type", "audio/wav"), ("Cache-Control", "private, no-cache")])
+
+
+class BfSoftphoneDndApi(http.Controller):
+    """Ne pas déranger : le PBX demande, à chaque appel
+    entrant d'un poste, s'il doit sonner, sonner sans bruit ou passer à la
+    messagerie. Voir ``models/res_users_dnd.py``.
+
+    ⚠️ La réponse est du texte nu que le dialplan compare tel quel. Tout ce qui
+    n'est pas une décision claire rend ``ring`` : un Odoo qui se trompe ne doit
+    pas faire perdre d'appel, au pire il dérange."""
+
+    @http.route(f"{BASE}/dnd", type="http", auth="public", methods=["POST"],
+                csrf=False, save_session=False)
+    def dnd(self, **kw):
+        if not _authorised(kw.get("token")):
+            return _plain("ring", 403)
+        ext = (kw.get("ext") or "").strip()
+        origin = (kw.get("origin") or "").strip()
+        if not re.fullmatch(r"[0-9]{2,8}", ext) or origin not in ("external", "internal"):
+            return _plain("ring", 400)
+        try:
+            user = request.env["res.users"].sudo().search(
+                [("sip_extension", "=", ext), ("active", "=", True), ("share", "=", False)],
+                limit=1)
+            action = user._softphone_dnd_action(origin) if user else "ring"
+        except Exception:
+            _logger.exception("Ne pas déranger : décision impossible pour le poste %s.", ext)
+            action = "ring"
+        if action != "ring":
+            _logger.info("Ne pas déranger : poste %s, appel %s -> %s.", ext, origin, action)
+        return _plain(action)
+
+
+_ENTREES = ("block", "closed", "voicemail", "silent", "ring")
+
+
+def hold_music_signature(token, company_id, sha):
+    return hmac.new(str(token).encode(), ("hold:%s:%s" % (company_id, sha)).encode(),
+                    hashlib.sha256).hexdigest()[:32]
+
+
+def closed_signature(token, company_id, sha):
+    return hmac.new(str(token).encode(), ("closed:%s:%s" % (company_id, sha)).encode(),
+                    hashlib.sha256).hexdigest()[:32]
+
+
+def _poste(ext):
+    return request.env["res.users"].sudo().search(
+        [("sip_extension", "=", ext), ("active", "=", True), ("share", "=", False)], limit=1)
+
+
+class BfSoftphoneLineApi(http.Controller):
+    """Ligne d'affaires : UNE question par appel entrant.
+    Voir ``models/phone_line.py``. Même règle que la route ``/dnd`` : tout ce
+    qui n'est pas une décision claire rend ``ring``."""
+
+    @http.route(f"{BASE}/inbound", type="http", auth="public", methods=["POST"],
+                csrf=False, save_session=False)
+    def inbound(self, **kw):
+        if not _authorised(kw.get("token")):
+            return _plain("ring", 403)
+        ext = (kw.get("ext") or "").strip()
+        origin = (kw.get("origin") or "").strip()
+        caller = (kw.get("caller") or "").strip()[:64]
+        if not re.fullmatch(r"[0-9]{2,8}", ext) or origin not in ("external", "internal"):
+            return _plain("ring", 400)
+        try:
+            user = _poste(ext)
+            action = user._softphone_inbound_action(origin, caller) if user else "ring"
+        except Exception:
+            _logger.exception("Ligne d'affaires : décision impossible pour le poste %s.", ext)
+            action = "ring"
+        if action not in _ENTREES:
+            action = "ring"
+        if action != "ring":
+            # Le numéro n'est pas journalisé : 4 derniers chiffres seulement.
+            _logger.info("Ligne d'affaires : poste %s, appel %s (…%s) -> %s.",
+                         ext, origin, re.sub(r"\D", "", caller)[-4:], action)
+        return _plain(action)
+
+    @http.route(f"{BASE}/closed", type="http", auth="public", methods=["POST"],
+                csrf=False, save_session=False)
+    def closed_lookup(self, **kw):
+        """Adresse de l'annonce de fermeture de la société du poste, ou rien."""
+        if not _authorised(kw.get("token")):
+            return _plain("", 403)
+        ext = (kw.get("ext") or "").strip()
+        if not re.fullmatch(r"[0-9]{2,8}", ext):
+            return _plain("", 400)
+        user = _poste(ext)
+        company = user.company_id if user else None
+        if not company or not company.softphone_closed_greeting_sha:
+            return _plain("")
+        ICP = request.env["ir.config_parameter"].sudo()
+        base = (ICP.get_param("bf_softphone.greeting_base_url")
+                or ICP.get_param("web.base.url") or "").rstrip("/")
+        sig = closed_signature(ICP.get_param(TOKEN_PARAM), company.id,
+                               company.softphone_closed_greeting_sha)
+        return _plain("%s%s/closed/%d/%s.wav" % (base, BASE, company.id, sig))
+
+    @http.route(f"{BASE}/hold_music", type="http", auth="public", methods=["POST"],
+                csrf=False, save_session=False)
+    def hold_music_lookup(self, **kw):
+        """Musique d'attente de la société du poste : « <sha> <adresse> »,
+        ou rien. Le script de l'hôte compare l'empreinte et ne tire qu'au changement."""
+        if not _authorised(kw.get("token")):
+            return _plain("", 403)
+        ext = (kw.get("ext") or "").strip()
+        if not re.fullmatch(r"[0-9]{2,8}", ext):
+            return _plain("", 400)
+        user = _poste(ext)
+        company = user.company_id if user else None
+        if not company or not company.softphone_hold_music_sha:
+            return _plain("")
+        ICP = request.env["ir.config_parameter"].sudo()
+        base = (ICP.get_param("bf_softphone.greeting_base_url")
+                or ICP.get_param("web.base.url") or "").rstrip("/")
+        sha = company.softphone_hold_music_sha
+        sig = hold_music_signature(ICP.get_param(TOKEN_PARAM), company.id, sha)
+        return _plain("%s %s%s/hold_music/%d/%s.wav" % (sha, base, BASE, company.id, sig))
+
+    @http.route(f"{BASE}/hold_music/<int:company_id>/<string:sig>.wav", type="http",
+                auth="public", methods=["GET"], csrf=False, save_session=False)
+    def hold_music_file(self, company_id, sig, **kw):
+        token = request.env["ir.config_parameter"].sudo().get_param(TOKEN_PARAM) or ""
+        company = request.env["res.company"].sudo().browse(company_id).exists()
+        sha = company.softphone_hold_music_sha if company else False
+        if (not token or not sha or not re.fullmatch(r"[0-9a-f]{32}", sig or "")
+                or not hmac.compare_digest(str(sig), hold_music_signature(token, company_id, sha))):
+            return request.not_found()
+        data = base64.b64decode(company.softphone_hold_music or b"")
+        return request.make_response(data, headers=[
+            ("Content-Type", "audio/wav"),
+            ("Content-Length", str(len(data))),
+            ("Cache-Control", "no-store"),
+        ])
+
+    @http.route(f"{BASE}/closed/<int:company_id>/<string:sig>.wav", type="http",
+                auth="public", methods=["GET"], csrf=False, save_session=False)
+    def closed_file(self, company_id, sig, **kw):
+        token = request.env["ir.config_parameter"].sudo().get_param(TOKEN_PARAM) or ""
+        company = request.env["res.company"].sudo().browse(company_id).exists()
+        sha = company.softphone_closed_greeting_sha if company else False
+        if (not token or not sha or not re.fullmatch(r"[0-9a-f]{32}", sig or "")
+                or not hmac.compare_digest(str(sig), closed_signature(token, company_id, sha))):
+            return request.not_found()
+        data = base64.b64decode(company.softphone_closed_greeting or b"")
+        return request.make_response(data, headers=[
+            ("Content-Type", "audio/wav"),
+            ("Content-Length", str(len(data))),
+            ("Cache-Control", "public, max-age=%d, immutable" % GREETING_CACHE_S),
+            ("ETag", '"%s"' % sha[:32]),
+        ])

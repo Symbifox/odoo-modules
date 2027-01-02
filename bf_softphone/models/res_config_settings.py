@@ -13,6 +13,19 @@ _MASK = "••••••••"
 class ResConfigSettings(models.TransientModel):
     _inherit = "res.config.settings"
 
+    # Ligne d'affaires : champs LIÉS à la société, lus et écrits
+    # par l'ORM des réglages sans get_values/set_values maison.
+    bf_softphone_hours_mode = fields.Selection(
+        related="company_id.softphone_hours_mode", readonly=False)
+    bf_softphone_hours_calendar_id = fields.Many2one(
+        related="company_id.softphone_hours_calendar_id", readonly=False)
+    bf_softphone_closed_greeting = fields.Binary(
+        related="company_id.softphone_closed_greeting", readonly=False)
+    bf_softphone_hold_music = fields.Binary(
+        related="company_id.softphone_hold_music", readonly=False)
+    bf_softphone_anonymous_action = fields.Selection(
+        related="company_id.softphone_anonymous_action", readonly=False)
+
     # Hôte du PBX — paramétrable par instance : deux locataires qui partagent
     # un PBX partagent aussi son compte de trunk, ce qui se décide avant.
     bf_softphone_pbx_host = fields.Char(

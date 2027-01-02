@@ -541,7 +541,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_sms_archive` | SMS & Calls | 18.0.5.34.1 | BUSL-1.1 | Two-way live SMS/MMS messaging via VOIP.ms (chat workspace + systray) plus Android SMS/call-log archiving, search, PDF/CSV export and task linking |
 | `bf_sms_dav` | SMS & Calls — address book bridge | 18.0.1.0.1 | BUSL-1.1 | A text message thread takes its name from the owner's personal address books, live |
 | `bf_sms_privacy` | SMS et appels — pont Vie privée (Loi 25) | 18.0.1.1.1 | BUSL-1.1 | Rétention et destruction des messages SMS/MMS et des journaux d'appels, adossées au calendrier de conservation, avec inscription au registre |
-| `bf_softphone` | Symbifox — Téléphone SIP | 18.0.2.12.1 | LGPL-3 | WebRTC softphone (JsSIP) in the web client, backed by an Asterisk PBX, with PBX-dialled calls for clients without a SIP stack and a push wake for a phone whose app is closed |
+| `bf_softphone` | Symbifox — Téléphone SIP | 18.0.2.21.1 | LGPL-3 | WebRTC softphone (JsSIP) in the web client, backed by an Asterisk PBX, with PBX-dialled calls for clients without a SIP stack and a push wake for a phone whose app is closed |
 | `bf_softphone_dav` | Phone keypad — address book bridge | 18.0.1.0.0 | BUSL-1.1 | The phone keypad also suggests the cards of your personal address books |
 | `bf_speech` | Blue Fox — Dictée | 18.0.1.2.0 | LGPL-3 | Transcription audio (Whisper ASR) pour les clients mobiles |
 | `bf_sso_session_stability` | SSO session stability | 18.0.1.0.0 | LGPL-3 | Stop an SSO sign-in on one device from logging the user out everywhere else |

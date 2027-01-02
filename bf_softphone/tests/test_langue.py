@@ -220,7 +220,7 @@ ATTENDU_JS = {
     # Gabarit OWL.
     "Online": "En ligne",
     "Connecting…": "Connexion…",
-    "Failed": "Échec",
+    "Connection failed": "Échec de connexion",
     "Offline": "Hors ligne",
     "Incoming call…": "Appel entrant…",
     "Answer": "Répondre",
@@ -229,7 +229,10 @@ ATTENDU_JS = {
     "Hang up": "Raccrocher",
     "Number or name…": "Numéro ou nom…",
     "Call": "Appeler",
-    "Recent calls": "Récents",
+    "Recents": "Récents",
+    "Messages": "Messages",
+    "Hide keypad": "Masquer le clavier",
+    "Calling…": "Ça sonne…",
 }
 
 # Un `_t("…")` littéral dans le code (guillemets doubles, échappements JSON).

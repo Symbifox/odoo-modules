@@ -536,6 +536,51 @@ class ResUsers(models.Model):
         return rec.id
 
     @api.model
+    def softphone_recent_calls(self, limit=40):
+        """Les derniers appels de l'usager pour l'onglet Récents du panneau.
+
+        Ses appels seulement (`owner_id`), quelle que soit leur source : poste
+        web, relevé du central, sauvegarde du cellulaire. Le numéro vient du
+        fil : c'est lui qu'un clic rappelle.
+        """
+        if not self.env.user.has_group("bf_softphone.group_softphone_user"):
+            raise AccessError(self.env._("Phone access not allowed."))
+        try:
+            limit = max(1, min(int(limit or 40), 100))
+        except (TypeError, ValueError):
+            limit = 40
+        # sudo : un membre du téléphone sans le groupe des archives d'appels
+        # voyait une liste vide. Le filtre `owner_id` borne la lecture à SES
+        # appels, exactement ce que l'onglet montre.
+        appels = self.env["call.archive.call"].sudo().search(
+            [("owner_id", "=", self.env.uid), ("import_batch_id", "!=", False)],
+            limit=limit, order="date desc, id desc")
+        bloques = set(self.env["bf.softphone.blocked"].sudo().search(
+            [("company_id", "=", self.env.user.company_id.id)]).mapped("number"))
+        from .phone_line import normalise_number
+        res = []
+        for a in appels:
+            fil = a.thread_id
+            partenaire = fil.partner_id if fil else False
+            numero = (fil and (fil.phone_normalized or fil.phone_raw)) or ""
+            chiffres = "".join(c for c in numero if c.isdigit())
+            if 2 <= len(chiffres) <= 6:
+                # Un poste que le journal a normalisé en « +1004 » : un clic
+                # doit rappeler le poste 1004, pas un numéro international.
+                numero = chiffres
+            res.append({
+                "id": a.id,
+                "name": a.contact_name or (partenaire and partenaire.name) or "",
+                "number": numero,
+                "partner_id": partenaire.id if partenaire else False,
+                "type": a.call_type,
+                "date": fields.Datetime.to_string(a.date) if a.date else False,
+                "duration": a.duration or 0,
+                "blocked": normalise_number(numero) in bloques if len(numero) > 6 else False,
+            })
+        return res
+
+    @api.model
     def _softphone_store_diagnostic(self, call_rec, diagnostic):
         """Garde sur l'appel ce que le navigateur rapporte de sa fin.
 

@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Messagerie vocale. Le panneau du téléphone suffit au
+         quotidien ; cette liste sert à retrouver un vieux message. -->
+    <record id="voicemail_view_list" model="ir.ui.view">
+        <field name="name">bf.softphone.voicemail.list</field>
+        <field name="model">bf.softphone.voicemail</field>
+        <field name="arch" type="xml">
+            <list create="0" decoration-bf="not heard">
+                <field name="date"/>
+                <field name="display_name" string="Caller"/>
+                <field name="caller_number"/>
+                <field name="duration"/>
+                <field name="transcript" optional="show"/>
+                <field name="user_id" groups="bf_softphone.group_softphone_manager"/>
+                <field name="heard"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="voicemail_view_form" model="ir.ui.view">
+        <field name="name">bf.softphone.voicemail.form</field>
+        <field name="model">bf.softphone.voicemail</field>
+        <field name="arch" type="xml">
+            <form create="0">
+                <header>
+                    <button name="action_mark_heard" type="object" string="Mark as heard"
+                            invisible="heard" class="btn-primary"/>
+                    <button name="action_mark_unheard" type="object" string="Mark as new"
+                            invisible="not heard or not active"/>
+                    <button name="action_discard" type="object" string="Delete"
+                            invisible="not active"
+                            confirm="Delete this message? It is removed from the PBX and archived here."/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Deleted" bg_color="text-bg-danger"
+                            invisible="active"/>
+                    <group>
+                        <group>
+                            <field name="date"/>
+                            <field name="caller_name"/>
+                            <field name="caller_number" widget="phone"/>
+                            <field name="partner_id"/>
+                            <field name="call_id"/>
+                        </group>
+                        <group>
+                            <field name="duration"/>
+                            <field name="heard"/>
+                            <field name="heard_date" invisible="not heard"/>
+                            <field name="user_id" groups="bf_softphone.group_softphone_manager"/>
+                            <field name="mailbox" groups="base.group_no_one"/>
+                        </group>
+                    </group>
+                    <group string="Audio">
+                        <field name="audio" filename="audio_filename" nolabel="1" colspan="2"/>
+                        <field name="audio_filename" invisible="1"/>
+                    </group>
+                    <group string="Transcript" invisible="transcript_state == 'none'">
+                        <field name="transcript" nolabel="1" colspan="2"
+                               invisible="not transcript"/>
+                        <field name="transcript_state"/>
+                    </group>
+                    <group string="PBX" groups="base.group_no_one">
+                        <field name="msg_id"/>
+                        <field name="pbx_folder"/>
+                        <field name="pbx_sync_error"/>
+                        <field name="active" invisible="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="voicemail_view_search" model="ir.ui.view">
+        <field name="name">bf.softphone.voicemail.search</field>
+        <field name="model">bf.softphone.voicemail</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="caller_number"/>
+                <field name="partner_id"/>
+                <filter name="unheard" string="New" domain="[('heard', '=', False)]"/>
+                <separator/>
+                <filter name="archived" string="Deleted" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="voicemail_action" model="ir.actions.act_window">
+        <field name="name">Voicemail</field>
+        <field name="res_model">bf.softphone.voicemail</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No voicemail yet</p>
+            <p>Messages left on your extension appear here and in the phone panel.</p>
+        </field>
+    </record>
+
+    <menuitem id="voicemail_menu"
+              name="Voicemail"
+              parent="bf_sms_archive.sms_archive_menu_root"
+              action="voicemail_action"
+              groups="bf_softphone.group_softphone_user"
+              sequence="16"/>
+</odoo>

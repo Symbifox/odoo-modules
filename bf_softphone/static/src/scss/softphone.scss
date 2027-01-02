@@ -50,6 +50,25 @@
 
             &--off { background: #adb5bd; }
         }
+
+        // Messages non écoutés : un compte, pas un point, pour qu'on
+        // sache d'un coup d'oeil s'il y en a un ou douze.
+        .o_bf_sp_bubble_count {
+            position: absolute;
+            right: -.15rem;
+            top: -.15rem;
+            min-width: 1.3rem;
+            height: 1.3rem;
+            padding: 0 .3rem;
+            border-radius: .65rem;
+            background: #d63939;
+            color: #fff;
+            font-size: .75rem;
+            font-weight: 700;
+            line-height: 1.3rem;
+            text-align: center;
+            border: 2px solid #fff;
+        }
     }
 
     // Appel entrant : rouge, secousse, et un halo qui bat.
@@ -96,133 +115,664 @@
     }
 }
 
+// ---------------------------------------------------------------------------
+// Panneau, style téléphone : bandeau en haut, contenu qui
+// défile, barre d'onglets en bas ; en appel, l'écran entier est à l'appel.
+// ---------------------------------------------------------------------------
 .o_bf_softphone {
     .o_bf_softphone_panel {
+        --bf-sp-key: 3.6rem;
+        --bf-sp-round: 3.1rem;
+        --bf-sp-round-big: 3.9rem;
+        --bf-sp-ok: #22a355;
+        --bf-sp-ko: #e0413b;
+        --bf-sp-line: var(--bs-border-color, rgba(0, 0, 0, .12));
+        --bf-sp-soft: var(--bs-tertiary-bg, #f4f5f7);
+        --bf-sp-soft-hover: var(--bs-secondary-bg, #e9ecef);
+        --bf-sp-text: var(--bs-body-color, #212529);
+        --bf-sp-muted: var(--bs-secondary-color, #6c757d);
+
         // Ancré JUSTE AU-DESSUS de la bulle, coin inférieur droit.
         position: fixed;
         right: var(--bf-sp-gap);
         bottom: calc(var(--bf-sp-gap) + var(--bf-sp-size) + .6rem);
-        width: 320px;
+        width: 370px;
         max-width: calc(100vw - 2 * var(--bf-sp-gap));
-        // Un long historique défile dans le panneau, il ne déborde pas de l'écran.
-        max-height: calc(100vh - var(--bf-sp-size) - 4 * var(--bf-sp-gap));
-        overflow-y: auto;
+        height: 600px;
+        max-height: calc(100vh - var(--bf-sp-size) - 3 * var(--bf-sp-gap));
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
         // Fond + texte pris sur les variables de thème Bootstrap d'Odoo 18 : ils
         // basculent clair/sombre ensemble. ⚠️ On force `color`, sinon le texte hérite
         // de la couleur claire de la barre de navigation et devient blanc sur blanc en
         // mode clair.
         background: var(--bs-body-bg, #fff);
-        color: var(--bs-body-color, #212529);
-        border: 1px solid var(--bs-border-color, rgba(0, 0, 0, .15));
-        border-radius: .5rem;
-        // Au-dessus de la barre (qui monte à 1000+) et des voiles Bootstrap.
+        color: var(--bf-sp-text);
+        border: 1px solid var(--bf-sp-line);
+        border-radius: 1rem;
+        box-shadow: 0 .75rem 2.5rem rgba(0, 0, 0, .22);
         z-index: 1055;
+        font-size: .9rem;
 
-        // Tout ce qui n'a pas de classe de couleur explicite hérite du texte lisible.
-        .o_bf_sp_header,
-        .o_bf_sp_incall,
-        .o_bf_sp_dial,
-        .o_bf_sp_history {
-            color: var(--bs-body-color, #212529);
-        }
-
-        // ⚠️ LA cause du « blanc sur gris pâle ». La marque Blue Fox impose
-        // `a, button, span { color: #ffffff !important }` à TOUTE la barre de
-        // navigation (bluefox_branding/static/src/scss/branding.scss) — ce qui
-        // est juste pour ses entrées, et faux pour un panneau qui vit dedans
-        // sur fond clair. On ne touche pas à la marque : on redit la couleur
-        // À L'INTÉRIEUR du panneau, avec une spécificité supérieure.
-        // `inherit` plutôt qu'une couleur en dur : chaque élément reprend celle
-        // de son conteneur, qui bascule déjà clair/sombre avec le thème.
-        span,
-        small,
-        strong,
-        label,
-        li {
+        // ⚠️ La marque Blue Fox impose `a, button, span { color:#fff !important }`
+        // à la barre de navigation (bluefox_branding). Le panneau redit donc ses
+        // couleurs avec !important ; `inherit` pour suivre le thème.
+        span, small, strong, label, li, b, div {
             color: inherit !important;
         }
+        .text-muted { color: var(--bf-sp-muted) !important; }
+        .text-success { color: var(--bs-success, #198754) !important; }
+        .text-warning { color: var(--bs-warning-text-emphasis, #997404) !important; }
+        .text-danger { color: var(--bs-danger, #dc3545) !important; }
+        .text-primary { color: var(--bs-primary, #0d6efd) !important; }
+        .text-info { color: var(--bs-info-text-emphasis, #087990) !important; }
 
-        // Les utilitaires de couleur, eux, gardent la main : trois classes
-        // l'emportent sur « deux classes + un élément ». Sans ces lignes, la
-        // règle ci-dessus éteindrait le vert « En ligne » et le rouge d'un
-        // appel manqué.
-        .text-muted {
-            color: var(--bs-secondary-color, #6c757d) !important;
+        button { color: var(--bf-sp-text) !important; }
+        .btn-light,
+        .btn-secondary {
+            background-color: var(--bf-sp-soft) !important;
+            border-color: var(--bf-sp-line) !important;
+            color: var(--bf-sp-text) !important;
+            &:hover, &:focus { background-color: var(--bf-sp-soft-hover) !important; }
         }
-        .text-success {
-            color: var(--bs-success, #198754) !important;
-        }
-        .text-warning {
-            color: var(--bs-warning, #997404) !important;
-        }
-        .text-danger {
-            color: var(--bs-danger, #dc3545) !important;
-        }
-        .text-primary {
-            color: var(--bs-primary, #0d6efd) !important;
-        }
+        .btn-success, .btn-danger,
+        .btn-success > *, .btn-danger > * { color: #fff !important; }
 
+        // ----- bandeau -----
         .o_bf_sp_header {
-            border-bottom: 1px solid var(--bs-border-color, rgba(0, 0, 0, .1));
+            display: flex;
+            align-items: center;
+            gap: .4rem;
+            padding: .55rem .6rem .55rem .9rem;
+            border-bottom: 1px solid var(--bf-sp-line);
+            font-size: .8rem;
+            flex: 0 0 auto;
+            min-height: 2.6rem;
+        }
+        .o_bf_sp_status {
+            display: inline-flex;
+            align-items: center;
+            gap: .4rem;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+        .o_bf_sp_status_dot {
+            width: .55rem;
+            height: .55rem;
+            border-radius: 50%;
+            background: #adb5bd;
+        }
+        .o_bf_sp_status--registered .o_bf_sp_status_dot { background: var(--bf-sp-ok); }
+        .o_bf_sp_status--connecting .o_bf_sp_status_dot { background: #f0ad4e; }
+        .o_bf_sp_status--failed .o_bf_sp_status_dot { background: var(--bf-sp-ko); }
+        .o_bf_sp_chip {
+            display: inline-flex;
+            align-items: center;
+            padding: .1rem .5rem;
+            border-radius: 1rem;
+            background: var(--bf-sp-soft);
+            font-size: .72rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            min-width: 0;
+        }
+        .o_bf_sp_chip--dnd {
+            background: #5b5f97 !important;
+            color: #fff !important;
+            font-weight: 500;
+            i { color: #fff !important; }
+        }
+        .o_bf_sp_icon_btn {
+            border: 0;
+            background: transparent;
+            width: 2rem;
+            height: 2rem;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--bf-sp-muted) !important;
+            flex: 0 0 auto;
+            &:hover { background: var(--bf-sp-soft); color: var(--bf-sp-text) !important; }
+        }
+        .o_bf_sp_text_btn {
+            border: 0;
+            background: transparent;
+            color: var(--bf-sp-brand) !important;
+            font-size: .82rem;
+            padding: .4rem .6rem;
+            border-radius: .5rem;
+            &:hover { background: var(--bf-sp-soft); }
+        }
+
+        // ----- contenu et onglets -----
+        .o_bf_sp_body {
+            flex: 1 1 auto;
+            overflow-y: auto;
+            min-height: 0;
+        }
+        .o_bf_sp_tabs {
+            flex: 0 0 auto;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            border-top: 1px solid var(--bf-sp-line);
+            background: var(--bs-body-bg, #fff);
+
+            button {
+                position: relative;
+                border: 0;
+                background: transparent;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: .15rem;
+                padding: .45rem 0 .4rem;
+                font-size: .68rem;
+                color: var(--bf-sp-muted) !important;
+                min-width: 0;
+                i { font-size: 1.1rem; }
+                span {
+                    white-space: nowrap;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    max-width: 100%;
+                    padding: 0 .1rem;
+                }
+                &:hover { color: var(--bf-sp-text) !important; }
+                &.active {
+                    color: var(--bf-sp-brand) !important;
+                    font-weight: 600;
+                    span, i { color: var(--bf-sp-brand) !important; }
+                }
+            }
+            .o_bf_sp_tab_count {
+                position: absolute;
+                top: .2rem;
+                left: calc(50% + .35rem);
+                min-width: 1.05rem;
+                height: 1.05rem;
+                padding: 0 .25rem;
+                border-radius: .55rem;
+                background: var(--bf-sp-ko);
+                color: #fff !important;
+                font-size: .62rem;
+                line-height: 1.05rem;
+                text-align: center;
+            }
+        }
+        .o_bf_sp_empty {
+            color: var(--bf-sp-muted) !important;
+            text-align: center;
+            padding: 2.5rem 1rem;
             font-size: .85rem;
         }
+
+        // ----- lignes de liste (récents, messagerie, collègues, recherche) -----
+        .o_bf_sp_row {
+            display: flex;
+            align-items: center;
+            gap: .7rem;
+            width: 100%;
+            border: 0;
+            background: transparent;
+            text-align: left;
+            padding: .55rem .9rem;
+            &:hover:not(:disabled) { background: var(--bf-sp-soft); }
+            &:disabled { opacity: .6; }
+        }
+        .o_bf_sp_row_main {
+            flex: 1 1 auto;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+        .o_bf_sp_row_title {
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .o_bf_sp_row_sub {
+            font-size: .76rem;
+            color: var(--bf-sp-muted) !important;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            span { color: inherit !important; }
+        }
+        .o_bf_sp_row_meta {
+            flex: 0 0 auto;
+            font-size: .74rem;
+            color: var(--bf-sp-muted) !important;
+        }
+        .o_bf_sp_row_action {
+            flex: 0 0 auto;
+            color: var(--bf-sp-ok) !important;
+            i { color: var(--bf-sp-ok) !important; }
+            font-size: 1.05rem;
+        }
+        .o_bf_sp_initials {
+            flex: 0 0 2.4rem;
+            width: 2.4rem;
+            height: 2.4rem;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: .82rem;
+            font-weight: 600;
+            background: hsl(var(--bf-sp-hue, 210), 55%, 88%);
+            color: hsl(var(--bf-sp-hue, 210), 45%, 28%) !important;
+            &:empty::before {
+                content: "\f007";
+                font-family: FontAwesome;
+                font-weight: normal;
+                font-size: 1rem;
+            }
+        }
+        .o_bf_sp_hrow--missed .o_bf_sp_row_title { color: var(--bf-sp-ko) !important; }
+        .o_bf_sp_hrow { cursor: pointer; }
+        .o_bf_sp_row--off { cursor: default; opacity: .7; }
+        // Bloquer : discret jusqu'au survol de la ligne, rouge une fois bloqué.
+        // .35 et non 0 : au toucher (page Téléphone sur mobile), pas de survol.
+        .o_bf_sp_block_btn { opacity: .35; width: 1.8rem; height: 1.8rem; }
+        .o_bf_sp_hrow:hover .o_bf_sp_block_btn,
+        .o_bf_sp_block_btn:focus { opacity: 1; }
+        .o_bf_sp_block_btn--on { opacity: 1; color: var(--bf-sp-ko) !important; i { color: var(--bf-sp-ko) !important; } }
+        .o_bf_sp_pickup_chip {
+            flex: 0 0 auto;
+            padding: .2rem .6rem;
+            border-radius: 1rem;
+            background: var(--bf-sp-ok);
+            color: #fff !important;
+            font-size: .75rem;
+            font-weight: 600;
+            animation: bf-sp-pulse 1.4s ease-out infinite;
+            i { color: #fff !important; }
+        }
+        .o_bf_sp_unread_dot {
+            flex: 0 0 auto;
+            width: .55rem;
+            height: .55rem;
+            border-radius: 50%;
+            background: var(--bf-sp-brand);
+        }
+        .o_bf_sp_vmrow {
+            border-bottom: 1px solid var(--bf-sp-line);
+            &:last-of-type { border-bottom: 0; }
+        }
+        .o_bf_sp_vmrow--new .o_bf_sp_row_title { font-weight: 700; }
+        .o_bf_sp_vmrow--open { background: var(--bf-sp-soft); }
+        .o_bf_sp_vm_detail {
+            padding: 0 .9rem .7rem 4rem;
+            audio { height: 2.1rem; }
+        }
+        // Le texte du message, en entier quand il est ouvert, une
+        // ligne sous le nom quand il est fermé.
+        .o_bf_sp_vm_snippet { font-style: italic; }
+        .o_bf_sp_vm_text {
+            margin: .5rem 0 0;
+            padding: .45rem .6rem;
+            border-left: 3px solid var(--bf-sp-brand);
+            background: var(--bf-sp-soft);
+            border-radius: 0 .4rem .4rem 0;
+            font-size: .82rem;
+            line-height: 1.35;
+            white-space: pre-wrap;
+            max-height: 9rem;
+            overflow-y: auto;
+        }
+        .o_bf_sp_vm_text--wait {
+            border-left-color: var(--bf-sp-muted);
+            color: var(--bf-sp-muted) !important;
+            font-style: italic;
+        }
+        .o_bf_sp_avatar_wrap {
+            position: relative;
+            flex: 0 0 2.4rem;
+        }
+        .o_bf_sp_avatar {
+            width: 2.4rem;
+            height: 2.4rem;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        .o_bf_sp_presence {
+            position: absolute;
+            right: -1px;
+            bottom: -1px;
+            width: .8rem;
+            height: .8rem;
+            border-radius: 50%;
+            border: 2px solid var(--bs-body-bg, #fff);
+            background: #adb5bd;
+        }
+        .o_bf_sp_presence--available { background: var(--bf-sp-ok); }
+        .o_bf_sp_presence--busy { background: var(--bf-sp-ko); }
+        .o_bf_sp_presence--ringing { background: #f0ad4e; }
+        .o_bf_sp_presence--mobile { background: #17a2b8; }
+
+        // ----- composition -----
+        .o_bf_sp_dial {
+            display: flex;
+            flex-direction: column;
+            min-height: 100%;
+            padding: .4rem 0 .8rem;
+        }
+        .o_bf_sp_display {
+            padding: .3rem 1rem 0;
+            text-align: center;
+        }
         .o_bf_sp_input {
-            // Champ de saisie explicitement contrasté dans les deux thèmes.
-            background: var(--bs-body-bg, #fff);
-            color: var(--bs-body-color, #212529);
+            width: 100%;
+            border: 0;
+            outline: 0;
+            &:focus-visible { box-shadow: inset 0 -2px 0 var(--bf-sp-brand); }
+            background: transparent;
+            color: var(--bf-sp-text);
+            text-align: center;
+            font-size: 1.6rem;
+            font-weight: 300;
+            letter-spacing: .02em;
+            padding: .2rem 0;
+            &::placeholder { font-size: 1rem; color: var(--bf-sp-muted); font-weight: 400; letter-spacing: 0; }
+        }
+        .o_bf_sp_display_hint {
+            font-size: .8rem;
+            color: var(--bf-sp-muted) !important;
+            min-height: 1.2rem;
+        }
+        .o_bf_sp_results {
+            flex: 1 1 auto;
+            margin: .3rem 0;
         }
         .o_bf_sp_pad {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: .35rem;
+            grid-template-columns: repeat(3, var(--bf-sp-key));
+            justify-content: center;
+            gap: .55rem 1.3rem;
+            margin: .5rem 0;
         }
-        // ⚠️ La barre de navigation impose une couleur de texte à ses entrées
-        // (--NavBar-entry-color, blanche sur le thème BF) et le panneau en
-        // hérite : les chiffres du clavier sortaient BLANC SUR BLANC
-        // (signalé à l'usage). Un panneau n'est pas une entrée de barre :
-        // il redit donc ses propres couleurs, et le !important est là pour
-        // gagner contre une cascade qui ne le concerne pas.
-        .btn-light,
-        .btn-secondary,
         .o_bf_sp_key {
-            background-color: var(--bs-tertiary-bg, #f8f9fa) !important;
-            border-color: var(--bs-border-color, rgba(0, 0, 0, .15)) !important;
-            color: var(--bs-body-color, #212529) !important;
+            width: var(--bf-sp-key);
+            height: var(--bf-sp-key);
+            border-radius: 50%;
+            border: 0;
+            background: var(--bf-sp-soft);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+            transition: background-color .1s ease;
+            &:hover { background: var(--bf-sp-soft-hover); }
+            &:active { background: var(--bs-border-color, #d0d4d9); }
+        }
+        .o_bf_sp_key_digit { font-size: 1.45rem; font-weight: 400; }
+        .o_bf_sp_key_letters {
+            font-size: .55rem;
+            letter-spacing: .12em;
+            color: var(--bf-sp-muted) !important;
+            min-height: .6rem;
+            margin-top: .15rem;
+        }
+        .o_bf_sp_call_row {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            justify-items: center;
+            margin-top: auto;
+            padding-top: .3rem;
+        }
 
-            &:hover,
-            &:focus {
-                background-color: var(--bs-secondary-bg, #e9ecef) !important;
-                color: var(--bs-body-color, #212529) !important;
+        // ----- boutons ronds (appel) -----
+        .o_bf_sp_round {
+            border: 0;
+            background: transparent;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: .3rem;
+            padding: 0;
+            min-width: 4.2rem;
+            &:disabled { opacity: .4; }
+        }
+        .o_bf_sp_round_icon {
+            width: var(--bf-sp-round);
+            height: var(--bf-sp-round);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bf-sp-soft);
+            font-size: 1.15rem;
+            transition: background-color .12s ease, transform .1s ease;
+        }
+        .o_bf_sp_round:hover:not(:disabled) .o_bf_sp_round_icon { background: var(--bf-sp-soft-hover); }
+        .o_bf_sp_round:active:not(:disabled) .o_bf_sp_round_icon { transform: scale(.95); }
+        .o_bf_sp_round.active .o_bf_sp_round_icon {
+            background: var(--bf-sp-text);
+            i { color: var(--bs-body-bg, #fff) !important; }
+        }
+        .o_bf_sp_round_label {
+            font-size: .72rem;
+            color: var(--bf-sp-muted) !important;
+            white-space: nowrap;
+        }
+        .o_bf_sp_round--big .o_bf_sp_round_icon {
+            width: var(--bf-sp-round-big);
+            height: var(--bf-sp-round-big);
+            font-size: 1.45rem;
+        }
+        .o_bf_sp_round--success .o_bf_sp_round_icon {
+            background: var(--bf-sp-ok) !important;
+            i { color: #fff !important; }
+        }
+        .o_bf_sp_round--danger .o_bf_sp_round_icon {
+            background: var(--bf-sp-ko) !important;
+            i { color: #fff !important; }
+        }
+        .o_bf_sp_round--success:hover:not(:disabled) .o_bf_sp_round_icon { filter: brightness(1.08); }
+        .o_bf_sp_round--danger:hover:not(:disabled) .o_bf_sp_round_icon { filter: brightness(1.08); }
+        .o_bf_sp_hangup_icon { transform: rotate(135deg); }
+        .o_bf_sp_round--pulse .o_bf_sp_round_icon { animation: bf-sp-pulse 1.4s ease-out infinite; }
+
+        // ----- écran d'appel -----
+        .o_bf_sp_call {
+            flex: 1 1 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1.4rem 1rem 1.1rem;
+            overflow-y: auto;
+            min-height: 0;
+        }
+        .o_bf_sp_peer_block {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            max-width: 100%;
+        }
+        .o_bf_sp_peer_avatar {
+            width: 5rem;
+            height: 5rem;
+            border-radius: 50%;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: hsl(var(--bf-sp-hue, 210), 55%, 88%);
+            color: hsl(var(--bf-sp-hue, 210), 45%, 28%) !important;
+            font-size: 1.7rem;
+            font-weight: 600;
+            margin-bottom: .7rem;
+            img { width: 100%; height: 100%; object-fit: cover; }
+        }
+        .o_bf_sp_peer_name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            line-height: 1.25;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            &[role="button"] { cursor: pointer; }
+            &[role="button"]:hover { text-decoration: underline; }
+        }
+        .o_bf_sp_peer_number {
+            color: var(--bf-sp-muted) !important;
+            font-size: .88rem;
+            margin-top: .1rem;
+        }
+        .o_bf_sp_call_status {
+            margin-top: .5rem;
+            font-size: .95rem;
+            font-variant-numeric: tabular-nums;
+            color: var(--bf-sp-muted) !important;
+        }
+        .o_bf_sp_call_note {
+            margin-top: .3rem;
+            font-size: .78rem;
+            color: var(--bf-sp-muted) !important;
+        }
+        .o_bf_sp_answer_row {
+            margin-top: auto;
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            padding-top: 1.5rem;
+        }
+        .o_bf_sp_controls {
+            margin: auto 0;
+            padding: 1.2rem 0;
+            display: grid;
+            grid-template-columns: repeat(3, auto);
+            justify-content: center;
+            gap: 1.1rem 1.4rem;
+        }
+        .o_bf_sp_hangup_row {
+            margin-top: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: .4rem;
+            padding-top: .6rem;
+        }
+        // Clavier, transfert ou consultation : l'interlocuteur se fait petit.
+        .o_bf_sp_call--compact {
+            padding-top: .9rem;
+            .o_bf_sp_peer_avatar { width: 3rem; height: 3rem; font-size: 1.1rem; margin-bottom: .4rem; }
+            .o_bf_sp_peer_name { font-size: 1.1rem; }
+            .o_bf_sp_call_status { margin-top: .2rem; font-size: .85rem; }
+            .o_bf_sp_hangup_row { gap: .2rem; }
+            --bf-sp-round-big: 3.4rem;
+            --bf-sp-key: 3.2rem;
+        }
+        .o_bf_sp_dtmf {
+            margin: auto 0;
+            .o_bf_sp_pad { margin: .1rem 0; gap: .35rem 1.2rem; }
+        }
+        .o_bf_sp_dtmf_sent {
+            text-align: center;
+            font-size: 1.15rem;
+            letter-spacing: .15em;
+            min-height: 1.6rem;
+        }
+        .o_bf_sp_consult {
+            width: 100%;
+            margin-top: 1rem;
+            padding: .7rem .8rem;
+            border-radius: .75rem;
+            background: var(--bf-sp-soft);
+        }
+        .o_bf_sp_transfer {
+            width: calc(100% + 2rem);
+            margin: .9rem -1rem 0;
+            border-top: 1px solid var(--bf-sp-line);
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            flex: 1 1 auto;
+        }
+        .o_bf_sp_transfer_list {
+            overflow-y: auto;
+            flex: 1 1 auto;
+            min-height: 6rem;
+        }
+        .o_bf_sp_section_head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: .4rem .6rem .2rem 1rem;
+            font-weight: 600;
+            font-size: .85rem;
+        }
+        .o_bf_sp_segment {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            margin: .2rem 1rem .5rem;
+            padding: .2rem;
+            border-radius: .6rem;
+            background: var(--bf-sp-soft);
+            button {
+                border: 0;
+                background: transparent;
+                padding: .3rem .4rem;
+                border-radius: .45rem;
+                font-size: .8rem;
+                &.active {
+                    background: var(--bs-body-bg, #fff);
+                    box-shadow: 0 1px 3px rgba(0, 0, 0, .15);
+                    font-weight: 600;
+                }
             }
         }
-        // Le bouton vert d'appel garde SON texte blanc : lui est bien contrasté.
-        // Les deux boutons pleins gardent leur texte blanc : eux sont
-        // contrastés. `> *` parce que l'icône interne est un <i>, et le libellé
-        // un nœud de texte du bouton.
-        .btn-success,
-        .btn-danger,
-        .btn-success > *,
-        .btn-danger > * {
-            color: #fff !important;
+
+        // ----- réglages -----
+        .o_bf_sp_settings { padding: .7rem; }
+        .o_bf_sp_card {
+            border: 1px solid var(--bf-sp-line);
+            border-radius: .75rem;
+            padding: .7rem .8rem;
+            margin-bottom: .7rem;
+            audio { height: 2.1rem; }
         }
-        .o_bf_sp_key {
-            font-size: 1.1rem;
-            padding: .5rem 0;
+        .o_bf_sp_card_title {
+            font-weight: 600;
+            font-size: .85rem;
+            margin-bottom: .5rem;
         }
-        .o_bf_sp_peer[role="button"] {
-            cursor: pointer;
-            text-decoration: underline dotted;
+        .form-select {
+            background-color: var(--bs-body-bg, #fff);
+            color: var(--bf-sp-text);
+            margin-top: .2rem;
         }
-        // ⚠️ !important OBLIGATOIRE : ce sont des <button>, et la règle de marque
-        // `button { color:#fff !important }` bat n'importe quelle spécificité
-        // tant qu'on ne met pas soi-même !important. Une règle plus spécifique
-        // mais « normale » perd contre une règle importante.
-        .o_bf_sp_results .list-group-item {
-            background: var(--bs-body-bg, #fff) !important;
-            color: var(--bs-body-color, #212529) !important;
-        }
-        .o_bf_sp_history .o_bf_sp_hrow {
-            text-align: left;
-        }
+    }
+}
+
+@keyframes bf-sp-pulse {
+    0% { box-shadow: 0 0 0 0 rgba(34, 163, 85, .55); }
+    100% { box-shadow: 0 0 0 .9rem rgba(34, 163, 85, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .o_bf_softphone .o_bf_sp_round--pulse .o_bf_sp_round_icon { animation: none; }
+}
+
+// Page Téléphone : le panneau en pleine page, centré, sans
+// l'ancrage flottant au-dessus de la bulle.
+.o_bf_softphone.o_bf_sp_page {
+    background: var(--o-view-background-color, #fff);
+    .o_bf_sp_page_inner { max-width: 420px; }
+    .o_bf_softphone_panel {
+        position: static;
+        width: 100%;
+        max-width: 100%;
+        // ⚠️ Pas de min(px, vh) : libsass le calcule et casse le paquet.
+        height: 680px;
+        max-height: calc(100vh - 11rem);
+        min-height: 520px;
+        box-shadow: 0 .25rem 1.25rem rgba(0, 0, 0, .1);
     }
 }

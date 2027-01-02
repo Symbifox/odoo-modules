@@ -86,6 +86,56 @@
                             </div>
                         </setting>
                     </block>
+                    <!-- Ligne d'affaires -->
+                    <block title="Business line"
+                           help="Asked by the PBX on every outside call to the business line, before it rings.">
+                        <setting string="Opening hours"
+                                 help="Outside the hours and on the calendar's public holidays, outside calls hear the closed greeting, then go to voicemail. Colleague calls always ring.">
+                            <div class="content-group">
+                                <div class="row mt8">
+                                    <label for="bf_softphone_hours_mode" class="col-lg-4 o_light_label" string="Mode"/>
+                                    <field name="bf_softphone_hours_mode" class="col-lg-7"/>
+                                </div>
+                                <div class="row mt8" invisible="bf_softphone_hours_mode != 'auto'">
+                                    <label for="bf_softphone_hours_calendar_id" class="col-lg-4 o_light_label" string="Calendar"/>
+                                    <field name="bf_softphone_hours_calendar_id" class="col-lg-7"
+                                           placeholder="Company working hours"/>
+                                </div>
+                                <div class="row mt8">
+                                    <label for="bf_softphone_closed_greeting" class="col-lg-4 o_light_label" string="Closed greeting"/>
+                                    <field name="bf_softphone_closed_greeting" class="col-lg-7"
+                                           widget="bf_softphone_audio8k" options="{'max_seconds': 90}"/>
+                                </div>
+                                <div class="text-muted mt8">
+                                    Any audio file, 90 seconds at most. Without it, callers hear the extension's usual greeting.
+                                </div>
+                            </div>
+                        </setting>
+                        <setting string="Hold music"
+                                 help="What callers hear while on hold or during a transfer. Played in a loop; empty: the PBX's default music.">
+                            <div class="content-group">
+                                <div class="row mt8">
+                                    <label for="bf_softphone_hold_music" class="col-lg-4 o_light_label" string="Music"/>
+                                    <field name="bf_softphone_hold_music" class="col-lg-7"
+                                           widget="bf_softphone_audio8k" options="{'max_seconds': 300}"/>
+                                </div>
+                                <div class="text-muted mt8">
+                                    Any audio file, 5 minutes at most. The PBX picks up a new music within 5 minutes.
+                                </div>
+                            </div>
+                        </setting>
+                        <setting string="Blocked callers"
+                                 help="Blocked numbers hear a not-in-service tone and the call ends; the phone never rings.">
+                            <div class="content-group">
+                                <div class="row mt8">
+                                    <label for="bf_softphone_anonymous_action" class="col-lg-4 o_light_label" string="Hidden numbers"/>
+                                    <field name="bf_softphone_anonymous_action" class="col-lg-7"/>
+                                </div>
+                                <button name="%(bf_softphone.blocked_action)d" type="action"
+                                        string="Blocked numbers" icon="oi-arrow-right" class="btn-link mt8"/>
+                            </div>
+                        </setting>
+                    </block>
                     <block title="Push wake-up"
                            help="Rings the mobile app even when it is closed: the PBX notifies Odoo before dialing, Odoo pushes a notification, the app registers again and the dial plan dials the contact that just appeared.">
                         <setting string="Enable wake-up"

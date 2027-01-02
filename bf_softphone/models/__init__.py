@@ -6,3 +6,8 @@ from . import ws_token
 from . import res_config_settings
 from . import wake_selftest
 from . import push_transport
+from . import voicemail
+from . import res_users_voicemail
+from . import res_users_colleagues
+from . import res_users_dnd
+from . import phone_line

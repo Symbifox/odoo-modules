@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Page Téléphone : /odoo/phone, installable comme
+         application (/scoped_app?app_id=bf_softphone&path=scoped_app/phone). -->
+    <record id="phone_page_action" model="ir.actions.client">
+        <field name="name">Phone</field>
+        <field name="tag">bf_softphone.phone_page</field>
+        <field name="path">phone</field>
+    </record>
+
+    <menuitem id="phone_page_menu"
+              name="Phone"
+              parent="bf_sms_archive.sms_archive_menu_root"
+              action="phone_page_action"
+              groups="bf_softphone.group_softphone_user"
+              sequence="1"/>
+</odoo>

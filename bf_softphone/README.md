@@ -216,6 +216,100 @@ A call from outside still reaches the call log through the provider's call recor
 internal call (extension to extension) answered on another device does not, for lack of
 such a record.
 
+## Voicemail in Odoo (18.0.2.13.0)
+
+The bubble counts the messages not yet heard (Odoo serves the count: JsSIP does not read MWI),
+and the **Messages** tab plays them, calls back or deletes. The path of a message:
+
+1. Asterisk stores it in its mailbox, as before;
+2. a script on the PBX host (outside this module, run every minute by cron) converts it to a
+   WAV a browser can play and posts it to `POST /bf_softphone/pbx/v1/voicemail` (PBX token,
+   multipart);
+3. Odoo files it under the user who carries that extension (`bf.softphone.voicemail`), finds the
+   contact and the logged call, and tells the browser over the bus;
+4. heard in Odoo, the message moves to `Old` on the PBX (AMI `VoicemailMove`); deleted, it is
+   removed from the PBX (`VoicemailRemove`) and archived in Odoo. The AMI account needs the
+   `user` write class. A refusal from the PBX stays on the record (`pbx_sync_error`).
+
+**Greeting.** The panel records it from the microphone or converts a file, to mono 8 kHz
+16-bit WAV (what the PBX plays as is). The PBX asks `POST /bf_softphone/pbx/v1/greeting` for its
+address, then plays it with `Playback(https://…)`. The address carries an HMAC of the content,
+so a new greeting gets a new address and Asterisk's media cache has nothing to purge. Without a
+greeting, or if Odoo does not answer within 5 s, the PBX plays its default greeting.
+
+**Transcription** (18.0.2.19.0). This module stores and shows the text of a message. The engine
+lives in an optional bridge (`bf_softphone_speech`, on `bf_speech`, not published here); without
+it, no text.
+
+## Colleagues and transfer (18.0.2.14.0)
+
+The **Colleagues** tab lists the active internal users who carry an extension and share a
+company with the user. A click dials the extension; the call stays on the PBX. Presence combines
+the PBX (one AMI session: in a call, ringing, registered) and Odoo (a mobile app the push can
+wake); the PBX is asked at most every 5 s per worker, and the list is re-read only while it is on
+screen. A silent PBX shows "presence unknown". During a call, **Transfer** opens the same list and
+sends a SIP REFER; extensions only.
+
+## One tab rings, and a Phone page (18.0.2.15.0)
+
+Every Odoo tab used to register with the PBX, and a call rang in each of them. A Web Locks lock now
+makes **one** tab per browser the leader: it alone holds the SIP agent, rings, carries the audio
+and logs. The other tabs follow its state over a BroadcastChannel and relay their gestures to it;
+their header says "Other tab". When the leader closes, the next tab takes over. Web Locks needs a
+secure context (HTTPS or localhost); elsewhere each tab keeps its own agent, as before. Tabs
+already open keep the old code until they are reloaded.
+
+**Phone page.** `/odoo/phone` shows the panel full page, installable as an app of its own with
+**Install as app** (scope `/scoped_app/phone`, 18.0.2.21.1: under `/odoo`, Chrome only offered
+the Odoo app already installed). Opened, it takes over from the other tabs, never during a call
+or a ringing served elsewhere.
+
+## Hold, attended transfer, audio devices, do not disturb (18.0.2.16.0)
+
+- **Hold** puts the call on hold (SIP re-INVITE, the PBX plays its music) and resumes it.
+- **Attended transfer**: "Announce first" holds the caller and calls the colleague; **Connect
+  them** sends a REFER with Replaces. Going back, no answer or hanging up during the consultation
+  returns to the caller.
+- **Audio devices**: ringing output, call output and microphone, per browser. Firefox cannot
+  choose the ringing output.
+- **Do not disturb**: on each incoming call the PBX asks Odoo (`POST /bf_softphone/pbx/v1/dnd`)
+  whether to send it to voicemail, ring silently or ring. Two settings per person (external
+  calls, colleagues' calls) apply only while the mode is armed; the mode itself comes from an
+  optional bridge (`bf_softphone_dnd`, not published here). Without it everything rings and the
+  settings are hidden. Odoo silent, slow (over 2 s) or in error: it rings.
+
+## A panel shaped like a phone (18.0.2.17.0)
+
+370 × 600 px with tabs at the bottom (Keypad, Recents, Messages with the unheard count,
+Colleagues, Settings), a round keypad that takes the focus, a **Recents** tab (the user's calls
+from every source; one click calls back or blocks), and a call screen with avatar, formatted
+number, call clock and round labelled buttons. A North American number shows as
+`(514) 555-0142`.
+
+## Business line: blocking, hours, pickup (18.0.2.18.0)
+
+The PBX asks Odoo **one** question per incoming call on the line
+(`POST /bf_softphone/pbx/v1/inbound`). For an external call, in this order:
+
+1. `block`: the caller is in **Blocked numbers** (per company, stored in E.164, so any spelling
+   matches); the PBX plays the out-of-service tone and hangs up. A hidden number follows the
+   "Calls without a number" setting;
+2. `closed`: the line is closed (Settings > Phone > Business line: always open, following a
+   working-time calendar with its public holidays, or closed); the PBX plays the company's
+   **closing announcement**, then the voicemail;
+3. otherwise the do-not-disturb decision.
+
+A colleague's call goes through step 3 only; any failure answers `ring`. **Pickup**: `*8` answers
+the call ringing at a colleague, `**<extension>` a given one; the Colleagues tab shows
+**Pick up** on a colleague who rings.
+
+## Hold music and three-way calls (18.0.2.20.0, 18.0.2.21.0)
+
+The company's **hold music**, fetched by the PBX, and an audio field that converts any file to
+8 kHz WAV in the browser (closing announcement too). **Merge** after a consultation joins the
+caller and the colleague in a three-way call mixed in the tab (WebAudio), without a conference
+bridge on the PBX.
+
 ## Configuration
 
 1. Settings → Phone: PBX host, and the TURN key (id + token).
