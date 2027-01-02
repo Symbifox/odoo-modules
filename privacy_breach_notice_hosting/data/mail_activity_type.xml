@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- noupdate : un locataire qui renomme ou règle ce type le garde à la mise à jour. -->
+    <data noupdate="1">
+        <record id="mail_activity_type_privacy_assessment" model="mail.activity.type">
+            <field name="name">Assess a security event (privacy)</field>
+            <field name="summary">Does the event affect a client's information?</field>
+            <field name="res_model">hosting.security.event</field>
+            <field name="icon">fa-shield</field>
+            <field name="delay_count">0</field>
+            <field name="sequence">90</field>
+        </record>
+    </data>
+</odoo>

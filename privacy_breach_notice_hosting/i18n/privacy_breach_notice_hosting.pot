@@ -97,6 +97,7 @@ msgstr ""
 
 #. module: privacy_breach_notice_hosting
 #: model:ir.model.fields,field_description:privacy_breach_notice_hosting.field_privacy_breach_notice__security_event_id
+#: model:ir.model.fields,field_description:privacy_breach_notice_hosting.field_privacy_incident__security_event_id
 msgid "Security event"
 msgstr ""
 
@@ -119,4 +120,114 @@ msgstr ""
 #. module: privacy_breach_notice_hosting
 #: model_terms:ir.ui.view,arch_db:privacy_breach_notice_hosting.view_hosting_security_event_form_privacy
 msgid "Why the event affects, or does not affect, a client's information."
+msgstr ""
+
+# --- incidents ---
+
+#. module: privacy_breach_notice_hosting
+#. odoo-python
+#: code:addons/privacy_breach_notice_hosting/models/hosting_security_event.py:0
+msgid "%(event)s cannot be deleted while its assessment is still \"To assess\". Open the \"Privacy\" tab and say whether the event affects a client's information, with the grounds: the answer \"no\" is recorded with its grounds too."
+msgstr ""
+
+#. module: privacy_breach_notice_hosting
+#. odoo-python
+#: code:addons/privacy_breach_notice_hosting/models/hosting_security_event.py:0
+msgid "%(event)s cannot be resolved, nor classified as a false positive, while its assessment is still \"To assess\". Open the \"Privacy\" tab and say whether the event affects a client's information, with the grounds: the answer \"no\" is recorded with its grounds too."
+msgstr ""
+
+#. module: privacy_breach_notice_hosting
+#: model:mail.activity.type,name:privacy_breach_notice_hosting.mail_activity_type_privacy_assessment
+msgid "Assess a security event (privacy)"
+msgstr ""
+
+#. module: privacy_breach_notice_hosting
+#. odoo-python
+#: code:addons/privacy_breach_notice_hosting/models/hosting_security_event.py:0
+msgid "Assess the event: does it affect a client's information?"
+msgstr ""
+
+#. module: privacy_breach_notice_hosting
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice_hosting.view_hosting_security_event_form_privacy
+msgid "Creates one entry in the confidentiality incident register, prefilled with the facts of this event and linked to it. Clicked again, it opens that entry."
+msgstr ""
+
+#. module: privacy_breach_notice_hosting
+#: model:mail.activity.type,summary:privacy_breach_notice_hosting.mail_activity_type_privacy_assessment
+msgid "Does the event affect a client's information?"
+msgstr ""
+
+#. module: privacy_breach_notice_hosting
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice_hosting.view_hosting_security_event_form_privacy
+msgid "Record in the register"
+msgstr ""
+
+#. module: privacy_breach_notice_hosting
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice_hosting.view_hosting_security_event_form_privacy
+msgid "Register"
+msgstr ""
+
+#. module: privacy_breach_notice_hosting
+#. odoo-python
+#: code:addons/privacy_breach_notice_hosting/models/hosting_security_event.py:0
+#: model:ir.model.fields,field_description:privacy_breach_notice_hosting.field_hosting_security_event__privacy_incident_ids
+msgid "Register entries"
+msgstr ""
+
+#. module: privacy_breach_notice_hosting
+#: model:ir.model.fields,field_description:privacy_breach_notice_hosting.field_hosting_security_event__privacy_incident_count
+msgid "Register entries (count)"
+msgstr ""
+
+#. module: privacy_breach_notice_hosting
+#. odoo-python
+#: code:addons/privacy_breach_notice_hosting/models/hosting_security_event.py:0
+msgid "Register entry"
+msgstr ""
+
+#. module: privacy_breach_notice_hosting
+#. odoo-python
+#: code:addons/privacy_breach_notice_hosting/models/hosting_security_event.py:0
+msgid "Resolution recorded on the security event"
+msgstr ""
+
+#. module: privacy_breach_notice_hosting
+#. odoo-python
+#: code:addons/privacy_breach_notice_hosting/models/hosting_security_event.py:0
+msgid "Resolved, or classified as a false positive, by an automated process while the assessment was still \"To assess\". Nobody with the Privacy role can edit this event: no activity was created. The assessment remains to be done."
+msgstr ""
+
+#. module: privacy_breach_notice_hosting
+#. odoo-python
+#: code:addons/privacy_breach_notice_hosting/models/hosting_security_event.py:0
+msgid "Resolved, or classified as a false positive, by an automated process while the assessment was still \"To assess\": an activity asks %(user)s for the assessment."
+msgstr ""
+
+#. module: privacy_breach_notice_hosting
+#: model:ir.model.fields,help:privacy_breach_notice_hosting.field_privacy_incident__security_event_id
+msgid "The hosting security event this register entry was recorded from."
+msgstr ""
+
+#. module: privacy_breach_notice_hosting
+#. odoo-python
+#: code:addons/privacy_breach_notice_hosting/models/hosting_security_event.py:0
+msgid "This event"
+msgstr ""
+
+#. module: privacy_breach_notice_hosting
+#. odoo-python
+#: code:addons/privacy_breach_notice_hosting/models/hosting_security_event.py:0
+msgid "This event already has its entry in the confidentiality incident register, kept in a register you cannot read: an event is recorded once. Ask the person in charge of the protection of personal information."
+msgstr ""
+
+#. module: privacy_breach_notice_hosting
+#. odoo-python
+#: code:addons/privacy_breach_notice_hosting/models/hosting_security_event.py:0
+msgid "This event was resolved, or classified as a false positive, by an automated process while its assessment was still \"To assess\". Open the \"Privacy\" tab and say whether it affects a client's information, with the grounds."
+msgstr ""
+
+#. module: privacy_breach_notice_hosting
+#. odoo-python
+#: code:addons/privacy_breach_notice_hosting/models/hosting_security_event.py:0
+msgid "This security event already has its entry in the confidentiality incident register: an event is recorded once. Open the existing entry from the event."
 msgstr ""

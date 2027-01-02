@@ -12,6 +12,11 @@
                             groups="privacy_consent.group_privacy_user">
                         <field name="privacy_notice_count" widget="statinfo" string="Notices"/>
                     </button>
+                    <button name="action_view_privacy_incidents" type="object" class="oe_stat_button"
+                            icon="fa-book" invisible="not privacy_incident_count"
+                            groups="privacy_consent.group_privacy_user">
+                        <field name="privacy_incident_count" widget="statinfo" string="Register"/>
+                    </button>
                 </div>
             </xpath>
             <xpath expr="//notebook" position="inside">
@@ -31,8 +36,23 @@
                     <button name="action_prepare_privacy_notices" type="object" class="btn-primary"
                             string="Prepare the notices" invisible="privacy_assessment != 'yes'"
                             groups="privacy_consent.group_privacy_manager"/>
+                    <button name="action_log_to_register" type="object" class="btn-secondary ms-2"
+                            string="Record in the register"
+                            help="Creates one entry in the confidentiality incident register, prefilled with the facts of this event and linked to it. Clicked again, it opens that entry."
+                            groups="privacy_consent.group_privacy_user"/>
                 </page>
             </xpath>
+        </field>
+    </record>
+
+    <record id="view_privacy_incident_form_event" model="ir.ui.view">
+        <field name="name">privacy.incident.form.event</field>
+        <field name="model">privacy.incident</field>
+        <field name="inherit_id" ref="privacy_incident.view_privacy_incident_form"/>
+        <field name="arch" type="xml">
+            <field name="partner_id" position="after">
+                <field name="security_event_id" readonly="1" invisible="not security_event_id"/>
+            </field>
         </field>
     </record>
 
