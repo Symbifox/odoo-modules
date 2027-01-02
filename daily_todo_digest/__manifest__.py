@@ -20,7 +20,7 @@
     #   and never rendered, and texts were not escaped. The list links now
     #   carry their domain in a server-side action: Odoo 18 reads no domain
     #   from a URL, so they opened the home screen or an unfiltered list.
-    "version": "18.0.3.0.0",
+    "version": "18.0.3.1.0",
     "category": "Productivity",
     "summary": "Daily email digest with overdue and today's activities, tasks, and subtasks",
     "description": """

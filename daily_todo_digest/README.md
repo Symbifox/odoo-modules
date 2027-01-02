@@ -262,6 +262,11 @@ env.cr.commit()
 
 ## Changelog
 
+### 18.0.3.1.0
+- **Awaited replies to your invitations.** When `bf_meeting` is installed, the meetings section
+  opens with the meetings you organise where a required guest declined or has not answered; the
+  detail (who, which meeting) is on the grey line beneath. Nothing changes without `bf_meeting`.
+
 ### 18.0.3.0.0
 - **Less noise.** Reminders created by a scheduler fold into one line per model, with their count and a link to the list: measured on a real digest, half the activities of the day were identical reminder titles repeated. Tasks waiting on a client or a colleague leave the day's list and are counted in one line — nothing can be done about them today. Both are switchable (`activity_fold_model_ids`, `include_waiting_tasks`).
 - **Per-recipient preferences.** Delivery hour, rhythm (daily, weekdays, chosen days) and each of the eleven sections, set by each person on their own user form. A section has three states: the person said yes, the person said no, or the person said nothing and the template decides. A recipient who turns every section off receives nothing.

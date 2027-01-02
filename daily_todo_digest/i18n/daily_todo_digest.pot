@@ -1332,6 +1332,12 @@ msgstr ""
 #. module: daily_todo_digest
 #. odoo-python
 #: code:addons/daily_todo_digest/models/daily_digest.py:0
+msgid "Awaited replies to your invitations"
+msgstr ""
+
+#. module: daily_todo_digest
+#. odoo-python
+#: code:addons/daily_todo_digest/models/daily_digest.py:0
 msgid "Minutes to complete"
 msgstr ""
 

@@ -627,7 +627,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bluefox_branding_helpdesk` | Branding: Helpdesk Emails | 18.0.1.0.0 | AGPL-3 | Rebrands the three ticket emails (assignment, stage change, closing) of the OCA helpdesk_mgmt module |
 | `calendar_nextcloud_sync` | Calendar Nextcloud Sync | 18.0.2.33.0 | LGPL-3 | Bidirectional calendar synchronization between Odoo and Nextcloud over CalDAV, and Google Calendar (API v3/OAuth2) |
 | `contacts_nextcloud_sync` | Contacts Nextcloud Sync | 18.0.1.3.0 | LGPL-3 | Sync Odoo contacts with a Nextcloud address book via CardDAV |
-| `daily_todo_digest` | Daily To-Do Digest | 18.0.3.0.0 | LGPL-3 | Daily email digest with activities, overdue tasks, and a week-ahead view |
+| `daily_todo_digest` | Daily To-Do Digest | 18.0.3.1.0 | LGPL-3 | Daily email digest with activities, overdue tasks, and a week-ahead view |
 | `hosting_management` | Gestion d'hébergement | 18.0.2.73.0 | BUSL-1.1 | Manage hosting services, client computer parks (endpoints, BitLocker, Action1 sync) and software license pools |
 | `hosting_management_contract` | Hosting Management: Contracts | 18.0.1.0.0 | LGPL-3 | Links a hosted service to the contract that bills it (OCA contract module) |
 | `partner_legal_name` | Symbifox — Partner Legal Name | 18.0.1.0.2 | LGPL-3 | A company's registered legal name next to its trade name, printed in the document header |

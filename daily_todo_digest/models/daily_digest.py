@@ -1325,11 +1325,12 @@ class DailyDigestConfig(models.Model):
             content_parts.append(self._render_waiting_tasks_summary(total_waiting, user))
 
         # Meetings: OdJ to prepare (≤7d) + CR to complete (past pending)
-        if user_data.get("meetings_odj") or user_data.get("meetings_cr"):
+        if user_data.get("meetings_odj") or user_data.get("meetings_cr") or user_data.get("meetings_rsvp"):
             content_parts.append(self._render_meetings_section(
                 user_data.get("meetings_odj") or [],
                 user_data.get("meetings_cr") or [],
                 user,
+                rsvp_rows=user_data.get("meetings_rsvp") or [],
             ))
 
         # Tasks of the next days
@@ -1360,6 +1361,7 @@ class DailyDigestConfig(models.Model):
             user_data.get("today_tasks"),
             user_data.get("meetings_odj"),
             user_data.get("meetings_cr"),
+            user_data.get("meetings_rsvp"),
         ]) and total_hidden == 0 and total_waiting == 0:
             content_parts.append(f"""
                 <div style="background-color:#d1e7dd;border:1px solid #a3cfbb;border-radius:8px;padding:16px;margin:16px 0;">
@@ -1447,6 +1449,7 @@ class DailyDigestConfig(models.Model):
         bucket = meetings.get(user.id) or {"odj": [], "cr": []}
         user_data["meetings_odj"] = bucket.get("odj", [])
         user_data["meetings_cr"] = bucket.get("cr", [])
+        user_data["meetings_rsvp"] = bucket.get("rsvp", [])
 
         user_data["events"] = (data.get("events_by_user") or {}).get(user.id, [])
         user_data["flux"] = (data.get("flux_by_user") or {}).get(user.id) or {}
@@ -1832,7 +1835,7 @@ class DailyDigestConfig(models.Model):
             </div>
         """
 
-    def _render_meetings_section(self, odj_rows, cr_rows, user):
+    def _render_meetings_section(self, odj_rows, cr_rows, user, rsvp_rows=None):
         """Render the meetings block (OdJ to prepare + CR to complete).
 
         Mirrors the layout of `_render_task_section` so the integrated block
@@ -1918,7 +1921,11 @@ class DailyDigestConfig(models.Model):
 
         odj_block = _block("📋 " + env._("Agendas to prepare (next 7 days)"), odj_rows, COLORS["accent_on_white"], "#e8f6fd")
         cr_block = _block("📝 " + env._("Minutes to complete"), cr_rows, COLORS["red"], "#f8d7da")
-        return f'<div style="margin:0 0 24px 0;">{odj_block}{cr_block}</div>'
+        # vos rencontres où un invité obligatoire a refusé ou tarde
+        # à répondre. Le détail (qui, quoi) passe par la ligne grise du dessous.
+        rsvp_block = _block("✋ " + env._("Awaited replies to your invitations"), rsvp_rows or [],
+                            COLORS["red"], "#fff3cd")
+        return f'<div style="margin:0 0 24px 0;">{rsvp_block}{odj_block}{cr_block}</div>'
 
     @staticmethod
     def _event_join_url(event):
