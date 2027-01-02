@@ -41,3 +41,15 @@ class MeetingRecord(models.Model):
         nom = "%s.pdf" % self._bf_nom_fichier_pdf()
         return self._approval_preparer(
             [(p, True) for p in personnes], pdf, nom)
+
+    def _bf_solicited_partners(self, exclude=None):
+        """Une demande d'approbation partie compte parmi les sollicitations de
+        ce compte rendu : la file de bf_meeting ne demande
+        pas en plus un avis à la même personne. Un brouillon ou une demande
+        annulée n'a sollicité personne."""
+        deja = super()._bf_solicited_partners(exclude=exclude)
+        demandes = self.env["bf.approval.request"].sudo().search([
+            ("res_model", "=", self._name), ("res_id", "=", self.id),
+            ("state", "not in", ("draft", "cancelled")),
+        ])
+        return deja | demandes.line_ids.partner_id

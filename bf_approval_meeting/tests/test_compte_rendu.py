@@ -132,3 +132,14 @@ class TestCompteRendu(_Commun, TransactionCase):
         self.assertEqual(self.cr_.approval_state, "approved")
         self.assertIn(demande.reference,
                       "".join(self.cr_.message_ids.mapped("body")))
+
+    # une approbation partie compte parmi les sollicitations.
+
+    def test_une_approbation_partie_compte_parmi_les_sollicitations(self):
+        demande = self._demande(self.CR.action_request_approval())
+        self.assertFalse(self.cr_._bf_solicited_partners(),
+                         "un brouillon n'a sollicité personne")
+        demande.with_user(self.animatrice).action_send()
+        self.assertNotEqual(demande.state, "draft")
+        self.assertEqual(self.cr_._bf_solicited_partners(),
+                         self.invitee | self.anne.partner_id)

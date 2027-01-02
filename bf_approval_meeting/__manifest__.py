@@ -1,6 +1,8 @@
 {
     "name": "Approvals - Meeting notes",
-    "version": "18.0.1.0.1",  # 1.0.1 : icône définitive
+    # 1.0.1 : icône définitive. 1.1.0 : une approbation
+    # partie compte parmi les sollicitations du compte rendu (bf_meeting 3.85.0).
+    "version": "18.0.1.1.0",
     "category": "Productivity",
     "summary": "Ask the participants of a meeting, outside guests included, "
     "to approve its notes",

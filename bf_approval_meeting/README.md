@@ -35,6 +35,12 @@ approved, closed with changes requested or cancelled.
   participants for comments is a normal step. The approval is a record of
   agreement, not a gate.
 
+## Changelog
+
+- **18.0.1.1.0**: an approval request sent for a report (not a draft, not cancelled) counts among
+  the report's solicitations. The follow-up queue of `bf_meeting` 18.0.3.85.0 therefore does not
+  also ask the same person for feedback about the same meeting.
+
 ## Requirements
 
 - `bf_approval` and `bf_meeting`.
@@ -44,4 +50,4 @@ approved, closed with changes requested or cancelled.
 Business Source License 1.1, see `LICENSE`. You may run it for your own
 internal business operations; providing it to third parties as a hosted,
 managed or resold service requires a written agreement. This version converts
-to LGPL-3.0-or-later on 2028-12-10.
+to LGPL-3.0-or-later on 2029-01-01.

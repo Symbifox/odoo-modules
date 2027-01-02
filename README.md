@@ -114,7 +114,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_appointment_visit_property` | Visites de propriétés — pont Immeubles | 18.0.1.0.0 | LGPL-3 | Show a dwelling from your portfolio without retyping its address: address, occupant and the 24-hour notice for a rented unit come from the Immeubles socle |
 | `bf_approval` | Approvals | 18.0.1.1.2 | BUSL-1.1 | Ask several people, inside or outside the company, to approve any record, and follow who has answered without a spreadsheet |
 | `bf_approval_document` | Approvals - Document versions | 18.0.1.0.1 | BUSL-1.1 | Ask colleagues and outside guests to approve a document version before it is approved or published |
-| `bf_approval_meeting` | Approvals - Meeting notes | 18.0.1.0.1 | BUSL-1.1 | Ask the participants of a meeting, outside guests included, to approve its notes |
+| `bf_approval_meeting` | Approvals - Meeting notes | 18.0.1.1.0 | BUSL-1.1 | Ask the participants of a meeting, outside guests included, to approve its notes |
 | `bf_approval_sign` | Approvals - Signature | 18.0.1.0.1 | BUSL-1.1 | Let outside guests answer an approval request by signing the document with Sign, each on their own copy |
 | `bf_apps_menu` | Menu des applications cherchable | 18.0.1.2.0 | LGPL-3 | The apps menu becomes a keyboard-searchable grid of icons; on a phone, Odoo's own drawer gets the same search field |
 | `bf_attachment_version` | Versionnement des pièces jointes | 18.0.1.2.0 | BUSL-1.1 | Keeps the previous content whenever an attachment is overwritten |
