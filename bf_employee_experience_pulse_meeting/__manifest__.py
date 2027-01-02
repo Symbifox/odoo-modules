@@ -2,7 +2,10 @@
     "name": "Expérience employé : avis sur les rencontres",
     "summary": "Les personnes présentes disent, anonymement, si une rencontre "
                "était le bon format",
-    "version": "18.0.1.0.2",
+    # 18.0.1.1.0 : l'invitation part de la file commune de
+    #   bf_meeting (18.0.3.85.0), 24 h après un envoi PAR ODOO ; une déclaration
+    #   manuelle, un glisser ou une écriture par RPC n'invitent plus personne.
+    "version": "18.0.1.1.0",
     "category": "Human Resources",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",

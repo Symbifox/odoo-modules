@@ -121,6 +121,13 @@ odoo -d <database> -u bf_employee_experience_pulse_meeting --test-enable \
 
 ## Changelog
 
+### 18.0.1.1.0
+
+- The invitation leaves from the follow-up queue of `bf_meeting` (18.0.3.85.0), 24 hours after a
+  report is sent **by Odoo**. A report declared sent by hand, dragged to "Sent" or written over
+  RPC invites nobody. A person already asked something else about the same meeting is not
+  invited again.
+
 ### 18.0.1.0.2
 
 - The French invitation now reads "Vous avez participé à la rencontre X. Était-ce

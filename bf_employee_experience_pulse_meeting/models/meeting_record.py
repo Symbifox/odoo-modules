@@ -1,48 +1,47 @@
-"""Le déclencheur : un compte rendu qui part invite les personnes présentes.
+"""Le déclencheur : un compte rendu envoyé par Odoo invite les personnes présentes.
 
-Trois chemins envoient un compte rendu. L'envoi direct et le marquage manuel
-passent `report_state` à « sent » : on les prend à l'écriture. L'assistant de
-courriel ne touche pas `report_state` : on le prend à l'envoi du composeur
-(`mail_compose_message.py`). Un renvoi n'invite personne deux fois, la clé
-d'occurrence du pulse s'en charge.
+Depuis bf_meeting 18.0.3.85.0, l'envoi par Odoo (direct,
+automatique après la revue Gen, assistant de courriel) inscrit une demande
+« pulse » dans la file commune de bf_meeting, due 24 h plus tard ; son cron
+appelle `_bf_solicitation_send`. Un compte rendu déclaré envoyé à la main,
+glissé au kanban ou écrit par RPC n'invite personne : aucun compte rendu
+n'est parti d'Odoo. Un renvoi n'invite personne deux fois (une demande par
+genre et par compte rendu, et la clé d'occurrence du pulse).
 
-Jamais bloquant : une invitation qui échoue ne doit pas empêcher un compte
-rendu de partir.
+Une personne déjà sollicitée pour ce compte rendu (avis client, approbation
+partie) n'est pas invitée en plus.
 """
 
 import logging
 
-from odoo import api, fields, models
+from odoo import _, api, fields, models
 
 from .pulse_campaign import cle_organisateur, cle_serie, cle_societe, uid_de
 
 _logger = logging.getLogger(__name__)
 
+KIND = "pulse"
+
 
 class MeetingRecord(models.Model):
     _inherit = "meeting.record"
 
-    def write(self, vals):
-        avant = {}
-        if vals.get("report_state") == "sent":
-            avant = {rec.id: rec.report_state for rec in self}
-        res = super().write(vals)
-        if avant:
-            self.filtered(
-                lambda r: avant.get(r.id) != "sent" and r.report_state == "sent"
-            )._bf_pulse_meeting_invite_safe()
-        return res
+    def _bf_solicitation_kinds(self):
+        return super()._bf_solicitation_kinds() + [
+            (KIND, _("Employee feedback on the meeting"))]
 
-    def _bf_pulse_meeting_invite_safe(self):
-        if not self:
-            return
-        try:
-            with self.env.cr.savepoint():
-                self._bf_pulse_meeting_invite()
-        except Exception:  # un avis ne bloque jamais l'envoi
-            _logger.exception(
-                "Avis sur les rencontres : invitation impossible pour %s.",
-                self.ids)
+    def _bf_solicitation_send(self, kind, solicitation, already):
+        if kind != KIND:
+            return super()._bf_solicitation_send(kind, solicitation, already)
+        societe = self.sudo().company_id or self.env.company
+        if not self.env["bf.ex.pulse.campaign"]._bf_pulse_meeting_campaign(societe):
+            return self.env["res.partner"].with_context(bf_solicitation_reason=_(
+                "No meeting feedback campaign is open."))
+        invitations = self._bf_pulse_meeting_invite(exclude=already)
+        partenaires = self.env["res.partner"]
+        for employe in invitations.employee_id:
+            partenaires |= employe.work_contact_id or employe.user_id.partner_id
+        return partenaires
 
     def _bf_pulse_meeting_organizer(self):
         self.ensure_one()
@@ -82,7 +81,7 @@ class MeetingRecord(models.Model):
         cles += [cle_organisateur(organisateur), cle_societe(company)]
         return cles
 
-    def _bf_pulse_meeting_invite(self):
+    def _bf_pulse_meeting_invite(self, exclude=None):
         Campaign = self.env["bf.ex.pulse.campaign"]
         gabarit = self.env.ref(
             "bf_employee_experience_pulse_meeting.mail_template_pulse_meeting",
@@ -94,6 +93,10 @@ class MeetingRecord(models.Model):
             if not campagne or not rec._bf_pulse_meeting_organizer():
                 continue
             employes = rec._bf_pulse_meeting_employees(societe)
+            if exclude:
+                employes = employes.filtered(
+                    lambda e: e.work_contact_id not in exclude
+                    and e.user_id.partner_id not in exclude)
             if not employes:
                 continue
             jour = fields.Datetime.context_timestamp(rec, rec.date).date() \

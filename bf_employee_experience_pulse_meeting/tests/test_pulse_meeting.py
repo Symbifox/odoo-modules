@@ -1,9 +1,9 @@
 """Avis sur les rencontres : qui est invité, quand, et qui lit quoi."""
 
-from datetime import date
+from datetime import date, timedelta
 from unittest.mock import patch
 
-from odoo import Command
+from odoo import Command, fields
 from odoo.tests.common import TransactionCase, tagged
 
 from odoo.addons.bf_employee_experience_pulse_meeting.models.pulse_campaign import (
@@ -87,6 +87,17 @@ class TestPulseMeeting(TransactionCase):
             ("occurrence_key", "=", "meeting.record,%s" % rencontre.id),
         ])
 
+    def _envoyer(self, rencontre, canal="direct"):
+        """Un envoi par Odoo, puis la file échue : l'invitation
+        part 24 h après le compte rendu, par le cron de bf_meeting."""
+        rencontre._bf_report_sent(canal)
+        self._vider_la_file(rencontre)
+
+    def _vider_la_file(self, rencontre):
+        rencontre.sudo().solicitation_ids.write(
+            {"due_date": fields.Datetime.now() - timedelta(minutes=1)})
+        self.env["meeting.solicitation"]._cron_process()
+
     def _aujourdhui(self, jour):
         return patch("odoo.fields.Date.context_today", lambda *a, **k: jour)
 
@@ -96,7 +107,7 @@ class TestPulseMeeting(TransactionCase):
         campagne = self._activer(date_open=date(2026, 12, 3))
         rencontre = self._rencontre()
         with self._aujourdhui(date(2026, 12, 4)):
-            rencontre.write({"report_state": "sent"})
+            self._envoyer(rencontre)
         self.assertFalse(self._invitations(campagne, rencontre))
 
     def test_le_menu_cree_un_brouillon_que_rh_regle_puis_ouvre(self):
@@ -115,7 +126,7 @@ class TestPulseMeeting(TransactionCase):
         self.assertFalse(Campagne._bf_pulse_meeting_campaign(self.company))
         rencontre = self._rencontre()
         with self._aujourdhui(date(2026, 11, 12)):
-            rencontre.write({"report_state": "sent"})
+            self._envoyer(rencontre)
         self.assertFalse(self.env["bf.ex.pulse.invitation"].sudo().search([
             ("campaign_id", "=", campagne.id)]), "un brouillon n'invite personne")
         # Le menu rouvert retrouve le même brouillon, sans en créer un second.
@@ -129,7 +140,7 @@ class TestPulseMeeting(TransactionCase):
 
     def test_rien_ne_part_sans_campagne_activee(self):
         rencontre = self._rencontre()
-        rencontre.write({"report_state": "sent"})
+        self._envoyer(rencontre)
         self.assertFalse(self.env["bf.ex.pulse.invitation"].sudo().search([
             ("occurrence_key", "=", "meeting.record,%s" % rencontre.id)]))
 
@@ -137,7 +148,7 @@ class TestPulseMeeting(TransactionCase):
         campagne = self._activer()
         rencontre = self._rencontre()
         with self._aujourdhui(date(2026, 11, 12)):
-            rencontre.write({"report_state": "sent"})
+            self._envoyer(rencontre)
         invites = self._invitations(campagne, rencontre).mapped("employee_id")
         self.assertEqual(invites, self.presents | self.sans_compte,
                          "organisatrice, absent et externe doivent être écartés")
@@ -153,10 +164,10 @@ class TestPulseMeeting(TransactionCase):
         campagne = self._activer()
         rencontre = self._rencontre()
         with self._aujourdhui(date(2026, 11, 12)):
-            rencontre.write({"report_state": "sent"})
+            self._envoyer(rencontre)
             nombre = len(self._invitations(campagne, rencontre))
             rencontre.write({"report_state": "reviewed"})
-            rencontre.write({"report_state": "sent"})
+            self._envoyer(rencontre)
             rencontre._bf_pulse_meeting_invite()
         self.assertEqual(len(self._invitations(campagne, rencontre)), nombre)
 
@@ -172,6 +183,9 @@ class TestPulseMeeting(TransactionCase):
         ).create({})
         with self._aujourdhui(date(2026, 11, 12)):
             composeur._action_send_mail()
+            self.assertFalse(self._invitations(campagne, rencontre),
+                             "rien ne part avant 24 h")
+            self._vider_la_file(rencontre)
         self.assertTrue(self._invitations(campagne, rencontre))
 
     def test_un_autre_gabarit_n_invite_pas(self):
@@ -182,6 +196,7 @@ class TestPulseMeeting(TransactionCase):
             default_composition_mode="comment",
         ).create({"body": "Un simple mot", "partner_ids": [Command.set(self.externe.ids)]})
         composeur._action_send_mail()
+        self._vider_la_file(rencontre)
         self.assertFalse(self._invitations(campagne, rencontre))
 
     def test_le_courriel_nomme_la_rencontre_et_dit_qui_lit(self):
@@ -190,7 +205,7 @@ class TestPulseMeeting(TransactionCase):
         # L'organisatrice envoie elle-même, comme en production.
         self.org.groups_id = [Command.link(self.env.ref("bf_meeting.group_meeting_user").id)]
         with self._aujourdhui(date(2026, 11, 12)):
-            rencontre.with_user(self.org).write({"report_state": "sent"})
+            self._envoyer(rencontre.with_user(self.org))
         courriel = self.env["mail.mail"].sudo().search([
             ("subject", "ilike", "Revue de portefeuille")], limit=1)
         self.assertTrue(courriel, "aucune invitation en file")
@@ -256,7 +271,7 @@ class TestPulseMeeting(TransactionCase):
         campagne = self._activer()
         rencontre = self._rencontre()
         with self._aujourdhui(date(2026, 11, 12)):
-            rencontre.write({"report_state": "sent"})
+            self._envoyer(rencontre)
         for invitation in self._invitations(campagne, rencontre):
             self._repondre(invitation, choix)
         with self._aujourdhui(date(2026, 12, 20)):
@@ -337,7 +352,7 @@ class TestPulseMeeting(TransactionCase):
         decembre = self._rencontre(jour="2026-12-03 15:00:00")
         with self._aujourdhui(date(2026, 12, 3)):
             for rencontre in (premiere, seconde, decembre):
-                rencontre.write({"report_state": "sent"})
+                self._envoyer(rencontre)
         self.assertTrue(self._invitations(campagne, premiere))
         self.assertFalse(self._invitations(campagne, seconde))
         self.assertTrue(self._invitations(campagne, decembre))
@@ -374,6 +389,47 @@ class TestPulseMeeting(TransactionCase):
         retenus = rencontre._bf_pulse_meeting_employees(self.company)
         self.assertIn(self.presents[0], retenus)
         self.assertNotIn(jumeau, retenus)
+
+    # Rien pour un envoi qui n'est pas parti d'Odoo --------
+
+    def test_une_declaration_manuelle_n_invite_personne(self):
+        campagne = self._activer()
+        rencontre = self._rencontre()
+        with self._aujourdhui(date(2026, 11, 12)):
+            rencontre.action_mark_report_sent_manually()
+            self._vider_la_file(rencontre)
+        self.assertFalse(self._invitations(campagne, rencontre))
+
+    def test_une_ecriture_brute_n_invite_personne(self):
+        campagne = self._activer()
+        rencontre = self._rencontre()
+        with self._aujourdhui(date(2026, 11, 12)):
+            rencontre.write({"report_state": "sent"})
+            self._vider_la_file(rencontre)
+        self.assertFalse(self._invitations(campagne, rencontre))
+
+    def test_une_personne_deja_sollicitee_n_est_pas_invitee(self):
+        campagne = self._activer()
+        rencontre = self._rencontre()
+        deja = self.presents[:1]
+        with self._aujourdhui(date(2026, 11, 12)), patch.object(
+                type(rencontre), "_bf_solicited_partners",
+                lambda s, exclude=None: deja.work_contact_id):
+            self._envoyer(rencontre)
+        invites = self._invitations(campagne, rencontre).mapped("employee_id")
+        self.assertTrue(invites)
+        self.assertNotIn(deja, invites)
+
+    def test_la_file_nomme_les_personnes_invitees(self):
+        campagne = self._activer()
+        rencontre = self._rencontre()
+        with self._aujourdhui(date(2026, 11, 12)):
+            self._envoyer(rencontre)
+        ligne = rencontre.sudo().solicitation_ids.filtered(lambda l: l.kind == "pulse")
+        self.assertEqual(ligne.state, "done")
+        invites = self._invitations(campagne, rencontre).mapped("employee_id")
+        self.assertEqual(ligne.solicited_partner_ids,
+                         invites.mapped(lambda e: e.work_contact_id or e.user_id.partner_id))
 
 
 @tagged("post_install", "-at_install")

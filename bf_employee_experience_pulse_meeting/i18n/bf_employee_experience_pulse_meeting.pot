@@ -245,3 +245,15 @@ msgid ""
 "object.env['meeting.record']._bf_pulse_from_occurrence(object.occurrence_key).name"
 " or 'Your meeting' }}: was it the right format?"
 msgstr ""
+
+#. module: bf_employee_experience_pulse_meeting
+#. odoo-python
+#: code:addons/bf_employee_experience_pulse_meeting/models/meeting_record.py:0
+msgid "Employee feedback on the meeting"
+msgstr ""
+
+#. module: bf_employee_experience_pulse_meeting
+#. odoo-python
+#: code:addons/bf_employee_experience_pulse_meeting/models/meeting_record.py:0
+msgid "No meeting feedback campaign is open."
+msgstr ""
